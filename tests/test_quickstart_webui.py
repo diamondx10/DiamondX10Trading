@@ -14,8 +14,11 @@ khong mang ngoai, khong MT5. 2 test socket dung loopback 127.0.0.1 only.
 
 import importlib.util
 import inspect
+import os
 import shutil
 import socket
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -391,7 +394,7 @@ def test_start_webui_port_in_use_no_popen_browser_once(monkeypatch):
 
 
 def test_start_webui_opens_browser_and_spawns_webapi(monkeypatch):
-    """Port trong: spawn `python -m diamondx10 webapi` voi env co
+    """Port trong: spawn `python -m diamondx10.webapi` voi env co
     MT5_PASSWORD + PYTHONPATH chua src/, mo browser dung URL 1 lan."""
     _require_seam("_start_webui")
     _setup_webui_fakes(monkeypatch, port_free=True, port_ready=True)
@@ -405,12 +408,30 @@ def test_start_webui_opens_browser_and_spawns_webapi(monkeypatch):
     assert browser.calls == [WEBUI_URL]
     assert len(popen_calls) == 1
     argv = popen_calls[0]["argv"]
-    assert "-m" in argv
-    assert "diamondx10" in argv
-    assert "webapi" in argv
+    # Entry point that: module diamondx10.webapi — `python -m diamondx10
+    # webapi` KHONG ton tai trong CLI (argparse se bao invalid choice).
+    assert argv == [sys.executable, "-m", "diamondx10.webapi"]
     env = popen_calls[0]["kwargs"].get("env") or {}
     assert env.get("MT5_PASSWORD") == "PW-TEST-ENV-123"
     assert str(qs.ROOT / "src") in env.get("PYTHONPATH", "")
+
+
+def test_start_webui_spawns_real_webapi_entry_point():
+    """Hoi quy: lenh quickstart spawn phai chay duoc that — chay
+    `python -m diamondx10.webapi --help` trong subprocess, exit 0.
+    (2026-11-29: quickstart spawn `python -m diamondx10 webapi` —
+    lenh khong ton tai, argparse bao `invalid choice: 'webapi'`,
+    cong 8000 khong bao gio mo tren may Windows cua Phu.)"""
+    _require_seam("_start_webui")
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(qs.ROOT / "src")
+    proc = subprocess.run(
+        [sys.executable, "-m", "diamondx10.webapi", "--help"],
+        cwd=qs.ROOT, env=env, capture_output=True, text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "DiamondX10 WebAPI" in proc.stdout
 
 
 def test_start_webui_ctrl_c_terminates_child_returns_zero(monkeypatch):

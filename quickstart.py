@@ -379,7 +379,7 @@ def _wait_for_port(host, port, timeout_sec=10.0):
 
 def _start_webui(port=8000, host="127.0.0.1", *, popen=None,
                  open_browser=None, lang="en"):
-    """Mo web UI (diamondx10 webapi) roi giu o foreground den Ctrl+C.
+    """Mo web UI (python -m diamondx10.webapi) roi giu o foreground den Ctrl+C.
 
     Cong da co server chay thi KHONG mo them — chi mo trinh duyet toi
     URL do. Khong thi khoi dong webapi nhu tien trinh con (stdout/
@@ -400,7 +400,7 @@ def _start_webui(port=8000, host="127.0.0.1", *, popen=None,
     print(t("term.quickstart.webui_starting", lang))
     try:
         proc = popen(
-            [sys.executable, "-m", "diamondx10", "webapi"],
+            [sys.executable, "-m", "diamondx10.webapi"],
             cwd=ROOT, env=_child_env(),
         )
     except Exception as exc:  # noqa: BLE001 — khoi dong loi thi bao + dung
