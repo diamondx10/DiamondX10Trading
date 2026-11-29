@@ -54,6 +54,13 @@ SUPPORTED_TIMEFRAMES = {"M1", "M5", "M15", "H1", "D1"}
 DEFAULT_LIVE = {"timeframe": "M15", "interval_min": 15}
 DEFAULT_BARS = 60
 
+# Thi truong coi nhu DONG neu khong co tick moi nao trong 30 phut
+# (2 nen M15): cuoi tuan / ngay le / feed dung. Kiem tra bang tuoi
+# cua tick moi nhat (symbol_info_tick().time, epoch UTC) — khong
+# dung bang lich co dinh vi moi symbol co gio rieng (crypto chay
+# 24/7, chung khoan My chi mo phien New York, forex nghi cuoi tuan).
+MARKET_CLOSED_TICK_STALE_SECONDS = 1800
+
 
 def _recommend_mode(cfg, recommend_only=False):
     """True khi che do khuyen nghi (cho xac nhan) dang bat.
@@ -270,6 +277,31 @@ def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None):
     return synth, note
 
 
+def _market_closed_by_tick(mt5, broker_symbol):
+    """(True, tuoi_tick_giay) neu thi truong dong — khong co tick moi
+    nao trong MARKET_CLOSED_TICK_STALE_SECONDS. (False, None) neu
+    tick con tuoi HOAC khong doc duoc tick (feed gia / mt5 gia
+    khong co symbol_info_tick hoac tick khong co time — luc do
+    khong chan, de cac gate khac quyet dinh; lenh that van bi
+    MT5 tu choi retcode 10018 MARKET_CLOSED neu thi truong dong).
+    Best-effort: khong bao gio raise.
+    """
+    try:
+        tick_fn = getattr(mt5, "symbol_info_tick", None)
+        if not callable(tick_fn):
+            return False, None
+        tick = tick_fn(broker_symbol)
+        tick_time = getattr(tick, "time", None) if tick is not None else None
+        if tick_time is None:
+            return False, None
+        age = time.time() - float(tick_time)
+    except Exception:  # noqa: BLE001 — khong doc duoc thi khong chan
+        return False, None
+    if age > MARKET_CLOSED_TICK_STALE_SECONDS:
+        return True, age
+    return False, age
+
+
 def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                    manager, guard, positions, volume=None,
                    per_symbol_cap=None, strategies=None, bars=None,
@@ -278,14 +310,15 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                    htf_bars=None):
     """Xu ly 1 symbol: dung trinh tu gate nhu lenh mt5-trade.
 
-    (1) doi chieu vi the mo, (2) chan drawdown, (2b) kill switch,
-    (2c) gioi han quy Phase F (lo ngay + so vi the mo), (3) chan
-    no-trade window, (4) chan daily limit, (5) tin hieu (HOLD thi
-    dung), (5b) du doan AI outcome — CHI LA BOI CANH (muc 65:
-    gan ai_win_prob/ai_probs/ai_model_version vao tin hieu; khong
-    co mo hinh thi bo qua), (6) tinh levels/SL/TP theo ATR + sizing
-    (volume 0 thi dung), (6b) hop nhat PTCB: nhan dinh co ban moi
-    nhat cua desk tong hop voi PTKT (chan khi mau thuan manh —
+    (1) doi chieu vi the mo, (1b) thi truong dong (tick cu — muc 69:
+    tra HELD lang le, khong log/khong Telegram), (2) chan drawdown,
+    (2b) kill switch, (2c) gioi han quy Phase F (lo ngay + so vi the
+    mo), (3) chan no-trade window, (4) chan daily limit, (5) tin hieu
+    (HOLD thi dung), (5b) du doan AI outcome — CHI LA BOI CANH
+    (muc 65: gan ai_win_prob/ai_probs/ai_model_version vao tin hieu;
+    khong co mo hinh thi bo qua), (6) tinh levels/SL/TP theo ATR +
+    sizing (volume 0 thi dung), (6b) hop nhat PTCB: nhan dinh co ban
+    moi nhat cua desk tong hop voi PTKT (chan khi mau thuan manh —
     BLOCKED-FA-CONFLICT), (6c) chan AI opt-in (chi khi
     ai.block_on_low_win_prob bat — mac dinh TAT),
     (7) place_demo_order (demo-only + margin check nam trong do) —
@@ -390,6 +423,19 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     if sig.get("levels"):
         lv = sig["levels"]
         tprint("term.live.levels", cfg, entry=f"{lv['entry']:.4f}", sl=f"{lv['sl']:.4f}", tp=f"{lv['tp']:.4f}", atr=f"{lv['atr']:.4f}")
+    # (1b) Thi truong dong (muc 69): khong co tick moi nao trong
+    # 30 phut — cuoi tuan / ngay le / feed dung. Tra HELD lang le
+    # (nhu HOLD): khong ghi decisions log, khong gui Telegram, khong
+    # tinh audit — tranh spam moi 15 phut suot cuoi tuan. Crypto chay
+    # 24/7 nen tick luon tuoi, gate nay khong chan crypto.
+    market_closed, tick_age = _market_closed_by_tick(mt5, broker_symbol)
+    if market_closed:
+        reason = (f"Thi truong dong — khong co tick {symbol} moi nao "
+                  f"trong {int(tick_age // 60)} phut, khong khuyen nghi")
+        tprint("term.live.market_closed", cfg, symbol=symbol,
+               minutes=int(tick_age // 60))
+        return {"symbol": symbol, "action": "HOLD", "status": "HELD",
+                "reason": reason}
     # (2) Chan drawdown — quy truoc, desk sau.
     ok, reason = guard.can_open(desk)
     if not ok:

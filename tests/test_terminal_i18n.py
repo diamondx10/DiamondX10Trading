@@ -513,9 +513,9 @@ def test_testrun_markers_identical_both_languages(tmp_path, capsys):
 # Tong term.* = 420 / ngon ngu; tong khoa = 509 / ngon ngu.
 
 EXPECTED_TERM_COUNTS = {
-    "live": 37,
+    "live": 38,
     "cli": 111,
-    "listener": 19,
+    "listener": 20,
     "muse": 53,
     "quickstart": 98,
     "testrun": 69,
@@ -528,11 +528,11 @@ def test_term_key_counts_per_prefix():
     for lang in ("vi", "en"):
         term_keys = [k for k in STRINGS[lang]
                      if k.startswith("term.")]
-        assert len(term_keys) == 422, (
-            f"{lang}: term.* = {len(term_keys)}, khong phai 422")
-        assert len(STRINGS[lang]) == 511, (
+        assert len(term_keys) == 424, (
+            f"{lang}: term.* = {len(term_keys)}, khong phai 424")
+        assert len(STRINGS[lang]) == 513, (
             f"{lang}: tong khoa = {len(STRINGS[lang])}, "
-            "khong phai 511")
+            "khong phai 513")
         for prefix, expected in EXPECTED_TERM_COUNTS.items():
             got = len([k for k in term_keys
                        if k.startswith(f"term.{prefix}.")])

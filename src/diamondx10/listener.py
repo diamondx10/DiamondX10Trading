@@ -356,6 +356,26 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
             reason = "Not a demo account"
         return {"ok": False, "ticket": None,
                 "reason": reason, "kind": "refused"}
+    # 2c. AutoTrading bat chua (muc 70): nut "Algo Trading" tren
+    #    terminal TAT thi MT5 tu choi moi lenh qua API voi retcode
+    #    10027. Chan som voi ly do ro rang thay vi de order_send
+    #    that bai moi biet. Best-effort: terminal gia / terminal_info
+    #    khong co trade_allowed thi bo qua.
+    try:
+        _terminal_info = getattr(mt5, "terminal_info", None)
+        _trade_allowed = None
+        if callable(_terminal_info):
+            _trade_allowed = getattr(_terminal_info(), "trade_allowed",
+                                     None)
+        if _trade_allowed is False:
+            return {"ok": False, "ticket": None,
+                    "reason": ("AutoTrading is disabled in the MT5 "
+                               "terminal — turn on Algo Trading "
+                               "(Tools → Options → Expert Advisors → "
+                               "Allow automated trading)"),
+                    "kind": "refused"}
+    except Exception:  # noqa: BLE001 — khong doc duoc thi khong chan
+        pass
     # 2b. Ten tren broker (vd 'EURUSDm' tren server Trial): giai quyet
     # truoc khi lay gia / kiem tra ky quy / dat lenh. Server uu tien
     # config mt5.server, roi xuong server tai khoan dang dang nhap;
@@ -601,6 +621,14 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
             mt5 = None
     if mt5 is not None and not _ensure_mt5_connected(mt5, cfg):
         tprint("term.listener.mt5_not_connected", cfg)
+    if mt5 is not None:
+        try:
+            _ti = getattr(mt5, "terminal_info", None)
+            if callable(_ti) and getattr(_ti(), "trade_allowed",
+                                         None) is False:
+                tprint("term.listener.autotrading_off", cfg)
+        except Exception:  # noqa: BLE001 — canh bao best-effort
+            pass
     offset = None
     try:
         while True:

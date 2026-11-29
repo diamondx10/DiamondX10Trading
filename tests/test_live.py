@@ -4,6 +4,7 @@ Dung MT5 gia + feed gia, khong can terminal that, khong co lenh that.
 """
 import csv
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -63,10 +64,11 @@ class FakeMT5Live:
     ACCOUNT_TRADE_MODE_REAL = 1
 
     def __init__(self, trade_mode=0, server="Exness-MT5Trial7",
-                 order_check_retcode=0):
+                 order_check_retcode=0, tick_time=None):
         self._trade_mode = trade_mode
         self._server = server
         self._order_check_retcode = order_check_retcode
+        self._tick_time = tick_time
         self.sent_orders = []
 
     def initialize(self, path=None):
@@ -89,7 +91,10 @@ class FakeMT5Live:
                  "low": 99.5, "close": 100.0} for i in range(count)]
 
     def symbol_info_tick(self, symbol):
-        return SimpleNamespace(bid=103.0, ask=103.1)
+        tick = SimpleNamespace(bid=103.0, ask=103.1)
+        if self._tick_time is not None:
+            tick.time = self._tick_time
+        return tick
 
     def account_info(self):
         return SimpleNamespace(trade_mode=self._trade_mode,
@@ -107,6 +112,12 @@ class FakeMT5Live:
 
     def shutdown(self):
         return True
+
+
+class FakeMT5NoTick(FakeMT5Live):
+    """MT5 gia khong co symbol_info_tick — gate thi truong dong
+    phai bo qua (best-effort), khong chan tin hieu."""
+    symbol_info_tick = None
 
 
 class FakeLiveFeed:
@@ -190,6 +201,44 @@ def test_process_symbol_buy_trades_on_demo(tmp_decisions):
     assert len(positions) == 1
     assert positions[0]["direction"] == "BUY"
     assert positions[0]["entry"] == pytest.approx(103.0)
+
+
+def test_process_symbol_market_closed_stale_tick(tmp_decisions):
+    """Muc 69 (2026-11-29): khong co tick moi nao trong 30 phut —
+    thi truong dong (cuoi tuan) thi tra HELD lang le: khong dat
+    lenh, khong ghi decisions log, khong gui Telegram. Dung nen
+    trend_bars (le ra cho BUY) de chung minh gate chan tin hieu."""
+    cfg = load_config()
+    mt5 = FakeMT5Live(tick_time=time.time() - 7200)  # tick cu 2 gio
+    feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
+    log_path, _ = tmp_decisions
+    result = _call_process_symbol(cfg, mt5, feed)
+    assert result["status"] == "HELD"
+    assert result["action"] == "HOLD"
+    assert "dong" in result["reason"]
+    assert mt5.sent_orders == []
+    assert _log_rows(log_path) == []
+
+
+def test_process_symbol_fresh_tick_trades(tmp_decisions):
+    """Muc 69: tick moi thi gate thi truong dong khong chan."""
+    cfg = load_config()
+    mt5 = FakeMT5Live(tick_time=time.time())
+    feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
+    result = _call_process_symbol(cfg, mt5, feed)
+    assert result["status"] == "TRADED"
+    assert len(mt5.sent_orders) == 1
+
+
+def test_process_symbol_no_tick_method_skips_gate(tmp_decisions):
+    """Muc 69: khong doc duoc tick thi gate bo qua (best-effort),
+    tin hieu chay binh thuong."""
+    cfg = load_config()
+    mt5 = FakeMT5NoTick()
+    feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
+    result = _call_process_symbol(cfg, mt5, feed)
+    assert result["status"] == "TRADED"
+    assert len(mt5.sent_orders) == 1
 
 
 def test_process_symbol_buy_result_has_recommendation_fields(tmp_decisions):

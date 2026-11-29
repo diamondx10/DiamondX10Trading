@@ -176,6 +176,21 @@ class FakeMT5Unreachable(FakeMT5):
         return None
 
 
+class FakeMT5AutoTradingOff(FakeMT5):
+    """MT5 gia: tai khoan demo nhung nut Algo Trading dang TAT —
+    order_send that se tra retcode 10027."""
+
+    def terminal_info(self):
+        return SimpleNamespace(trade_allowed=False)
+
+
+class FakeMT5AutoTradingOn(FakeMT5):
+    """MT5 gia: tai khoan demo, nut Algo Trading dang BAT."""
+
+    def terminal_info(self):
+        return SimpleNamespace(trade_allowed=True)
+
+
 def _callback(update_id, cb_id, chat_id, data, message_id=11,
               text=ORIG_TEXT):
     return {"update_id": update_id,
@@ -399,6 +414,49 @@ def test_place_order_unreachable_mt5_says_not_connected(
     assert res["kind"] == "refused"
     assert "not connected" in res["reason"].lower()
     assert mt5.sent_orders == []
+
+
+def test_autotrading_off_refused_with_clear_reason(
+        tmp_decisions, kill_off):
+    """Muc 70 (2026-11-29): nut Algo Trading tat — retcode 10027
+    that — thi chan som voi ly do ro rang, thay vi de order_send
+    that bai moi biet."""
+    log_path, ks_path = tmp_decisions
+    store = FakePendingStore({"ord-1": _order()})
+    mt5 = FakeMT5AutoTradingOff(bid=1.10)
+    res = place_pending_order(_cfg(), mt5, store, "ord-1",
+                              kill_switch_path=ks_path,
+                              price_fn=lambda symbol: 1.10)
+    assert res["ok"] is False
+    assert res["kind"] == "refused"
+    assert "AutoTrading" in res["reason"]
+    assert "Algo Trading" in res["reason"]
+    assert mt5.sent_orders == []
+
+
+def test_autotrading_on_places_order(tmp_decisions, kill_off):
+    """Muc 70: Algo Trading bat thi dat lenh binh thuong."""
+    log_path, ks_path = tmp_decisions
+    store = FakePendingStore({"ord-1": _order()})
+    mt5 = FakeMT5AutoTradingOn(bid=1.10)
+    res = place_pending_order(_cfg(), mt5, store, "ord-1",
+                              kill_switch_path=ks_path,
+                              price_fn=lambda symbol: 1.10)
+    assert res["ok"] is True
+    assert res["ticket"] == 777001
+    assert len(mt5.sent_orders) == 1
+
+
+def test_listener_warns_at_startup_when_autotrading_off(
+        tmp_decisions, kill_off, capsys):
+    """Muc 70: khoi dong listener thay AutoTrading tat thi in canh
+    bao ngay de Phu bat truoc phien giao dich."""
+    log_path, ks_path = tmp_decisions
+    store = FakePendingStore({"ord-1": _order()})
+    mt5 = FakeMT5AutoTradingOff(bid=1.10)
+    tg = FakeTelegram([[]])
+    assert _run(tg, store, mt5, ks_path=ks_path) == 0
+    assert "AutoTrading" in capsys.readouterr().out
 
 
 def test_margin_check_fails_refused(tmp_decisions, kill_off):

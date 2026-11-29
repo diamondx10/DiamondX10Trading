@@ -963,10 +963,11 @@
     va giong nhau o ca 2 ngon ngu:
     `TRADED` / `RECOMMENDED` / `BLOCKED-*` / `CLOSE` trong decisions
     log + bao cao, `PASS` / `FAIL` / `SKIP` trong log test_run. So
-    khoa that: `term.*` 420 khoa / ngon ngu (live 37, cli 111,
-    listener 17, muse 53, quickstart 98, testrun 69, report 35);
-    tong khoa i18n 509 / ngon ngu. **Honest limit:** chi template
-    term.* duoc dich — noi dung du lieu van giu nguyen ngon ngu goc:
+    khoa that (cap nhat v21): `term.*` 424 khoa / ngon ngu (live 38,
+    cli 111, listener 20, muse 53, quickstart 98, testrun 69,
+    report 35); tong khoa i18n 513 / ngon ngu. **Honest limit:** chi
+    template term.* duoc dich — noi dung du lieu van giu nguyen ngon
+    ngu goc:
     dict tin hieu in nguyen (`Signal:` / `Tín hiệu:`) mang ly do
     chien luoc + chi tiet pattern tieng Viet khong dau, ly do cung
     trong live.py (`Kill switch dang bat ...`) chen vao template
@@ -995,6 +996,40 @@
     du lieu goc — dict tin hieu, ly do chien luoc, ly do tong hop
     Yuling, noi dung bai bao — giu nguyen ngon ngu goc (xem honest
     limit o quy tac 67).
+
+69. **[ĐÃ CÓ — 2026-11-29] Chi khuyen nghi trong gio giao dich duoc
+    — gate thi truong dong theo tuoi tick** (live.py
+    `process_symbol` gate 1b, hang so
+    `MARKET_CLOSED_TICK_STALE_SECONDS = 1800`): neu khong co tick
+    moi nao cua symbol trong 30 phut thi coi nhu thi truong dong
+    (cuoi tuan / ngay le / feed dung) — tra HELD lang le nhu HOLD:
+    khong ghi decisions log, khong gui Telegram, khong ghi audit
+    (tranh spam moi 15 phut suot cuoi tuan). Kiem tra bang tuoi cua
+    tick moi nhat `symbol_info_tick().time` (epoch UTC), khong dung
+    bang lich co dinh vi moi symbol co gio rieng: crypto chay 24/7
+    nen tick luon tuoi va khong bi chan; forex / vang nghi cuoi tuan
+    (mo lai Chu nhat 22:00 UTC = Thu hai 05:00 ICT); chung khoan My
+    chi mo phien New York. Best-effort: khong doc duoc tick (feed
+    gia / tick khong co time) thi khong chan — lenh that van bi MT5
+    tu choi retcode 10018 MARKET_CLOSED neu thi truong dong. Ly do
+    ra doi: 2026-11-29 live van khuyen nghi EURUSD SELL luc 15:10
+    UTC Chu nhat tu nen thu Sau da cu, Phu bam [Place order] khong
+    bao gio dat duoc.
+
+70. **[ĐÃ CÓ — 2026-11-29] Chan som khi AutoTrading tat tren
+    terminal MT5** (listener.py `place_pending_order` buoc 2c +
+    canh bao luc khoi dong `run_listener`): nut "Algo Trading" tren
+    terminal TAT thi MT5 tu choi moi lenh qua API voi retcode 10027
+    (TRADE_RETCODE_CLIENT_DISABLES_AT) — listener kiem tra
+    `terminal_info().trade_allowed` truoc khi dat lenh va tu choi
+    voi ly do ro rang huong dan bat Algo Trading (Tools → Options →
+    Expert Advisors → Allow automated trading); luc khoi dong
+    listener cung in canh bao neu thay tat. Code khong the tu bat
+    nut nay — Phu phai bat bang tay tren terminal. Best-effort:
+    terminal gia / khong co trade_allowed thi bo qua. Ly do ra doi:
+    2026-11-29 lan bam [Place order] that thu hai (lenh 64fda9e5)
+    that bai voi retcode 10027 — khong phai do cuoi tuan, ma do nut
+    Algo Trading dang tat.
 
 ## 8. Những điểm đang lệch giữa nghiên cứu và code
 
