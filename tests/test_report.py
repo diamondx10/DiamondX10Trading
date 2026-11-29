@@ -134,10 +134,10 @@ def test_format_report_contains_key_lines(tmp_path):
                        state_path=_write_state(tmp_path),
                        today="2026-11-27")
     text = format_report(rep)
-    assert "BÁO CÁO NGÀY 2026-11-27" in text
+    assert "DAILY REPORT 2026-11-27" in text
     assert "equity 9850.00 USD" in text
-    assert "drawdown lớn nhất 1.50%" in text
-    assert "xauusd" in text and "CHẶN LỆNH MỚI" in text
+    assert "max drawdown 1.50%" in text
+    assert "xauusd" in text and "NEW ORDERS BLOCKED" in text
     assert "BUY EURUSD" in text
     assert "BLOCKED-DAILY-LIMIT" in text
 
@@ -170,5 +170,5 @@ def test_report_cli(monkeypatch, tmp_path, capsys):
     from diamondx10.__main__ import main
     assert main(["report"]) is None
     out = capsys.readouterr().out
-    assert "BÁO CÁO NGÀY" in out
+    assert "DAILY REPORT" in out
     assert "9850.00" in out

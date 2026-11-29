@@ -7,15 +7,23 @@ day du (thieu khoa o 1 ngon ngu thi test do).
 Quy tac:
 - `get_language(cfg)`: doc khoa `language:` o cap cao nhat cua config;
   chi "vi" / "en" la hop le, moi gia tri khac (thieu, sai, khong phai
-  chuoi) deu ve "vi".
+  chuoi) deu ve "en" — day la ngon ngu cua WEB UI (quy tac 68).
 - `t(key, lang)`: lay chuoi theo khoa + ngon ngu, format voi kwargs;
   khoa khong co thi tra chinh khoa do (khong raise — de test bat).
-- Terminal (live / CLI / listener / muse-auto): qua ho `term.*` theo `language:` trong config (vi co dau | en) — dung `term()` / `tprint()` trong module nay. Log marker / CSV / JSON KHONG dich.
+- Terminal (live / CLI / listener / muse-auto): LUON tieng Anh
+  (quy tac 68) — `__main__.py` ep cfg["language"] = "en" ngay sau
+  khi load config; dung `term()` / `tprint()` trong module nay.
+  Log marker / CSV / JSON KHONG dich. Khoa `language:` trong
+  config chi la ngon ngu cua WEB UI (mac dinh en, doi bang nut
+  VI | EN); tieng Viet chi xuat hien o web UI, co dau day du.
 - Noi dung tin tuc (tieu de / nguon / tom tat lay tu RSS) KHONG dich:
   chi template moi dich. Ten truong trong verdict JSON giu nguyen.
 """
+
+import sys
+
 SUPPORTED_LANGUAGES = ("vi", "en")
-DEFAULT_LANGUAGE = "vi"
+DEFAULT_LANGUAGE = "en"
 
 STRINGS = {
     "vi": {
@@ -1158,16 +1166,16 @@ STRINGS = {
 
 
 def normalize_language(value):
-    """Chuan hoa 1 gia tri ngon ngu ve "vi" | "en" (la -> "vi")."""
+    """Chuan hoa 1 gia tri ngon ngu ve "vi" | "en" (la -> "en")."""
     if isinstance(value, str) and value.strip().lower() in SUPPORTED_LANGUAGES:
         return value.strip().lower()
     return DEFAULT_LANGUAGE
 
 
 def get_language(cfg):
-    """Ngon ngu tu config: khoa `language:` cap cao nhat, mac dinh "vi".
+    """Ngon ngu WEB UI tu config: khoa `language:` cap cao nhat, mac dinh "en".
 
-    cfg None / khong phai dict / thieu khoa / gia tri la deu ve "vi".
+    cfg None / khong phai dict / thieu khoa / gia tri la deu ve "en".
     Khong bao gio raise.
     """
     if not isinstance(cfg, dict):
@@ -1177,13 +1185,13 @@ def get_language(cfg):
 
 def resolve_language(lang=None, cfg=None):
     """Ngon ngu hieu luc: lang truyen vao thang thang `lang` (neu hop
-    le), khong thi doc tu config qua get_language (mac dinh "vi")."""
+    le), khong thi doc tu config qua get_language (mac dinh "en")."""
     if lang is not None:
         return normalize_language(lang)
     return get_language(cfg)
 
 
-def t(key, lang="vi", **kwargs):
+def t(key, lang="en", **kwargs):
     """Lay chuoi theo khoa + ngon ngu, format voi kwargs.
 
     Ngon ngu la ve "vi"; khoa khong co thi tra chinh khoa do.
@@ -1209,7 +1217,7 @@ PROC_DISPLAY_KEYS = {
 }
 
 
-def proc_display_name(name, lang="vi"):
+def proc_display_name(name, lang="en"):
     """Ten hien thi cua tien trinh `name`; ten la tra nguyen."""
     key = PROC_DISPLAY_KEYS.get(name)
     if key is None:
@@ -1220,10 +1228,30 @@ def proc_display_name(name, lang="vi"):
 def term(key, cfg=None, lang=None, **kwargs):
     """Chuoi terminal theo ngon ngu hieu luc: `lang` truyen vao thang
     `lang` (neu hop le), khong thi doc tu config qua get_language
-    (mac dinh "vi"). Khoa khong co thi tra chinh khoa do."""
+    (mac dinh "en"). Khoa khong co thi tra chinh khoa do."""
     return t(key, resolve_language(lang, cfg), **kwargs)
 
 
 def tprint(key, cfg=None, lang=None, **kwargs):
     """print(term(...)) — 1 dong terminal theo ngon ngu hieu luc."""
     print(term(key, cfg=cfg, lang=lang, **kwargs))
+
+
+def ensure_utf8_output():
+    """Ep stdout/stderr sang UTF-8 (errors=replace) ngay khi khoi dong.
+
+    Tren Windows, khi stdout la pipe (vd test_run chay `report` voi
+    capture_output, quickstart / webapi doc log live/listener qua
+    PIPE) thi Python lay ma hoa tu locale (thuong cp1252) — in tieng
+    Viet co dau (vd 'ỹ' U+1EF9 trong 'quỹ') se crash
+    UnicodeEncodeError va lam FAIL ca buoc kiem tra / dung ca vong
+    live. Console UTF-8 thi khong doi gi; stream khong ho tro
+    reconfigure (vd StringIO trong test) thi bo qua lang le.
+    Goi o dau main() cua moi diem vao CLI: __main__.py, quickstart.py,
+    test_run.py.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001 — stream ao / da dong: bo qua
+            pass

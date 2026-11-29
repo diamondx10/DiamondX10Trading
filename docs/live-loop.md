@@ -195,16 +195,13 @@ quy tắc 60) cũng **không bao giờ gửi Telegram** — nó chỉ lấy tin
 + đăng thẻ; impact và Telegram vẫn đi qua chu kỳ briefing/verdict
 và đường đăng bài hiện có.
 
-Ngôn ngữ Telegram theo lựa chọn của user (quy tắc 44, 51): tin nhắn,
-nút bấm và câu trả lời callback dùng ngôn ngữ trong `language:` của
-`config.yaml` (mặc định tiếng Việt); đổi bằng nút toggle trên web UI
-(`POST /api/language`, xem `docs/web-ui.md` §7).
+Ngôn ngữ Telegram LUÔN tiếng Anh (quy tắc 44, 68): tin nhắn,
+nút bấm và câu trả lời callback đều bằng tiếng Anh, không đổi
+theo nút VI | EN trên web UI.
 
-Ngôn ngữ terminal theo cùng lựa chọn đó (quy tắc 67): mọi dòng in ra
+Ngôn ngữ terminal LUÔN tiếng Anh (quy tắc 67, 68): mọi dòng in ra
 terminal của vòng live — header chu kỳ, giá mới nhất, tín hiệu, tóm
-tắt chu kỳ — đều dịch theo `language:` trong `config.yaml` (tiếng
-Việt có dấu đầy đủ mặc định, hoặc tiếng Anh); ghi đè một lần chạy
-bằng `python -m diamondx10 --lang en live ...`. Mã trạng thái không
+tắt chu kỳ — đều bằng tiếng Anh; cờ `--lang` đã bị bỏ. Mã trạng thái không
 dịch và giống nhau ở cả hai ngôn ngữ (`TRADED` / `RECOMMENDED` /
 `BLOCKED-*` trong decisions log, `PASS` / `FAIL` / `SKIP` trong log
 test_run). Giới hạn đã biết: dòng `Signal:` in nguyên dict tín hiệu
@@ -263,8 +260,8 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
   vào lệnh đã đặt / P&L / vị thế mở), trả kết quả `RECOMMENDED` và gửi
   khuyến nghị Telegram kèm 2 nút: **Place \<HƯỚNG> \<SYMBOL> \<lot>
   lot** và **Ignore**. Tin nhắn ghi rõ "Not placed yet — tap the button
-  to place the order" (hoặc bản tiếng Việt tương đương khi
-  `language: vi` — xem quy tắc 44, 51 và `docs/web-ui.md` §7).
+  to place the order" (luôn tiếng Anh — xem quy tắc 44, 68 và
+  `docs/web-ui.md` §7).
 - **Lệnh chờ chỉ sống 15 phút** (`telegram.pending_order_ttl_min`,
   mặc định 15): quá hạn thì nút hết tác dụng, bấm vào chỉ nhận được
   "Order expired". Mỗi lệnh chờ chỉ dùng được 1 lần.
@@ -337,5 +334,5 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
   `tests/test_recommend.py`, `tests/test_listener.py`.
 - `docs/trading-principles.md` mục 31 (vòng lặp live [ĐÃ CÓ]),
   mục 39–40 (tổng hợp Yuling + cổng PTCB), mục 41–44 (chế độ khuyến
-  nghị + nút đặt lệnh + giao diện Telegram theo ngôn ngữ đã chọn),
-  mục 51 (song ngữ Anh/Việt).
+  nghị + nút đặt lệnh + giao diện Telegram luôn tiếng Anh),
+  mục 51 (song ngữ Anh/Việt — SUPERSEDED, xem mục 68).

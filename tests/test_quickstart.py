@@ -90,7 +90,7 @@ def test_check_terminal_ok():
     fake = _FakeMT5Ok()
     ok, msg = qs.check_terminal(fake)
     assert ok is True
-    assert "Nối được" in msg
+    assert "Connected to the MT5 terminal" in msg
     assert fake.shutdown_called is True
     assert fake.init_path is None
 
@@ -112,17 +112,18 @@ def test_check_terminal_passes_path_object():
 def test_check_terminal_initialize_false():
     ok, msg = qs.check_terminal(_FakeMT5Fail())
     assert ok is False
-    assert "Không nối được" in msg
+    assert "Could not connect" in msg
 
 
 def test_check_terminal_initialize_raises():
     ok, msg = qs.check_terminal(_FakeMT5Error())
     assert ok is False
-    assert "lỗi" in msg
+    assert "error" in msg
 
 
 def test_check_terminal_english():
-    """check_terminal dich theo lang: en -> thong bao tieng Anh."""
+    """check_terminal luon tra thong bao tieng Anh (quy tac 68:
+    mac dinh en moi noi)."""
     fake = _FakeMT5Ok()
     ok, msg = qs.check_terminal(fake, lang="en")
     assert ok is True
@@ -133,9 +134,9 @@ def test_check_terminal_english():
     ok, msg = qs.check_terminal(_FakeMT5Error(), lang="en")
     assert ok is False
     assert "error" in msg
-    # Mac dinh (khong truyen lang) la tieng Viet co dau.
+    # Mac dinh (khong truyen lang) cung la tieng Anh.
     ok, msg = qs.check_terminal(_FakeMT5Ok())
-    assert "Nối được" in msg
+    assert "Connected to the MT5 terminal" in msg
 
 
 def test_check_terminal_no_module(monkeypatch):
@@ -200,7 +201,7 @@ def test_persist_token_env_calls_setx_on_windows(monkeypatch, capsys):
                       "FAKE-TOKEN-xyz-123"]]
     out = capsys.readouterr().out
     assert "FAKE-TOKEN-xyz-123" not in out
-    assert "đã lưu token" in out
+    assert "bot token saved" in out
 
 
 def test_persist_token_env_skips(monkeypatch):
@@ -228,7 +229,7 @@ def test_persist_token_env_reports_failure_without_token(monkeypatch, capsys):
     assert qs._persist_token_env("FAKE-TOKEN-xyz-123", "") is False
     out = capsys.readouterr().out
     assert "FAKE-TOKEN-xyz-123" not in out
-    assert "Không lưu được" in out
+    assert "Could not save the token" in out
 
 # --- Telegram: giu lai cai dat + cap nhat muc telegram --------------------
 def test_apply_telegram_to_config_text_replaces_block():
@@ -297,15 +298,16 @@ def test_write_config_preserves_language(tmp_path, monkeypatch):
     qs._write_config("Exness-MT5Trial6", 123456789, language="vi")
     text = (tmp_path / "config.yaml").read_text(encoding="utf-8")
     assert "language: vi" in text
-    # language la thi ve vi (khong ghi gia tri la vao file).
+    # language la thi ve en (quy tac 68: mac dinh en; khong ghi gia
+    # tri la vao file).
     qs._write_config("Exness-MT5Trial6", 123456789, language="fr")
     text = (tmp_path / "config.yaml").read_text(encoding="utf-8")
-    assert "language: vi" in text
+    assert "language: en" in text
     assert "language: fr" not in text
-    # Khong truyen language thi giu mac dinh file mau.
+    # Khong truyen language thi giu mac dinh file mau (language: en).
     qs._write_config("Exness-MT5Trial6", 123456789)
     text = (tmp_path / "config.yaml").read_text(encoding="utf-8")
-    assert "language: vi" in text
+    assert "language: en" in text
 
 
 def test_apply_language_to_config_text_replaces_block():
@@ -504,10 +506,10 @@ def test_check_demo_symbols_trial_only_m(monkeypatch, capsys):
     assert mapping == {"EURUSD": "EURUSDm", "XAUUSD": "XAUUSDm",
                        "BTCUSD": "BTCUSDm", "NVDA": "NVDAm"}
     out = capsys.readouterr().out
-    assert "[có] EURUSD -> EURUSDm (desk forex)" in out
-    assert "[có] XAUUSD -> XAUUSDm (desk xauusd)" in out
-    assert "[có] BTCUSD -> BTCUSDm (desk crypto)" in out
-    assert "[có] NVDA -> NVDAm (desk us_securities)" in out
+    assert "[found] EURUSD -> EURUSDm (desk forex)" in out
+    assert "[found] XAUUSD -> XAUUSDm (desk xauusd)" in out
+    assert "[found] BTCUSD -> BTCUSDm (desk crypto)" in out
+    assert "[found] NVDA -> NVDAm (desk us_securities)" in out
 
 
 def test_check_demo_symbols_real_no_suffix(monkeypatch, capsys):
@@ -518,7 +520,7 @@ def test_check_demo_symbols_real_no_suffix(monkeypatch, capsys):
     assert missing == []
     assert mapping["EURUSD"] == "EURUSD"
     out = capsys.readouterr().out
-    assert "[có] EURUSD -> EURUSD (desk forex)" in out
+    assert "[found] EURUSD -> EURUSD (desk forex)" in out
     assert "EURUSDm" not in out
 
 
@@ -531,7 +533,7 @@ def test_check_demo_symbols_explicit_suffix_overrides_server(
     assert missing == []
     assert mapping["EURUSD"] == "EURUSDm"
     out = capsys.readouterr().out
-    assert "[có] EURUSD -> EURUSDm (desk forex)" in out
+    assert "[found] EURUSD -> EURUSDm (desk forex)" in out
 
 
 def test_check_demo_symbols_missing_names_both_tried(monkeypatch, capsys):
@@ -542,7 +544,7 @@ def test_check_demo_symbols_missing_names_both_tried(monkeypatch, capsys):
     assert mapping["EURUSD"] is None
     assert "EURUSD" in missing
     out = capsys.readouterr().out
-    assert "[THIẾU] EURUSD (desk forex)" in out
+    assert "[MISSING] EURUSD (desk forex)" in out
     # Loi phai neu ca 2 ten da thu + ten server.
     assert "EURUSDm" in out and "EURUSD" in out
     assert "Exness-MT5Trial7" in out
@@ -630,7 +632,7 @@ def test_main_step5_trial_only_m_symbols_pass(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(qs, "_run_cli", lambda argv: 0)
 
     def fake_ask(prompt, default=None):
-        if "Server" in prompt:
+        if "server" in prompt.lower():
             return "Exness-MT5Trial7"
         if "login" in prompt.lower():
             return "987654321"
@@ -660,9 +662,9 @@ def test_main_step5_trial_only_m_symbols_pass(monkeypatch, tmp_path, capsys):
     out = capsys.readouterr().out
     assert rc == 0
     # Buoc 5 pass tren Trial chi co *m, in dung mapping tim duoc.
-    assert "[có] EURUSD -> EURUSDm (desk forex)" in out
-    assert "[có] XAUUSD -> XAUUSDm (desk xauusd)" in out
-    assert "[có] BTCUSD -> BTCUSDm (desk crypto)" in out
+    assert "[found] EURUSD -> EURUSDm (desk forex)" in out
+    assert "[found] XAUUSD -> XAUUSDm (desk xauusd)" in out
+    assert "[found] BTCUSD -> BTCUSDm (desk crypto)" in out
     # MT5Feed nhan symbol_suffix None (auto) tu config.
     assert _FakeMT5FeedTrial.seen, "buoc 5 chua tao MT5Feed"
     assert _FakeMT5FeedTrial.seen[0].symbol_suffix is None
@@ -679,7 +681,7 @@ def test_check_demo_symbols_real_api_trial(capsys):
     assert missing == []
     assert mapping["EURUSD"] == "EURUSDm"
     out = capsys.readouterr().out
-    assert "[có] EURUSD -> EURUSDm (desk forex)" in out
+    assert "[found] EURUSD -> EURUSDm (desk forex)" in out
 
 
 class _FakeMT5TerminalTrial:
@@ -733,7 +735,7 @@ def test_main_step5_real_mt5feed_trial_only_m(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(qs, "_run_cli", lambda argv: 0)
 
     def fake_ask(prompt, default=None):
-        if "Server" in prompt:
+        if "server" in prompt.lower():
             return "Exness-MT5Trial7"
         if "login" in prompt.lower():
             return "987654321"
@@ -762,10 +764,10 @@ def test_main_step5_real_mt5feed_trial_only_m(monkeypatch, tmp_path, capsys):
             qs.os.environ["MT5_PASSWORD"] = old_pw
     out = capsys.readouterr().out
     assert rc == 0
-    assert "[có] EURUSD -> EURUSDm (desk forex)" in out
-    assert "[có] XAUUSD -> XAUUSDm (desk xauusd)" in out
-    assert "[có] BTCUSD -> BTCUSDm (desk crypto)" in out
-    assert "[có] NVDA -> NVDAm (desk us_securities)" in out
+    assert "[found] EURUSD -> EURUSDm (desk forex)" in out
+    assert "[found] XAUUSD -> XAUUSDm (desk xauusd)" in out
+    assert "[found] BTCUSD -> BTCUSDm (desk crypto)" in out
+    assert "[found] NVDA -> NVDAm (desk us_securities)" in out
 
 # --- Buoc 1: tu dong cai Playwright/Chromium cho Muse -------------------
 # Seam: main() --check-only chi chay buoc 0-2 roi tra 0, khong hoi
@@ -805,8 +807,8 @@ def test_step1_calls_muse_setup_when_not_skipped(monkeypatch, tmp_path,
     out = capsys.readouterr().out
     assert rc == 0
     assert len(calls) == 1
-    assert "[1/8] Cài các gói cần thiết" in out
-    assert "Máy đã SẴN SÀNG" in out
+    assert "[1/8] Installing required packages (automatic)" in out
+    assert "Machine is READY" in out
 
 
 def test_step1_check_only_english_when_config_is_english(
@@ -836,7 +838,7 @@ def test_step1_skip_muse_setup_flag(monkeypatch, tmp_path, capsys):
     out = capsys.readouterr().out
     assert rc == 0
     assert calls == []
-    assert "Bỏ qua kiểm tra Muse (--skip-muse-setup)." in out
+    assert "Skipping the Muse check (--skip-muse-setup)." in out
 
 
 def test_step1_skip_install_skips_muse_check_too(monkeypatch, tmp_path,
@@ -848,7 +850,7 @@ def test_step1_skip_install_skips_muse_check_too(monkeypatch, tmp_path,
     out = capsys.readouterr().out
     assert rc == 0
     assert calls == []
-    assert "Bỏ qua bước cài gói (--skip-install)." in out
+    assert "Skipping package installation (--skip-install)." in out
 
 
 def test_ensure_muse_browser_ready_true(monkeypatch, capsys):
@@ -873,7 +875,7 @@ def test_ensure_muse_browser_failure_warns_and_continues(monkeypatch,
     assert qs._ensure_muse_browser() is False
     out = capsys.readouterr().out
     assert "python -m diamondx10 muse-setup" in out
-    assert "Muse là tùy chọn" in out
+    assert "Muse is optional" in out
 
 
 def test_ensure_muse_browser_exception_warns_and_continues(monkeypatch,

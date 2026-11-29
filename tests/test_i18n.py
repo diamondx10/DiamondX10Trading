@@ -147,17 +147,17 @@ def test_manager_reason_keys_translated():
 # --- (d) get_language -------------------------------------------------
 
 @pytest.mark.parametrize("cfg,expected", [
-    (None, "vi"),
-    ({}, "vi"),
+    (None, "en"),
+    ({}, "en"),
     ({"language": "vi"}, "vi"),
     ({"language": "en"}, "en"),
     ({"language": "EN"}, "en"),
     ({"language": " vi "}, "vi"),
-    ({"language": "fr"}, "vi"),
-    ({"language": ""}, "vi"),
-    ({"language": None}, "vi"),
-    ({"language": 123}, "vi"),
-    ("en", "vi"),
+    ({"language": "fr"}, "en"),
+    ({"language": ""}, "en"),
+    ({"language": None}, "en"),
+    ({"language": 123}, "en"),
+    ("en", "en"),
 ])
 def test_get_language_defaults_and_validation(cfg, expected):
     assert get_language(cfg) == expected
@@ -165,13 +165,13 @@ def test_get_language_defaults_and_validation(cfg, expected):
 
 def test_normalize_and_resolve_language():
     assert normalize_language("en") == "en"
-    assert normalize_language("xx") == "vi"
-    assert normalize_language(None) == "vi"
+    assert normalize_language("xx") == "en"
+    assert normalize_language(None) == "en"
     # lang truyen vao thang thang cfg.
     assert resolve_language("en", {"language": "vi"}) == "en"
     assert resolve_language(None, {"language": "en"}) == "en"
-    assert resolve_language(None, {}) == "vi"
-    assert resolve_language("fr", {"language": "en"}) == "vi"
+    assert resolve_language(None, {}) == "en"
+    assert resolve_language("fr", {"language": "en"}) == "en"
 
 
 # --- (b) Telegram -----------------------------------------------------
@@ -197,10 +197,10 @@ def test_signal_alert_language_from_config():
     assert format_signal_alert(RESULT, "crypto", manager="Rich",
                                recommended=True, pending_id="abcdef01",
                                cfg={"language": "en"}) == EXPECTED_EN_SIGNAL
-    # Mac dinh (khong truyen lang/cfg) la tieng Viet.
+    # Mac dinh (khong truyen lang/cfg) la tieng Anh (quy tac 68).
     assert format_signal_alert(RESULT, "crypto", manager="Rich",
                                recommended=True,
-                               pending_id="abcdef01") == EXPECTED_VI_SIGNAL
+                               pending_id="abcdef01") == EXPECTED_EN_SIGNAL
     # lang thang thang cfg.
     assert format_signal_alert(RESULT, "crypto", manager="Rich",
                                recommended=True, pending_id="abcdef01",
@@ -255,7 +255,7 @@ def test_test_message_both_languages():
     assert "khuyến nghị mua/bán" in vi
     assert "test message" not in vi
     assert format_test_message(cfg={"language": "vi"}) == vi
-    assert format_test_message(cfg={}) == vi  # mac dinh vi
+    assert format_test_message(cfg={}) == en  # mac dinh en (quy tac 68)
 
 
 def test_order_keyboard_both_languages():
@@ -358,15 +358,19 @@ def _build(tmp_path, language):
     return md, data
 
 
-def test_briefing_vietnamese_default_template(tmp_path):
-    # Khong co khoa language -> mac dinh vi == template cu (khong dau).
+def test_briefing_english_default_template(tmp_path):
+    # Khong co khoa language -> mac dinh en (quy tac 68) == template
+    # tieng Anh; template cu (tieng Viet khong dau) khong con la mac
+    # dinh. Duong tieng Viet van ton tai khi truyen language: vi
+    # (xem test_briefing_english_template / test_briefing_verdict_
+    # schema_unchanged_in_both_languages).
     md, data = _build(tmp_path, None)
-    assert "# BRIEFING PHAN TICH — DESK FOREX" in md
-    assert "Chao Yuling Pan," in md
-    assert "## TONG QUAN KY THUAT (TA)" in md
-    assert "## TIN THI TRUONG" in md
-    assert "CHUA XAC MINH" in md
-    assert "## KET LUAN CAN TRA VE (VERDICT)" in md
+    assert "# ANALYSIS BRIEFING — DESK FOREX" in md
+    assert "Hello Yuling Pan," in md
+    assert "## TECHNICAL OVERVIEW (TA)" in md
+    assert "## MARKET NEWS" in md
+    assert "Tier 2 — PRESS" in md
+    assert "## VERDICT TO RETURN" in md
     assert "Federal Reserve holds rates steady" in md
     assert "Euro leak: ECB insider hints at rate move" in md
 
@@ -623,7 +627,7 @@ def test_session_expired_alert_both_languages():
     assert "muse-send --file <briefing.md> --no-wait" in vi
     assert "session expired" not in vi.lower()
     assert session_expired_alert(cfg={"language": "vi"}) == vi
-    assert session_expired_alert(cfg={}) == vi  # mac dinh vi
+    assert session_expired_alert(cfg={}) == en  # mac dinh en (quy tac 68)
     assert session_expired_alert(cfg={"language": "en"}) == en
 
 
@@ -659,8 +663,8 @@ def test_term_resolves_language():
         "Tín hiệu HOLD — không đặt lệnh.")
     assert term("term.live.hold", {"language": "en"}) == (
         "HOLD signal — no order placed.")
-    assert term("term.live.hold", {}) == "Tín hiệu HOLD — không đặt lệnh."
-    assert term("term.live.hold", None) == "Tín hiệu HOLD — không đặt lệnh."
+    assert term("term.live.hold", {}) == "HOLD signal — no order placed."
+    assert term("term.live.hold", None) == "HOLD signal — no order placed."
     # lang truyen vao thang cfg.
     assert term("term.live.hold", {"language": "en"},
                 lang="vi") == "Tín hiệu HOLD — không đặt lệnh."
@@ -692,15 +696,23 @@ def test_telegram_test_command_both_languages(capsys):
     assert "Telegram is NOT READY — missing:" in capsys.readouterr().out
 
 
-def test_main_lang_flag_overrides_config(monkeypatch, tmp_path, capsys):
-    """--lang en ghi de language: vi trong config cho lan chay do."""
+def test_main_forces_english_even_with_vi_config_file(
+        monkeypatch, tmp_path, capsys):
+    """Quy tac 68: CLI LUON tieng Anh — main() ep cfg["language"] ve
+    "en" ngay sau load_config, ke ca khi config.yaml ghi language:
+    vi; co --lang da bi bo (go --lang thi argparse loi, exit 2)."""
     from diamondx10.__main__ import main
 
-    monkeypatch.chdir(tmp_path)  # khong co config.yaml -> example (vi)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "config.yaml").write_text("language: vi\n",
+                                          encoding="utf-8")
     assert main(["telegram-test"]) == 1
-    assert "Telegram CHƯA SẴN SÀNG" in capsys.readouterr().out
-    assert main(["--lang", "en", "telegram-test"]) == 1
-    assert "Telegram is NOT READY" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "Telegram is NOT READY" in out
+    assert "CHƯA SẴN SÀNG" not in out
+    with pytest.raises(SystemExit) as exc:
+        main(["--lang", "en", "telegram-test"])
+    assert exc.value.code == 2
 
 
 class _FlatFeed:

@@ -44,7 +44,7 @@ FA_CYCLE_STATE = (Path(__file__).resolve().parents[2] / "decisions"
 
 # Canh bao het phien — ban tieng Anh goc (giu nguyen de test cu van
 # dung); ban hien thi lay qua session_expired_alert() theo ngon ngu
-# config (mac dinh "vi").
+# config (mac dinh "en").
 SESSION_EXPIRED_ALERT = (
     "DiamondX10 — Muse browser session expired.\n"
     "The automatic FA cycle could not send the briefing: the Muse "
@@ -57,7 +57,7 @@ SESSION_EXPIRED_ALERT = (
 
 
 def session_expired_alert(lang=None, cfg=None):
-    """Text canh bao het phien Muse theo ngon ngu (mac dinh "vi").
+    """Text canh bao het phien Muse theo ngon ngu (mac dinh "en").
 
     lang thang "vi" | "en" (uu tien); khong truyen thi doc config qua
     get_language. Chi doi ngon ngu hien thi, khong doi logic chu ky.

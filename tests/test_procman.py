@@ -166,7 +166,7 @@ def test_manager_start_twice_refuses_second():
     ok, reason, managed = manager.start("listener", ["fake"])
     assert ok is False
     assert managed is None
-    assert "đang chạy" in reason
+    assert "already running" in reason
     # Dung roi thi khoi dong lai duoc.
     assert manager.stop("listener") is True
     ok, _r, _m = manager.start("listener", ["fake"])
@@ -181,18 +181,26 @@ def test_manager_spawn_failure_reports_reason():
     ok, reason, managed = manager.start("live", ["khong-co"])
     assert ok is False
     assert managed is None
-    assert "Không khởi động được Live" in reason
+    assert "Could not start Live" in reason
 
 
 def test_manager_start_reasons_translated():
-    """Ly do cua ProcessManager.start dich theo lang: mac dinh "vi"
-    (co dau day du), lang="en" thi tieng Anh; ten noi bo khong lo."""
+    """Ly do cua ProcessManager.start dich theo lang: mac dinh "en",
+    lang="vi" thi tieng Viet (co dau day du); ten noi bo khong lo."""
     manager = ProcessManager(popen_factory=lambda argv, **kw: FakePopen())
     ok, reason, _m = manager.start("listener", ["fake"])
     assert ok is True
-    assert reason == "Đã khởi động Telegram listener"
+    assert reason == "Telegram listener started"
     # Da chay thi tu choi (ca 2 ngon ngu).
     ok, reason, managed = manager.start("listener", ["fake"])
+    assert ok is False and managed is None
+    assert reason == "Telegram listener is already running"
+    assert manager.stop("listener") is True
+    # Tieng Viet (lang="vi" tuong minh): duong dan vi van con.
+    ok, reason, _m = manager.start("listener", ["fake"], lang="vi")
+    assert ok is True
+    assert reason == "Đã khởi động Telegram listener"
+    ok, reason, managed = manager.start("listener", ["fake"], lang="vi")
     assert ok is False and managed is None
     assert reason == "Telegram listener đang chạy"
     assert manager.stop("listener") is True

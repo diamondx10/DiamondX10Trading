@@ -176,7 +176,7 @@ def test_md_and_json_ta_summary(tmp_path):
     assert "Yuling Pan" in md
     assert "EURUSD" in md
     assert str(sym["price"]) in md
-    assert f"Tin hieu: {sym['action']}" in md
+    assert f"Signal: {sym['action']}" in md
     assert sym["reason"] in md
     assert f"Regime: {sym['regime']['regime']}" in md
 
@@ -187,8 +187,8 @@ def test_md_news_grouped_by_tier_and_tier3_warning(tmp_path):
     md = Path(result["md_path"]).read_text(encoding="utf-8")
     data = json.loads(Path(result["json_path"]).read_text(encoding="utf-8"))
     assert "Tier 1" in md and "Tier 2" in md and "Tier 3" in md
-    assert "CHINH THONG" in md and "BAO CHI" in md
-    assert "CHUA XAC MINH" in md
+    assert "OFFICIAL" in md and "PRESS" in md
+    assert "UNVERIFIED" in md
     assert "Federal Reserve holds rates steady" in md
     assert "Euro leak: ECB insider hints at rate move" in md
     assert [a["title"] for a in data["news"]["tier_2"]] == [
@@ -230,7 +230,7 @@ def test_cmd_briefing_missing_news_returns_1_no_traceback(tmp_path, capsys):
                       news_fetcher=fake_fetcher, out_dir=tmp_path)
     assert rc == 1
     out = capsys.readouterr().out
-    assert "LỖI" in out
+    assert "ERROR" in out
     assert "chua co news: trong config" in out
     assert "Traceback" not in out
     assert list(tmp_path.glob("briefing-*.md")) == []
@@ -242,7 +242,7 @@ def test_macro_present_and_absent(tmp_path):
                             news_fetcher=fake_fetcher, out_dir=tmp_path)
     md = Path(result["md_path"]).read_text(encoding="utf-8")
     data = json.loads(Path(result["json_path"]).read_text(encoding="utf-8"))
-    assert "VI MO" in md
+    assert "## MACRO" in md
     assert "DXY: 101.0" in md
     assert data["macro"] is not None
     assert data["macro"]["snapshot"]["dxy"] == 101.0
@@ -252,7 +252,7 @@ def test_macro_present_and_absent(tmp_path):
                              news_fetcher=fake_fetcher, out_dir=tmp_path)
     md2 = Path(result2["md_path"]).read_text(encoding="utf-8")
     data2 = json.loads(Path(result2["json_path"]).read_text(encoding="utf-8"))
-    assert "VI MO" not in md2
+    assert "## MACRO" not in md2
     assert data2["macro"] is None
 
 
@@ -301,6 +301,6 @@ def test_cmd_briefing_no_mt5_returns_1(tmp_path, capsys):
                       news_fetcher=fake_fetcher, out_dir=tmp_path)
     assert rc == 1
     out = capsys.readouterr().out
-    assert "LỖI" in out
+    assert "ERROR" in out
     assert "Traceback" not in out
     assert list(tmp_path.glob("briefing-*.md")) == []

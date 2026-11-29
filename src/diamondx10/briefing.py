@@ -121,7 +121,7 @@ def _open_feed_for_symbol(cfg, desk, symbol, feed):
     return feed, False
 
 
-def _format_regime(regime, lang="vi"):
+def _format_regime(regime, lang="en"):
     """Regime (dict tu signals.detect_regime, hoac str) -> 1 dong doc duoc."""
     if regime is None:
         return t("briefing.regime_none", lang)
@@ -147,7 +147,7 @@ def _format_regime(regime, lang="vi"):
     return str(regime)
 
 
-def _format_patterns(patterns, lang="vi"):
+def _format_patterns(patterns, lang="en"):
     """Patterns (list str hoac dict, doc phong thu) -> list dong doc duoc.
 
     Signals co the tra ve 1 pattern cho MOI bar (vd 60 doji) nen md
@@ -308,7 +308,7 @@ def _verdict_template(desk, analyst, generated):
 # --- Render Markdown ---
 
 def _render_md(desk, analyst, symbols_data, news_grouped, news_errors,
-               macro, verdict, generated, lang="vi"):
+               macro, verdict, generated, lang="en"):
     """Noi dung file .md (mac dinh tieng Viet khong dau — ban cu).
 
     lang "vi" | "en": template (tieu de, muc, canh bao tier, huong dan

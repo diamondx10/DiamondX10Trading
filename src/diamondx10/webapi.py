@@ -111,7 +111,7 @@ DEFAULT_SYMBOLS = {
     "crypto": ["BTCUSD", "BNBUSD", "ETHUSD"],
 }
 
-# Ngon ngu giao dien (quy tac 51): "vi" | "en", mac dinh "vi".
+# Ngon ngu giao dien web UI (quy tac 68): "vi" | "en", mac dinh "en".
 # Doc tu khoa `language:` o cap cao nhat cua config.yaml.
 SUPPORTED_LANGUAGES = ("vi", "en")
 
@@ -136,12 +136,16 @@ def _load_cfg():
 
 
 def _resolve_language(cfg):
-    """Ngon ngu hien tai ("vi" | "en", mac dinh "vi").
+    """Ngon ngu hien tai cua WEB UI ("vi" | "en", mac dinh "en").
+
+    Quy tac 68: day la ngon ngu cua giao dien web (nut VI | EN) —
+    KHONG phai ngon ngu cua tool. Output cua tool (terminal /
+    Telegram / briefing) LUON tieng Anh (xem _tool_cfg).
 
     Neu module i18n (cua nhom) da co thi dung `i18n.get_language`
     cua no de 1 cho duy nhat quyet dinh; chua co thi doc truc tiep
     khoa `language:` o cap cao nhat cua config. Gia tri la thi
-    ve "vi" — khong bao gio raise.
+    ve "en" — khong bao gio raise.
     """
     try:
         import importlib
@@ -151,13 +155,26 @@ def _resolve_language(cfg):
             lang = get_language(cfg)
             if isinstance(lang, str) and lang in SUPPORTED_LANGUAGES:
                 return lang
-            return "vi"
+            return "en"
     except Exception:  # noqa: BLE001 — chua co i18n thi doc truc tiep
         pass
     lang = (cfg or {}).get("language")
     if isinstance(lang, str) and lang.strip() in SUPPORTED_LANGUAGES:
         return lang.strip()
-    return "vi"
+    return "en"
+
+
+def _tool_cfg(cfg):
+    """Ban sao cua cfg ep `language:` ve "en" cho noi dung cua tool.
+
+    Quy tac 68: briefing / tong hop / tin Telegram tao ra tu webapi
+    LUON tieng Anh, ke ca khi web UI dang de tieng Viet. Chi cac
+    chuoi giao dien web (nhan Manager, ly do start/stop, ...) moi
+    dung ngon ngu cua web UI qua _resolve_language.
+    """
+    out = dict(cfg or {})
+    out["language"] = "en"
+    return out
 
 
 def _apply_language_to_config_text(text, language):
@@ -671,7 +688,7 @@ def _spawn_proc(argv):
 def _start_proc(name, argv, mode, lang=None):
     """Khoi dong tien trinh (neu chua chay). Tra (ok, reason).
 
-    Ly do (reason) duoc dich theo ngon ngu cua config (mac dinh "vi",
+    Ly do (reason) duoc dich theo ngon ngu cua config (mac dinh "en",
     tieng Viet co dau day du): `lang` truyen vao thang neu co, khong
     thi doc config nhu cac endpoint khac. Ten tien trinh hien thi
     cung duoc dich qua i18n.proc_display_name (khong de lo ten noi
@@ -912,7 +929,9 @@ def create_app(static_dir=None):
                          "retry_after": result["retry_after"]})
         code = result["code"]
         cfg = _load_cfg()
-        lang = _resolve_language(cfg)
+        # Quy tac 68: tin Telegram LUON tieng Anh, ke ca OTP (mac du
+        # OTP la buoc dang nhap web UI, kenh nhan van la Telegram).
+        lang = "en"
         sent = False
         reason = ""
         try:
@@ -1200,8 +1219,10 @@ def create_app(static_dir=None):
             return {"ok": False, "file": None,
                     "reason": f"desk khong hop le: {desk!r}"}
         cfg = _load_cfg()
+        # Quy tac 68: briefing LUON tieng Anh (noi dung gui Muse),
+        # ke ca khi web UI dang de tieng Viet.
         try:
-            result = build_briefing(cfg, desk, days=int(days))
+            result = build_briefing(_tool_cfg(cfg), desk, days=int(days))
         except Exception as exc:  # noqa: BLE001 — loi tao briefing thi bao ro
             return {"ok": False, "file": None, "reason": str(exc)}
         return {"ok": True, "file": result.get("md_path"),
@@ -1556,7 +1577,8 @@ def create_app(static_dir=None):
         store = PostStore()
         before = {post["id"]
                   for post in store.list_posts(limit=1000)}
-        rc = cmd_synthesize(cfg, desk, symbol, publish=True,
+        # Quy tac 68: bai tong hop + tin Telegram LUON tieng Anh.
+        rc = cmd_synthesize(_tool_cfg(cfg), desk, symbol, publish=True,
                             post_store=store)
         if rc != 0:
             raise HTTPException(

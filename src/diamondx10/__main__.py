@@ -43,7 +43,7 @@ from . import killswitch
 from . import telegram as telegram_mod
 from .data.csv_import import import_csv_bars
 from .config import load_config
-from .i18n import term, tprint
+from .i18n import ensure_utf8_output, term, tprint
 from .data.feeds import SimulatedFeed
 from .data.history import HistoryStore
 from .data.multitimeframe import configured_stack, parse_timeframes
@@ -980,10 +980,11 @@ def _reconcile_for_symbol(cfg, desk, symbol, bars, strat, guard, positions,
 
 
 def main(argv=None):
+    # Windows: stdout la pipe thi locale mac dinh cp1252 — in tieng
+    # Viet co dau crash UnicodeEncodeError (loi 2026-11-29). Ep UTF-8
+    # truoc moi thu, ke ca parse args (xem i18n.ensure_utf8_output).
+    ensure_utf8_output()
     p = argparse.ArgumentParser(prog="diamondx10")
-    p.add_argument("--lang", default=None, choices=["vi", "en"],
-                   help="ngon ngu cho output terminal lan chay nay "
-                        "(ghi de muc language: trong config)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("demo", help="chay demo voi du lieu mo phong")
     b = sub.add_parser("backtest", help="backtest co P&L that (mo phong)")
@@ -1370,9 +1371,15 @@ def main(argv=None):
                          "vao config.example.yaml)")
     args = p.parse_args(argv)
     cfg = load_config()
-    if args.lang:
-        cfg = dict(cfg)
-        cfg["language"] = args.lang
+    # Quy tac 68: output cua tool (terminal / Telegram / briefing)
+    # LUON tieng Anh. Khoa `language:` trong config chi la ngon ngu
+    # cua web UI (mac dinh en, doi bang nut VI | EN) — CLI ep ve en
+    # ngay sau khi load de moi duong xuong (term()/tprint()/
+    # get_language(cfg)/resolve_language(cfg)) deu ra tieng Anh, ke
+    # ca khi web UI dang de tieng Viet. Co --lang da bi bo (xem quy
+    # tac 67, sua doi 2026-11-29).
+    cfg = dict(cfg)
+    cfg["language"] = "en"
     if args.cmd == "demo":
         tprint("term.cli.demo_header", cfg)
         for desk, strat in STRATEGIES.items():

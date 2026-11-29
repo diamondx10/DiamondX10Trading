@@ -59,7 +59,7 @@ def format_test_message(lang=None, cfg=None):
     """Tin nhan thu — gui bang lenh `telegram-test` de kiem tra ket noi.
 
     lang: "vi" | "en" (uu tien); khong truyen thi doc config qua
-    get_language (mac dinh "vi").
+    get_language (mac dinh "en").
     """
     from datetime import datetime, timezone
     lang = resolve_language(lang, cfg)
@@ -150,7 +150,7 @@ def order_keyboard(pending_id, action, symbol, volume, lang=None,
     callback_data chi mang id ngan ("ord:<id>" / "skip:<id>") — KHONG
     mang tham so lenh (tham so nam trong store, tra theo id).
     lang: "vi" | "en" (uu tien); khong truyen thi doc config qua
-    get_language (mac dinh "vi").
+    get_language (mac dinh "en").
     """
     lang = resolve_language(lang, cfg)
     vol = _fmt_number(volume)
@@ -289,7 +289,7 @@ def format_signal_alert(result, desk, manager=None, recommended=False,
     va ma lenh cho (pending_id) de tra theo store.
 
     lang: "vi" | "en" (uu tien); khong truyen thi doc config qua
-    get_language (mac dinh "vi"). Ban tieng Anh giu NGUYEN nhu cu.
+    get_language (mac dinh "en"). Ban tieng Anh giu NGUYEN nhu cu.
     """
     lang = resolve_language(lang, cfg)
     symbol = result.get("symbol", "?")
@@ -342,7 +342,7 @@ def format_post_summary(post, lang=None, cfg=None):
     KHONG kem nut dat lenh (khong tao lenh cho tu bai dang).
 
     lang: "vi" | "en" (uu tien); khong truyen thi doc config qua
-    get_language (mac dinh "vi"). Ban tieng Anh giu NGUYEN nhu cu.
+    get_language (mac dinh "en"). Ban tieng Anh giu NGUYEN nhu cu.
     """
     lang = resolve_language(lang, cfg)
     symbol = post.get("symbol", "?")
@@ -375,7 +375,7 @@ def format_blocked_alert(result, desk, manager=None, lang=None,
     dinh dat la gi.
 
     lang: "vi" | "en" (uu tien); khong truyen thi doc config qua
-    get_language (mac dinh "vi"). Ban tieng Anh giu NGUYEN nhu cu.
+    get_language (mac dinh "en"). Ban tieng Anh giu NGUYEN nhu cu.
     """
     lang = resolve_language(lang, cfg)
     symbol = result.get("symbol", "?")

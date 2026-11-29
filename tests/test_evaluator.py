@@ -311,7 +311,7 @@ def test_cli_no_outcomes_file_exits_1(tmp_path, capsys):
                str(tmp_path / "ev.jsonl")])
     assert rc == 1
     out = capsys.readouterr().out
-    assert "Không có gì để đánh giá" in out
+    assert "Nothing to evaluate" in out
     assert "Traceback" not in out
 
 
@@ -336,7 +336,7 @@ def test_cli_evaluates_then_already_evaluated_exits_0(tmp_path, monkeypatch,
                "--evaluated", str(evaluated), "--window", "20"])
     assert rc == 0
     out = capsys.readouterr().out
-    assert "thắng 1" in out and "thua 1" in out and "hết hạn 1" in out
+    assert "wins 1" in out and "losses 1" in out and "timeouts 1" in out
     rows = _read_jsonl(evaluated)
     assert [r["outcome"] for r in rows] == ["win", "loss", "timeout"]
     # Chay lai tren file DA danh gia -> exit 0, tat ca da danh gia truoc.
@@ -344,7 +344,7 @@ def test_cli_evaluates_then_already_evaluated_exits_0(tmp_path, monkeypatch,
                "--evaluated", str(tmp_path / "ev2.jsonl")])
     assert rc == 0
     out = capsys.readouterr().out
-    assert "đã đánh giá trước 3" in out
+    assert "already evaluated 3" in out
 
 
 def test_cli_no_bars_at_all_exits_1(tmp_path, monkeypatch, capsys):

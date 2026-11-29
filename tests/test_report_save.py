@@ -111,13 +111,13 @@ def test_format_report_shows_kill_switch_limits_audit(tmp_path,
                        today="2026-11-27",
                        kill_switch_path=ks_path, audit_path=audit_path)
     text = format_report(rep)
-    assert "Kill switch: TẮT." in text
-    assert "Giới hạn quỹ" in text
-    assert "Lỗ trong ngày: -120.00 USD / giới hạn 300.00 USD" in text
-    assert "Vị thế mở: 1 / 10 toàn quỹ" in text
-    assert "forex: 1 / 2 vị thế" in text
-    assert "Audit gần đây" in text
-    assert "(chưa có sự kiện audit nào)" in text
+    assert "Kill switch: OFF." in text
+    assert "Fund limits" in text
+    assert "Intraday loss: -120.00 USD / limit 300.00 USD" in text
+    assert "Open positions: 1 / 10 fund-wide" in text
+    assert "forex: 1 / 2 positions" in text
+    assert "Recent audit" in text
+    assert "(no audit events yet)" in text
 
 
 def test_report_save_cli_writes_file(tmp_path, monkeypatch, capsys):
@@ -127,11 +127,11 @@ def test_report_save_cli_writes_file(tmp_path, monkeypatch, capsys):
     assert rc in (0, None)
     assert out.exists()
     text = out.read_text(encoding="utf-8")
-    assert "BÁO CÁO NGÀY" in text
+    assert "DAILY REPORT" in text
     assert "Kill switch" in text
-    assert "Giới hạn quỹ" in text
-    assert "Audit gần đây" in text
-    assert "Đã ghi báo cáo ra" in capsys.readouterr().out
+    assert "Fund limits" in text
+    assert "Recent audit" in text
+    assert "Report written to" in capsys.readouterr().out
     # --save ghi audit REPORT_GENERATED.
     events = audit.read_events(path=tmp_path / "audit-log.jsonl")
     assert events[0]["event"] == "REPORT_GENERATED"
@@ -142,17 +142,17 @@ def test_kill_switch_cli_on_off_status(tmp_path, monkeypatch, capsys):
     rc = main(["kill-switch", "on", "--reason", "su co",
                "--by", "Phu"])
     assert rc in (0, None)
-    assert "BẬT" in capsys.readouterr().out
+    assert "Kill switch: ON" in capsys.readouterr().out
     assert killswitch.is_engaged(path=ks_path) is True
     rc = main(["kill-switch", "status"])
     out = capsys.readouterr().out
-    assert "BẬT" in out
+    assert "Kill switch: ON" in out
     assert "su co" in out
     rc = main(["kill-switch", "off", "--by", "Phu"])
-    assert "TẮT" in capsys.readouterr().out
+    assert "Kill switch: OFF" in capsys.readouterr().out
     assert killswitch.is_engaged(path=ks_path) is False
     rc = main(["kill-switch", "status"])
-    assert "TẮT" in capsys.readouterr().out
+    assert "Kill switch: OFF" in capsys.readouterr().out
     events = audit.read_events(path=audit_path)
     assert [e["event"] for e in events] == [
         "KILL_SWITCH_OFF", "KILL_SWITCH_ON"]

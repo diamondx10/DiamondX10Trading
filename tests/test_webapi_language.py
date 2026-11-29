@@ -207,10 +207,10 @@ def _seed_news_store(path):
 
 # --- GET / POST /api/language ---
 
-def test_language_default_vi_when_key_missing(base, cfg_file):
+def test_language_default_en_when_key_missing(base, cfg_file):
     status, body = _get(base, "/api/language")
     assert status == 200
-    assert body == {"language": "vi"}
+    assert body == {"language": "en"}
 
 
 def test_language_round_trip_vi_en_vi(base, cfg_file):
@@ -264,12 +264,12 @@ def test_language_post_missing_config_no_create(base, tmp_path, monkeypatch):
     assert not missing.exists(), "khong duoc tu tao config nua voi"
 
 
-def test_language_invalid_value_in_config_falls_back_vi(base, cfg_file):
+def test_language_invalid_value_in_config_falls_back_en(base, cfg_file):
     cfg_file.write_text("language: fr\nfund:\n  name: X\n",
                         encoding="utf-8")
     status, body = _get(base, "/api/language")
     assert status == 200
-    assert body == {"language": "vi"}
+    assert body == {"language": "en"}
 
 
 # --- GET /api/team-news ---

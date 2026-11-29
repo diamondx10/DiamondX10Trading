@@ -553,7 +553,7 @@ def _run_main_stubbed(monkeypatch, tmp_path, argv):
     monkeypatch.delenv("DIAMONDX10_TELEGRAM_TOKEN", raising=False)
 
     def fake_ask(prompt, default=None):
-        if "Server" in prompt:
+        if "server" in prompt.lower():
             return "Exness-MT5Trial7"
         if "login" in prompt.lower():
             return "987654321"

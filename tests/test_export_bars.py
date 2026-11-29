@@ -68,7 +68,7 @@ def test_export_from_store(tmp_path, capsys):
     assert rows[0]["close"] == "100.5"
     assert rows[0]["volume"] == "5.0"
     out_text = capsys.readouterr().out
-    assert "EURUSD: 6 bar M15" in out_text and "nguồn: store" in out_text
+    assert "EURUSD: 6 M15 bars" in out_text and "source: store" in out_text
 
 
 def test_export_store_empty_falls_back_to_mt5(tmp_path, capsys):
@@ -119,7 +119,7 @@ def test_export_simulated_labels_source(tmp_path, capsys):
     assert len(rows) == 500  # SimulatedFeed co 500 bar
     assert rows[-1]["time"] == "2026-11-27T00:00:00Z"  # bar cuoi o `now`
     assert rows[0]["time"] < rows[-1]["time"]
-    assert "nguồn: simulated" in capsys.readouterr().out
+    assert "source: simulated" in capsys.readouterr().out
 
 
 def test_export_store_empty_without_mt5_skips_cleanly(tmp_path, capsys):
@@ -133,7 +133,7 @@ def test_export_store_empty_without_mt5_skips_cleanly(tmp_path, capsys):
     assert result["failed"] == 1 and result["results"] == []
     assert not (out / "EURUSD_M15.csv").exists()
     out_text = capsys.readouterr().out
-    assert "CẢNH BÁO (EURUSD)" in out_text
+    assert "WARNING (EURUSD)" in out_text
     assert "Traceback" not in out_text
 
 

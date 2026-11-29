@@ -68,10 +68,10 @@ def test_main_on_linux_writes_log_and_exits_nonzero(tmp_path, monkeypatch):
     logs = list(tmp_path.glob("test-run-*.log"))
     assert len(logs) == 1
     text = logs[0].read_text(encoding="utf-8")
-    assert "TỔNG KẾT" in text
+    assert "SUMMARY" in text
     assert "FAIL" in text
     assert "MT5 terminal" in text
-    assert "Không có bước nào LỖI" not in text
+    assert "No steps FAILED." not in text
 
 
 def test_main_uses_config_language_english(tmp_path, monkeypatch):

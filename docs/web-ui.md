@@ -201,7 +201,7 @@ Khong lam duoc (va khong bao gio lam):
   nay hay trong code frontend — token Telegram va mat khau MT5 van
   chi qua bien moi truong luc chay nhu cu.
 
-## 7. Ngon ngu giao dien + tin doi trang chu (quy tac 51–52)
+## 7. Ngon ngu giao dien + tin doi trang chu (quy tac 52, 68)
 
 ### Chon ngon ngu (Anh / Viet)
 
@@ -212,25 +212,19 @@ Khong lam duoc (va khong bao gio lam):
   comment khac; chua co khoa thi them o cuoi file) — khong ghi de
   toan bo file. Neu `config.yaml` chua co thi tra loi ro rang, khong
   tu tao config nua voi. `GET /api/language` tra
-  `{"language": "vi" | "en"}`; thieu/sai thi mac dinh `"vi"`.
-- **Lua chon chay theo ca 4 noi:** web UI (nhan, tab) + **Telegram**
-  (tin khuyen nghi/chan/thu, nut bam, cau tra loi callback — xem
-  `docs/live-loop.md` §4/§6, quy tac 44) + **briefing** (noi dung
-  briefing tao ra bang ngon ngu da chon — xem
-  `docs/analysis-workflow.md` §2a) + **terminal** (output cua live /
-  CLI / listener / muse-auto / quickstart / test_run / bao cao ngay —
-  khoa `term.*` trong `src/diamondx10/i18n.py`, quy tac 67; ghi de 1
-  lan chay bang `python -m diamondx10 --lang en <lenh>`). Backend doc
-  lai config moi request nen doi ngon ngu co hieu luc ngay, khong can
-  khoi dong lai server; tab Muse (`POST /api/briefing`,
-  `POST /api/muse-send`) doc config luc goi nen luon dung ngon ngu
-  hien tai.
+  `{"language": "vi" | "en"}`; thieu/sai thi mac dinh `"en"`.
+- **Lua chon CHI ap dung cho web UI (quy tac 68):** nhan, tab, ly
+  do Manager. **Telegram + briefing + terminal LUON tieng Anh**,
+  khong doi theo nut nay (tin khuyen nghi/chan/thu/OTP — xem
+  `docs/live-loop.md` §4/§6, quy tac 44; briefing — xem
+  `docs/analysis-workflow.md` §2a; terminal — khoa `term.*` trong
+  `src/diamondx10/i18n.py`, quy tac 67). Backend doc lai config moi
+  request nen doi ngon ngu co hieu luc ngay, khong can khoi dong
+  lai server.
 - **Khong dich:** noi dung bai bao goc trong kho tin giu nguyen ngon
   ngu goc. Nhan tieng Viet tren web UI co dau day du (xem
-  `webui/src/i18n.tsx`); **output terminal tieng Viet cung co dau day
-  du, khong con tieng Viet khong dau nhu truoc (quy tac 67 — cau cu
-  'CLI/console/log van tieng Viet khong dau' da SUPERSEDED, chi noi
-  dung log van khong dau).**
+  `webui/src/i18n.tsx`); **output terminal LUON tieng Anh (quy tac
+  67, 68).**
 
 ### The tin tuc tren feed trang chu (quy tac 58)
 
@@ -478,7 +472,7 @@ vo hieu hoa khi ca hai deu dang chay.
 spawn / thoat ngay, che do live sai, log sai ten tien trinh,
 kill switch sai truong, telegram-test — deu duoc dich theo ngon
 ngu dang chon (VI | EN, theo `language:` trong config, mac dinh
-`vi`): tieng Viet co dau day du ("Đã khởi động Live",
+`en`): tieng Viet co dau day du ("Đã khởi động Live",
 "Live đang chạy"), tieng Anh dich het, khong con manh tieng Viet
 khong dau nao trong ban tieng Anh. Ten tien trinh hien thi cung
 duoc dich (Live / Telegram listener / Kiem tra he thong); chi

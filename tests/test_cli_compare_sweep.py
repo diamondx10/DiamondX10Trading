@@ -18,7 +18,7 @@ def test_compare_cli_unknown_strategy_fails_cleanly(capsys):
     rc = main(["compare", "--desk", "forex", "--strategies", "ema"])
     assert rc == 1
     out = capsys.readouterr().out
-    assert "LỖI" in out
+    assert "ERROR" in out
 
 
 def test_sweep_cli_runs_on_simulated(capsys):

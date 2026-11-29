@@ -356,3 +356,10 @@ tu dich.
   tren may Windows co MT5 terminal dang nhap tai khoan demo Exness.
   **Khong lam o day** — VM Linux nay khong co MT5 terminal nen khong
   ket noi that duoc; test trong repo chi dung MT5 gia (FakeMT5).
+
+## 8. Khắc phục sự cố
+
+### UnicodeEncodeError: 'charmap' codec can't encode character '\u1ef9'
+- **Triệu chứng (gặp 2026-11-29):** `test_run.py` bước [7] FAIL — `report` crash vì in chữ 'ỹ' (U+1EF9, trong "quỹ") ra stdout là pipe mà locale Windows mặc định là cp1252, không mã hóa được tiếng Việt có dấu. Các bước [0]–[6] vẫn PASS (in thẳng ra console UTF-8 nên không lỗi).
+- **Sửa (v17):** mọi điểm vào CLI (`__main__.py`, `quickstart.py`, `test_run.py`) ép stdout/stderr sang UTF-8 ngay khi khởi động (`i18n.ensure_utf8_output()`); mọi `subprocess.run(..., text=True)` và `procman` đọc output tiến trình con bằng UTF-8. Cùng một lỗi này cũng sẽ làm crash vòng live/listener khi chạy qua Manager (stdout là pipe) — nên kéo v17 về trước khi chạy live.
+- **Tạm thời trên v16:** đặt `$env:PYTHONUTF8 = "1"` trong cửa sổ PowerShell trước khi chạy `test_run.py` (ép mọi tiến trình Python con dùng UTF-8).

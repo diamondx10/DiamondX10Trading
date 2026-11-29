@@ -4,8 +4,8 @@ tests/test_i18n.py, KHONG lap lai:
 - tests/test_i18n.py da co: parity khoa ca 2 ngon ngu
   (test_every_key_exists_in_both_languages), term()/tprint() co ban,
   vong live HOLD theo config (test_live_loop_output_follows_config_
-  language), --lang ghi de config (test_main_lang_flag_overrides_
-  config).
+  language), CLI LUON tieng Anh ke ca khi config la vi (quy tac 68,
+  test_main_forces_english_even_with_vi_config_file).
 - tests/test_report.py da co: format_report ca 2 ngon ngu
   (test_format_report_english_from_config).
 - tests/test_quickstart.py da co: quickstart --check-only tieng Anh
@@ -20,11 +20,12 @@ File nay them:
       dich bang term.* (xem ghi chu ve dong `Signal:` o duoi).
   (b) ma trang thai (TRADED / RECOMMENDED / BLOCKED-* / CLOSE /
       PASS / FAIL / SKIP) giong nhau o ca 2 ngon ngu.
-  (c) config thieu `language` mac dinh vi; `--lang en` ghi de config
-      vi cho lan chay do.
+  (c) config thieu `language` mac dinh en; CLI LUON tieng Anh ke ca
+      khi config la vi (quy tac 68), co --lang da bi bo.
   (d) so khoa term.* that theo tung prefix (phan biet khoi so 103
       cua worker 1 / 218 cua worker 2 — xem test_term_key_counts).
-  (e) bao cao ngay qua CLI `report` o ca 2 ngon ngu.
+  (e) bao cao ngay qua CLI `report` LUON tieng Anh (duong tieng Viet
+      chi con khi goi build_report/format_report truc tiep).
 
 Ghi chu ve gioi han da biet (honest limit, xem quy tac 67):
 `term.live.signal` in NGUYEN dict tin hieu (ly do chien luoc +
@@ -38,7 +39,10 @@ sua sau nay nhin thay duoc, KHONG coi do la dat.
 """
 import csv
 import importlib.util
+import io
 import json
+import os
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -315,32 +319,34 @@ def test_live_loop_vi_output_has_diacritics(monkeypatch, tmp_path, capsys):
 
 # --- (c) Mac dinh vi / --lang ghi de ---------------------------------
 
-def test_live_loop_defaults_to_vietnamese_without_language_key(
+def test_live_loop_defaults_to_english_without_language_key(
         monkeypatch, tmp_path, capsys):
-    """Config khong co khoa `language` -> mac dinh vi (co dau)."""
-    assert get_language({}) == "vi"
+    """Config khong co khoa `language` -> mac dinh en (quy tac 68)."""
+    assert get_language({}) == "en"
     _run_flat_loop(monkeypatch, tmp_path, None)
     out = capsys.readouterr().out
-    assert "=== Chu kỳ live 1 — desk forex ===" in out
-    assert "Tín hiệu HOLD — không đặt lệnh." in out
+    assert "=== Live cycle 1 — desk forex ===" in out
+    assert "HOLD signal — no order placed." in out
 
 
-def test_lang_flag_overrides_vi_config_file(monkeypatch, tmp_path, capsys):
-    """--lang en ghi de language: vi trong config.yaml cho lan chay
-    do; gia tri la (fr) thi ve vi."""
+def test_main_forces_english_even_with_vi_config_file(
+        monkeypatch, tmp_path, capsys):
+    """Quy tac 68: CLI LUON tieng Anh — config.yaml ghi language: vi
+    hay gia tri la (fr) thi main() van ep ve en; co --lang da bi bo
+    (go --lang thi argparse loi, exit 2)."""
     from diamondx10.__main__ import main
 
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "config.yaml").write_text("language: vi\n",
-                                          encoding="utf-8")
-    assert main(["telegram-test"]) == 1
-    assert "Telegram CHƯA SẴN SÀNG" in capsys.readouterr().out
-    assert main(["--lang", "en", "telegram-test"]) == 1
-    assert "Telegram is NOT READY" in capsys.readouterr().out
-    (tmp_path / "config.yaml").write_text("language: fr\n",
-                                          encoding="utf-8")
-    assert main(["telegram-test"]) == 1
-    assert "Telegram CHƯA SẴN SÀNG" in capsys.readouterr().out
+    for value in ("vi", "fr"):
+        (tmp_path / "config.yaml").write_text(f"language: {value}\n",
+                                              encoding="utf-8")
+        assert main(["telegram-test"]) == 1
+        out = capsys.readouterr().out
+        assert "Telegram is NOT READY" in out
+        assert "CHƯA SẴN SÀNG" not in out
+    with pytest.raises(SystemExit) as exc:
+        main(["--lang", "en", "telegram-test"])
+    assert exc.value.code == 2
 
 
 # --- (b) Ma trang thai giong nhau o ca 2 ngon ngu --------------------
@@ -412,9 +418,11 @@ def test_blocked_kill_switch_marker_identical_both_languages(
     assert actions == ["BLOCKED-KILL-SWITCH", "BLOCKED-KILL-SWITCH"]
 
 
-def test_report_cli_both_languages(monkeypatch, tmp_path, capsys):
-    """Bao cao ngay qua CLI `report`: tieu de dich theo ngon ngu,
-    ma BLOCKED-DAILY-LIMIT + so lieu dong/mo/chan giong nhau."""
+def test_report_cli_english_only(monkeypatch, tmp_path, capsys):
+    """Quy tac 68: bao cao ngay qua CLI `report` LUON tieng Anh, ke
+    ca khi config.yaml ghi language: vi; ma BLOCKED-DAILY-LIMIT +
+    so lieu dong/mo/chan giong nhau. Duong tieng Viet chi con khi
+    goi build_report truc tiep voi language="vi" (kiem tra o duoi)."""
     from datetime import date
 
     from diamondx10.__main__ import main
@@ -459,13 +467,11 @@ def test_report_cli_both_languages(monkeypatch, tmp_path, capsys):
     assert build_report(dict(load_config(), language="en"),
                         log_path=log_path, state_path=state_path,
                         today=today)["totals"]["closes"] == 1
+    # CLI ep ve en ngay ca khi config.yaml ghi language: vi.
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "config.yaml").write_text("language: vi\n",
+                                          encoding="utf-8")
     assert main(["report"]) is None
-    out_vi = capsys.readouterr().out
-    assert f"BÁO CÁO NGÀY {today}" in out_vi
-    assert "BLOCKED-DAILY-LIMIT" in out_vi
-    assert "Tổng cộng: 1 lệnh đã đặt, 1 lệnh đã đóng, 1 lần bị chặn." \
-        in out_vi
-    assert main(["--lang", "en", "report"]) is None
     out_en = capsys.readouterr().out
     assert f"DAILY REPORT {today}" in out_en
     assert "BÁO CÁO NGÀY" not in out_en
@@ -584,3 +590,44 @@ def test_known_untranslated_payloads_documented(
                   if ln.startswith("BLOCKED:")]
     assert len(blocked_en) == 1
     assert "Kill switch dang bat" in blocked_en[0]
+
+
+# --- Loi Windows cp1252 (2026-11-29) ----------------------------------
+# test_run buoc [7] chay `report` voi capture_output (pipe) — tren
+# Windows, stdout cua tien trinh con lay ma hoa tu locale (cp1252),
+# print('quỹ') crash UnicodeEncodeError vi 'ỹ' U+1EF9 khong co
+# trong cp1252. Fix: ensure_utf8_output() ep stdout/stderr sang
+# UTF-8 o dau main() + doc output tien trinh con bang UTF-8.
+
+
+def test_ensure_utf8_output_reconfigures_cp1252_stream(monkeypatch):
+    """Stream cp1252 + in 'ỹ' phai duoc ep sang UTF-8, khong crash."""
+    from diamondx10.i18n import ensure_utf8_output
+
+    buf = io.BytesIO()
+    stream = io.TextIOWrapper(buf, encoding="cp1252", write_through=True)
+    monkeypatch.setattr(sys, "stdout", stream)
+    monkeypatch.setattr(sys, "stderr", stream)
+    ensure_utf8_output()
+    assert stream.encoding == "utf-8"
+    stream.write("quỹ ỹ\n")
+    stream.flush()
+    assert buf.getvalue().decode("utf-8") == "quỹ ỹ\n"
+
+
+def test_report_cli_survives_non_utf8_pipe(tmp_path):
+    """`report` chay that voi stdout la pipe + locale khong phai
+    UTF-8 (mo phong cp1252 Windows bang locale C): phai exit 0 va
+    tra bao cao tieng Anh dang UTF-8 (quy tac 68), khong
+    UnicodeEncodeError."""
+    env = dict(os.environ)
+    env["LC_ALL"] = "C"
+    env["PYTHONCOERCECLOCALE"] = "0"
+    env["PYTHONUTF8"] = "0"
+    env["PYTHONPATH"] = str(REPO_ROOT / "src")
+    r = subprocess.run(
+        [sys.executable, "-m", "diamondx10", "report"],
+        cwd=tmp_path, env=env,
+        capture_output=True, timeout=120)
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+    assert "DAILY REPORT" in r.stdout.decode("utf-8")

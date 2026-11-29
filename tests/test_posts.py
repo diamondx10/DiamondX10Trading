@@ -306,7 +306,7 @@ def test_format_post_summary_uses_config_language():
         post, cfg={"language": "en"})
     assert "Độ tin cậy" in format_post_summary(
         post, cfg={"language": "vi"})
-    assert "Độ tin cậy" in format_post_summary(post, cfg={})
+    assert "Confidence" in format_post_summary(post, cfg={})
 
 
 # --- publish_synthesis_post (don vi tong hop) ---

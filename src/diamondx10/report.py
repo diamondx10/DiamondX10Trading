@@ -119,7 +119,7 @@ def _portfolio_risk_section(cfg, positions):
                     pass
 
 
-def _format_portfolio_risk_lines(pr, lang="vi"):
+def _format_portfolio_risk_lines(pr, lang="en"):
     """Cac dong muc rui ro danh muc cho format_report (khong bao gio
     raise — moi gia tri deu doc phong thu qua _num / .get).
 
@@ -298,7 +298,7 @@ def format_report(rep, lang=None):
     """In bao cao thanh text theo ngon ngu cua bao cao.
 
     Ngon ngu: `lang` truyen vao thang, neu khong thi khoa "language"
-    trong rep (build_report ghi tu cfg), mac dinh "vi". Chi nhan
+    trong rep (build_report ghi tu cfg), mac dinh "en". Chi nhan
     dich; ten symbol/desk, ma trang thai (BLOCKED-*, CLOSE, ...),
     so lieu va ngay thang giu nguyen.
     """

@@ -881,10 +881,10 @@ def test_build_report_section_no_positions(tmp_path):
     section = rep["portfolio_risk"]
     assert section["available"] is True
     assert section["has_positions"] is False
-    assert section["warnings"] == ["Không có vị thế mở"]
+    assert section["warnings"] == ["No open positions"]
     text = format_report(rep)
-    assert "Rủi ro danh mục" in text
-    assert "không có vị thế mở" in text
+    assert "Portfolio risk" in text
+    assert "no open positions" in text
 
 
 def test_build_report_section_with_positions_graceful(tmp_path):
@@ -923,4 +923,4 @@ def test_build_report_section_with_positions_graceful(tmp_path):
     else:
         assert any("khong co gia" in w for w in section["warnings"])
     text = format_report(rep)
-    assert "Rủi ro danh mục" in text
+    assert "Portfolio risk" in text

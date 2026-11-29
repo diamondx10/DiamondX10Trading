@@ -43,7 +43,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from diamondx10.i18n import get_language, normalize_language, t  # noqa: E402
+from diamondx10.i18n import (ensure_utf8_output, get_language,  # noqa: E402
+                            normalize_language, t)
 
 DESKS = ["forex", "xauusd", "crypto", "us_securities"]
 TOKEN_ENV = "DIAMONDX10_TELEGRAM_TOKEN"
@@ -53,7 +54,7 @@ TOKEN_ENV = "DIAMONDX10_TELEGRAM_TOKEN"
 class DiagLogger:
     """Ghi log ra ca man hinh va file; moi dong deu qua redact()."""
 
-    def __init__(self, path, lang="vi"):
+    def __init__(self, path, lang="en"):
         self.path = path
         self.lang = normalize_language(lang)
         self._f = open(path, "w", encoding="utf-8")
@@ -147,7 +148,7 @@ def _mt5_symbol_suffix(cfg):
 
 
 def check_demo_symbol_map(mt5_mod, symbols_cfg, server, suffix=None, log=None,
-                          lang="vi"):
+                          lang="en"):
     """Map ten symbol chuan -> ten broker tren server MT5.
 
     Dung build_symbol_map trong mt5_feed (khong tu doan hau to o day):
@@ -178,7 +179,7 @@ def check_demo_symbol_map(mt5_mod, symbols_cfg, server, suffix=None, log=None,
     return mapping, missing
 
 
-def _missing_symbols_detail(missing, server, lang="vi"):
+def _missing_symbols_detail(missing, server, lang="en"):
     """Chuoi mo ta symbol thieu: ten + desk + ca 2 ten da thu + server."""
     return "; ".join(
         t("term.testrun.symbol_missing_detail", lang, symbol=sym,
@@ -208,6 +209,9 @@ def _mt5_feed_for_symbol(sym, cfg, terminal_path):
 
 # ------------------------------------------------------------------ main
 def main(argv=None):
+    # Windows: stdout la pipe thi locale mac dinh cp1252 — xem
+    # i18n.ensure_utf8_output (loi 2026-11-29: buoc [7] report crash).
+    ensure_utf8_output()
     p = argparse.ArgumentParser(description="DiamondX10 test run (MT5 DEMO)")
     p.add_argument("--live-once", action="store_true",
                    help="chay them 1 chu ky live M15 cho ca 4 desk "
@@ -223,12 +227,9 @@ def main(argv=None):
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     log_path = out_dir / f"test-run-{stamp}.log"
     # Ngon ngu cho toan bo log: doc som tu config (chi de dich),
-    # loi/thieu config thi mac dinh vi; buoc [1] doc lai va cap nhat.
-    try:
-        from diamondx10.config import load_config as _load_config_early
-        _lang = get_language(_load_config_early())
-    except Exception:  # noqa: BLE001 — chua co config thi dung vi
-        _lang = "vi"
+    # Quy tac 68: test_run la cong cu terminal — output LUON tieng
+    # Anh, khong doc `language:` cua config (chi danh cho web UI).
+    _lang = "en"
     log = DiagLogger(log_path, lang=_lang)
     ctx = {"lang": _lang}  # cfg, mt5, account, server — dung chung giua cac buoc
 
@@ -274,8 +275,12 @@ def main(argv=None):
         def _config():
             from diamondx10.config import load_config
             cfg = load_config()
+            # Quy tac 68: ep ve en — tin Telegram thu + output cua
+            # test_run LUON tieng Anh (config `language:` chi cho web UI).
+            cfg = dict(cfg)
+            cfg["language"] = "en"
             ctx["cfg"] = cfg
-            ctx["lang"] = get_language(cfg)
+            ctx["lang"] = "en"
             desks = cfg.get("fund", {}).get("desks", {})
             symbols = cfg.get("data", {}).get("symbols", {})
             total = sum(len(v or []) for v in symbols.values())
@@ -517,7 +522,8 @@ def main(argv=None):
             r = subprocess.run(
                 [sys.executable, "-m", "diamondx10", "report"],
                 cwd=ROOT, env=_subprocess_env(),
-                capture_output=True, text=True, timeout=120)
+                capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=120)
             out = (r.stdout or "") + (r.stderr or "")
             for line in out.strip().splitlines()[:60]:
                 log.log(f"  {line}")
@@ -536,7 +542,8 @@ def main(argv=None):
                 r = subprocess.run(
                     [sys.executable, "-m", "pytest", "tests/", "-q"],
                     cwd=ROOT, env=_subprocess_env(),
-                    capture_output=True, text=True, timeout=600)
+                    capture_output=True, text=True,
+                    encoding="utf-8", errors="replace", timeout=600)
                 out = (r.stdout or "") + (r.stderr or "")
                 for line in out.strip().splitlines()[-25:]:
                     log.log(f"  {line}")
@@ -566,6 +573,7 @@ def main(argv=None):
                              "--once", "--desk", desk],
                             cwd=ROOT, env=_subprocess_env(),
                             capture_output=True, text=True,
+                            encoding="utf-8", errors="replace",
                             timeout=600)
                         out = (r.stdout or "") + (r.stderr or "")
                         for line in out.strip().splitlines()[-40:]:

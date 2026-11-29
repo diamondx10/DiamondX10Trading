@@ -408,7 +408,7 @@ def test_telegram_test_not_ready(base, monkeypatch):
     status, body = _post(base, "/api/telegram-test")
     assert status == 200
     assert body["ok"] is False
-    assert "thiếu" in body["reason"]
+    assert "missing" in body["reason"]
     assert sent == []  # chua san sang thi khong gui
 
 

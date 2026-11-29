@@ -637,6 +637,10 @@
     terminal — CLI/console bay gio dich theo `language:` (vi co dau
     day du / en); chi NOI DUNG LOG (decisions-log.csv, ly do noi bo)
     van tieng Viet khong dau.
+    **[SUPERSEDED 2026-11-29 — quy tac 68]:** toan bo quy tac nay
+    khong con dung — mac dinh bay gio la tieng Anh; tieng Viet chi
+    co tren web UI (nut VI | EN); Telegram + briefing + terminal
+    LUON tieng Anh; xem quy tac 68.
 52. **[ĐÃ CÓ — 2026-11-27] Trang chu web UI hien tin doi da phan
     tich, kem nhan dinh theo tung desk** (`webapi.py`
     `GET /api/team-news`, xem `docs/web-ui.md` §7): 1 endpoint gop
@@ -947,17 +951,16 @@
     sqrt(96) phong dai vol ngay cua FX/co phieu; so tren du lieu mo
     phong khong co y nghia — can backfill >=90 ngay that moi tin. Chua
     kiem chung tren thi truong that (can may Windows co MT5 demo).
-67. **[ĐÃ CÓ — 2026-11-28] Output terminal song ngu Anh/Viet theo
-    cung lua chon `language:` — ghi de 1 lan chay bang `--lang vi|en`**
-    (`i18n.py` `term()` / `tprint()` + khoa `term.*`, xem
-    `docs/live-loop.md` §4, `docs/web-ui.md` §7): moi dong in ra
-    terminal cua live / CLI / listener / muse-auto / quickstart /
-    test_run / bao cao ngay deu dich theo ngon ngu da chon (`vi` mac
-    dinh, co dau day du; `en` tieng Anh) — cung muc `language:` o cap
-    cao nhat cua `config.yaml` nhu web UI + Telegram + briefing (quy
-    tac 51). Co `--lang vi|en` o lenh goc (`python -m diamondx10
-    --lang en <lenh>`) ghi de config cho lan chay do; gia tri la thi
-    ve `vi`. Ma trang thai khong dich va giong nhau o ca 2 ngon ngu:
+67. **[ĐÃ CÓ — 2026-11-28; SỬA ĐỔI 2026-11-29 — quy tac 68]
+    Output terminal LUON tieng Anh** (`i18n.py` `term()` /
+    `tprint()` + khoa `term.*`, xem `docs/live-loop.md` §4,
+    `docs/web-ui.md` §7): moi dong in ra terminal cua live / CLI /
+    listener / muse-auto / quickstart / test_run / bao cao ngay deu
+    bang tieng Anh — `__main__.py` ep cfg["language"] = "en" sau khi
+    load config; co `--lang vi|en` da bi bo. Muc `language:` o cap
+    cao nhat cua `config.yaml` bay gio chi la ngon ngu cua web UI
+    (mac dinh `en`, doi bang nut VI | EN). Ma trang thai khong dich
+    va giong nhau o ca 2 ngon ngu:
     `TRADED` / `RECOMMENDED` / `BLOCKED-*` / `CLOSE` trong decisions
     log + bao cao, `PASS` / `FAIL` / `SKIP` trong log test_run. So
     khoa that: `term.*` 420 khoa / ngon ngu (live 37, cli 111,
@@ -973,6 +976,25 @@
     chua lam (test khang dinh hanh vi hien tai trong
     tests/test_terminal_i18n.py). Chua kiem chung tren may Windows
     co MT5 demo.
+
+68. **[ĐÃ CÓ — 2026-11-29] Chinh sach ngon ngu: tieng Anh mac dinh
+    cho moi thu; tieng Viet chi co tren web UI** (thay the quy tac
+    51 ve lua chon ngon ngu + sua doi quy tac 67): mac dinh la
+    tieng Anh cho tat ca giao dien, ke ca tin nhan den Telegram.
+    Tieng Viet chi xuat hien tren web UI, co dau day du, khi user
+    gat nut VI | EN (luu vao khoa `language:` o cap cao nhat cua
+    `config.yaml` local, mac dinh `en` khi thieu/sai; `GET/POST
+    /api/language`). Output cua tool LUON tieng Anh bat ke web UI
+    dang de ngon ngu nao: terminal / CLI / listener / muse-auto /
+    quickstart / test_run / bao cao ngay (`__main__.py` ep
+    cfg["language"] = "en" sau khi load config; co `--lang` da bi
+    bo), tin Telegram (khuyen nghi / chan / thu / OTP / canh bao
+    het phien Muse — ke ca OTP dang nhap web UI, vi kenh nhan la
+    Telegram), briefing gui Muse. Ly do Manager (tab Quan ly) +
+    nhan web UI van dich theo nut VI | EN. **Khong dich:** noi dung
+    du lieu goc — dict tin hieu, ly do chien luoc, ly do tong hop
+    Yuling, noi dung bai bao — giu nguyen ngon ngu goc (xem honest
+    limit o quy tac 67).
 
 ## 8. Những điểm đang lệch giữa nghiên cứu và code
 

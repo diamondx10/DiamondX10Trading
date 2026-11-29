@@ -1,11 +1,13 @@
 // Frontend i18n for the DiamondX10 web UI.
 // Vietnamese labels use proper diacritics (tiếng Việt có dấu).
-// CLI/console/log output still stays WITHOUT diacritics.
+// CLI/console/log output is English only (rule 68).
 // News article titles/sources are data, not labels — they are never translated.
 // Language choice: localStorage (dx10-language) + POST /api/language so the
-// backend (Telegram/briefings) follows. On load, GET /api/language wins on
-// conflict. If the backend endpoints are not implemented yet, the UI keeps
-// the local choice and degrades gracefully (no crash).
+// backend remembers the WEB UI language (default en). Telegram messages and
+// briefings are ALWAYS English (rule 68) and do NOT follow this toggle.
+// On load, GET /api/language wins on conflict. If the backend endpoints are
+// not implemented yet, the UI keeps the local choice and degrades gracefully
+// (no crash).
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { apiGet, apiPost } from './api'
 
@@ -586,9 +588,9 @@ const STRINGS: Record<Lang, Record<I18nKey, string>> = { vi: VI, en: EN }
 function readStoredLanguage(): Lang {
   try {
     const v = localStorage.getItem(LANG_KEY)
-    return v === 'en' || v === 'vi' ? v : 'vi'
+    return v === 'en' || v === 'vi' ? v : 'en'
   } catch {
-    return 'vi'
+    return 'en'
   }
 }
 
@@ -630,9 +632,9 @@ export function I18nProvider({ children, syncLanguage = true }: { children: Reac
   const setLang = useCallback((l: Lang) => {
     setLangState(l)
     try { localStorage.setItem(LANG_KEY, l) } catch { /* ignore */ }
-    // Persist server-side so Telegram/briefings follow; ignore failure
-    // (endpoint may not exist yet). Skipped before sign-in: the call
-    // would 401 without a session.
+    // Persist server-side so the WEB UI language is remembered
+    // (Telegram/briefings stay English regardless — rule 68).
+    // Skipped before sign-in: the call would 401 without a session.
     if (syncRef.current) apiPost('/api/language', { language: l }).catch(() => { /* ignore */ })
   }, [])
 

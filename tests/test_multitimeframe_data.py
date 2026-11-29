@@ -241,7 +241,7 @@ def test_cli_backfill_timeframes_bad_value(monkeypatch, capsys):
     assert rc == 1
     assert calls == []  # chua goi run_backfill lan nao
     out = capsys.readouterr().out
-    assert "LỖI" in out and "H4" in out
+    assert "ERROR" in out and "H4" in out
 
 
 def test_cli_backfill_all_timeframes_uses_configured_stack(monkeypatch):
@@ -260,7 +260,7 @@ def test_cli_backfill_single_timeframe_unchanged(monkeypatch, capsys):
     assert len(calls) == 1
     assert calls[0][1] == "M15"  # history.default_timeframe trong config
     out = capsys.readouterr().out
-    assert "60 bar đã lưu, 1/1 symbol OK." in out
+    assert "60 bars saved, 1/1 symbol(s) OK." in out
 
 
 def test_cli_backfill_timeframes_overrides_timeframe(monkeypatch):

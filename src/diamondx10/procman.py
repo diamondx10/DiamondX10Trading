@@ -140,7 +140,7 @@ class ProcessManager:
         """Khoi dong tien trinh `name` (neu chua chay).
 
         Tra (ok, reason, managed_or_None). Ly do (reason) duoc dich
-        theo `lang` ("vi" | "en", mac dinh "vi" — tieng Viet co dau
+        theo `lang` ("vi" | "en", mac dinh "en" — tieng Viet co dau
         day du); ten tien trinh hien thi cung duoc dich qua
         i18n.proc_display_name. Chi tiet ky thuat (exception) giu
         nguyen dang goc. Khong kiem tra thoat som o day —
@@ -156,7 +156,8 @@ class ProcessManager:
             try:
                 proc = self._popen(
                     argv, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE, text=True, bufsize=1)
+                    stderr=subprocess.PIPE, text=True,
+                    encoding="utf-8", errors="replace", bufsize=1)
             except Exception as exc:  # noqa: BLE001 — spawn loi thi bao ro
                 return False, t("mgr.proc_start_failed", lang,
                                 proc=display, detail=exc), None

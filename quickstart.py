@@ -88,7 +88,7 @@ sys.path.insert(0, str(ROOT / "src"))
 # o day) — xem src/diamondx10/data/mt5_feed.py.
 from diamondx10.data.mt5_feed import (  # noqa: E402
     find_mt5_terminal, resolve_mt5_terminal_path)
-from diamondx10.i18n import get_language, t  # noqa: E402
+from diamondx10.i18n import ensure_utf8_output, get_language, t  # noqa: E402
 
 MIN_PYTHON = (3, 10)
 DEFAULT_SERVER = "Exness-MT5Trial6"
@@ -110,7 +110,7 @@ def parse_login(value):
     return None
 
 
-def _pip_install(args, label, lang="vi"):
+def _pip_install(args, label, lang="en"):
     print(t("term.quickstart.pip_installing", lang, label=label))
     r = subprocess.run(
         [sys.executable, "-m", "pip", "install", *args],
@@ -124,7 +124,7 @@ def _pip_install(args, label, lang="vi"):
     return True
 
 
-def _ensure_pip(lang="vi"):
+def _ensure_pip(lang="en"):
     """Dam bao pip ton tai; nang cap pip neu duoc (loi thi bo qua)."""
     r = subprocess.run([sys.executable, "-m", "pip", "--version"],
                        check=False, capture_output=True)
@@ -138,7 +138,7 @@ def _ensure_pip(lang="vi"):
     )
 
 
-def check_terminal(mt5_module=None, path=None, lang="vi"):
+def check_terminal(mt5_module=None, path=None, lang="en"):
     """Kiem tra MT5 terminal co noi duoc khong (chua can dang nhap).
 
     Tra (ok, message). mt5_module de truyen vao khi test; None thi
@@ -196,7 +196,7 @@ def _mt5_symbol_suffix(cfg):
     return value
 
 
-def check_demo_symbols(feed, cfg, server, suffix=None, lang="vi"):
+def check_demo_symbols(feed, cfg, server, suffix=None, lang="en"):
     """Kiem tra symbol tren server demo qua build_symbol_map.
 
     In 1 dong moi symbol: "[co] EURUSD -> EURUSDm (desk forex)" khi
@@ -247,7 +247,7 @@ def _ask(prompt, default=None):
 
 
 def _ask_password(prompt="Mat khau demo MT5 (nhap an, khong luu vao file)",
-                  lang="vi"):
+                  lang="en"):
     """Nhap mat khau an; chi giu trong bo nho tien trinh nay."""
     try:
         return getpass.getpass(f"{prompt}: ")
@@ -291,7 +291,7 @@ def _telegram_token_env_name():
     return "DIAMONDX10_TELEGRAM_TOKEN"
 
 
-def _ask_mt5_login_info(old_login, old_server, env=None, lang="vi"):
+def _ask_mt5_login_info(old_login, old_server, env=None, lang="en"):
     """Hoi thong tin dang nhap MT5 demo — chi hoi phan con thieu.
 
     server + login da luu hop le trong config.yaml thi dung lai, chi
@@ -334,7 +334,7 @@ def _ask_mt5_login_info(old_login, old_server, env=None, lang="vi"):
     return server, login, password
 
 
-def _ask_telegram_info(old_chat_id, env=None, lang="vi"):
+def _ask_telegram_info(old_chat_id, env=None, lang="en"):
     """Hoi thong tin Telegram — chi hoi phan con thieu.
 
     Token: lay tu bien moi truong (ten doc tu `telegram.bot_token_env`
@@ -378,7 +378,7 @@ def _wait_for_port(host, port, timeout_sec=10.0):
 
 
 def _start_webui(port=8000, host="127.0.0.1", *, popen=None,
-                 open_browser=None, lang="vi"):
+                 open_browser=None, lang="en"):
     """Mo web UI (diamondx10 webapi) roi giu o foreground den Ctrl+C.
 
     Cong da co server chay thi KHONG mo them — chi mo trinh duyet toi
@@ -440,7 +440,7 @@ def _start_webui(port=8000, host="127.0.0.1", *, popen=None,
         return 0
 
 
-def _persist_token_env(token, existing="", lang="vi"):
+def _persist_token_env(token, existing="", lang="en"):
     """Luu token bot vao bien moi truong user tren Windows (setx).
 
     Chi chay tren Windows, chi khi user vua nhap token moi (khac gia tri
@@ -452,7 +452,8 @@ def _persist_token_env(token, existing="", lang="vi"):
     try:
         proc = subprocess.run(
             ["setx", "DIAMONDX10_TELEGRAM_TOKEN", token],
-            capture_output=True, text=True, timeout=30)
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=30)
         ok = proc.returncode == 0
     except Exception:
         ok = False
@@ -605,12 +606,12 @@ def _apply_terminal_path_to_config_text(text, terminal_path):
 def _apply_language_to_config_text(text, language):
     """Giu lai muc `language:` cu khi ghi lai config.yaml.
 
-    quickstart ghi lai config tu file mau (mac dinh vi) — khong giu
+    quickstart ghi lai config tu file mau (mac dinh en) — khong giu
     thi nguoi dung dang dung en se bi tra ve vi sau moi lan chay.
     Tim dong `language:` o cap cao nhat roi doi gia tri; khong co
     dong thi them moi o cuoi file.
     """
-    language = language if language in ("vi", "en") else "vi"
+    language = language if language in ("vi", "en") else "en"
     lines = text.splitlines()
     out = []
     seen = False
@@ -629,7 +630,7 @@ def _apply_language_to_config_text(text, language):
 
 
 def _write_config(server, login, telegram_enabled=False, telegram_chat_id="",
-                  terminal_path=None, language=None, lang="vi"):
+                  terminal_path=None, language=None, lang="en"):
     """Ghi config.yaml tu config.example.yaml; KHONG ghi mat khau.
 
     Giu lai cai dat Telegram cu (enabled/chat_id) neu co, de ghi lai
@@ -684,7 +685,7 @@ def _run_cli(argv):
     return r.returncode
 
 
-def _run_test_suite(lang="vi"):
+def _run_test_suite(lang="en"):
     """Chay bo kiem tra test_run.py (chi kiem tra, KHONG dat lenh).
 
     Tra exit code cua test_run.py (0 = tat ca PASS, 1 = co buoc LOI).
@@ -697,7 +698,7 @@ def _run_test_suite(lang="vi"):
     return r.returncode
 
 
-def _ensure_muse_browser(lang="vi"):
+def _ensure_muse_browser(lang="en"):
     """Kiem tra/cai Playwright + Chromium cho Muse o buoc 1.
 
     Goi ensure_muse_browser_ready() trong diamondx10.muse_browser.
@@ -733,6 +734,9 @@ def _ensure_muse_browser(lang="vi"):
 
 # ---------------------------------------------------------------- main
 def main(argv=None):
+    # Windows: stdout la pipe thi locale mac dinh cp1252 — xem
+    # i18n.ensure_utf8_output (loi 2026-11-29: buoc [7] report crash).
+    ensure_utf8_output()
     p = argparse.ArgumentParser(description="DiamondX10 quickstart (MT5 DEMO)")
     p.add_argument("--skip-install", action="store_true",
                    help="bo qua buoc cai goi pip")
@@ -757,16 +761,19 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     # Ngon ngu cho toan bo terminal: doc tu config.yaml cu neu co
-    # (chua co file thi mac dinh vi); buoc [4] ghi lai giu nguyen
+    # (chua co file thi mac dinh en); buoc [4] ghi lai giu nguyen
     # ngon ngu nay de khong tra nguoi dung en ve vi.
     try:
         from diamondx10.config import load_config
         _existing_cfg = load_config(ROOT / "config.yaml")
         if not isinstance(_existing_cfg, dict):
             _existing_cfg = {}
-    except Exception:  # noqa: BLE001 — chua co yaml/config thi dung vi
+    except Exception:  # noqa: BLE001 — chua co yaml/config thi dung en
         _existing_cfg = {}
-    lang = get_language(_existing_cfg)
+    # Quy tac 68: output cua quickstart LUON tieng Anh — khong doc
+    # `language:` cua config (chi danh cho web UI). Gia tri language:
+    # cu van duoc giu lai khi ghi config (xem _write_config).
+    lang = "en"
 
     def T(key, **kwargs):
         return t(key, lang, **kwargs)
@@ -855,7 +862,8 @@ def main(argv=None):
         print(T("term.quickstart.error", detail=exc))
         return 1
     cfg = load_config()
-    lang = get_language(cfg)
+    # Quy tac 68: output cua quickstart LUON tieng Anh (xem tren).
+    lang = "en"
     suffix = _mt5_symbol_suffix(cfg)
     first_symbol = (cfg.get("data", {}).get("symbols", {}) or {}).get("forex", ["EURUSD"])[0]
     try:

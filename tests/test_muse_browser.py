@@ -899,4 +899,4 @@ def test_muse_setup_install_failure_returns_1(monkeypatch, capsys):
     _patch_subprocess_run(monkeypatch, runs, 1)
     assert main(["muse-setup"]) == 1
     assert runs, "muse-setup khong goi subprocess.run (patch khong trung?)"
-    assert "LỖI" in capsys.readouterr().out
+    assert "ERROR" in capsys.readouterr().out

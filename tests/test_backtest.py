@@ -333,4 +333,4 @@ def test_cli_backtest_symbol_and_split(monkeypatch, capsys):
 def test_cli_backtest_bad_desk_returns_1(monkeypatch, capsys):
     monkeypatch.chdir(Path(__file__).resolve().parents[1])
     assert main(["backtest", "--desk", "khong-co"]) == 1
-    assert "LỖI" in capsys.readouterr().out
+    assert "ERROR" in capsys.readouterr().out
