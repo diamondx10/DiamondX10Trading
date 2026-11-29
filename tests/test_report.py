@@ -134,12 +134,32 @@ def test_format_report_contains_key_lines(tmp_path):
                        state_path=_write_state(tmp_path),
                        today="2026-11-27")
     text = format_report(rep)
-    assert "BAO CAO NGAY 2026-11-27" in text
+    assert "BÁO CÁO NGÀY 2026-11-27" in text
     assert "equity 9850.00 USD" in text
-    assert "drawdown lon nhat 1.50%" in text
-    assert "xauusd" in text and "CHAN LENH MOI" in text
+    assert "drawdown lớn nhất 1.50%" in text
+    assert "xauusd" in text and "CHẶN LỆNH MỚI" in text
     assert "BUY EURUSD" in text
     assert "BLOCKED-DAILY-LIMIT" in text
+
+
+def test_format_report_english_from_config(tmp_path):
+    """Ngon ngu bao cao theo cfg: language=en -> tieu de + nhan
+    tieng Anh, so lieu / ma trang thai giu nguyen."""
+    cfg = dict(CFG, language="en")
+    rep = build_report(cfg, log_path=_write_log(tmp_path),
+                       state_path=_write_state(tmp_path),
+                       today="2026-11-27")
+    assert rep["language"] == "en"
+    text = format_report(rep)
+    assert "DAILY REPORT 2026-11-27" in text
+    assert "Fund: capital 10000 USD" in text
+    assert "max drawdown 1.50%" in text
+    assert "NEW ORDERS BLOCKED" in text
+    assert "BUY EURUSD" in text
+    assert "BLOCKED-DAILY-LIMIT" in text
+    # lang truyen thang thang rep.
+    assert "DAILY REPORT" in format_report(rep, lang="en")
+    assert "BÁO CÁO NGÀY" in format_report(rep, lang="vi")
 
 
 def test_report_cli(monkeypatch, tmp_path, capsys):
@@ -150,5 +170,5 @@ def test_report_cli(monkeypatch, tmp_path, capsys):
     from diamondx10.__main__ import main
     assert main(["report"]) is None
     out = capsys.readouterr().out
-    assert "BAO CAO NGAY" in out
+    assert "BÁO CÁO NGÀY" in out
     assert "9850.00" in out

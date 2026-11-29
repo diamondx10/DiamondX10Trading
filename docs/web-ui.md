@@ -10,13 +10,26 @@ trinh duyet, khong can go lenh CLI.
 
 ## 1. Chay
 
-Cai phu thuoc web UI 1 lan (them vao `requirements.txt`):
+**Cach chinh — `quickstart.bat` (khuyen dung).** Nhap doi vao
+`quickstart.bat`: no lam xong setup (cai goi, quet MT5 terminal,
+hoi dang nhap MT5 + Telegram — xem `docs/mt5-demo.md` §0), roi
+**tu dong khoi dong server web UI** (tien trinh con cua quickstart)
+va **mo trinh duyet o http://127.0.0.1:8000**. Cua so quickstart o
+lai tien canh — bam **Ctrl+C de dung quickstart, server web UI
+cung dung theo**. Chi muon setup, khong mo web UI:
+`quickstart.bat --no-webui`. Neu port 8000 da co server khac dang
+chay thi quickstart chi mo trinh duyet toi server do, khong khoi
+dong server moi.
 
-```
-pip install -r requirements.txt
-```
+**Cach thu cong — `start-webui.bat` (chi khoi dong UI don le).**
+Khi setup da xong (da chay quickstart 1 lan) ma chi muon mo lai
+web UI ma khong chay lai toan bo quickstart: nhap doi
+**`start-webui.bat`** (tu set PYTHONPATH roi chay server), roi mo
+trinh duyet o http://127.0.0.1:8000. Cach nay khong hoi lai dang
+nhap MT5 / Telegram — mat khau MT5 van lay tu bien moi truong
+`MT5_PASSWORD` cua phien do neu co (xem `docs/mt5-demo.md` §0).
 
-Chay server (mo 1 cua so terminal trong thu muc repo):
+Chay tay bang lenh (mo 1 cua so terminal trong thu muc repo):
 
 ```
 set PYTHONPATH=src
@@ -26,8 +39,12 @@ python -m diamondx10.webapi [--port 8000] [--host 127.0.0.1]
 (PowerShell: `$env:PYTHONPATH = "src"` thay cho dong `set`.)
 `PYTHONPATH=src` la bat buoc — khong co no se loi `No module named
 'diamondx10'` (repo dung bo cuc src/, chua co goi cai dat).
-Nhanh hon: nhap doi **`start-webui.bat`** (tu set PYTHONPATH roi
-chay server).
+Cai phu thuoc web UI 1 lan (them vao `requirements.txt` — quickstart
+da cai san khi chay lan dau):
+
+```
+pip install -r requirements.txt
+```
 
 Mo trinh duyet: http://127.0.0.1:8000
 
@@ -196,17 +213,24 @@ Khong lam duoc (va khong bao gio lam):
   toan bo file. Neu `config.yaml` chua co thi tra loi ro rang, khong
   tu tao config nua voi. `GET /api/language` tra
   `{"language": "vi" | "en"}`; thieu/sai thi mac dinh `"vi"`.
-- **Lua chon chay theo ca 3 noi:** web UI (nhan, tab) + **Telegram**
+- **Lua chon chay theo ca 4 noi:** web UI (nhan, tab) + **Telegram**
   (tin khuyen nghi/chan/thu, nut bam, cau tra loi callback — xem
   `docs/live-loop.md` §4/§6, quy tac 44) + **briefing** (noi dung
   briefing tao ra bang ngon ngu da chon — xem
-  `docs/analysis-workflow.md` §2a). Backend doc lai config moi
-  request nen doi ngon ngu co hieu luc ngay, khong can khoi dong lai
-  server; tab Muse (`POST /api/briefing`, `POST /api/muse-send`)
-  doc config luc goi nen luon dung ngon ngu hien tai.
+  `docs/analysis-workflow.md` §2a) + **terminal** (output cua live /
+  CLI / listener / muse-auto / quickstart / test_run / bao cao ngay —
+  khoa `term.*` trong `src/diamondx10/i18n.py`, quy tac 67; ghi de 1
+  lan chay bang `python -m diamondx10 --lang en <lenh>`). Backend doc
+  lai config moi request nen doi ngon ngu co hieu luc ngay, khong can
+  khoi dong lai server; tab Muse (`POST /api/briefing`,
+  `POST /api/muse-send`) doc config luc goi nen luon dung ngon ngu
+  hien tai.
 - **Khong dich:** noi dung bai bao goc trong kho tin giu nguyen ngon
   ngu goc. Nhan tieng Viet tren web UI co dau day du (xem
-  `webui/src/i18n.tsx`); **CLI/console/log van tieng Viet khong dau.**
+  `webui/src/i18n.tsx`); **output terminal tieng Viet cung co dau day
+  du, khong con tieng Viet khong dau nhu truoc (quy tac 67 — cau cu
+  'CLI/console/log van tieng Viet khong dau' da SUPERSEDED, chi noi
+  dung log van khong dau).**
 
 ### The tin tuc tren feed trang chu (quy tac 58)
 
@@ -381,7 +405,8 @@ dung duong khuyen nghi live / nut Telegram o `docs/live-loop.md`
 gio lam hong viec dang bai. Ngon ngu tin theo lua chon cua user
 (quy tac 44, 51); luu y cac chuoi `tg.*` tieng Viet trong
 `src/diamondx10/i18n.py` **co dau** (theo thoi quen cu cua tin
-Telegram), khac voi CLI/console/log tieng Viet khong dau.
+Telegram), khac voi noi dung log tieng Viet khong dau (output
+terminal nay theo ngon ngu da chon, quy tac 67).
 
 **Dedupe (quy tac 54):** bai tu tong hop (`source: synthesis`)
 duoc dedupe theo symbol + action + `verdict_created_utc` — neu bai

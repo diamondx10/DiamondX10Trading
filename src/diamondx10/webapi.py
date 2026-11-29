@@ -106,7 +106,7 @@ DEFAULT_CONFIG_PATH = REPO_ROOT / "config.yaml"
 # config local chua cau hinh data.symbols.
 DEFAULT_SYMBOLS = {
     "forex": ["EURUSD"],
-    "us_securities": ["AMD", "CDNS", "SNPS", "INTC", "NVDA"],
+    "us_securities": ["AMD", "INTC", "NVDA"],
     "xauusd": ["XAUUSD"],
     "crypto": ["BTCUSD", "BNBUSD", "ETHUSD"],
 }

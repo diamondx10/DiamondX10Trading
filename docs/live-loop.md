@@ -200,6 +200,17 @@ nút bấm và câu trả lời callback dùng ngôn ngữ trong `language:` c�
 `config.yaml` (mặc định tiếng Việt); đổi bằng nút toggle trên web UI
 (`POST /api/language`, xem `docs/web-ui.md` §7).
 
+Ngôn ngữ terminal theo cùng lựa chọn đó (quy tắc 67): mọi dòng in ra
+terminal của vòng live — header chu kỳ, giá mới nhất, tín hiệu, tóm
+tắt chu kỳ — đều dịch theo `language:` trong `config.yaml` (tiếng
+Việt có dấu đầy đủ mặc định, hoặc tiếng Anh); ghi đè một lần chạy
+bằng `python -m diamondx10 --lang en live ...`. Mã trạng thái không
+dịch và giống nhau ở cả hai ngôn ngữ (`TRADED` / `RECOMMENDED` /
+`BLOCKED-*` trong decisions log, `PASS` / `FAIL` / `SKIP` trong log
+test_run). Giới hạn đã biết: dòng `Signal:` in nguyên dict tín hiệu
+(lý do chiến lược + chi tiết pattern bằng tiếng Việt không dấu) chưa
+dịch — xem quy tắc 67.
+
 ### Khi Telegram lỗi
 
 Gửi lỗi (mất mạng, timeout, HTTP != 200, token/chat_id sai) thì tool in

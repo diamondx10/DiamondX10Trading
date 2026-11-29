@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import telegram as telegram_mod
+from .i18n import tprint
 from .briefing import DESK_ANALYSTS
 from .newsfeed import (
     NewsCardStore,
@@ -294,8 +295,7 @@ class PostStore:
                 text = "[TEST] " + text
             return bool(telegram_mod.send_message(text, cfg=cfg))
         except Exception as exc:  # noqa: BLE001 — gui loi thi bao, khong crash
-            print("CANH BAO: khong gui duoc tom tat bai phan tich qua "
-                  f"Telegram ({exc}).")
+            tprint("term.cli.post_notify_warn", cfg, exc=exc)
             return False
 
 
@@ -468,9 +468,7 @@ def cmd_publish_post(cfg, desk, symbol, action, summary, confidence=0.0,
             confidence=confidence, drivers=drivers, risks=risks,
             entry=entry, sl=sl, tp=tp, source="manual", cfg=cfg)
     except ValueError as exc:
-        print(f"LOI: {exc}")
+        tprint("term.cli.error", cfg, exc=exc)
         return 1
-    print(f"Da dang bai phan tich: {post['id']} — "
-          f"{post['desk']}/{post['symbol']} {post['action']} "
-          f"(tin cay {post['confidence']:g})")
+    tprint("term.cli.post_published", cfg, post=post['id'], desk=post['desk'], symbol=post['symbol'], action=post['action'], confidence=f"{post['confidence']:g}")
     return 0

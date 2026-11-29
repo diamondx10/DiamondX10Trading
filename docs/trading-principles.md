@@ -47,7 +47,7 @@
      (xem `docs/phase0-desk-rules.md`).
    - Danh mục symbol đã chốt 2026-11-26 (xem `docs/trading-foundation.md`):
      Forex EURUSD; XAUUSD; Crypto BTCUSD, BNBUSD, ETHUSD; chứng khoán Mỹ
-     AMD, CDNS, SNPS, INTC, NVDA. **Đa symbol đã làm xong 2026-11-26:**
+     AMD, INTC, NVDA. **Đa symbol đã làm xong 2026-11-26:**
      `mt5-dry-run` / `mt5-trade` chạy lần lượt mọi symbol của desk
      (`__main__._desk_symbols`), vốn desk chia đều cho từng symbol.
      `--symbol` vẫn dùng được để chạy riêng một mã.
@@ -520,11 +520,13 @@
     `Price moved too far from recommendation`, `Order failed: ...`,
     `Ignored`) va tin nhan da sua (`ORDER PLACED — ticket #X`,
     `Ignored.`, `Order could not be placed: ...`) deu theo ngon ngu
-    da chon. **CLI/console/log van tieng Viet khong dau.** Ly do noi
-    bo cua kho lenh cho (`pending.py`: `khong tim thay lenh` / `lenh
-    da het han` / `lenh da duoc xu ly`) giu nguyen tieng Viet khong
-    dau, chi dich sang ngon ngu da chon tai bien Telegram
-    (`listener.py`).
+    da chon. **[SUPERSEDED 2026-11-28 — xem quy tac 51, 67]:** cau
+    'CLI/console/log van tieng Viet khong dau' khong con dung cho
+    terminal (bay gio dich theo `language:`); chi noi dung log van
+    tieng Viet khong dau. Ly do noi bo cua kho lenh cho
+    (`pending.py`: `khong tim thay lenh` / `lenh da het han` / `lenh
+    da duoc xu ly`) giu nguyen tieng Viet khong dau, chi dich sang
+    ngon ngu da chon tai bien Telegram (`listener.py`).
 45. **[ĐÃ CÓ — 2026-11-27] Tu dong hoa trinh duyet cho khau ban giao
     PTCB** (`muse_browser.py` `send_briefing`, lenh `muse-send` /
     `briefing --send`, xem `docs/muse-browser.md`): dx10 dieu khien
@@ -628,8 +630,13 @@
     ngay, khong can khoi dong lai server; tab Muse tao/gui briefing
     cung doc config luc goi nen dung ngon ngu hien tai. **Khong
     dich:** noi dung bai bao goc trong kho tin giu nguyen ngon ngu
-    goc; **nhan tieng Viet tren web UI co dau day du;
-    CLI/console/log van tieng Viet khong dau.**
+    goc; **nhan tieng Viet tren web UI co dau day du; output
+    terminal theo ngon ngu da chon (quy tac 67).**
+    **[SUPERSEDED 2026-11-28 — quy tac 67]:** cau cu
+    'CLI/console/log van tieng Viet khong dau' khong con dung cho
+    terminal — CLI/console bay gio dich theo `language:` (vi co dau
+    day du / en); chi NOI DUNG LOG (decisions-log.csv, ly do noi bo)
+    van tieng Viet khong dau.
 52. **[ĐÃ CÓ — 2026-11-27] Trang chu web UI hien tin doi da phan
     tich, kem nhan dinh theo tung desk** (`webapi.py`
     `GET /api/team-news`, xem `docs/web-ui.md` §7): 1 endpoint gop
@@ -796,7 +803,7 @@
     ADX >= 20; NVDA SMA 9/21, RSI 55–75/25–45, cuc doan 85/15,
     SL 2,0 x ATR, ADX >= 25; INTC SMA 10/30, chi mua duoi RSI
     65 / chi ban tren RSI 35, SL 2,0 x ATR, TP 1,5 x,
-    ADX >= 20; CDNS/SNPS khong ghi de — giu mac dinh chung.
+    ADX >= 20. (CDNS/SNPS ra khoi danh muc 2026-11-29 — khong co tren Exness-MT5Trial6.)
     Hai gate moi theo tham so, ap truoc khi tra BUY/SELL:
     `adx_min` > 0 thi ADX(14) < `adx_min` → HOLD; `min_atr_pct`
     > 0 thi ATR(14)/gia < `min_atr_pct` → HOLD; gia tri 0
@@ -940,6 +947,32 @@
     sqrt(96) phong dai vol ngay cua FX/co phieu; so tren du lieu mo
     phong khong co y nghia — can backfill >=90 ngay that moi tin. Chua
     kiem chung tren thi truong that (can may Windows co MT5 demo).
+67. **[ĐÃ CÓ — 2026-11-28] Output terminal song ngu Anh/Viet theo
+    cung lua chon `language:` — ghi de 1 lan chay bang `--lang vi|en`**
+    (`i18n.py` `term()` / `tprint()` + khoa `term.*`, xem
+    `docs/live-loop.md` §4, `docs/web-ui.md` §7): moi dong in ra
+    terminal cua live / CLI / listener / muse-auto / quickstart /
+    test_run / bao cao ngay deu dich theo ngon ngu da chon (`vi` mac
+    dinh, co dau day du; `en` tieng Anh) — cung muc `language:` o cap
+    cao nhat cua `config.yaml` nhu web UI + Telegram + briefing (quy
+    tac 51). Co `--lang vi|en` o lenh goc (`python -m diamondx10
+    --lang en <lenh>`) ghi de config cho lan chay do; gia tri la thi
+    ve `vi`. Ma trang thai khong dich va giong nhau o ca 2 ngon ngu:
+    `TRADED` / `RECOMMENDED` / `BLOCKED-*` / `CLOSE` trong decisions
+    log + bao cao, `PASS` / `FAIL` / `SKIP` trong log test_run. So
+    khoa that: `term.*` 420 khoa / ngon ngu (live 37, cli 111,
+    listener 17, muse 53, quickstart 98, testrun 69, report 35);
+    tong khoa i18n 509 / ngon ngu. **Honest limit:** chi template
+    term.* duoc dich — noi dung du lieu van giu nguyen ngon ngu goc:
+    dict tin hieu in nguyen (`Signal:` / `Tín hiệu:`) mang ly do
+    chien luoc + chi tiet pattern tieng Viet khong dau, ly do cung
+    trong live.py (`Kill switch dang bat ...`) chen vao template
+    BLOCKED: da dich, va canh bao AI 1 lan trong ai/live_hook.py
+    (`Canh bao AI ...`) in thang bang print. Sua cac cho nay can
+    them khoa term.* cho ly do chien luoc + live_hook + live.py —
+    chua lam (test khang dinh hanh vi hien tai trong
+    tests/test_terminal_i18n.py). Chua kiem chung tren may Windows
+    co MT5 demo.
 
 ## 8. Những điểm đang lệch giữa nghiên cứu và code
 
@@ -993,8 +1026,8 @@
   server, không bao giờ tự gửi Telegram) (mục 59–60); xem
   `docs/web-ui.md` §7, §9.
 - [x] Tham số TA riêng theo symbol + gate ADX/ATR% — xong 2026-11-27:
-  bảng `strategy.per_symbol` cho 8/10 symbol (CDNS/SNPS giữ mặc định
-  chung), thứ tự ưu tiên mặc định < chung < desk < symbol, gate
+  bảng `strategy.per_symbol` cho 8/8 symbol (CDNS/SNPS ra khoi danh muc
+  2026-11-29, khong co tren Exness-MT5Trial6), thứ tự ưu tiên mặc định < chung < desk < symbol, gate
   `adx_min` / `min_atr_pct` trong đường signal (mục 61); xem
   `docs/per-symbol-ta.md` §1–§2. Giới hạn: điểm xuất phát theo tài
   liệu/thực hành, chưa kiểm chứng trên chính symbol của dx10 — kiểm

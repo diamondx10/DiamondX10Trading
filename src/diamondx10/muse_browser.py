@@ -32,6 +32,7 @@ import sys
 import time
 from pathlib import Path
 
+from .i18n import term, tprint
 from .synthesis import save_verdict, validate_verdict
 
 DEFAULT_CHAT_URL = "https://muse.ai"
@@ -171,7 +172,7 @@ def is_playwright_ready(*, search_roots=None):
     return find_chromium_executable(search_roots=search_roots) is not None
 
 
-def install_playwright(runner=None):
+def install_playwright(runner=None, cfg=None):
     """Cai Playwright (pip) + Chromium; True neu ca 2 buoc xong.
 
     runner: ham nhan argv, tra object co .returncode (mac dinh
@@ -183,35 +184,30 @@ def install_playwright(runner=None):
     try:
         pip = run([sys.executable, "-m", "pip", "install", "playwright"])
     except OSError as exc:
-        print(f"LOI: khong chay duoc pip: {exc}")
-        print("Huong dan: cai Python 3.10+ roi chay lai "
-              "python -m diamondx10 muse-setup")
+        tprint("term.muse.install_pip_error", cfg, exc=exc)
+        tprint("term.muse.install_pip_hint", cfg)
         return False
     if pip.returncode != 0:
-        print("LOI: pip install playwright that bai (xem loi pip o tren).")
-        print("Huong dan: kiem tra mang / quyen ghi, roi chay lai "
-              "python -m diamondx10 muse-setup")
+        tprint("term.muse.install_pip_failed", cfg)
+        tprint("term.muse.install_pip_failed_hint", cfg)
         return False
     try:
         browser = run([sys.executable, "-m", "playwright", "install",
                        "chromium"])
     except OSError as exc:
-        print(f"LOI: khong chay duoc playwright: {exc}")
+        tprint("term.muse.install_playwright_error", cfg, exc=exc)
         return False
     if browser.returncode != 0:
-        print("LOI: playwright install chromium that bai (xem loi o tren).")
-        print("Huong dan: kiem tra mang roi chay lai "
-              "python -m diamondx10 muse-setup")
+        tprint("term.muse.install_chromium_failed", cfg)
+        tprint("term.muse.install_chromium_hint", cfg)
         return False
-    print("OK: da cai Playwright + Chromium.")
-    print("Buoc tiep theo:")
-    print("  1. Chay headed 1 lan de dang nhap (khong --headless):")
-    print("       python -m diamondx10 muse-send --file "
-          "briefings/briefing-forex-<ngay>.md --no-wait")
-    print("  2. Dang nhap vao muse.ai TAY trong cua so trinh duyet mo ra")
-    print("     (khong nhap mat khau vao tool), mo chat chinh cua Muse.")
-    print("  3. Chay lai muse-send (khong --no-wait) de gui briefing va "
-          "doi verdict.")
+    tprint("term.muse.install_ok", cfg)
+    tprint("term.muse.install_next", cfg)
+    tprint("term.muse.install_next_1", cfg)
+    tprint("term.muse.install_next_1_cmd", cfg)
+    tprint("term.muse.install_next_2", cfg)
+    tprint("term.muse.install_next_2b", cfg)
+    tprint("term.muse.install_next_3", cfg)
     return True
 
 
@@ -584,19 +580,17 @@ def wait_for_verdict(cfg, timeout_min=10, poll_sec=10, *, driver=None,
     try:
         session = _open_page(cfg, headless=headless, driver=driver)
     except MuseBrowserError as exc:
-        print(f"LOI: {exc}")
+        tprint("term.cli.error", cfg, exc=exc)
         return None
     try:
         try:
             _goto(session.page, session.chat_url)
         except Exception as exc:  # noqa: BLE001 — khong mo duoc trang chat
-            print(f"LOI: khong mo duoc {session.chat_url}: {exc}")
+            tprint("term.muse.wait_chat_error", cfg, url=session.chat_url, exc=exc)
             return None
         baseline = _assistant_count(session.page)
         deadline = time.monotonic() + max(1, int(timeout_min)) * 60
-        last_reason = (
-            "chua thay tin nhan assistant moi nao co khoi ```json verdict."
-        )
+        last_reason = term("term.muse.wait_no_message", cfg)
         while True:
             for text in reversed(
                     _new_assistant_texts(session.page, baseline)):
@@ -607,36 +601,22 @@ def wait_for_verdict(cfg, timeout_min=10, poll_sec=10, *, driver=None,
                     try:
                         data = json.loads(raw)
                     except ValueError as exc:
-                        last_reason = (
-                            "tim thay khoi ```json nhung khong doc duoc "
-                            f"JSON: {exc}"
-                        )
+                        last_reason = term("term.muse.wait_bad_json", cfg, exc=exc)
                         continue
                     try:
                         verdict = validate_verdict(data)
                     except ValueError as exc:
-                        last_reason = (
-                            "verdict trong chat khong hop le: "
-                            f"{exc} — can Muse tra dung mau JSON trong "
-                            "briefing."
-                        )
+                        last_reason = term("term.muse.wait_invalid_verdict", cfg, exc=exc)
                         continue
                     save_verdict(verdict, store_path)
-                    print(f"OK: da luu verdict — desk {verdict['desk']} — "
-                          f"direction {verdict['direction']} "
-                          f"(tin cay {verdict['confidence']:g})")
+                    tprint("term.muse.verdict_saved", cfg, desk=verdict['desk'], direction=verdict['direction'], confidence=f"{verdict['confidence']:g}")
                     return verdict
-                last_reason = (
-                    "tin nhan assistant moi khong co khoi ```json verdict "
-                    "hop le."
-                )
+                last_reason = term("term.muse.wait_no_valid_block", cfg)
             if time.monotonic() >= deadline:
                 break
             time.sleep(max(1, int(poll_sec)))
-        print(f"LOI: het {timeout_min} phut cho verdict — {last_reason}")
-        print("Fallback tay: copy khoi JSON verdict tu chat Muse, luu ra "
-              "file, roi chay: python -m diamondx10 verdict --file "
-              "<verdict.json>")
+        tprint("term.muse.wait_timeout", cfg, wait=timeout_min, reason=last_reason)
+        tprint("term.muse.wait_fallback", cfg)
         return None
     finally:
         session.close()

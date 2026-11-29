@@ -19,12 +19,12 @@ Danh mục này đã cập nhật vào `config.example.yaml` và `config.yaml` l
 | Forex | EURUSD | Yuling Pan | Chỉ giao dịch EURUSD (bỏ USDJPY, GBPUSD khỏi cấu hình) |
 | Vàng | XAUUSD | Yumi | |
 | Crypto | BTCUSD, BNBUSD, ETHUSD | Rich | Thêm BNB so với trước (trước chỉ có BTC, ETH) |
-| Chứng khoán Mỹ | AMD, CDNS, SNPS, INTC, NVDA | Kathy | Thêm SNPS, INTC so với trước (trước chỉ có NVDA, AMD, CDNS). Toàn cổ phiếu AI / chip / EDA tool |
+| Chứng khoán Mỹ | AMD, INTC, NVDA | Kathy | Toàn cổ phiếu AI / chip. CDNS/SNPS ra khỏi danh mục 2026-11-29 (không có trên Exness-MT5Trial6). |
 
 **Cần kiểm tra trên MT5 demo trước khi giao dịch** (`mt5-symbols`):
 tên symbol thực tế trên server Exness có thể khác mã niêm yết — đặc biệt
-BNB (ghi tạm `BNBUSD`) và nhóm cổ phiếu Mỹ (CDNS, SNPS, INTC có thể
-không có trên server demo, giống lưu ý về CDNS trong `docs/mt5-demo.md`).
+BNB (ghi tạm `BNBUSD`) và nhóm cổ phiếu Mỹ (CDNS, SNPS đã xác nhận
+không có trên server demo 2026-11-29, đã ra khỏi danh mục; xem `docs/mt5-demo.md`).
 Symbol nào không có thì hoặc đổi tên theo đúng tên trên MT5, hoặc loại
 khỏi danh mục desk đó.
 
@@ -81,7 +81,7 @@ Mỗi mảng cần trả lời, bằng văn bản, trước khi chốt nguyên t
   Hay giao dịch cả 3 theo cùng một khung?
 - Rủi ro riêng cần nguyên tắc: biến động mạnh, thanh khoản, tin về sàn / pháp lý?
 
-**Chứng khoán Mỹ — AMD, CDNS, SNPS, INTC, NVDA (Kathy)**
+**Chứng khoán Mỹ — AMD, INTC, NVDA (Kathy)**
 - Luận điểm từng công ty: AI / chip / EDA tool, chu kỳ bán dẫn, cạnh tranh?
 - Mốc cơ bản nào thì loại một mã khỏi danh mục: báo cáo tài chính xấu,
   mất thị phần, định giá vượt ngưỡng?
@@ -98,7 +98,7 @@ Mỗi người phụ trách kỹ thuật cho mảng của mình. **Mọi quy t�
 để LJ/Kel cài thẳng vào code — quy tắc mơ hồ ("xu hướng mạnh thì mua")
 không hiện thực được.
 
-**Kathy — chứng khoán Mỹ (AMD, CDNS, SNPS, INTC, NVDA)**
+**Kathy — chứng khoán Mỹ (AMD, INTC, NVDA)**
 - Khung thời gian chính: ngày? H1? M15 như hiện tại?
 - Tín hiệu vào lệnh: xu hướng (SMA), động lượng (RSI), hay breakout?
   Ngưỡng số cụ thể cho từng chỉ báo?
@@ -178,7 +178,7 @@ Nguyên tắc đặt tên file khi cài đặt:
 - [ ] Xem lại giới hạn drawdown 10%: một lệnh vàng thua (250 USD) đã chạm giới hạn.
 - [ ] Chặn drawdown 10% trong luồng chạy (hàm đã có, chưa được gọi).
 - [ ] Kiểm tra tên symbol thực tế trên MT5 demo (`mt5-symbols`) cho
-      BNBUSD, SNPS, INTC, CDNS; cập nhật lại cấu hình nếu tên khác.
+      BNBUSD, INTC; cập nhật lại cấu hình nếu tên khác.
 - [ ] Backtest tính lãi/lỗ thật cho danh mục mới, thay cho bản nháp
       hiện tại (mới chỉ in tín hiệu cuối).
 

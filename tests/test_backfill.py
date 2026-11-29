@@ -132,7 +132,7 @@ def test_run_backfill_saves_to_store(tmp_path, capsys):
     assert feed.calls[0][0] == "M15"  # khung truyen xuong feed
     assert feed.closed is True
     out = capsys.readouterr().out
-    assert "EURUSD: lay 10 bar M15" in out and "luu 10 bar" in out
+    assert "EURUSD: lấy 10 bar M15" in out and "lưu 10 bar" in out
     with HistoryStore(tmp_path / "history.db") as store:
         assert store.count("EURUSD", "M15") == 10
 
@@ -174,7 +174,7 @@ def test_run_backfill_one_symbol_fails_others_continue(tmp_path, capsys):
                               store=store, feed_factory=factory, now=NOW)
     assert result["failed"] == 1
     assert result["total_bars"] == 3
-    assert "LOI (BTCUSD)" in capsys.readouterr().out
+    assert "LỖI (BTCUSD)" in capsys.readouterr().out
 
 
 def test_main_backfill_without_mt5_reports_clean_error(tmp_path, monkeypatch,
@@ -185,7 +185,7 @@ def test_main_backfill_without_mt5_reports_clean_error(tmp_path, monkeypatch,
                         lambda: _cfg(tmp_path))
     assert main(["backfill", "--symbol", "EURUSD", "--days", "1"]) == 1
     out = capsys.readouterr().out
-    assert "LOI" in out and "MetaTrader5" in out
+    assert "LỖI" in out and "MetaTrader5" in out
     assert "Traceback" not in out
 
 
@@ -194,4 +194,4 @@ def test_main_backfill_bad_timeframe(tmp_path, monkeypatch, capsys):
                         lambda: _cfg(tmp_path))
     assert main(["backfill", "--symbol", "EURUSD",
                  "--timeframe", "W1"]) == 1
-    assert "LOI" in capsys.readouterr().out
+    assert "LỖI" in capsys.readouterr().out

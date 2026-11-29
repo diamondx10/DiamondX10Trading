@@ -57,7 +57,7 @@ vi the mo (equity-state.json / --demo)      kho lich su M15
   Can it nhat 2 ky chung moi tinh duoc VaR; it hon thi cac muc VaR
   la `None` kem warning "khong co du lich su gia chung" (stress van
   tinh duoc vi khong can lich su).
-- **Che do demo (`--demo`):** lap danh muc gia 10 symbol can deu,
+- **Che do demo (`--demo`):** lap danh muc gia 8 symbol can deu,
   moi symbol `equity / 10` USD notional, tat ca BUY, gia lay tu kho
   (thieu gia thi bo symbol do). Dung de xem thu dinh dang bao cao
   khi chua co vi the mo that — con so demo KHONG phai rui ro that.
@@ -187,8 +187,8 @@ risk:
   cau hinh sai: `portfolio_var_limit_pct` ngoai (0, 100],
   `mc_paths` < 100, `mc_horizon_days` <= 0, scenario thieu
   `name`/`shocks` hoac co symbol la.
-- Chi 10 symbol duoc chap nhan: EURUSD, XAUUSD, BTCUSD, ETHUSD,
-  BNBUSD, AMD, CDNS, SNPS, INTC, NVDA (`KNOWN_SYMBOLS`).
+- Chi 8 symbol duoc chap nhan: EURUSD, XAUUSD, BTCUSD, ETHUSD,
+  BNBUSD, AMD, INTC, NVDA (`KNOWN_SYMBOLS`).
 
 ### Them 1 kich ban stress moi
 
@@ -211,7 +211,7 @@ Quy tac viet scenario:
 - `name` la chuoi khong rong, duy nhat thi de doc (trung ten van
   chay, nhung bao cao kho phan biet).
 - `shocks` la dict `{SYMBOL: shock_pct}`, shock am = gia giam.
-  Symbol nao khong co trong danh muc 10 symbol thi bao loi LOUD
+  Symbol nao khong co trong danh muc 8 symbol thi bao loi LOUD
   luc load — khong bao gio lang le bo qua (loi chinh ta symbol la
   loi nguy hiem: scenario tuong co shock nhung that ra khong).
 - Shock tren symbol khong co vi the mo thi P&L = 0 cho symbol do

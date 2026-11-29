@@ -648,3 +648,116 @@ def test_auth_otp_message_both_languages():
     # Ban tieng Viet khong lan tieng Anh cua ban en.
     assert "Your sign-in code" not in vi
     assert "Mã đăng nhập" not in en
+
+
+# --- (g) Terminal: term() / tprint() + output theo ngon ngu ---------
+
+def test_term_resolves_language():
+    from diamondx10.i18n import term
+
+    assert term("term.live.hold", {"language": "vi"}) == (
+        "Tín hiệu HOLD — không đặt lệnh.")
+    assert term("term.live.hold", {"language": "en"}) == (
+        "HOLD signal — no order placed.")
+    assert term("term.live.hold", {}) == "Tín hiệu HOLD — không đặt lệnh."
+    assert term("term.live.hold", None) == "Tín hiệu HOLD — không đặt lệnh."
+    # lang truyen vao thang cfg.
+    assert term("term.live.hold", {"language": "en"},
+                lang="vi") == "Tín hiệu HOLD — không đặt lệnh."
+    # Khoa khong co: tra chinh khoa (khong raise).
+    assert term("term.khong.co", {"language": "en"}) == "term.khong.co"
+    # Ban en khong lan tieng Viet khong dau.
+    assert "khong dat lenh" not in term("term.live.hold",
+                                        {"language": "en"})
+
+
+def test_tprint_uses_config_language(capsys):
+    from diamondx10.i18n import tprint
+
+    tprint("term.live.cycle_header", {"language": "en"}, cycle=1,
+           desk="forex")
+    tprint("term.live.cycle_header", {"language": "vi"}, cycle=2,
+           desk="forex")
+    out = capsys.readouterr().out
+    assert "=== Live cycle 1 — desk forex ===" in out
+    assert "=== Chu kỳ live 2 — desk forex ===" in out
+
+
+def test_telegram_test_command_both_languages(capsys):
+    from diamondx10.__main__ import cmd_telegram_test
+
+    assert cmd_telegram_test({"language": "vi"}) == 1
+    assert "Telegram CHƯA SẴN SÀNG — thiếu:" in capsys.readouterr().out
+    assert cmd_telegram_test({"language": "en"}) == 1
+    assert "Telegram is NOT READY — missing:" in capsys.readouterr().out
+
+
+def test_main_lang_flag_overrides_config(monkeypatch, tmp_path, capsys):
+    """--lang en ghi de language: vi trong config cho lan chay do."""
+    from diamondx10.__main__ import main
+
+    monkeypatch.chdir(tmp_path)  # khong co config.yaml -> example (vi)
+    assert main(["telegram-test"]) == 1
+    assert "Telegram CHƯA SẴN SÀNG" in capsys.readouterr().out
+    assert main(["--lang", "en", "telegram-test"]) == 1
+    assert "Telegram is NOT READY" in capsys.readouterr().out
+
+
+class _FlatFeed:
+    """Feed gia cho test live loop: nen di ngang -> HOLD, khong lenh."""
+
+    def __init__(self):
+        self._bars = [
+            {"time": 1700000000 + i * 900, "open": 103.2,
+             "high": 103.7, "low": 102.7, "close": 103.2}
+            for i in range(60)]
+
+    def bars(self, n=60):
+        return list(self._bars[-n:])
+
+    def latest_price(self, symbol=None):
+        return 103.2
+
+    def account_info(self):
+        return None
+
+    def close(self):
+        return True
+
+
+@pytest.mark.parametrize("language,header,price,hold,summary", [
+    ("vi", "=== Chu kỳ live 1 — desk forex ===",
+     "Giá mới nhất EURUSD: 103.2",
+     "Tín hiệu HOLD — không đặt lệnh.",
+     "Chu kỳ forex M15: 0 lệnh DEMO, 0 khuyến nghị chờ xác nhận, "
+     "0 bị chặn, 0 lỗi."),
+    ("en", "=== Live cycle 1 — desk forex ===",
+     "Latest price EURUSD: 103.2",
+     "HOLD signal — no order placed.",
+     "Cycle forex M15: 0 DEMO orders, 0 recommendations awaiting "
+     "confirmation, 0 blocked, 0 errors."),
+])
+def test_live_loop_output_follows_config_language(
+        monkeypatch, tmp_path, capsys, language, header, price, hold,
+        summary):
+    """Vong live in theo ngon ngu config: header / gia / HOLD / tom tat."""
+    from diamondx10.config import load_config
+    from diamondx10.live import run_live_loop
+
+    monkeypatch.setattr(decisions, "LOG", tmp_path / "decisions-log.csv")
+    monkeypatch.setattr(decisions, "EQUITY_STATE",
+                        tmp_path / "equity-state.json")
+    monkeypatch.setattr(killswitch, "is_engaged",
+                        lambda path=None: False)
+    cfg = load_config()
+    cfg["language"] = language
+    cfg["telegram"] = {"enabled": False}
+    summaries = run_live_loop(
+        cfg, "forex", symbols=["EURUSD"], max_cycles=1,
+        feed_factory=lambda s: _FlatFeed(), sleep_fn=lambda s: None)
+    assert len(summaries) == 1
+    out = capsys.readouterr().out
+    assert header in out
+    assert price in out
+    assert hold in out
+    assert summary in out

@@ -36,7 +36,7 @@ import time
 from . import execution, killswitch
 from .data.mt5_feed import build_symbol_map, resolve_mt5_symbol
 from .decisions import log_decision
-from .i18n import get_language, t
+from .i18n import get_language, t, tprint
 
 DEFAULT_MAX_ENTRY_DEVIATION_PCT = 1.0
 EMPTY_KEYBOARD = {"inline_keyboard": []}
@@ -168,7 +168,7 @@ def _answer(tg, callback_query_id, text, cfg=None):
         return bool(tg.answer_callback_query(callback_query_id,
                                              text=text, cfg=cfg))
     except Exception as exc:  # noqa: BLE001 — tra loi loi thi chi ghi log
-        print(f"LOI listener answer_callback_query: {exc}")
+        tprint("term.listener.answer_error", cfg, exc=exc)
         return False
 
 
@@ -185,12 +185,12 @@ def _edit_message(tg, chat_id, message_id, text, cfg=None):
                                          reply_markup=EMPTY_KEYBOARD,
                                          cfg=cfg))
     except Exception as exc:  # noqa: BLE001 — sua tin loi thi chi ghi log
-        print(f"LOI listener edit_message_text: {exc}")
+        tprint("term.listener.edit_text_error", cfg, exc=exc)
     try:
         return bool(tg.edit_message_reply_markup(
             chat_id, message_id, reply_markup=EMPTY_KEYBOARD, cfg=cfg))
     except Exception as exc:  # noqa: BLE001 — go nut loi thi chi ghi log
-        print(f"LOI listener edit_message_reply_markup: {exc}")
+        tprint("term.listener.edit_markup_error", cfg, exc=exc)
         return False
 
 
@@ -212,7 +212,7 @@ def _resolve_order(tg, store, callback_query_id, chat_id, message_id,
     try:
         order, reason = store.resolve(order_id)
     except Exception as exc:  # noqa: BLE001 — store hong cung khong crash
-        print(f"LOI listener resolve lenh {order_id!r}: {exc}")
+        tprint("term.listener.resolve_error", cfg, order_id=order_id, exc=exc)
         lang = get_language(cfg)
         err = t("listener.error_reading", lang)
         _answer(tg, callback_query_id, err, cfg=cfg)
@@ -237,7 +237,7 @@ def _handle_skip(tg, store, callback_query_id, chat_id, message_id,
     try:
         store.mark_cancelled(order_id)
     except Exception as exc:  # noqa: BLE001 — mark loi thi chi ghi log
-        print(f"LOI listener mark_cancelled {order_id!r}: {exc}")
+        tprint("term.listener.mark_cancelled_error", cfg, order_id=order_id, exc=exc)
     lang = get_language(cfg)
     ignored = t("listener.ignored", lang)
     _answer(tg, callback_query_id, ignored, cfg=cfg)
@@ -269,7 +269,7 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
     try:
         order, reason = store.resolve(order_id)
     except Exception as exc:  # noqa: BLE001 — store hong cung khong crash
-        print(f"LOI listener resolve lenh {order_id!r}: {exc}")
+        tprint("term.listener.resolve_error", cfg, order_id=order_id, exc=exc)
         return {"ok": False, "ticket": None,
                 "reason": "Error reading pending order", "kind": "error"}
     if order is None:
@@ -284,7 +284,7 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
     try:
         engaged = killswitch.is_engaged(kill_switch_path)
     except Exception as exc:  # noqa: BLE001 — doc kill switch loi thi chan
-        print(f"LOI listener kill switch: {exc}")
+        tprint("term.listener.kill_switch_error", cfg, exc=exc)
         engaged = True
     if engaged:
         return {"ok": False, "ticket": None, "reason": "Kill switch is ON",
@@ -298,7 +298,7 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
             account_info = mt5.account_info()
             server = getattr(account_info, "server", None)
         except Exception as exc:  # noqa: BLE001 — khong doc duoc thi chan
-            print(f"LOI listener account_info: {exc}")
+            tprint("term.listener.account_info_error", cfg, exc=exc)
             account_info = None
     try:
         execution.check_demo_only(cfg, mt5, account_info, server)
@@ -320,7 +320,7 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
             resolved = build_symbol_map(
                 mt5, [symbol], resolve_server, suffix).get(symbol)
         except Exception as exc:  # noqa: BLE001 — khong giai quyet duoc
-            print(f"LOI listener build_symbol_map: {exc}")
+            tprint("term.listener.symbol_map_error", cfg, exc=exc)
             resolved = None
         if resolved is None:
             tried = resolve_mt5_symbol(symbol, resolve_server, suffix)
@@ -343,7 +343,7 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
             mt5, symbol, order.get("volume"), price, account_info,
             broker_symbol=broker_symbol)
     except Exception as exc:  # noqa: BLE001 — kiem tra loi thi chan
-        print(f"LOI listener check_margin: {exc}")
+        tprint("term.listener.check_margin_error", cfg, exc=exc)
         margin_ok = False
     if not margin_ok:
         return {"ok": False, "ticket": None,
@@ -371,7 +371,7 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
             broker_symbol=broker_symbol)
     except Exception as exc:
         # Dat that bai: GIU NGUYEN pending de thu lai trong TTL.
-        print(f"LOI listener place_demo_order {order_id!r}: {exc}")
+        tprint("term.listener.place_order_error", cfg, order_id=order_id, exc=exc)
         return {"ok": False, "ticket": None,
                 "reason": f"Order failed: {exc}", "kind": "failed",
                 "error": str(exc)}
@@ -379,7 +379,7 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
     try:
         store.mark_placed(order_id, ticket)
     except Exception as exc:  # noqa: BLE001 — lenh da dat, chi ghi log
-        print(f"LOI listener mark_placed {order_id!r}: {exc}")
+        tprint("term.listener.mark_placed_error", cfg, order_id=order_id, exc=exc)
     # Log-first: ghi decisions log TRUOC khi sua tin nhan Telegram.
     log_decision(symbol, "ORDER-PLACED-VIA-TELEGRAM",
                  f"Telegram ord:{order_id} ticket {ticket} — DEMO {action} "
@@ -452,8 +452,7 @@ def _handle_callback(tg, cfg, mt5, store, update,
     if not allowed or str(chat_id) != allowed:
         _answer(tg, callback_query_id,
                 t("listener.no_permission", get_language(cfg)), cfg=cfg)
-        print("Listener: bo qua callback tu chat khong co quyen "
-              f"(chat_id={chat_id!r}).")
+        tprint("term.listener.unauthorized_callback", cfg, chat_id=chat_id)
         return
     data = cb.get("data") or ""
     if data.startswith("ord:"):
@@ -486,7 +485,7 @@ def _handle_update(tg, cfg, mt5, store, update,
     """Xu ly 1 update: chi callback_query moi xu ly, con lai bo qua.
     Khong raise — moi loi deu ghi log roi tra ve."""
     if not isinstance(update, dict):
-        print(f"LOI listener: update khong phai dict: {update!r}")
+        tprint("term.listener.bad_update", cfg, update=update)
         return
     if "callback_query" not in update:
         return  # update thuong (tin nhan, ...) — bo qua lang le
@@ -547,8 +546,7 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
             from .data.mt5_feed import load_mt5
             mt5 = load_mt5()
         except Exception as exc:  # noqa: BLE001 — chay tiep, ord: se bi chan
-            print(f"CANH BAO listener: khong load duoc MT5 ({exc}) — "
-                  "chi nhan lenh sau khi co MT5 terminal.")
+            tprint("term.listener.mt5_load_warn", cfg, exc=exc)
             mt5 = None
     offset = None
     try:
@@ -557,7 +555,7 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
                 updates = tg.get_updates(offset=offset, timeout=30,
                                        cfg=cfg)
             except Exception as exc:  # noqa: BLE001 — get_updates loi
-                print(f"LOI listener get_updates: {exc}")
+                tprint("term.listener.get_updates_error", cfg, exc=exc)
                 if once:
                     return 1
                 time.sleep(interval_sec)
@@ -568,7 +566,7 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
                                    kill_switch_path=kill_switch_path,
                                    price_fn=price_fn)
                 except Exception as exc:  # noqa: BLE001 — 1 update xau
-                    print(f"LOI listener xu ly update: {exc}")
+                    tprint("term.listener.update_error", cfg, exc=exc)
                 if isinstance(update, dict):
                     update_id = update.get("update_id")
                     if isinstance(update_id, int):
@@ -578,5 +576,5 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
                 return 0
             time.sleep(interval_sec)
     except KeyboardInterrupt:
-        print("Listener dung (Ctrl+C).")
+        tprint("term.listener.stopped", cfg)
         return 0

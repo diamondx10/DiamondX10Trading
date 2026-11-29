@@ -23,6 +23,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .i18n import tprint
+
 DESKS = ("forex", "xauusd", "crypto", "us_securities")
 DIRECTIONS = ("buy", "sell", "neutral")
 TA_ACTIONS = ("BUY", "SELL", "HOLD")
@@ -386,34 +388,30 @@ def cmd_verdict(cfg, file, *, store_path=None, news_card_store=None):
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        print(f"LOI: khong tim thay file {file}")
+        tprint("term.muse.file_not_found", cfg, file=file)
         return 1
     except (OSError, ValueError) as exc:
-        print(f"LOI: khong doc duoc file {file}: {exc}")
+        tprint("term.cli.verdict_read_error", cfg, file=file, exc=exc)
         return 1
     if isinstance(raw, dict) and isinstance(raw.get("verdicts"), list):
         items = raw["verdicts"]
     elif isinstance(raw, dict):
         items = [raw]
     else:
-        print("LOI: file phai chua 1 nhan dinh (object) hoac "
-              '{"verdicts": [...]}.')
+        tprint("term.cli.verdict_bad_shape", cfg)
         return 1
     if not items:
-        print("LOI: file khong co nhan dinh nao.")
+        tprint("term.cli.verdict_empty", cfg)
         return 1
     try:
         verdicts = [validate_verdict(item) for item in items]
     except ValueError as exc:
-        print(f"LOI: nhan dinh khong hop le — {exc}")
+        tprint("term.cli.verdict_invalid", cfg, exc=exc)
         return 1
     store = _store_path(store_path)
     for verdict in verdicts:
         save_verdict(verdict, store)
-        print(f"Da luu nhan dinh: desk {verdict['desk']} — "
-              f"analyst {verdict['analyst']} — "
-              f"direction {verdict['direction']} "
-              f"(tin cay {verdict['confidence']:g})")
+        tprint("term.cli.verdict_saved", cfg, desk=verdict['desk'], analyst=verdict['analyst'], direction=verdict['direction'], confidence=f"{verdict['confidence']:g}")
         if verdict.get("news_impacts"):
             try:
                 from .newsfeed import NewsCardStore
@@ -422,12 +420,10 @@ def cmd_verdict(cfg, file, *, store_path=None, news_card_store=None):
                 matched = cards.attach_impacts(
                     verdict["news_impacts"], verdict["created_utc"])
                 if matched:
-                    print(f"Da gan {matched} nhan dinh tac dong len "
-                          "the tin.")
+                    tprint("term.muse.impacts_attached", cfg, matched=matched)
             except Exception as exc:  # noqa: BLE001 — gan the loi thi bao, khong hong verdict
-                print(f"CANH BAO: khong gan duoc nhan dinh tac dong len "
-                      f"the tin ({exc}).")
-    print(f"Kho nhan dinh: {store}")
+                tprint("term.muse.impacts_attach_warn", cfg, exc=exc)
+    tprint("term.cli.verdict_store", cfg, store=store)
     return 0
 
 
@@ -458,8 +454,7 @@ def cmd_synthesize(cfg, desk="forex", symbol=None, *, store_path=None,
     """
     cfg = cfg or {}
     if desk not in DESKS:
-        print(f"LOI: desk khong hop le: {desk!r} "
-              f"(chon trong {list(DESKS)})")
+        tprint("term.cli.synth_bad_desk", cfg, desk=desk, desks=list(DESKS))
         return 1
     if symbol:
         symbols = [symbol]
@@ -467,13 +462,12 @@ def cmd_synthesize(cfg, desk="forex", symbol=None, *, store_path=None,
         symbols = list((cfg.get("data", {}).get("symbols", {}) or {})
                        .get(desk) or [])
     if not symbols:
-        print(f"LOI: chua cau hinh symbol cho desk {desk!r} trong "
-              "config.yaml")
+        tprint("term.cli.synth_no_symbols", cfg, desk=desk)
         return 1
     try:
         verdicts = load_verdicts(store_path)
     except ValueError as exc:
-        print(f"LOI: {exc}")
+        tprint("term.cli.error", cfg, exc=exc)
         return 1
     verdict = verdicts.get(desk)
     age = _verdict_age_hours(verdict)
@@ -497,11 +491,11 @@ def cmd_synthesize(cfg, desk="forex", symbol=None, *, store_path=None,
             ta_reason = sig.get("reason") or ""
             ta_levels = sig.get("levels") or {}
         except (ImportError, ConnectionError, ValueError) as exc:
-            print(f"LOI ({sym}): {exc}")
+            tprint("term.cli.symbol_error", cfg, symbol=sym, exc=exc)
             errors.append({"symbol": sym, "error": str(exc)})
             continue
         except Exception as exc:  # noqa: BLE001 — 1 symbol loi khong crash
-            print(f"LOI ({sym}): {exc}")
+            tprint("term.cli.symbol_error", cfg, symbol=sym, exc=exc)
             errors.append({"symbol": sym, "error": str(exc)})
             continue
         finally:
@@ -515,7 +509,7 @@ def cmd_synthesize(cfg, desk="forex", symbol=None, *, store_path=None,
             syn = synthesize(ta_action, fa_direction, fa_confidence, cfg,
                              verdict_age_hours=age)
         except ValueError as exc:
-            print(f"LOI ({sym}): {exc}")
+            tprint("term.cli.symbol_error", cfg, symbol=sym, exc=exc)
             errors.append({"symbol": sym, "error": str(exc)})
             continue
         entry = {"symbol": sym, "desk": desk, "ta_action": ta_action,
@@ -526,8 +520,7 @@ def cmd_synthesize(cfg, desk="forex", symbol=None, *, store_path=None,
                  "size": syn["size"], "blocked": syn["blocked"],
                  "rationale": syn["rationale"]}
         results.append(entry)
-        print(f"{sym}: PTKT {ta_action} -> {syn['recommendation']} "
-              f"(size {syn['size']:g}) — {syn['rationale']}")
+        tprint("term.cli.synth_line", cfg, sym=sym, ta=ta_action, rec=syn['recommendation'], size=f"{syn['size']:g}", rationale=syn['rationale'])
         if publish:
             try:
                 from .posts import PostStore, publish_synthesis_post
@@ -540,14 +533,11 @@ def cmd_synthesize(cfg, desk="forex", symbol=None, *, store_path=None,
                     news_card_store=news_card_store,
                     test_mode=test_mode)
                 if created:
-                    print(f"Da dang bai phan tich: {post['id']} — "
-                          f"{sym} {post['action']}")
+                    tprint("term.cli.synth_post_created", cfg, post=post['id'], sym=sym, action=post['action'])
                 else:
-                    print(f"Bai phan tich da co (dedupe): {post['id']} — "
-                          f"{sym} {post['action']}")
+                    tprint("term.cli.synth_post_exists", cfg, post=post['id'], sym=sym, action=post['action'])
             except Exception as exc:  # noqa: BLE001 — loi dang bai khong hong tong hop
-                print(f"CANH BAO: khong dang duoc bai phan tich cho "
-                      f"{sym} ({exc}).")
+                tprint("term.cli.synth_post_warn", cfg, sym=sym, exc=exc)
     out = {
         "date": datetime.now(timezone.utc).strftime("%Y%m%d"),
         "desk": desk,
@@ -563,10 +553,10 @@ def cmd_synthesize(cfg, desk="forex", symbol=None, *, store_path=None,
         out_file.write_text(json.dumps(out, ensure_ascii=False, indent=2),
                             encoding="utf-8")
     except OSError as exc:
-        print(f"LOI: khong ghi duoc ket qua ra {out_file}: {exc}")
+        tprint("term.cli.synth_write_error", cfg, path=out_file, exc=exc)
         return 1
-    print(f"Da luu tong hop: {out_file}")
+    tprint("term.cli.synth_saved", cfg, path=out_file)
     if errors:
-        print(f"Co {len(errors)}/{len(symbols)} symbol loi.")
+        tprint("term.cli.synth_errors", cfg, failed=len(errors), total=len(symbols))
         return 1
     return 0

@@ -468,8 +468,8 @@ def test_muse_auto_telegram_unconfigured_still_returns_1(
                        state_path=tmp_path / "fa-cycle-state.json")
     assert rc == 1
     out = capsys.readouterr().out
-    assert "LOI (forex)" in out, "loi gui goc phai in ra ro rang"
-    assert "CANH BAO" in out
+    assert "ERROR (forex)" in out, "loi gui goc phai in ra ro rang"
+    assert "WARNING" in out
 
 
 # --- 3. Het gio doi verdict -> exit 0 (CANH BAO), khong luu gi ---
@@ -490,8 +490,8 @@ def test_muse_auto_verdict_timeout_returns_0_with_warning(
                        state_path=state_path, poll_sec=0.01)
     assert rc == 0, "het gio doi verdict chi la CANH BAO, khong phai loi"
     out = capsys.readouterr().out
-    assert "CANH BAO (forex)" in out
-    assert "[forex] SENT, chua co verdict moi" in out
+    assert "WARNING (forex)" in out
+    assert "[forex] SENT, no new verdict yet" in out
     assert telegram_calls == [], \
         "het gio doi verdict khong phai het phien — khong gui Telegram"
     _assert_nothing_stored(store)
@@ -515,7 +515,7 @@ def test_muse_auto_briefing_build_failure_returns_1(
                        out_dir=tmp_path / "briefings",
                        state_path=state_path)
     assert rc == 1
-    assert "LOI (forex)" in capsys.readouterr().out
+    assert "ERROR (forex)" in capsys.readouterr().out
     state = _read_state(state_path)
     entry = state["desks"]["forex"]
     assert entry["sent"] is False and entry["verdict_stored"] is False

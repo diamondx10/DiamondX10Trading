@@ -1,8 +1,10 @@
 # DiamondX10 Trading — COPY thành config.yaml và điền thông tin thật của bạn.
 # KHÔNG commit config.yaml (đã có trong .gitignore). Không để API key trong repo.
 # Ngon ngu giao dien (vi | en; mac dinh vi): ap dung cho web UI,
-# canh bao Telegram va briefing PTCB. CLI / console / log van tieng
-# Viet khong dau.
+# canh bao Telegram, briefing PTCB va dong lenh terminal (live /
+# listener / muse-auto / quickstart / test_run / bao cao ngay).
+# Ghi de 1 lan chay: python -m diamondx10 --lang en <lenh>.
+# Noi dung log (decisions-log.csv) van tieng Viet khong dau.
 language: vi
 fund:
   name: DiamondX10
@@ -20,7 +22,7 @@ risk:
   # 2026-11-27 theo gia TradingView: EURUSD 1.0974, XAUUSD 3.650,98,
   # BTCUSD 61.594. Lot o stop 5% (tinh bang code that): EURUSD 0.01,
   # XAUUSD 0.01, BTCUSD 0.02, ETHUSD 0.09, BNBUSD 0.29, AMD 0.24,
-  # INTC 1.83, NVDA 0.66, CDNS 0.33, SNPS 0.24. Symbol khong co trong
+  # INTC 1.83, NVDA 0.66. Symbol khong co trong
   # bang dung muc chung 1%.
   # Neu gia chay vuot gia tham chieu thi symbol do co the lai ve volume 0
   # (tool bao volume 0 chu khong tu tang rui ro) — luc do nhom quyet lai so.
@@ -123,7 +125,6 @@ strategy:
     NVDA: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.0, trail_mult: 2.0, adx_min: 25, min_atr_pct: 0.0020}
     # Mean-reversion-prone / weak-trend name: slowest cross, narrowest RSI window, shortest TP, widest trail.
     INTC: {sma_fast: 10, sma_slow: 30, rsi_buy_high: 65, rsi_sell_low: 35, atr_sl_mult: 2.0, tp_mult: 1.5, trail_mult: 2.0, adx_min: 20, min_atr_pct: 0.0015}
-    # CDNS, SNPS: no override — keep global default.
   # Quy tac mem (soft rules — xem strategies/soft_rules.py). Bo comment
   # de dung. Moi rule: name (duy nhat, bat buoc), scope (bo qua = moi
   # symbol; {desk: ...} hoac {symbol: ...}), condition (type + tham so),
@@ -205,7 +206,10 @@ data:
   # api_key_env: DIAMONDX10_API_KEY
   symbols:
     forex: ["EURUSD"]
-    us_securities: ["AMD", "CDNS", "SNPS", "INTC", "NVDA"]
+    # CDNS, SNPS: khong co tren Exness-MT5Trial6 (kiem chung 2026-11-29) —
+    #   ra khoi danh muc cho toi khi server co; quickstart/test_run chi
+    #   canh bao khi thieu symbol, chi loi khi khong tim thay symbol nao.
+    us_securities: ["AMD", "INTC", "NVDA"]
     xauusd: ["XAUUSD"]
     crypto: ["BTCUSD", "BNBUSD", "ETHUSD"]
 # Backtest Phase 3 (docs/backtest.md): phi + truot gia GIA DINH, bao thu.

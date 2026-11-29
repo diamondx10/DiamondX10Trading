@@ -51,7 +51,7 @@ minh cua dx10. ETH bien dong theo gio cao hon BTC nen TP ngan
 hon (1,5 x) va loc ATR% cao hon (0,0015); BNB it ben xu huong
 hon BTC nen dung giao cat cham 10/30, stop chuan.
 
-### Chung khoan My — AMD / CDNS / SNPS / INTC / NVDA (Kathy)
+### Chung khoan My — AMD / INTC / NVDA (Kathy)
 
 Chung khoan My chi chay trong phien My va nhay manh quanh bao
 cao thu nhap (earnings) — earnings blackout la bat buoc va van
@@ -60,8 +60,8 @@ phai soft rule). Trong bang: NVDA va AMD la 2 ma momentum beta
 cao (cua RSI rong 55–75, stop/trail rong, ADX 20–25); INTC
 nguoc lai — co xu huong yeu, de dao chieu ve trung binh nen
 dung giao cat cham nhat, cua RSI hep nhat (chi mua duoi 65,
-chi ban tren 35), TP ngan nhat; CDNS va SNPS **giu nguyen
-mac dinh chung** vi chua co co so tach rieng.
+chi ban tren 35), TP ngan nhat. (CDNS/SNPS ra khoi danh muc 2026-11-29 —
+khong co tren Exness-MT5Trial6.)
 
 ## 2. Bang tham so day du
 
@@ -87,8 +87,6 @@ SELL 30–50, cuc doan 80/20, `atr_sl_mult` 1,5, `tp_mult` 2,0,
 | AMD | 8 / 21 | 55–75 / 25–45 | 85 / 15 | 1,5 / 2,0 / 1,5 (chung) | 20 | 0,0020 | Momentum beta cao: cua RSI rong de lenh thang chay; 1,5 x ATR giu stop trong phien. |
 | NVDA | 9 / 21 | 55–75 / 25–45 | 85 / 15 | 2,0 / 2,0 / 2,0 | 25 | 0,0020 | Beta cao nhat: stop/trail rong nhat + gate ADX manh nhat; earnings blackout bat buoc. |
 | INTC | 10 / 30 | mua duoi 65 / ban tren 35 | 80 / 20 (chung) | 2,0 / 1,5 / 2,0 | 20 | 0,0015 | De dao chieu ve trung binh / xu huong yeu: giao cat cham nhat, cua RSI hep nhat, TP ngan nhat, trail rong nhat. |
-| CDNS | 5 / 20 (chung) | 50–70 / 30–50 (chung) | 80 / 20 (chung) | 1,5 / 2,0 / 1,5 (chung) | 0 (tat) | 0,0 (tat) | Khong ghi de — giu mac dinh chung. |
-| SNPS | 5 / 20 (chung) | 50–70 / 30–50 (chung) | 80 / 20 (chung) | 1,5 / 2,0 / 1,5 (chung) | 0 (tat) | 0,0 (tat) | Khong ghi de — giu mac dinh chung. |
 
 Hai gate theo tham so (`strategies/base.py`, ap truoc khi tra
 BUY/SELL, cho ca 4 desk):
@@ -191,7 +189,7 @@ strategy:
     - name: <ten duy nhat, bat buoc>
       scope: {desk: forex|xauusd|crypto|us_securities}  # tuy chon
       #   hoac {symbol: EURUSD|XAUUSD|BTCUSD|ETHUSD|BNBUSD|
-      #                 AMD|CDNS|SNPS|INTC|NVDA}
+      #                 AMD|INTC|NVDA}
       #   bo qua scope = ap cho moi symbol; chi duoc 1 trong 2
       condition: {type: <loai>, ...}   # xem bang duoi
       effect: block                    # hoac require

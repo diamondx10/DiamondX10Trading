@@ -62,7 +62,7 @@ thoi gian chi **ghi de, khong nhan doi bar**.
 pip install MetaTrader5   # chi tren may chay MT5 terminal (Windows)
 python -m diamondx10 backfill --desk forex --timeframe M15 --days 30
 python -m diamondx10 backfill --symbol XAUUSD --timeframe H1 --days 90
-python -m diamondx10 backfill   # mac dinh: ca 10 symbol, M15, 90 ngay
+python -m diamondx10 backfill   # mac dinh: ca 8 symbol, M15, 90 ngay
 ```
 
 - Khung nen ho tro: M1, M5, **M15, H1, D1** (mac dinh M15).

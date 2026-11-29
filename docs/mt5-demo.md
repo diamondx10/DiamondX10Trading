@@ -28,6 +28,22 @@ roi chay `quickstart.py`. Neu may da co Python thi chay thang:
 python quickstart.py
 ```
 
+**Nhap doi 1 lan la du:** quickstart hoi nhung gi con thieu, lam xong
+setup, roi **tu dong khoi dong web UI** (server chay nhu tien trinh con
+cua quickstart, ke thua mat khau MT5 + token Telegram tu bo nho) va
+**mo trinh duyet o http://127.0.0.1:8000**. Tu do moi thao tac — dang
+nhap OTP, bat live / listener, duyet lenh cho — lam tren web UI (xem
+`docs/web-ui.md` §1 va `docs/dx10-flow.md` §0). Cua so quickstart o
+lai tien canh cho den khi bam **Ctrl+C — Ctrl+C cung tat luon server
+web UI**. Chi muon setup, khong mo web UI:
+
+```bash
+python quickstart.py --no-webui   # chi setup, khong khoi dong web UI
+```
+
+Neu port 8000 da co server web UI khac dang chay thi quickstart khong
+khoi dong server moi — chi mo trinh duyet toi server dang chay do.
+
 `quickstart.bat` con luu vinh vien `PYTHONPATH` (setx) de lenh
 `python -m diamondx10 ...` chay duoc o bat ky cua so moi nao ma khong
 can go `$env:PYTHONPATH` nua; buoc 7 luu token bot vua nhap vao bien
@@ -60,14 +76,24 @@ trong thi moi lan chay lai tu quet. Neu duong dan da chon ma
 sang terminal mac dinh (co the nham broker khac) — xoa dong
 `terminal_path` trong `config.yaml` local hoac chay lai
 `quickstart.py` de quet lai. 3. Hoi server demo,
-so login demo va mat khau demo luc chay (mat khau nhap an, chi giu trong
-bo nho luc chay, KHONG ghi vao file). 4. Ghi `config.yaml` local.
-5. Dang nhap MT5, kiem tra chac chan la tai khoan DEMO, kiem tra symbol.
-6. Dry-run tin hieu cho ca 4 desk. 7. Cai dat Telegram (hoi token bot +
-chat_id, ghi `config.yaml` local) roi **chay bo kiem tra `test_run.py`**
-— co buoc LOI thi hoi co tiep tuc khong, khong tiep tuc thi dung lai
-truoc khi dat lenh/chay live. 8. Tuy chon: `--trade` / `--live-once` /
-`--live`. Mac dinh KHONG dat lenh.
+so login demo va mat khau demo luc chay. Mat khau nhap an, **chi giu
+trong bo nho luc chay (bien `MT5_PASSWORD`), KHONG ghi vao file nao
+het** — tat quickstart la mat, lan chay sau phai nhap lai; muon khoi
+nhap thi dat san bien moi truong `MT5_PASSWORD` truoc khi chay
+quickstart (vd `setx MT5_PASSWORD "..."` roi mo cua so moi), luc do
+quickstart dung luon gia tri do, khong hoi lai. 4. Ghi `config.yaml`
+local. 5. Dang nhap MT5, kiem tra chac chan la tai khoan DEMO, kiem
+tra symbol. 6. Dry-run tin hieu cho ca 4 desk. 7. Cai dat Telegram
+(hoi token bot + chat_id — **Enter de bo qua ca hai**, bo qua duoc;
+chat_id ghi `config.yaml` local, token nhap tay duoc luu vinh vien
+bang setx tren Windows) roi **chay bo kiem tra `test_run.py`** — co
+buoc LOI thi hoi co tiep tuc khong, khong tiep tuc thi dung lai truoc
+khi dat lenh/chay live. 8. Tuy chon: `--trade` / `--live-once` /
+`--live`. Mac dinh KHONG dat lenh. Cuoi cung (sau buoc 8):
+**tu dong khoi dong web UI** (server la tien trinh con cua
+quickstart) va mo trinh duyet o http://127.0.0.1:8000; quickstart o
+lai tien canh den khi Ctrl+C. `--no-webui` de bo qua buoc nay
+(chi setup).
 
 Cac che do them:
 
@@ -78,6 +104,8 @@ python quickstart.py --skip-install # bo qua buoc cai goi pip
 python quickstart.py --skip-muse-setup # bo qua kiem tra/cai
                                     # Playwright/Chromium cho Muse
                                     # o buoc 1 (Muse la tuy chon)
+python quickstart.py --no-webui     # chi setup, khong tu khoi dong
+                                    # web UI o cuoi (xem muc 0)
 python quickstart.py --trade        # sau dry-run, go ro "dat lenh"
                                     # moi dat lenh DEMO
 python quickstart.py --live-once    # sau dry-run, go ro "chay live"
@@ -88,10 +116,10 @@ python quickstart.py --live         # nhu tren nhung chay vong lap live
                                     # (chon desk luc chay, Ctrl+C de dung)
 ```
 
-Khi chay `--live` / `--live-once`, script hoi them Telegram bot token
-(Enter de bo qua) de gui canh bao trong vong live; token chi giu trong
-bo nho luc chay, khong ghi vao file. Muon chay live tu dong moi 15 phut
-tren Windows, dung Task Scheduler (1 tac vu / desk), vd:
+Telegram (token bot + chat_id) duoc hoi o buoc 7, Enter de bo qua —
+bo qua thi vong live chi khong gui duoc canh bao Telegram. Muon chay
+live tu dong moi 15 phut tren Windows, dung Task Scheduler (1 tac vu
+/ desk), vd:
 
 ```powershell
 schtasks /create /tn "DiamondX10-live-forex" /tr "python -m diamondx10 live --once --desk forex" /sc minute /mo 15
@@ -182,7 +210,7 @@ nhung bien moi truong van la cach khuyen dung.
 ## 4. Chay thu — dry-run truoc, dat lenh sau
 
 ```powershell
-# 1. Kiem tra symbol nao co tren server demo (CDNS co the khong co)
+# 1. Kiem tra symbol nao co tren server demo (CDNS/SNPS khong co — da kiem chung 2026-11-29)
 python -m diamondx10 mt5-symbols
 
 # 2. Dry-run: lay gia that, in tin hieu, KHONG dat lenh
@@ -204,7 +232,7 @@ xuong buoc 0.01 lot. Muon tu chon volume: them `--volume 0.01`.
 
 **Server Trial cua Exness them chu "m" vao cuoi ten moi symbol:**
 `EURUSD` thanh `EURUSDm`, `XAUUSD` thanh `XAUUSDm`, `BTCUSD` thanh
-`BTCUSDm` — tuong tu cho ETHUSD, BNBUSD, NVDA, AMD, SNPS, INTC, CDNS.
+`BTCUSDm` — tuong tu cho ETHUSD, BNBUSD, NVDA, AMD, INTC.
 **Server Real thi khong them hau to** — cung 1 symbol nhung ten tren
 server khac nhau tuy loai server. Day la quy uoc cua Exness, khong
 phai loi cua tool.
@@ -263,7 +291,7 @@ tra theo thu tu: (1) dang dang nhap dung server chua — ten server
 trong thanh trang thai / Navigator cua MT5 terminal co dung ten
 trong config khong (Trial hay Real, nham server la nham ca hau
 to); (2) symbol co ton tai tren server do khong — co symbol (vd
-CDNS) khong co tren server demo (xem muc 5); (3) symbol co hien
+CDNS/SNPS) khong co tren server demo (da kiem chung 2026-11-29, da ra khoi danh muc; xem muc 5); (3) symbol co hien
 trong Market Watch khong — chua hien thi chuot phai -> **Show all**;
 (4) chinh ta trong `data.symbols` cua config. Khong sua tay ten
 symbol trong config thanh dang co "m" — config giu ten chuan, tool
@@ -272,7 +300,7 @@ tu dich.
 ## 5. Gioi han can biet
 
 - **Chua kiem chung ten symbol that tren server demo:** viec kiem tra
-  cac symbol BNBUSD / SNPS / INTC / CDNS co that tren server demo
+  cac symbol BNBUSD / INTC co that tren server demo
   Exness hay khong van can chay `mt5-symbols` tren may Windows co
   MT5 terminal — chua lam o day (VM Linux nay khong co MT5 terminal),
   va test chi dung MT5 gia. Xem them muc "pending" o cuoi file.
@@ -280,8 +308,9 @@ tu dich.
   khac DEMO, hoac server chua "Real"), hoac config ghi `demo_only: false`
   hay `provider: live`, tool tu choi gui lenh ngay — co test bao phu.
 - **Chung khoan My tren Exness MT5 demo co the thieu symbol:** NVDA, AMD
-  thuong co, **CDNS co the khong co** tren server demo. Chay
-  `mt5-symbols` de kiem tra; neu thieu thi doi symbol cho desk
+  thuong co; **CDNS/SNPS khong co** tren server demo (kiem chung
+  2026-11-29) va da ra khoi danh muc. Chay `mt5-symbols` de kiem tra
+  cac symbol con lai; neu thieu them thi doi symbol cho desk
   us_securities hoac dung nguon du lieu khac cho desk do.
 - **Rủi ro theo từng symbol — mọi symbol đặt được ít nhất 0,01 lot,
   mức chung vẫn là 1%/lệnh:** EURUSD 3% (0,01 lot, lỗ tối đa 75 USD),
@@ -322,7 +351,7 @@ tu dich.
 ## 7. Pending — can chay tren may Windows co MT5
 
 - **Kiem chung ten symbol that tren server demo Exness:** cac symbol
-  BNBUSD / SNPS / INTC / CDNS co that tren server demo hay khong van
+  BNBUSD / INTC co that tren server demo hay khong van
   chua duoc kiem tra. Can chay `python -m diamondx10 mt5-symbols`
   tren may Windows co MT5 terminal dang nhap tai khoan demo Exness.
   **Khong lam o day** — VM Linux nay khong co MT5 terminal nen khong

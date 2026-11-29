@@ -6,7 +6,7 @@ Mac dinh CHI DOC + KIEM TRA, KHONG dat lenh:
   0. Moi truong (Python, goi pip)
   1. Cau hinh (config.yaml, Telegram, kill switch, gioi han quy)
   2. Ket noi MT5 (terminal, tai khoan DEMO, so du)
-  3. Symbol (10 symbol co tren server demo khong)
+  3. Symbol (cac symbol trong config co tren server demo khong)
   4. Nen + tin hieu (60 nen M15/symbol, tin hieu SMA/RSI/ATR — chi
      tinh, khong dat lenh)
   5. Kho lich su (so nen da co trong data/history.db)
@@ -43,6 +43,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from diamondx10.i18n import get_language, normalize_language, t  # noqa: E402
+
 DESKS = ["forex", "xauusd", "crypto", "us_securities"]
 TOKEN_ENV = "DIAMONDX10_TELEGRAM_TOKEN"
 
@@ -51,8 +53,9 @@ TOKEN_ENV = "DIAMONDX10_TELEGRAM_TOKEN"
 class DiagLogger:
     """Ghi log ra ca man hinh va file; moi dong deu qua redact()."""
 
-    def __init__(self, path):
+    def __init__(self, path, lang="vi"):
         self.path = path
+        self.lang = normalize_language(lang)
         self._f = open(path, "w", encoding="utf-8")
         self.results = []  # (ten, trang thai, chi tiet ngan)
 
@@ -85,7 +88,7 @@ class DiagLogger:
             last = tb.strip().splitlines()[-1]
             self.results.append((name, "FAIL", last))
             self.log(f"  FAIL: {last}")
-            self.log("  Chi tiet loi:")
+            self.log(t("term.testrun.error_details", self.lang))
             for line in tb.strip().splitlines():
                 self.log(f"    {line}")
             return False
@@ -143,7 +146,8 @@ def _mt5_symbol_suffix(cfg):
     return value
 
 
-def check_demo_symbol_map(mt5_mod, symbols_cfg, server, suffix=None, log=None):
+def check_demo_symbol_map(mt5_mod, symbols_cfg, server, suffix=None, log=None,
+                          lang="vi"):
     """Map ten symbol chuan -> ten broker tren server MT5.
 
     Dung build_symbol_map trong mt5_feed (khong tu doan hau to o day):
@@ -166,19 +170,27 @@ def check_demo_symbol_map(mt5_mod, symbols_cfg, server, suffix=None, log=None):
             tried = [suffixed] if suffixed == sym else [suffixed, sym]
             missing.append((sym, desk, tried))
             if log is not None:
-                log.log(f"  {sym} -> THIEU (desk {desk}, da thu "
-                        f"{', '.join(tried)} tren server {server!r})")
+                log.log(t("term.testrun.symbol_missing_log", lang,
+                          symbol=sym, desk=desk,
+                          tried=", ".join(tried), server=server))
         elif log is not None:
             log.log(f"  {sym} -> {broker} (desk {desk})")
     return mapping, missing
 
 
-def _missing_symbols_detail(missing, server):
+def _missing_symbols_detail(missing, server, lang="vi"):
     """Chuoi mo ta symbol thieu: ten + desk + ca 2 ten da thu + server."""
     return "; ".join(
-        f"{sym} (desk {desk}, da thu {', '.join(tried)} "
-        f"tren server {server!r})"
+        t("term.testrun.symbol_missing_detail", lang, symbol=sym,
+          desk=desk, tried=", ".join(tried), server=server)
         for sym, desk, tried in missing)
+
+
+def _missing_symbols_fatal(mapping, missing):
+    """Thieu symbol co lam FAIL buoc [3] khong: chi FAIL khi KHONG tim
+    thay symbol nao (sai server/tai khoan). Thieu mot vai symbol thi
+    buoc [3] tra ve ban tin partial, khong FAIL."""
+    return bool(missing) and not any((mapping or {}).values())
 
 
 def _mt5_feed_for_symbol(sym, cfg, terminal_path):
@@ -210,26 +222,38 @@ def main(argv=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     log_path = out_dir / f"test-run-{stamp}.log"
-    log = DiagLogger(log_path)
-    ctx = {}  # cfg, mt5, account, server — dung chung giua cac buoc
+    # Ngon ngu cho toan bo log: doc som tu config (chi de dich),
+    # loi/thieu config thi mac dinh vi; buoc [1] doc lai va cap nhat.
+    try:
+        from diamondx10.config import load_config as _load_config_early
+        _lang = get_language(_load_config_early())
+    except Exception:  # noqa: BLE001 — chua co config thi dung vi
+        _lang = "vi"
+    log = DiagLogger(log_path, lang=_lang)
+    ctx = {"lang": _lang}  # cfg, mt5, account, server — dung chung giua cac buoc
+
+    def L(key, **kwargs):
+        return t(key, ctx["lang"], **kwargs)
 
     try:
         now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-        log.log("DiamondX10 test run — kiem tra tren may that (MT5 DEMO)")
-        log.log(f"Thoi gian: {now_utc}")
-        log.log(f"Log ghi vao: {log_path}")
-        log.log("Che do mac dinh: CHI KIEM TRA, KHONG dat lenh.")
+        log.log(L("term.testrun.header"))
+        log.log(L("term.testrun.time", value=now_utc))
+        log.log(L("term.testrun.log_path", path=log_path))
+        log.log(L("term.testrun.default_mode"))
         if args.live_once:
-            log.log("Co --live-once: se hoi xac nhan truoc khi chay chu ky live.")
+            log.log(L("term.testrun.live_once_note"))
 
         # --- 0. Moi truong -------------------------------------------
-        log.section("[0] Moi truong")
+        log.section(L("term.testrun.section_env"))
 
         def _python():
             v = sys.version_info
             if (v.major, v.minor) < (3, 10):
                 raise RuntimeError(f"Python {v.major}.{v.minor} < 3.10")
-            return f"Python {v.major}.{v.minor}.{v.micro} tren {sys.platform}"
+            return L("term.testrun.python_ok",
+                     version=f"{v.major}.{v.minor}.{v.micro}",
+                     platform=sys.platform)
 
         log.check("Python >= 3.10", _python)
 
@@ -238,59 +262,61 @@ def main(argv=None):
             missing = [m for m in ("yaml", "MetaTrader5")
                        if importlib.util.find_spec(m) is None]
             if missing:
-                raise RuntimeError("thieu goi: " + ", ".join(missing)
-                                   + " — chay quickstart.py de cai")
-            return "yaml + MetaTrader5 deu co"
+                raise RuntimeError(L("term.testrun.packages_missing",
+                                     missing=", ".join(missing)))
+            return L("term.testrun.packages_ok")
 
-        log.check("Goi pip can thiet", _packages)
+        log.check(L("term.testrun.check_packages_name"), _packages)
 
         # --- 1. Cau hinh ----------------------------------------------
-        log.section("[1] Cau hinh")
+        log.section(L("term.testrun.section_config"))
 
         def _config():
             from diamondx10.config import load_config
             cfg = load_config()
             ctx["cfg"] = cfg
+            ctx["lang"] = get_language(cfg)
             desks = cfg.get("fund", {}).get("desks", {})
             symbols = cfg.get("data", {}).get("symbols", {})
             total = sum(len(v or []) for v in symbols.values())
-            return (f"provider={cfg.get('data', {}).get('provider')}, "
-                    f"von={cfg.get('fund', {}).get('total_capital_usd')} USD, "
-                    f"{len(desks)} desk, {total} symbol")
+            return L("term.testrun.config_summary",
+                     provider=cfg.get("data", {}).get("provider"),
+                     capital=cfg.get("fund", {}).get("total_capital_usd"),
+                     desks=len(desks), symbols=total)
 
-        log.check("Doc config.yaml", _config)
+        log.check(L("term.testrun.check_config_name"), _config)
 
         def _telegram_status():
             from diamondx10 import telegram as tg
             cfg = ctx.get("cfg") or {}
             st = tg.setup_status(cfg)
             if st["ready"]:
-                return "Telegram SAN SANG (enabled + token + chat_id)"
-            raise RuntimeError("Telegram chua san sang — thieu: "
-                               + "; ".join(st["missing"]))
+                return L("term.testrun.telegram_ready")
+            raise RuntimeError(L("term.testrun.telegram_not_ready",
+                                 missing="; ".join(st["missing"])))
 
-        log.check("Cau hinh Telegram", _telegram_status)
+        log.check(L("term.testrun.check_telegram_name"), _telegram_status)
 
         def _kill_switch():
             from diamondx10.killswitch import is_engaged
             if is_engaged():
-                raise RuntimeError("kill switch DANG BAT — vong live se "
-                                   "khong mo lenh moi")
-            return "kill switch TAT"
+                raise RuntimeError(L("term.testrun.killswitch_on"))
+            return L("term.testrun.killswitch_off")
 
         log.check("Kill switch", _kill_switch)
 
         def _fund_limits():
             cfg = ctx.get("cfg") or {}
             risk = cfg.get("risk", {})
-            return (f"lo ngay toi da {risk.get('fund_daily_loss_pct')}% von "
-                    f"quy, toi da {risk.get('max_open_positions_fund')} vi the "
-                    f"mo toan quy / {risk.get('max_open_positions_desk')}/desk")
+            return L("term.testrun.fund_limits",
+                     pct=risk.get("fund_daily_loss_pct"),
+                     fund=risk.get("max_open_positions_fund"),
+                     desk=risk.get("max_open_positions_desk"))
 
-        log.check("Gioi han quy (Phase F)", _fund_limits)
+        log.check(L("term.testrun.check_fund_limits_name"), _fund_limits)
 
         # --- 2. Ket noi MT5 --------------------------------------------
-        log.section("[2] Ket noi MT5")
+        log.section(L("term.testrun.section_mt5"))
 
         def _terminal():
             from diamondx10.data.mt5_feed import (
@@ -301,24 +327,23 @@ def main(argv=None):
             terminal = resolve_mt5_terminal_path(cfg=cfg)
             ctx["terminal_path"] = terminal
             if terminal is not None:
-                log.log(f"  Tim thay terminal: {terminal}")
+                log.log(L("term.testrun.terminal_found", path=terminal))
                 ok = mt5_mod.initialize(path=str(terminal))
             else:
-                log.log("  Khong tim thay file terminal64.exe o vi tri "
-                        "mac dinh — thu noi mac dinh.")
+                log.log(L("term.testrun.terminal_not_found"))
                 ok = mt5_mod.initialize()
             if not ok:
                 raise ConnectionError(
-                    "khong noi duoc MT5 terminal — mo MT5 terminal len, "
-                    "dang nhap tai khoan DEMO truoc, roi chay lai. "
-                    f"Loi MT5: {mt5_mod.last_error()}")
+                    L("term.testrun.terminal_connect_failed",
+                      detail=mt5_mod.last_error()))
             info = mt5_mod.terminal_info()
             detail = ""
             if info is not None:
                 detail = (f"terminal {getattr(info, 'name', '')} "
                           f"{getattr(info, 'version', '')} "
                           f"build {getattr(info, 'build', '')}")
-            return "noi duoc MT5 terminal" + (f" ({detail})" if detail else "")
+            return L("term.testrun.terminal_ok",
+                     detail=f" ({detail})" if detail else "")
 
         mt5_ok = log.check("MT5 terminal", _terminal)
 
@@ -330,31 +355,30 @@ def main(argv=None):
             server = getattr(account, "server", "") if account else ""
             ctx["server"] = server
             if account is None:
-                raise RuntimeError("khong doc duoc thong tin tai khoan — "
-                                   "terminal chua dang nhap?")
+                raise RuntimeError(L("term.testrun.account_no_info"))
             demo = account_is_demo(mt5_mod, account, server)
             if not demo:
                 raise RuntimeError(
-                    f"tai khoan KHONG phai demo (login="
-                    f"{getattr(account, 'login', '?')}, server={server!r}) "
-                    "— tool CHI chay demo, dung lai.")
-            return (f"tai khoan DEMO login={getattr(account, 'login', '?')} "
-                    f"server={server!r} so du="
-                    f"{getattr(account, 'balance', '?')} "
-                    f"{getattr(account, 'currency', '')}")
+                    L("term.testrun.account_not_demo",
+                      login=getattr(account, "login", "?"),
+                      server=repr(server)))
+            return L("term.testrun.account_demo",
+                     login=getattr(account, "login", "?"),
+                     server=repr(server),
+                     balance=getattr(account, "balance", "?"),
+                     currency=getattr(account, "currency", ""))
 
         if mt5_ok:
-            log.check("Tai khoan MT5 (phai la DEMO)", _account)
+            log.check(L("term.testrun.check_account_name"), _account)
         else:
-            log.skip("Tai khoan MT5 (phai la DEMO)", "khong noi duoc terminal")
+            log.skip(L("term.testrun.check_account_name"),
+                     L("term.testrun.skip_no_terminal"))
 
         if mt5_ok and not os.environ.get("MT5_PASSWORD"):
-            log.log("  LUU Y: bien MT5_PASSWORD chua dat. Neu MT5 terminal "
-                    "chua dang nhap san tai khoan demo thi buoc mo feed "
-                    "o duoi co the loi dang nhap.")
+            log.log(L("term.testrun.password_note"))
 
         # --- 3. Symbol ---------------------------------------------
-        log.section("[3] Symbol tren server demo")
+        log.section(L("term.testrun.section_symbols"))
 
         def _symbols():
             cfg = ctx["cfg"]
@@ -364,23 +388,35 @@ def main(argv=None):
             suffix = _mt5_symbol_suffix(cfg)
             mapping, missing = check_demo_symbol_map(
                 mt5_mod, cfg.get("data", {}).get("symbols", {}), server,
-                suffix, log=log)
+                suffix, log=log, lang=ctx["lang"])
             if missing:
-                raise RuntimeError(
-                    "symbol THIEU tren server demo: "
-                    + _missing_symbols_detail(missing, server))
+                if _missing_symbols_fatal(mapping, missing):
+                    raise RuntimeError(
+                        L("term.testrun.symbols_missing",
+                          detail=_missing_symbols_detail(missing, server,
+                                                         lang=ctx["lang"])))
+                found = [b for b in mapping.values() if b]
+                return L("term.testrun.symbols_partial",
+                         found=len(found), missing=len(missing),
+                         detail=_missing_symbols_detail(missing, server,
+                                                        lang=ctx["lang"]))
             total = len(mapping)
-            return f"ca {total} symbol deu co tren server demo"
+            return L("term.testrun.symbols_ok", count=total)
 
+        _sym_cfg = ((ctx.get("cfg") or {}).get("data", {}).get("symbols", {})
+                    or {})
+        _all_syms = [s for desk in DESKS for s in _sym_cfg.get(desk) or []]
+        _sym_label = (f"{len(_all_syms)} symbol "
+                      f"({'/'.join(_all_syms)})")
         if mt5_ok:
-            log.check("10 symbol (EURUSD/XAUUSD/BTC/ETH/BNB/AMD/CDNS/SNPS/INTC/NVDA)",
+            log.check(_sym_label,
                       _symbols)
         else:
-            log.skip("10 symbol (EURUSD/XAUUSD/BTC/ETH/BNB/AMD/CDNS/SNPS/INTC/NVDA)",
-                     "khong noi duoc terminal")
+            log.skip(_sym_label,
+                     L("term.testrun.skip_no_terminal"))
 
         # --- 4. Nen + tin hieu --------------------------------------
-        log.section("[4] Nen M15 + tin hieu (chi tinh, KHONG dat lenh)")
+        log.section(L("term.testrun.section_bars"))
 
         def _bars_and_signals():
             from diamondx10.signals import generate_signals
@@ -388,6 +424,7 @@ def main(argv=None):
             cfg = ctx["cfg"]
             strategies = build_strategies(cfg.get("strategy"))
             lines = []
+            actions = []
             for desk in DESKS:
                 for sym in (cfg.get("data", {}).get("symbols", {})
                             .get(desk) or []):
@@ -406,23 +443,26 @@ def main(argv=None):
                             lv_txt = (f" entry={lv.get('entry'):.4f} "
                                       f"SL={lv.get('sl'):.4f} "
                                       f"TP={lv.get('tp'):.4f}")
-                        note = (" <-- TIN HIEU DAT CHUAN"
+                        note = (L("term.testrun.signal_ok_note")
                                 if action in ("BUY", "SELL") else "")
+                        actions.append(action)
                         lines.append(
-                            f"{sym}: {len(bars)} nen, gia moi nhat "
-                            f"{latest}, tin hieu {action}{lv_txt}{note}")
+                            L("term.testrun.bar_line", symbol=sym,
+                              count=len(bars), price=latest, action=action,
+                              levels=lv_txt, note=note))
                     finally:
                         feed.close()
             for line in lines:
                 log.log(f"  {line}")
-            n_signal = sum(1 for ln in lines if "TIN HIEU DAT CHUAN" in ln)
-            return (f"{len(lines)} symbol co nen + tin hieu; "
-                    f"{n_signal} tin hieu BUY/SELL dat chuan")
+            n_signal = sum(1 for a in actions if a in ("BUY", "SELL"))
+            return L("term.testrun.bars_summary", count=len(lines),
+                     signals=n_signal)
 
         if mt5_ok:
-            log.check("Nen + tin hieu 4 desk", _bars_and_signals)
+            log.check(L("term.testrun.check_bars_name"), _bars_and_signals)
         else:
-            log.skip("Nen + tin hieu 4 desk", "khong noi duoc terminal")
+            log.skip(L("term.testrun.check_bars_name"),
+                     L("term.testrun.skip_no_terminal"))
         try:
             if ctx.get("mt5") is not None:
                 ctx["mt5"].shutdown()
@@ -430,7 +470,7 @@ def main(argv=None):
             pass
 
         # --- 5. Kho lich su --------------------------------------------
-        log.section("[5] Kho lich su (backtest tren du lieu that)")
+        log.section(L("term.testrun.section_history"))
 
         def _history():
             from diamondx10.data.history import HistoryStore
@@ -439,8 +479,8 @@ def main(argv=None):
                        or "data/history.db")
             full = ROOT / db_path
             if not full.exists():
-                raise RuntimeError(f"chua co kho {db_path} — chay backfill "
-                                   "truoc de co nen that (xem docs/history-store.md)")
+                raise RuntimeError(
+                    L("term.testrun.history_missing", path=db_path))
             store = HistoryStore(str(full))
             counts = {}
             for desk in DESKS:
@@ -449,30 +489,29 @@ def main(argv=None):
                     counts[sym] = store.count(sym, "M15")
             total = sum(counts.values())
             detail = ", ".join(f"{s}:{n}" for s, n in counts.items())
-            return f"{total} nen M15 trong kho ({detail})"
+            return L("term.testrun.history_ok", count=total, detail=detail)
 
-        log.check("Kho nen OHLC local", _history)
+        log.check(L("term.testrun.check_history_name"), _history)
 
         # --- 6. Telegram -------------------------------------------------
-        log.section("[6] Telegram — gui tin thu")
+        log.section(L("term.testrun.section_telegram"))
 
         def _telegram_test():
             from diamondx10 import telegram as tg
             cfg = ctx.get("cfg") or {}
             st = tg.setup_status(cfg)
             if not st["ready"]:
-                raise RuntimeError("khong gui duoc tin thu — thieu: "
-                                   + "; ".join(st["missing"]))
+                raise RuntimeError(L("term.testrun.telegram_test_missing",
+                                     missing="; ".join(st["missing"])))
             ok = tg.send_message(tg.format_test_message(), cfg=cfg)
             if not ok:
-                raise RuntimeError("gui tin thu that bai — xem CANH BAO "
-                                   "Telegram o tren (token/chat_id/mang)")
-            return "tin thu da gui toi chat Telegram — kiem tra tren dien thoai"
+                raise RuntimeError(L("term.testrun.telegram_test_failed"))
+            return L("term.testrun.telegram_test_ok")
 
-        log.check("Gui tin nhan thu Telegram", _telegram_test)
+        log.check(L("term.testrun.check_telegram_test_name"), _telegram_test)
 
         # --- 7. Bao cao ngay ----------------------------------------------
-        log.section("[7] Bao cao ngay (chi doc)")
+        log.section(L("term.testrun.section_report"))
 
         def _report():
             r = subprocess.run(
@@ -483,14 +522,15 @@ def main(argv=None):
             for line in out.strip().splitlines()[:60]:
                 log.log(f"  {line}")
             if r.returncode != 0:
-                raise RuntimeError(f"lenh report loi (exit {r.returncode})")
-            return "lenh report chay duoc"
+                raise RuntimeError(
+                    L("term.testrun.report_failed", code=r.returncode))
+            return L("term.testrun.report_ok")
 
-        log.check("Bao cao ngay", _report)
+        log.check(L("term.testrun.check_report_name"), _report)
 
         # --- 8. Pytest (tuy chon) ------------------------------------------
         if args.with_tests:
-            log.section("[8] Pytest")
+            log.section(L("term.testrun.section_pytest"))
 
             def _pytest():
                 r = subprocess.run(
@@ -501,21 +541,23 @@ def main(argv=None):
                 for line in out.strip().splitlines()[-25:]:
                     log.log(f"  {line}")
                 if r.returncode != 0:
-                    raise RuntimeError(f"pytest loi (exit {r.returncode})")
+                    raise RuntimeError(
+                        L("term.testrun.pytest_failed", code=r.returncode))
                 return "pytest pass"
 
-            log.check("Bo test cua tool", _pytest)
+            log.check(L("term.testrun.check_pytest_name"), _pytest)
 
         # --- 9. Live once (tuy chon, can xac nhan) ---------------------------
         if args.live_once:
-            log.section("[9] Live — 1 chu ky M15 cho ca 4 desk (CO THE DAT LENH DEMO)")
+            log.section(L("term.testrun.section_live"))
             try:
                 confirm = input("Chay LIVE (co the dat lenh DEMO)? "
                                 "Go ro 'chay live' de xac nhan: ").strip().lower()
             except EOFError:
                 confirm = ""
             if confirm != "chay live":
-                log.skip("Chu ky live", "nguoi dung khong xac nhan 'chay live'")
+                log.skip(L("term.testrun.check_live_name"),
+                         L("term.testrun.live_not_confirmed"))
             else:
                 for desk in DESKS:
                     def _live_cycle(desk=desk):
@@ -530,26 +572,26 @@ def main(argv=None):
                             log.log(f"  [{desk}] {line}")
                         if r.returncode != 0:
                             raise RuntimeError(
-                                f"live --once desk {desk} loi "
-                                f"(exit {r.returncode})")
-                        return f"chu ky live desk {desk} xong"
+                                L("term.testrun.live_cycle_failed",
+                                  desk=desk, code=r.returncode))
+                        return L("term.testrun.live_cycle_done", desk=desk)
 
                     log.check(f"Live --once desk {desk}", _live_cycle)
     finally:
         # --- Tong ket ------------------------------------------------------
-        log.section("TONG KET")
+        log.section(t("term.testrun.section_summary", ctx["lang"]))
         passed = sum(1 for _, s, _ in log.results if s == "PASS")
         failed = [(n, d) for n, s, d in log.results if s == "FAIL"]
         skipped = sum(1 for _, s, _ in log.results if s == "SKIP")
         log.log(f"PASS: {passed} | FAIL: {len(failed)} | SKIP: {skipped}")
         if failed:
-            log.log("Cac buoc LOI (can sua truoc khi chay live that):")
+            log.log(t("term.testrun.summary_failed_header", ctx["lang"]))
             for name, detail in failed:
                 log.log(f"  - {name}: {detail}")
         else:
-            log.log("Khong co buoc nao LOI.")
-        log.log(f"Log day du: {log_path}")
-        log.log("Gui file log nay cho Muse de debug.")
+            log.log(t("term.testrun.summary_no_failures", ctx["lang"]))
+        log.log(t("term.testrun.summary_log", ctx["lang"], path=log_path))
+        log.log(t("term.testrun.summary_send_log", ctx["lang"]))
         log.close()
 
     return 0 if not failed else 1

@@ -158,7 +158,7 @@ def test_process_symbol_htf_missing_bars_warns_and_runs(
                                   htf_bars=[])
     assert result["status"] == "TRADED"
     assert "[HTF H1: thieu du lieu" in result["reason"]
-    assert "Canh bao MTF" in capsys.readouterr().out
+    assert "Cảnh báo MTF" in capsys.readouterr().out
     records = load_outcomes(outcome_path)
     assert records[0]["context"]["htf"]["agreement"] == "not_applied"
 

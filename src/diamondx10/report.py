@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import audit as audit_mod
 from . import decisions
+from .i18n import get_language, normalize_language, t
 from .killswitch import status as kill_switch_status
 from .models.macro import macro_edge
 from .risk import (
@@ -81,13 +82,15 @@ def _portfolio_risk_section(cfg, positions):
     format_report in dong thoai hoa, KHONG raise.
     """
     if not positions:
+        lang = get_language(cfg)
         return {"available": True, "has_positions": False,
-                "warnings": ["khong co vi the mo"], "notes": []}
+                "warnings": [t("term.report.pr_no_positions_warn", lang)],
+                "notes": []}
     try:
         from .portfolio_risk import build_portfolio_risk_report
     except ImportError:
         return {"available": False,
-                "reason": "chua co module portfolio_risk"}
+                "reason": t("term.report.pr_no_module", get_language(cfg))}
     store = None
     try:
         from .data.history import HistoryStore
@@ -103,8 +106,8 @@ def _portfolio_risk_section(cfg, positions):
     except Exception as exc:  # noqa: BLE001 — bao cao ngay khong crash vi muc nay
         msg = str(exc)
         low = msg.lower()
-        reason = ("khong co du lieu lich su" if "lich su" in low
-                  or "history" in low else msg)
+        reason = (t("term.report.pr_no_history_reason", get_language(cfg))
+                  if "lich su" in low or "history" in low else msg)
         return {"available": False, "reason": reason}
     finally:
         if store is not None:
@@ -116,50 +119,60 @@ def _portfolio_risk_section(cfg, positions):
                     pass
 
 
-def _format_portfolio_risk_lines(pr):
+def _format_portfolio_risk_lines(pr, lang="vi"):
     """Cac dong muc rui ro danh muc cho format_report (khong bao gio
-    raise — moi gia tri deu doc phong thu qua _num / .get)."""
-    lines = ["Rui ro danh muc (VaR / Monte Carlo / stress — chi bao cao, "
-             "khong chan lenh):"]
+    raise — moi gia tri deu doc phong thu qua _num / .get).
+
+    Chi nhan (label) dich theo `lang`; noi dung canh bao (warnings)
+    do engine portfolio_risk tra ve thi giu nguyen — engine nam
+    ngoai pham vi dich terminal.
+    """
+    lang = normalize_language(lang)
+    lines = [t("term.report.pr_heading", lang)]
     if not (pr or {}).get("available", True):
-        lines.append("  - khong co du lieu lich su "
-                     f"({(pr or {}).get('reason') or 'khong tinh duoc'})")
+        lines.append(t(
+            "term.report.pr_no_history", lang,
+            reason=(pr or {}).get("reason")
+            or t("term.report.pr_no_history_reason", lang)))
         return lines
     if not (pr or {}).get("has_positions"):
-        lines.append("  - khong co vi the mo")
+        lines.append(t("term.report.pr_no_positions", lang))
         return lines
     var = pr.get("var") or {}
     lines.append(
-        f"  - VaR 95%: parametric {_num(var.get('parametric_95')):.2f} "
-        f"USD | lich su {_num(var.get('historical_95')):.2f} USD | "
-        f"Monte Carlo {_num(var.get('mc_95')):.2f} USD "
-        f"(gioi han {_num(var.get('limit_usd')):.2f} USD)"
-        + (" — VUOT GIOI HAN" if var.get("breached") else ""))
+        t("term.report.pr_var", lang,
+          param=_num(var.get("parametric_95")),
+          hist=_num(var.get("historical_95")),
+          mc=_num(var.get("mc_95")),
+          limit=_num(var.get("limit_usd")))
+        + (t("term.report.pr_var_breached", lang)
+           if var.get("breached") else ""))
     mc = pr.get("mc") or {}
     lines.append(
-        f"  - Monte Carlo ({mc.get('paths') or '?'} duong, "
-        f"{mc.get('horizon_days') or '?'} ngay): P&L trung binh "
-        f"{_num(mc.get('mean_pnl')):+.2f} USD, p5 "
-        f"{_num(mc.get('p5')):+.2f} USD, xac suat vuot drawdown "
-        f"{_num(mc.get('prob_breach_drawdown_pct')):.1f}%")
+        t("term.report.pr_mc", lang,
+          paths=mc.get("paths") or "?",
+          days=mc.get("horizon_days") or "?",
+          mean=_num(mc.get("mean_pnl")),
+          p5=_num(mc.get("p5")),
+          prob=_num(mc.get("prob_breach_drawdown_pct"))))
     comp = pr.get("component_var") or []
     if comp:
         top = max(comp, key=lambda c: _num(c.get("var_usd")))
         lines.append(
-            f"  - Component VaR lon nhat: {top.get('symbol')} "
-            f"({_num(top.get('var_usd')):.2f} USD, "
-            f"{_num(top.get('share_pct')):.1f}%)")
+            t("term.report.pr_comp_var", lang, symbol=top.get("symbol"),
+              value=_num(top.get("var_usd")),
+              share=_num(top.get("share_pct"))))
     stress = pr.get("stress") or []
     if stress:
         worst = min(stress, key=lambda s: _num(s.get("pnl_usd")))
         lines.append(
-            f"  - Stress te nhat: {worst.get('name')} "
-            f"{_num(worst.get('pnl_usd')):+.2f} USD "
-            f"({_num(worst.get('pnl_pct')):+.2f}%)"
-            + (" — VUOT DRAWDOWN" if worst.get("breaches_drawdown")
-               else ""))
+            t("term.report.pr_worst_stress", lang, name=worst.get("name"),
+              pnl=_num(worst.get("pnl_usd")),
+              pct=_num(worst.get("pnl_pct")))
+            + (t("term.report.pr_stress_breach", lang)
+               if worst.get("breaches_drawdown") else ""))
     for w in list(pr.get("warnings") or [])[:5]:
-        lines.append(f"  - Canh bao: {w}")
+        lines.append(t("term.report.pr_warning", lang, warning=w))
     return lines
 
 
@@ -255,6 +268,7 @@ def build_report(cfg, log_path=None, state_path=None, today=None,
             n_closes += 1
     return {
         "date": day,
+        "language": get_language(cfg),
         "has_state": has_state,
         "macro": _macro_section(cfg),
         "kill_switch": kill_switch_status(kill_switch_path),
@@ -280,99 +294,114 @@ def build_report(cfg, log_path=None, state_path=None, today=None,
     }
 
 
-def format_report(rep):
-    """In bao cao thanh text tieng Viet."""
-    lines = [f"DiamondX10 — BAO CAO NGAY {rep['date']}"]
+def format_report(rep, lang=None):
+    """In bao cao thanh text theo ngon ngu cua bao cao.
+
+    Ngon ngu: `lang` truyen vao thang, neu khong thi khoa "language"
+    trong rep (build_report ghi tu cfg), mac dinh "vi". Chi nhan
+    dich; ten symbol/desk, ma trang thai (BLOCKED-*, CLOSE, ...),
+    so lieu va ngay thang giu nguyen.
+    """
+    lang = (normalize_language(lang) if lang is not None
+            else normalize_language((rep or {}).get("language")))
+    lines = [t("term.report.title", lang, date=rep["date"])]
     if not rep["has_state"]:
-        lines.append("(Chua co equity-state.json — chua co lenh nao duoc "
-                     "doi chieu; von hien la von ban dau theo config.)")
+        lines.append(t("term.report.no_state", lang))
     f = rep["fund"]
     lines.append(
-        f"Quy: von {f['capital']:.0f} USD | equity {f['equity']:.2f} USD | "
-        f"P&L {f['pnl']:+.2f} USD | drawdown lon nhat {f['max_dd_pct']:.2f}% "
-        f"(gioi han {f['limit_pct']:.0f}%)"
-        + (" — CHAN LENH MOI" if f["blocked"] else ""))
+        t("term.report.fund", lang, capital=f["capital"],
+          equity=f["equity"], pnl=f["pnl"], max_dd=f["max_dd_pct"],
+          limit=f["limit_pct"])
+        + (t("term.report.blocked_suffix", lang) if f["blocked"] else ""))
     for desk, d in rep["desks"].items():
         lines.append(
-            f"  - {desk}: equity {d['equity']:.2f} USD | "
-            f"P&L {d['pnl']:+.2f} USD | drawdown {d['max_dd_pct']:.2f}% "
-            f"(canh bao {d['warning_pct']:.0f}%)"
-            + (" — CHAN LENH MOI" if d["blocked"] else ""))
-    lines.append(f"Vi the dang mo: {len(rep['open_positions'])}")
+            t("term.report.desk", lang, desk=desk, equity=d["equity"],
+              pnl=d["pnl"], max_dd=d["max_dd_pct"],
+              warning=d["warning_pct"])
+            + (t("term.report.blocked_suffix", lang)
+               if d["blocked"] else ""))
+    lines.append(t("term.report.open_positions", lang,
+                   count=len(rep["open_positions"])))
     for p in rep["open_positions"]:
         lines.append(
-            f"  - {p['direction']} {p['symbol']} ({p['desk']}): vao "
-            f"{float(p['entry']):g}, SL {float(p['sl']):g}, "
-            f"TP {float(p['tp']):g}, {float(p['volume']):g} lot, "
-            f"mo ngay {p.get('opened_date', '')}")
+            t("term.report.position", lang, direction=p["direction"],
+              symbol=p["symbol"], desk=p["desk"],
+              entry=float(p["entry"]), sl=float(p["sl"]),
+              tp=float(p["tp"]), volume=float(p["volume"]),
+              date=p.get("opened_date", "")))
     try:
         lines.extend(_format_portfolio_risk_lines(
-            rep.get("portfolio_risk")))
+            rep.get("portfolio_risk"), lang))
     except Exception:  # noqa: BLE001 — muc rui ro khong bao gio hong bao cao
-        lines.append("Rui ro danh muc: khong tinh duoc "
-                     "(khong co du lieu lich su).")
-    lines.append(f"Lenh moi hom nay ({rep['date']}): "
-                 + (", ".join(f"{s}: {n}" for s, n in
-                              sorted(rep["trades_today"].items()))
-                    or "(chua co)"))
-    lines.append(f"Tong cong: {rep['totals']['trades']} lenh da dat, "
-                 f"{rep['totals']['closes']} lenh da dong, "
-                 f"{rep['totals']['blocked']} lan bi chan.")
+        lines.append(t("term.report.pr_unavailable", lang))
+    items = ", ".join(f"{s}: {n}" for s, n in
+                      sorted(rep["trades_today"].items()))
+    lines.append(t("term.report.trades_today", lang, date=rep["date"],
+                   items=items or t("term.report.trades_today_none",
+                                    lang)))
+    lines.append(t("term.report.totals", lang,
+                   trades=rep["totals"]["trades"],
+                   closes=rep["totals"]["closes"],
+                   blocked=rep["totals"]["blocked"]))
     if rep.get("recommended"):
         lines.append(
-            f"Khuyen nghi cho xac nhan: {rep.get('recommended_total', 0)} "
-            "(chua dat lenh, khong tinh vao lenh da dat / P&L / vi the mo):")
+            t("term.report.recommended_header", lang,
+              count=rep.get("recommended_total", 0)))
         for row in rep["recommended"]:
             lines.append(f"  - {row.get('date')} {row.get('desk')} "
                          f"{row.get('symbol')}: {row.get('reason')}")
     # --- Phase F: kill switch, gioi han quy, audit ---
     ks = rep.get("kill_switch") or {}
     if ks.get("engaged"):
+        no_reason = ("(không ghi lý do)" if lang == "vi"
+                     else "(no reason given)")
+        unknown_by = "(không rõ)" if lang == "vi" else "(unknown)"
         lines.append(
-            "Kill switch: BAT — khong mo lenh moi "
-            f"(ly do: {ks.get('reason') or '(khong ghi ly do)'}, "
-            f"boi {ks.get('by') or '(khong ro)'}, "
-            f"luc {ks.get('engaged_at') or '?'})")
+            t("term.report.kill_switch_on", lang,
+              reason=ks.get("reason") or no_reason,
+              by=ks.get("by") or unknown_by,
+              at=ks.get("engaged_at") or "?"))
     else:
-        lines.append("Kill switch: TAT.")
+        lines.append(t("term.report.kill_switch_off", lang))
     fl = rep.get("fund_limits") or {}
     lim = fl.get("config") or {}
+    lines.append(t("term.report.fund_limits_header", lang))
     lines.append(
-        "Gioi han quy [CẦN CHỐT — cac con so chua duoc Phu duyet, "
-        "xem docs/fund-risk-ops.md]:")
+        t("term.report.daily_loss", lang,
+          pnl=fl.get("today_pnl", 0.0),
+          limit=fl.get("daily_loss_limit_usd", 0.0),
+          pct=lim.get("fund_daily_loss_pct", 0))
+        + (t("term.report.blocked_suffix", lang)
+           if fl.get("daily_loss_blocked") else ""))
     lines.append(
-        f"  - Lo trong ngay: {fl.get('today_pnl', 0.0):+.2f} USD / "
-        f"gioi han {fl.get('daily_loss_limit_usd', 0.0):.2f} USD "
-        f"({lim.get('fund_daily_loss_pct', 0):g}% von quy)"
-        + (" — CHAN LENH MOI" if fl.get("daily_loss_blocked") else ""))
-    lines.append(
-        f"  - Vi the mo: {fl.get('open_positions', 0)} / "
-        f"{lim.get('max_open_positions_fund', 0)} toan quy"
-        + (" — CHAN LENH MOI" if fl.get("fund_blocked") else ""))
+        t("term.report.open_positions_limit", lang,
+          count=fl.get("open_positions", 0),
+          limit=lim.get("max_open_positions_fund", 0))
+        + (t("term.report.blocked_suffix", lang)
+           if fl.get("fund_blocked") else ""))
     for desk, n in sorted((fl.get("open_by_desk") or {}).items()):
         lines.append(
-            f"    + {desk}: {n} / "
-            f"{lim.get('max_open_positions_desk', 0)} vi the"
-            + (" — CHAN LENH MOI" if (fl.get("desk_blocked") or {}).get(desk)
-               else ""))
+            t("term.report.desk_positions", lang, desk=desk, count=n,
+              limit=lim.get("max_open_positions_desk", 0))
+            + (t("term.report.blocked_suffix", lang)
+               if (fl.get("desk_blocked") or {}).get(desk) else ""))
     audit_events = rep.get("audit_recent") or []
-    lines.append("Audit gan day (5 dong moi nhat):")
+    lines.append(t("term.report.audit_header", lang))
     if audit_events:
         for ev in audit_events:
             lines.append(f"  - {ev.get('ts')} {ev.get('actor')} "
                          f"{ev.get('event')}: {ev.get('details')}")
     else:
-        lines.append("  - (chua co su kien audit nao)")
+        lines.append(t("term.report.audit_none", lang))
     if rep["blocked"]:
-        lines.append("Bi chan gan day:")
+        lines.append(t("term.report.blocked_header", lang))
         for row in rep["blocked"]:
             lines.append(f"  - {row.get('date')} {row.get('desk')} "
                          f"{row.get('symbol')} {row.get('action')}: "
                          f"{row.get('reason')}")
     macro = rep.get("macro")
     if macro:
-        lines.append("Vi mo (snapshot trong config — Yuling cung cap, "
-                     "chi la boi canh, khong doi tin hieu):")
+        lines.append(t("term.report.macro_header", lang))
         for symbol, edge in macro.items():
             lines.append(
                 f"  - {symbol}: score {edge['score']:+.3f} "

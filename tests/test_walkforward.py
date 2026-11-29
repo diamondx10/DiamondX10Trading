@@ -121,4 +121,4 @@ def test_backtest_cli_walk_forward_and_donchian(capsys):
     assert main(["backtest", "--desk", "forex", "--days", "30",
                  "--strategy", "khong-co"]) == 1
     out = capsys.readouterr().out
-    assert "LOI" in out
+    assert "LỖI" in out

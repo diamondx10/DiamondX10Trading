@@ -648,6 +648,6 @@ def test_report_handles_recommended(tmp_path):
     assert rep["recommended"][0]["symbol"] == "EURUSD"
     assert "abc12345" in rep["recommended"][0]["reason"]
     text = format_report(rep)
-    assert "cho xac nhan" in text
+    assert "chờ xác nhận" in text
     assert "abc12345" in text
-    assert "chua dat lenh" in text
+    assert "chưa đặt lệnh" in text

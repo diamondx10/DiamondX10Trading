@@ -259,14 +259,14 @@ def test_cmd_verdict_rejects_invalid_file(tmp_path, capsys):
                    encoding="utf-8")
     store = tmp_path / "store.json"
     assert cmd_verdict({}, src, store_path=store) == 1
-    assert "LOI" in capsys.readouterr().out
+    assert "LỖI" in capsys.readouterr().out
     assert not store.exists()
 
 
 def test_cmd_verdict_missing_file_returns_1(tmp_path, capsys):
     assert cmd_verdict({}, tmp_path / "khong-co.json",
                        store_path=tmp_path / "store.json") == 1
-    assert "LOI" in capsys.readouterr().out
+    assert "LỖI" in capsys.readouterr().out
 
 
 # --- cmd_synthesize ---

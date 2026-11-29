@@ -28,10 +28,10 @@ from .data.history import DEFAULT_DB_PATH, HistoryStore
 from .risk import expected_shortfall as _hist_expected_shortfall
 from .risk import value_at_risk as _hist_value_at_risk
 
-# 10 symbol trong danh muc dx10 (xem config data.symbols).
+# 8 symbol trong danh muc dx10 (xem config data.symbols).
 KNOWN_SYMBOLS = (
     "EURUSD", "XAUUSD", "BTCUSD", "ETHUSD", "BNBUSD",
-    "AMD", "CDNS", "SNPS", "INTC", "NVDA",
+    "AMD", "INTC", "NVDA",
 )
 
 # Desk mac dinh theo symbol (dung khi config khong co data.symbols).
@@ -39,8 +39,7 @@ _DEFAULT_DESK = {
     "EURUSD": "forex",
     "XAUUSD": "xauusd",
     "BTCUSD": "crypto", "ETHUSD": "crypto", "BNBUSD": "crypto",
-    "AMD": "us_securities", "CDNS": "us_securities",
-    "SNPS": "us_securities", "INTC": "us_securities",
+    "AMD": "us_securities", "INTC": "us_securities",
     "NVDA": "us_securities",
 }
 
@@ -664,7 +663,7 @@ def build_portfolio_risk_report(cfg, *, mc_paths=None, horizon_days=None,
     if equity <= 0:
         equity = _equity_usd(cfg)
     if demo:
-        notes.append("DEMO: danh muc gia lap can deu 10 symbol, "
+        notes.append("DEMO: danh muc gia lap can deu 8 symbol, "
                      "khong phai vi the that")
 
     # --- Xay danh sach vi the can danh gia ---

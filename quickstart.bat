@@ -1,11 +1,11 @@
 @echo off
 REM ==========================================================================
-REM DiamondX10 quickstart.bat — diem vao duy nhat tren Windows.
+REM DiamondX10 quickstart.bat - diem vao duy nhat tren Windows.
 REM
 REM Khong can Python hay pip san: file nay tu tim Python 3.10+, neu chua
 REM co thi tu cai Python (qua winget; neu khong co winget thi tai bo cai
 REM chinh thuc tu python.org va cai lang, khong can quyen admin), roi
-REM chay quickstart.py — quickstart.py se tu cai cac goi can thiet
+REM chay quickstart.py - quickstart.py se tu cai cac goi can thiet
 REM (requirements.txt + MetaTrader5) va kiem tra MT5 terminal truoc khi
 REM hoi thong tin dang nhap.
 REM
@@ -26,9 +26,9 @@ REM (chi ap dung cho cua so mo SAU khi chay file nay).
 set "PYTHONPATH=%~dp0src"
 setx PYTHONPATH "%~dp0src" >nul 2>nul
 if %errorlevel%==0 (
-  echo [quickstart.bat] Da luu PYTHONPATH (setx) cho cac lan chay sau.
+  echo [quickstart.bat] Da luu PYTHONPATH setx cho cac lan chay sau.
 ) else (
-  echo [quickstart.bat] Khong luu duoc PYTHONPATH (setx) — van chay duoc trong lan nay.
+  echo [quickstart.bat] Khong luu duoc PYTHONPATH setx - van chay duoc trong lan nay.
 )
 
 set "PY="
@@ -78,7 +78,7 @@ echo [quickstart.bat] Dung Python: %PY%
 exit /b %errorlevel%
 
 REM --------------------------------------------------------------------------
-REM :FIND_PYTHON — tim Python 3.10+ hop le, dat vao bien PY (rong neu khong co).
+REM :FIND_PYTHON - tim Python 3.10+ hop le, dat vao bien PY (rong neu khong co).
 REM Thu theo thu tu: py launcher, python, python3, roi duong dan cai mac dinh.
 REM --------------------------------------------------------------------------
 :FIND_PYTHON

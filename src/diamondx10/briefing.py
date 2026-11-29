@@ -29,7 +29,7 @@ from pathlib import Path
 
 from .data.news import NewsStore, run_news
 from .data.providers import build_feed
-from .i18n import get_language, t
+from .i18n import get_language, t, tprint
 from .models.macro import macro_edge
 from .newsfeed import NewsCardStore
 from .signals import generate_signals
@@ -497,7 +497,7 @@ def build_briefing(cfg, desk, days=3, *, feed=None, news_fetcher=None,
             _news_card(art, desk, analyst, generated.isoformat())
             for art in all_articles])
     except Exception as exc:  # noqa: BLE001 — dang the loi thi bao, khong hong briefing
-        print(f"CANH BAO: khong dang duoc tin len feed tin ({exc}).")
+        tprint("term.cli.news_publish_warn", cfg, exc=exc)
 
     # 3. Vi mo (chi khi config co muc macro:).
     macro = _build_macro(cfg, symbols)
@@ -558,13 +558,13 @@ def cmd_briefing(cfg, desk="forex", days=3, all_desks=False, *, feed=None,
                                   news_card_store=news_card_store)
                    for d in desks]
     except (ValueError, ImportError, ConnectionError, OSError) as exc:
-        print(f"LOI: {exc}")
+        tprint("term.cli.error", cfg, exc=exc)
         return 1
     except Exception as exc:  # noqa: BLE001 — lenh CLI khong bao gio traceback
-        print(f"LOI: khong tao duoc briefing ({exc})")
+        tprint("term.cli.briefing_build_error", cfg, exc=exc)
         return 1
     for result in results:
-        print(f"OK: briefing {result['desk']} cho {result['analyst']}")
-        print(f"  MD: {result['md_path']}")
-        print(f"  JSON: {result['json_path']}")
+        tprint("term.cli.briefing_ok", cfg, desk=result['desk'], analyst=result['analyst'])
+        tprint("term.cli.briefing_md", cfg, path=result['md_path'])
+        tprint("term.cli.briefing_json", cfg, path=result['json_path'])
     return 0

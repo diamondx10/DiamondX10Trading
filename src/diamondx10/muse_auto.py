@@ -30,7 +30,7 @@ from pathlib import Path
 from . import telegram as telegram_mod
 from .briefing import DESKS as BRIEFING_DESKS
 from .briefing import build_briefing
-from .i18n import get_language, t
+from .i18n import get_language, t, term, tprint
 from .muse_browser import (
     DEFAULT_WAIT_MIN,
     MuseBrowserError,
@@ -85,12 +85,9 @@ def _notify_session_expired(cfg):
     """
     ok = telegram_mod.send_message(session_expired_alert(cfg=cfg), cfg=cfg)
     if ok:
-        print("OK: da gui canh bao het phien Muse qua Telegram — "
-              "can dang nhap lai bang tay.")
+        tprint("term.muse.session_alert_sent", cfg)
     else:
-        print("CANH BAO: khong gui duoc canh bao het phien Muse qua "
-              "Telegram (xem CANH BAO Telegram o tren) — hay dang nhap "
-              "lai Muse bang tay (chay muse-send headed 1 lan).")
+        tprint("term.muse.session_alert_failed", cfg)
     return ok
 
 
@@ -134,21 +131,20 @@ def run_muse_auto(cfg, desks, wait_min, headless=True, *, driver=None,
                                    news_fetcher=news_fetcher,
                                    out_dir=out_dir)
         except (ValueError, ImportError, ConnectionError, OSError) as exc:
-            reason = f"khong tao duoc briefing: {exc}"
+            reason = term("term.muse.reason_build_failed", cfg, exc=exc)
             results[desk] = {"sent": False, "verdict_stored": False,
                              "reason": reason}
-            print(f"LOI ({desk}): {reason}")
+            tprint("term.muse.error_desk", cfg, desk=desk, reason=reason)
             any_send_failed = True
             continue
         except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
-            reason = f"khong tao duoc briefing ({exc})"
+            reason = term("term.muse.reason_build_failed_paren", cfg, exc=exc)
             results[desk] = {"sent": False, "verdict_stored": False,
                              "reason": reason}
-            print(f"LOI ({desk}): {reason}")
+            tprint("term.muse.error_desk", cfg, desk=desk, reason=reason)
             any_send_failed = True
             continue
-        print(f"OK ({desk}): briefing {brief['desk']} cho "
-              f"{brief['analyst']} ({brief['md_path']})")
+        tprint("term.muse.briefing_ok", cfg, desk=brief['desk'], analyst=brief['analyst'], path=brief['md_path'])
         # 2. Gui briefing len chat Muse.
         try:
             sent = send_briefing(brief["md_path"], cfg, headless=headless,
@@ -156,44 +152,41 @@ def run_muse_auto(cfg, desks, wait_min, headless=True, *, driver=None,
         except MuseBrowserError as exc:
             if _is_session_expired_error(exc):
                 session_expired = True
-            reason = f"khong gui duoc briefing: {exc}"
+            reason = term("term.muse.reason_send_failed", cfg, exc=exc)
             results[desk] = {"sent": False, "verdict_stored": False,
                              "reason": reason}
-            print(f"LOI ({desk}): {reason}")
+            tprint("term.muse.error_desk", cfg, desk=desk, reason=reason)
             any_send_failed = True
             continue
         except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
-            reason = f"khong gui duoc briefing ({exc})"
+            reason = term("term.muse.reason_send_failed_paren", cfg, exc=exc)
             results[desk] = {"sent": False, "verdict_stored": False,
                              "reason": reason}
-            print(f"LOI ({desk}): {reason}")
+            tprint("term.muse.error_desk", cfg, desk=desk, reason=reason)
             any_send_failed = True
             continue
         if not sent.get("sent"):
             if sent.get("session_expired"):
                 session_expired = True
             reason = (sent.get("message")
-                      or "khong gui duoc briefing.")
+                      or term("term.muse.reason_not_sent_default", cfg))
             results[desk] = {"sent": False, "verdict_stored": False,
                              "reason": reason}
-            print(f"LOI ({desk}): {reason}")
+            tprint("term.muse.error_desk", cfg, desk=desk, reason=reason)
             any_send_failed = True
             continue
-        print(f"OK ({desk}): {sent.get('message')} "
-              f"({sent.get('url') or ''})")
+        tprint("term.muse.sent_ok", cfg, desk=desk, message=sent.get('message'), url=sent.get('url') or '')
         # 3. Doi verdict (best-effort: het gio chi la CANH BAO).
-        print(f"Cho verdict {desk} toi da {wait} phut ...")
+        tprint("term.muse.wait_verdict_desk", cfg, desk=desk, wait=wait)
         wait_kwargs = {"timeout_min": wait, "headless": headless}
         if poll_sec is not None:
             wait_kwargs["poll_sec"] = poll_sec
         verdict = wait_for_verdict(cfg, driver=driver, **wait_kwargs)
         if verdict is None:
-            reason = (f"da gui briefing, het {wait} phut cho verdict — "
-                      "chua co verdict moi, vong live van dung verdict "
-                      "cu (neu co).")
+            reason = term("term.muse.reason_verdict_timeout", cfg, wait=wait)
             results[desk] = {"sent": True, "verdict_stored": False,
                              "reason": reason}
-            print(f"CANH BAO ({desk}): {reason}")
+            tprint("term.muse.verdict_timeout_warn", cfg, desk=desk, reason=reason)
         else:
             # wait_for_verdict da luu verdict; gan nhan dinh tac dong
             # tung tin cua no len the tin — CHI hien thi tren feed
@@ -208,38 +201,34 @@ def run_muse_auto(cfg, desks, wait_min, headless=True, *, driver=None,
                     matched = store.attach_impacts(
                         verdict["news_impacts"], verdict["created_utc"])
                     if matched:
-                        print(f"Da gan {matched} nhan dinh tac dong len "
-                              "the tin.")
+                        tprint("term.muse.impacts_attached", cfg, matched=matched)
                 except Exception as exc:  # noqa: BLE001 — gan the loi thi bao
-                    print(f"CANH BAO ({desk}): khong gan duoc nhan dinh "
-                          f"tac dong len the tin ({exc}).")
-            reason = (f"verdict da luu — desk {verdict['desk']} — "
-                      f"direction {verdict['direction']} "
-                      f"(tin cay {verdict['confidence']:g})")
+                    tprint("term.muse.impacts_attach_warn_desk", cfg, desk=desk, exc=exc)
+            reason = term("term.muse.reason_verdict_stored", cfg, desk=verdict['desk'], direction=verdict['direction'], confidence=f"{verdict['confidence']:g}")
             results[desk] = {"sent": True, "verdict_stored": True,
                              "reason": reason}
-            print(f"OK ({desk}): {reason}")
+            tprint("term.muse.verdict_ok", cfg, desk=desk, reason=reason)
     # 4. Ghi file trang thai (cho web UI) + canh bao het phien (neu co).
     state = {"started_utc": started.isoformat(), "desks": results}
     try:
         path = _write_state(state, state_path)
-        print(f"Trang thai chu ky FA da ghi: {path}")
+        tprint("term.muse.state_written", cfg, path=path)
     except OSError as exc:
-        print(f"CANH BAO: khong ghi duoc file trang thai chu ky FA: {exc}")
+        tprint("term.muse.state_write_warn", cfg, exc=exc)
     if session_expired:
         _notify_session_expired(cfg)
     # 5. Tom tat tung desk + ma thoat.
-    print("TOM TAT chu ky FA:")
+    tprint("term.muse.summary_header", cfg)
     for desk in desks:
         entry = results[desk]
         if not entry["sent"]:
-            print(f"  [{desk}] FAILED: {entry['reason']}")
+            tprint("term.muse.summary_failed", cfg, desk=desk, reason=entry['reason'])
         elif entry["verdict_stored"]:
-            print(f"  [{desk}] SENT + verdict stored: {entry['reason']}")
+            tprint("term.muse.summary_sent_verdict", cfg, desk=desk, reason=entry['reason'])
         else:
-            print(f"  [{desk}] SENT, chua co verdict moi: {entry['reason']}")
+            tprint("term.muse.summary_sent_no_verdict", cfg, desk=desk, reason=entry['reason'])
     if any_send_failed:
-        print("LOI: co desk gui briefing that bai — xem ly do o tren.")
+        tprint("term.muse.summary_failed_any", cfg)
         return 1
     return 0
 

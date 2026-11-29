@@ -376,14 +376,14 @@ def test_cmd_publish_post_buy_sends_and_returns_0(tmp_path, fake_tg,
     assert rc == 0
     assert len(PostStore(store_path).list_posts()) == 1
     assert len(fake_tg.outbox) == 1
-    assert "Da dang bai phan tich" in capsys.readouterr().out
+    assert "Đã đăng bài phân tích" in capsys.readouterr().out
 
 
 def test_cmd_publish_post_bad_action_returns_1(tmp_path, capsys):
     rc = cmd_publish_post(CFG_TG, "forex", "EURUSD", "HOLD",
                           "Tom tat.", store_path=tmp_path / "posts.json")
     assert rc == 1
-    assert "LOI" in capsys.readouterr().out
+    assert "LỖI" in capsys.readouterr().out
 
 
 # --- cmd_synthesize --publish ---

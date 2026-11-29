@@ -214,12 +214,11 @@ def test_per_symbol_table_from_example_yaml():
         got = resolve_strategy_params(cfg, desk_of[symbol], symbol)
         for key, value in want.items():
             assert got[key] == value, (symbol, key, got[key], value)
-    # CDNS / SNPS: khong co ghi de — giu mac dinh chung.
+    # CDNS / SNPS: ra khoi danh muc 2026-11-29 (khong co tren
+    # Exness-MT5Trial6) — resolve_strategy_params bao loi nhu symbol la.
     for symbol in ("CDNS", "SNPS"):
-        got = resolve_strategy_params(cfg, "us_securities", symbol)
-        assert got["sma_fast"] == 5 and got["sma_slow"] == 20
-        assert got["adx_min"] == 0
-        assert got["min_atr_pct"] == 0.0  # gate tat (mac dinh chung)
+        with pytest.raises(ValueError, match="khong co trong config"):
+            resolve_strategy_params(cfg, "us_securities", symbol)
 
 
 # --- Soft rules: block / require / scale ----------------------------------

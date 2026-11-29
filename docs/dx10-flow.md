@@ -7,31 +7,45 @@ thi ghi ro o duoi.
 ## 0. Khoi dong (1 lan, tren may Windows)
 
 1. Mo MT5 terminal Exness, dang nhap tai khoan DEMO (giữ terminal mở).
-2. Chay `quickstart.bat` (nhap doi) hoac `python quickstart.py`:
-   quet terminal -> cai goi -> kiem tra demo -> dry-run -> chay bo
-   kiem tra `test_run.py` (buoc 7).
-3. Mo web UI: nhap doi `start-webui.bat`, mo
-   http://127.0.0.1:8000, **dang nhap OTP** (bot Telegram gui ma
-   6 so, hieu luc 60 giay; xem `docs/web-ui.md` §9). Vao tab
-   **Quan ly** de bat live / listener / chay kiem tra — hoac dung
-   2 cua so terminal o buoc 4.
-4. Chay vong live che do de xuat + trinh nghe Telegram (2 cua so,
-   chi khi khong dung nut o tab Quan ly):
+2. Nhap doi **`quickstart.bat`** (hoac `python quickstart.py`):
+   quet terminal -> cai goi -> hoi dang nhap MT5 (server demo, so
+   login, mat khau nhap an — chi giu trong bo nho, KHONG ghi file;
+   xem `docs/mt5-demo.md` §0) -> kiem tra demo -> dry-run -> hoi
+   Telegram (token bot + chat_id, Enter de bo qua) -> chay bo kiem
+   tra `test_run.py` (buoc 7). Chi muon setup, khong mo web UI:
+   `quickstart.bat --no-webui`.
+3. **Web UI tu mo:** cuoi luong chay (sau buoc 8), quickstart tu dong khoi dong
+   server web UI (tien trinh con, ke thua mat khau MT5 + token
+   Telegram tu bo nho) va mo trinh duyet o http://127.0.0.1:8000.
+   Cua so quickstart o lai tien canh — bam **Ctrl+C de dung
+   quickstart, server web UI cung dung theo**. Port 8000 da co
+   server khac dang chay thi quickstart chi mo trinh duyet toi
+   server do. (Muon mo UI don le ma khong chay lai quickstart:
+   nhap doi `start-webui.bat` — xem `docs/web-ui.md` §1.)
+4. Dang nhap web UI bang **OTP** (bot Telegram gui ma 6 so, hieu
+   luc 60 giay; xem `docs/web-ui.md` §9), vao tab **Quan ly**,
+   bam **Khoi dong tat ca (START ALL)** — 1 lan bam khoi dong ca
+   vong live (che do recommend) va telegram-listen.
+5. Chi khi khong dung nut o tab Quan ly moi chay tay bang 2 cua
+   so terminal:
    ```
-   python quickstart.py --live --recommend-only
+   python -m diamondx10 live --recommend-only --desk forex
    set PYTHONPATH=src
    python -m diamondx10 telegram-listen
    ```
-   (`quickstart.py` tu them src/ vao duong dan nen khong can
-   PYTHONPATH; moi lenh `python -m diamondx10 ...` chay truc tiep
-   deu can `set PYTHONPATH=src` truoc — PowerShell:
-   `$env:PYTHONPATH = "src"`.)
+   (Moi lenh `python -m diamondx10 ...` chay truc tiep deu can
+   `set PYTHONPATH=src` truoc — PowerShell:
+   `$env:PYTHONPATH = "src"`; `quickstart.bat` da luu PYTHONPATH
+   vinh vien bang setx nen cua so mo sau do khong can go lai.)
    Muon 24/7 that thi may phai luon bat; dung Task Scheduler de tu
    chay lai khi khoi dong may (xem cong thuc trong `docs/mt5-demo.md`).
 
-**3 thu chay song song tren CUNG 1 may Windows:** (1) MT5 terminal
-Exness (demo), (2) dx10 live recommend mode, (3) dx10 telegram-listen.
-`quickstart` / `test_run.py` chi chay 1 lan luc khoi dong, khong chay
+**Cac tien trinh chay song song tren CUNG 1 may Windows:**
+(1) MT5 terminal Exness (demo), (2) quickstart (o tien canh, giu
+server web UI chay — tat quickstart thi web UI cung tat),
+(3) vong live che do recommend, (4) telegram-listen — (3) va (4)
+khoi dong tu tab Quan ly, la tien trinh con cua web UI.
+`test_run.py` chi chay 1 lan luc khoi dong (buoc 7), khong chay
 24/7.
 
 ## 1. PTKT — lay chart live tu MT5, phan tich offline (tu dong)

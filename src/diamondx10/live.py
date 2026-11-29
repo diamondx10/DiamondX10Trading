@@ -35,6 +35,7 @@ from .execution import (
     position_size_lots,
 )
 from .killswitch import is_engaged, status as kill_switch_status
+from .i18n import get_language, term, tprint
 from .multitimeframe import compute_htf_trend, resolve_timeframes
 from .portfolio import Portfolio
 from .positions import new_position, realize_deals, reconcile_positions
@@ -95,7 +96,7 @@ def _log_outcome(result, sig, cfg, desk, symbol, outcome_store=None):
         record = outcomes_mod.build_record(result, sig, cfg, desk, symbol)
         outcomes_mod.log_signal(outcome_store, record)
     except Exception as exc:  # noqa: BLE001 — ghi log khong duoc crash live
-        print(f"Canh bao outcomes: khong ghi duoc ban ghi {symbol} ({exc})")
+        tprint("term.live.outcome_write_warn", cfg, symbol=symbol, exc=exc)
 
 
 def _pending_store(pending_store=None):
@@ -228,20 +229,17 @@ def reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
         try:
             deals = mt5.history_deals_get(0, int(time.time()))
         except Exception as exc:  # noqa: BLE001 — fallback sang doi chieu nen
-            print(f"Luu y: khong doc duoc MT5 history_deals_get ({exc}) — "
-                  "doi chieu vi the theo nen.")
+            tprint("term.live.history_deals_warn", cfg, exc=exc)
             deals = None
         if deals:
             closed, _rest = realize_deals(guard, positions, deals,
                                           manager=manager)
             for item in closed:
-                print(f"Vi the {item['position']['symbol']} dong theo MT5 deal: "
-                      f"P&L {item['pnl']:.2f} USD.")
+                tprint("term.live.position_closed_deal", cfg, symbol=item['position']['symbol'], pnl=f"{item['pnl']:.2f}")
     closed, _open = reconcile_positions(guard, positions, desk, symbol, bars,
                                         strat, fee_pct, manager)
     for item in closed:
-        print(f"Vi the {item['position']['symbol']} dong ({item['cause']}): "
-              f"P&L {item['pnl']:.2f} USD.")
+        tprint("term.live.position_closed", cfg, symbol=item['position']['symbol'], cause=item['cause'], pnl=f"{item['pnl']:.2f}")
 
 
 def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None):
@@ -256,8 +254,7 @@ def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None):
     try:
         verdict = load_verdict(verdict_store, desk)
     except (ValueError, OSError) as exc:
-        print(f"CANH BAO PTCB ({desk}): khong doc duoc kho nhan dinh "
-              f"({exc}) — chay tiep chi theo PTKT.")
+        tprint("term.live.fa_store_warn", cfg, desk=desk, exc=exc)
         verdict = None
     if verdict is None:
         return synthesize(ta_action, None, None, cfg), "FA: chua co"
@@ -326,7 +323,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         try:
             bars = feed.bars(n_bars)
         except (ConnectionError, ValueError) as exc:
-            print(f"LOI lay nen ({symbol}): {exc}")
+            tprint("term.live.bars_error", cfg, symbol=symbol, exc=exc)
             return {"symbol": symbol, "action": "ERROR", "status": "ERROR",
                     "reason": f"khong lay duoc nen: {exc}"}
     # (1) Doi chieu vi the mo TRUOC khi xu ly tin hieu moi.
@@ -334,7 +331,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
                                    positions, mt5, manager)
     except Exception as exc:  # noqa: BLE001 — giu vong lap chay
-        print(f"LOI doi chieu vi the ({symbol}): {exc} — bo qua symbol nay.")
+        tprint("term.live.reconcile_error", cfg, symbol=symbol, exc=exc)
         return {"symbol": symbol, "action": "ERROR", "status": "ERROR",
                 "reason": f"doi chieu vi the loi: {exc}"}
     # (5) Loc xu huong khung cao (MTF v1 — muc 64): xu huong H1 dat
@@ -358,19 +355,18 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                 trend_bars, cfg, timeframe=tf_cfg["trend"], desk=desk,
                 symbol=symbol)
     if htf_trend is not None and htf_trend["direction"] == "unknown":
-        print(f"Canh bao MTF: thieu nen {tf_cfg['trend']} cho {symbol} "
-              "— chay M15-only (khong ap dung loc HTF).")
+        tprint("term.live.mtf_warn", cfg, trend=tf_cfg['trend'], symbol=symbol)
     try:
         sig = generate_signals(desk, bars, symbol=symbol, cfg=cfg,
                                strategies=strategies,
                                htf_trend=htf_trend)
         entry = feed.latest_price(symbol)
     except Exception as exc:  # noqa: BLE001 — tin hieu/gia loi thi bo symbol
-        print(f"LOI tinh tin hieu ({symbol}): {exc}")
+        tprint("term.live.signal_error", cfg, symbol=symbol, exc=exc)
         return {"symbol": symbol, "action": "ERROR", "status": "ERROR",
                 "reason": f"khong tinh duoc tin hieu/gia: {exc}"}
-    print(f"Gia moi nhat {symbol}: {entry}")
-    print(f"Tin hieu: {sig}")
+    tprint("term.live.latest_price", cfg, symbol=symbol, entry=entry)
+    tprint("term.live.signal", cfg, sig=sig)
     # (5b) Du doan AI outcome (muc 65) — CHI LA BOI CANH: gan
     # ai_win_prob / ai_probs / ai_model_version vao dict tin hieu
     # (de outcomes log lai); khong doi gate nao o duoi. Khong co
@@ -378,10 +374,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # hook tra None, in toi da 1 canh bao, tin hieu chay tiep nhu cu.
     ai_pred = ai_hook.attach_ai_prediction(cfg, symbol, bars, sig)
     if ai_pred is not None:
-        print(f"AI outcome ({symbol}): xac suat thang du doan "
-              f"{ai_pred['ai_win_prob']:.0%} "
-              f"(mo hinh {ai_pred['ai_model_version']}) — chi la boi "
-              "canh, khong doi gate/lenh.")
+        tprint("term.live.ai_outcome", cfg, symbol=symbol, prob=f"{ai_pred['ai_win_prob']:.0%}", model=ai_pred['ai_model_version'])
     # Ten tren broker (vd 'EURUSDm' tren server Trial): feed MT5Feed
     # giai quyet qua broker_symbol(); feed gia khong co ham do thi
     # dung ten chuan. Ten noi bo / log van giu ten chuan.
@@ -396,14 +389,13 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             broker_symbol = _resolved
     if sig.get("levels"):
         lv = sig["levels"]
-        print(f"Levels: entry={lv['entry']:.4f} SL={lv['sl']:.4f} "
-              f"TP={lv['tp']:.4f} ATR={lv['atr']:.4f}")
+        tprint("term.live.levels", cfg, entry=f"{lv['entry']:.4f}", sl=f"{lv['sl']:.4f}", tp=f"{lv['tp']:.4f}", atr=f"{lv['atr']:.4f}")
     # (2) Chan drawdown — quy truoc, desk sau.
     ok, reason = guard.can_open(desk)
     if not ok:
         action = reason.split(":", 1)[0]  # BLOCKED-DRAWDOWN-FUND/DESK
         log_decision(symbol, action, reason, desk=desk, manager=manager)
-        print(f"CHAN: {reason} — khong mo lenh moi cho {symbol}.")
+        tprint("term.live.blocked_new", cfg, reason=reason, symbol=symbol)
         return {"symbol": symbol, "action": action, "status": action,
                 "reason": reason}
     # (2b) Kill switch (Phase F) — lop phong thu thu hai: vi the mo da
@@ -412,7 +404,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         reason = "Kill switch dang bat — khong mo lenh moi"
         log_decision(symbol, "BLOCKED-KILL-SWITCH", reason,
                      desk=desk, manager=manager)
-        print(f"CHAN: {reason} ({symbol}).")
+        tprint("term.live.blocked_symbol", cfg, reason=reason, symbol=symbol)
         return {"symbol": symbol, "action": "BLOCKED-KILL-SWITCH",
                 "status": "BLOCKED-KILL-SWITCH", "reason": reason}
     # (2c) Gioi han quy (Phase F): lo trong ngay + so vi the mo.
@@ -429,7 +421,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                  "reason": reason})
         except OSError:  # noqa: BLE001 — audit loi khong crash chu ky
             pass
-        print(f"CHAN: {reason} — khong mo lenh moi cho {symbol}.")
+        tprint("term.live.blocked_new", cfg, reason=reason, symbol=symbol)
         return {"symbol": symbol, "action": action, "status": action,
                 "reason": reason}
     # (3) Cua so cam giao dich (tin tuc/earnings).
@@ -440,8 +432,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                   "khong mo lenh moi")
         log_decision(symbol, "BLOCKED-NO-TRADE-WINDOW", reason,
                      desk=desk, manager=manager)
-        print(f"CHAN: trong cua so cam giao dich ({event_name}) — "
-              "khong mo lenh moi.")
+        tprint("term.live.blocked_window", cfg, event=event_name)
         return {"symbol": symbol, "action": "BLOCKED-NO-TRADE-WINDOW",
                 "status": "BLOCKED-NO-TRADE-WINDOW", "reason": reason}
     # (4) Toi da 1 lenh moi / symbol / ngay (Q4).
@@ -450,25 +441,24 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                   "gioi han 1 lenh/symbol/ngay")
         log_decision(symbol, "BLOCKED-DAILY-LIMIT", reason,
                      desk=desk, manager=manager)
-        print(f"CHAN: da dat lenh cho {symbol} hom nay "
-              "(gioi han 1 lenh/ngay).")
+        tprint("term.live.blocked_daily", cfg, symbol=symbol)
         return {"symbol": symbol, "action": "BLOCKED-DAILY-LIMIT",
                 "status": "BLOCKED-DAILY-LIMIT", "reason": reason}
     # (5) Tin hieu.
     if sig["action"] == "HOLD":
-        print("Tin hieu HOLD — khong dat lenh.")
+        tprint("term.live.hold", cfg)
         return {"symbol": symbol, "action": "HOLD", "status": "HELD",
                 "reason": sig["reason"]}
     # (6) SL/TP theo ATR, tinh lai tu gia vao live.
     if not sig.get("levels"):
-        print("Khong co levels tu chien luoc — khong dat lenh.")
+        tprint("term.live.no_levels", cfg)
         return {"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-NO-LEVELS",
                 "reason": "khong co levels tu chien luoc"}
     levels = strat.levels_for_entry(sig["action"], entry,
                                     sig["levels"]["atr"])
     if not levels:
-        print("Khong tinh duoc SL/TP theo ATR — khong dat lenh.")
+        tprint("term.live.no_levels_atr", cfg)
         return {"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-NO-LEVELS",
                 "reason": "khong tinh duoc SL/TP theo ATR"}
@@ -489,8 +479,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     if volume is None and size_scale < 1.0:
         vol = int(vol * size_scale * 100) / 100.0
     if vol <= 0:
-        print("Volume tinh duoc = 0 — khong dat lenh "
-              "(kiem tra risk/entry/SL).")
+        tprint("term.live.volume_zero", cfg)
         return {"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-VOLUME-ZERO",
                 "reason": "volume tinh duoc = 0 (kiem tra risk/entry/SL)",
@@ -504,7 +493,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         reason = synth.get("rationale") or "PTCB mau thuan voi PTKT"
         log_decision(symbol, "BLOCKED-FA-CONFLICT", reason,
                      desk=desk, manager=manager)
-        print(f"CHAN: {reason} ({symbol}).")
+        tprint("term.live.blocked_symbol", cfg, reason=reason, symbol=symbol)
         return {"symbol": symbol, "action": "BLOCKED-FA-CONFLICT",
                 "status": "BLOCKED-FA-CONFLICT", "reason": reason,
                 "price": entry, "sl": sl, "tp": tp, "volume": vol,
@@ -524,7 +513,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                   "ai.block_on_low_win_prob")
         log_decision(symbol, "BLOCKED-AI-LOW-WIN-PROB", reason,
                      desk=desk, manager=manager)
-        print(f"CHAN: {reason} ({symbol}).")
+        tprint("term.live.blocked_symbol", cfg, reason=reason, symbol=symbol)
         blocked = {"symbol": symbol, "action": "BLOCKED-AI-LOW-WIN-PROB",
                    "status": "BLOCKED-AI-LOW-WIN-PROB", "reason": reason,
                    "price": entry, "sl": sl, "tp": tp, "volume": vol,
@@ -551,7 +540,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                       f"{sig['action']} {vol} lot @ {entry}: {margin_msg}")
             log_decision(symbol, "BLOCKED-MARGIN", reason,
                          desk=desk, manager=manager)
-            print(f"CHAN: {reason}")
+            tprint("term.live.blocked_plain", cfg, reason=reason)
             return {"symbol": symbol, "action": "BLOCKED-MARGIN",
                     "status": "BLOCKED-MARGIN", "reason": reason,
                     "price": entry, "sl": sl, "tp": tp, "volume": vol}
@@ -566,9 +555,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             f"RECOMMENDED {sig['action']} {symbol} {vol} lot @ {entry} "
             f"(SL {sl}, TP {tp}) [cho xac nhan, pending {pending_id}]",
             desk=desk, manager=manager)
-        print(f"KHUYEN NGHI: {sig['action']} {symbol} {vol} lot @ "
-              f"{entry} (SL {sl}, TP {tp}) — cho xac nhan "
-              f"(pending {pending_id}).")
+        tprint("term.live.recommended", cfg, action=sig['action'], symbol=symbol, vol=vol, entry=entry, sl=sl, tp=tp, pending_id=pending_id)
         result = {"symbol": symbol, "action": sig["action"],
                   "status": "RECOMMENDED", "reason": sig["reason"],
                   "volume": vol, "price": entry, "sl": sl, "tp": tp,
@@ -589,11 +576,11 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         if "ky quy" in str(exc):
             log_decision(symbol, "BLOCKED-MARGIN", str(exc),
                          desk=desk, manager=manager)
-            print(f"CHAN: {exc}")
+            tprint("term.live.blocked_plain", cfg, reason=str(exc))
             return {"symbol": symbol, "action": "BLOCKED-MARGIN",
                     "status": "BLOCKED-MARGIN", "reason": str(exc),
                     "price": entry, "sl": sl, "tp": tp, "volume": vol}
-        print(f"LOI dat lenh ({symbol}): {exc}")
+        tprint("term.live.order_error", cfg, symbol=symbol, exc=exc)
         return {"symbol": symbol, "action": "ERROR", "status": "ERROR",
                 "reason": f"dat lenh that bai: {exc}",
                 "price": entry, "sl": sl, "tp": tp, "volume": vol}
@@ -601,7 +588,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     positions.append(new_position(
         desk, symbol, sig["action"], entry, sl, tp, vol,
         contract, sig["levels"]["atr"]))
-    print(f"OK: lenh DEMO da gui: {result}")
+    tprint("term.live.order_sent", cfg, result=result)
     outcome = {"symbol": symbol, "action": sig["action"], "status": "TRADED",
                "reason": sig["reason"], "volume": vol, "price": entry,
                "sl": sl, "tp": tp, "order": result.get("order"),
@@ -678,7 +665,6 @@ def _maybe_send_alert(cfg, desk, result, telegram):
     """
     if not telegram_mod.telegram_enabled(cfg):
         return False
-    from .i18n import get_language
     lang = get_language(cfg)
     status = result.get("status", "")
     manager = ((cfg or {}).get("fund") or {}).get("desks", {}).get(desk, {})
@@ -698,7 +684,7 @@ def _maybe_send_alert(cfg, desk, result, telegram):
                 try:
                     return bool(telegram(text))
                 except Exception as exc:  # noqa: BLE001
-                    print(f"CANH BAO Telegram: khong gui duoc canh bao ({exc}).")
+                    tprint("term.live.telegram_warn", cfg, exc=exc)
                     return False
         return telegram_mod.send_message(text, cfg=cfg,
                                          reply_markup=keyboard)
@@ -714,7 +700,7 @@ def _maybe_send_alert(cfg, desk, result, telegram):
         try:
             return bool(telegram(text))
         except Exception as exc:  # noqa: BLE001 — Telegram loi khong crash chu ky
-            print(f"CANH BAO Telegram: khong gui duoc canh bao ({exc}).")
+            tprint("term.live.telegram_warn", cfg, exc=exc)
             return False
     return telegram_mod.send_message(text, cfg=cfg)
 
@@ -755,10 +741,7 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     ks_engaged = is_engaged()
     if ks_engaged:
         ks = kill_switch_status()
-        print("CANH BAO: kill switch dang BAT "
-              f"(ly do: {ks['reason'] or '(khong ghi ly do)'}, "
-              f"boi {ks['by'] or '(khong ro)'}, luc {ks['engaged_at']}) — "
-              "chu ky nay chi doi chieu vi the mo, KHONG mo lenh moi.")
+        tprint("term.live.kill_switch_on", cfg, reason=ks['reason'] or term("term.live.unknown_reason", cfg), by=ks['by'] or term("term.live.unknown_by", cfg), at=ks['engaged_at'])
         log_decision("LIVE", "KILL-SWITCH-ENGAGED",
                      f"Kill switch bat (ly do: {ks['reason'] or '?'}) — "
                      "chu ky chi doi chieu vi the mo, khong mo lenh moi",
@@ -772,20 +755,19 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
         pass
     results, errors = [], []
     for symbol in symbols:
-        print(f"--- {symbol} "
-              f"(rui ro {risk_pct_for_symbol(cfg, symbol):g}%/lenh) ---")
+        tprint("term.live.symbol_header", cfg, symbol=symbol, risk=f"{risk_pct_for_symbol(cfg, symbol):g}")
         try:
             feed, mt5, account, server = _open_mt5_feed(
                 cfg, desk, symbol, timeframe, mt5_module, feed_factory)
         except (ImportError, ConnectionError, ValueError) as exc:
-            print(f"LOI ({symbol}): {exc}")
+            tprint("term.live.symbol_error", cfg, symbol=symbol, exc=exc)
             errors.append({"symbol": symbol, "error": str(exc)})
             continue
         try:
             if account is not None and not account_is_demo(mt5, account, server):
                 reason = ("TU CHOI: tai khoan MT5 dang dang nhap KHONG phai demo "
                           f"(server={server!r}). Chi chay demo.")
-                print(f"LOI ({symbol}): {reason}")
+                tprint("term.live.symbol_error", cfg, symbol=symbol, exc=reason)
                 errors.append({"symbol": symbol, "error": reason})
                 continue
             result = process_symbol(
@@ -800,10 +782,10 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
             try:
                 save_guard_and_positions(guard, positions)
             except Exception as exc:  # noqa: BLE001 — khong crash chu ky vi ghi state
-                print(f"CANH BAO: khong ghi duoc state sau {symbol}: {exc}")
+                tprint("term.live.state_save_warn", cfg, symbol=symbol, exc=exc)
             _maybe_send_alert(cfg, desk, result, telegram)
         except Exception as exc:  # noqa: BLE001 — 1 symbol loi khong crash chu ky
-            print(f"LOI ({symbol}): {exc} — bo qua symbol nay.")
+            tprint("term.live.symbol_error_skip", cfg, symbol=symbol, exc=exc)
             errors.append({"symbol": symbol, "error": str(exc)})
         finally:
             _close_feed(feed)
@@ -830,9 +812,7 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                "n_traded": n_traded, "n_recommended": n_recommended,
                "n_blocked": n_blocked,
                "errors": errors, "kill_switch_engaged": ks_engaged}
-    print(f"Chu ky {desk} {timeframe}: {n_traded} lenh DEMO, "
-          f"{n_recommended} khuyen nghi cho xac nhan, "
-          f"{n_blocked} bi chan, {len(errors)} loi.")
+    tprint("term.live.cycle_summary", cfg, desk=desk, timeframe=timeframe, traded=n_traded, recommended=n_recommended, blocked=n_blocked, errors=len(errors))
     return summary
 
 
@@ -874,7 +854,7 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
     cycle_no = 0
     while max_cycles is None or cycle_no < int(max_cycles):
         cycle_no += 1
-        print(f"=== Chu ky live {cycle_no} — desk {desk} ===")
+        tprint("term.live.cycle_header", cfg, cycle=cycle_no, desk=desk)
         try:
             summary = run_live_cycle(
                 cfg, desk, symbols=symbols, timeframe=timeframe,
@@ -883,7 +863,7 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                 recommend_only=recommend_only,
                 pending_store=pending_store)
         except Exception as exc:  # noqa: BLE001 — chu ky loi thi bo, chay chu ky sau
-            print(f"LOI chu ky {cycle_no} ({desk}): {exc} — bo qua chu ky nay.")
+            tprint("term.live.cycle_error", cfg, cycle=cycle_no, desk=desk, exc=exc)
             summary = {"desk": desk, "timeframe": timeframe,
                        "started_at": datetime.now(timezone.utc).isoformat(),
                        "results": [], "n_traded": 0, "n_recommended": 0,
@@ -893,6 +873,6 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
         if max_cycles is not None and cycle_no >= int(max_cycles):
             break
         wait = _seconds_until_next_boundary(interval_min)
-        print(f"Cho {wait:.0f}s toi bien nen {timeframe} tiep theo...")
+        tprint("term.live.wait_next", cfg, wait=f"{wait:.0f}", timeframe=timeframe)
         sleep(wait)
     return summaries

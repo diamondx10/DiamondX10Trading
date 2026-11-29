@@ -68,10 +68,56 @@ def test_main_on_linux_writes_log_and_exits_nonzero(tmp_path, monkeypatch):
     logs = list(tmp_path.glob("test-run-*.log"))
     assert len(logs) == 1
     text = logs[0].read_text(encoding="utf-8")
-    assert "TONG KET" in text
+    assert "TỔNG KẾT" in text
     assert "FAIL" in text
     assert "MT5 terminal" in text
-    assert "Khong co buoc nao LOI" not in text
+    assert "Không có bước nào LỖI" not in text
+
+
+def test_main_uses_config_language_english(tmp_path, monkeypatch):
+    """Ngon ngu log theo config: language=en -> tieu de + tong ket
+    tieng Anh (mac dinh vi khi khong co language)."""
+    import diamondx10.config as config_mod
+
+    monkeypatch.setattr(config_mod, "load_config",
+                        lambda path=None: {"language": "en"})
+    monkeypatch.delenv("DIAMONDX10_TELEGRAM_TOKEN", raising=False)
+    monkeypatch.delenv("MT5_PASSWORD", raising=False)
+    rc = tr.main(["--out", str(tmp_path)])
+    assert rc == 1
+    logs = list(tmp_path.glob("test-run-*.log"))
+    assert len(logs) == 1
+    text = logs[0].read_text(encoding="utf-8")
+    assert "SUMMARY" in text
+    assert "Default mode: CHECKS ONLY" in text
+    assert "FAILED steps" in text
+    assert "TỔNG KẾT" not in text
+
+
+def test_missing_symbols_detail_english(monkeypatch):
+    _install_fake_symbol_map(monkeypatch)
+    log = _ListLog()
+    mapping, missing = tr.check_demo_symbol_map(
+        _FakeMT5Symbols([]), _SYMBOLS_CFG, "Exness-MT5Trial7", None,
+        log=log, lang="en")
+    assert mapping["EURUSD"] is None
+    detail = tr._missing_symbols_detail(missing, "Exness-MT5Trial7",
+                                        lang="en")
+    assert "tried EURUSDm, EURUSD on server Exness-MT5Trial7" in detail
+    assert any("MISSING" in ln for ln in log.lines)
+
+
+def test_diag_logger_error_details_english(tmp_path):
+    log = tr.DiagLogger(tmp_path / "t.log", lang="en")
+
+    def _bad():
+        raise ValueError("loi gia de test")
+
+    assert log.check("buoc fail", _bad) is False
+    log.close()
+    text = (tmp_path / "t.log").read_text(encoding="utf-8")
+    assert "Error details:" in text
+    assert "Chi tiết lỗi:" not in text
 
 
 def test_subprocess_env_includes_src(monkeypatch):
@@ -224,6 +270,16 @@ def test_check_demo_symbol_map_missing_names_both_tried(monkeypatch):
     assert "Exness-MT5Trial7" in detail
     assert "desk forex" in detail
     assert any("EURUSDm" in ln and "EURUSD" in ln for ln in log.lines)
+
+
+def test_missing_symbols_fatal():
+    """Gate buoc [3]: chi FAIL khi khong tim thay symbol nao — thieu
+    mot vai symbol (vd CDNS/SNPS tren Exness Trial) thi chi partial."""
+    assert tr._missing_symbols_fatal({"EURUSD": "EURUSDm"}, []) is False
+    assert tr._missing_symbols_fatal(
+        {"EURUSD": "EURUSDm", "CDNS": None}, ["CDNS"]) is False
+    assert tr._missing_symbols_fatal({"EURUSD": None}, ["EURUSD"]) is True
+    assert tr._missing_symbols_fatal({}, []) is False
 
 
 def test_mt5_feed_for_symbol_passes_suffix(monkeypatch):

@@ -24,7 +24,7 @@ ghi log decision + audit, không crash.
 | Giới hạn | Mặc định đề xuất | Cấu hình | Khi vượt |
 |---|---|---|---|
 | Lỗ trong ngày toàn quỹ | **3% vốn quỹ** (300 USD trên vốn 10.000 USD) | `risk.fund_daily_loss_pct` | Chặn mở lệnh mới toàn quỹ đến hết ngày; hôm sau tính lại từ đầu |
-| Số vị thế mở toàn quỹ | **10 vị thế** (10 symbol trong danh mục → tối đa 1 vị thế/symbol) | `risk.max_open_positions_fund` | Chặn mở lệnh mới toàn quỹ |
+| Số vị thế mở toàn quỹ | **10 vị thế** (8 symbol trong danh mục → tối đa 1 vị thế/symbol; hiệu lực tối đa 8 vị thế) | `risk.max_open_positions_fund` | Chặn mở lệnh mới toàn quỹ |
 | Số vị thế mở mỗi desk | **2 vị thế/desk** | `risk.max_open_positions_desk` | Chỉ chặn desk đó, desk khác vẫn mở được |
 
 Mã chặn trong decisions log (cột action):

@@ -27,7 +27,7 @@ Windows (MT5 demo)                May nay (Linux, khong co MT5)
 ```bash
 pip install MetaTrader5   # chi tren may chay MT5 terminal (Windows)
 python -m diamondx10 backfill --desk forex --timeframe M15 --days 90
-python -m diamondx10 backfill   # mac dinh: ca 10 symbol, M15, 90 ngay
+python -m diamondx10 backfill   # mac dinh: ca 8 symbol, M15, 90 ngay
 python -m diamondx10 export-bars --desk crypto --timeframe M15 --days 90
 python -m diamondx10 export-bars --symbol XAUUSD --timeframe H1 --days 90 --out data/exports/
 ```

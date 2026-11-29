@@ -43,6 +43,7 @@ from . import killswitch
 from . import telegram as telegram_mod
 from .data.csv_import import import_csv_bars
 from .config import load_config
+from .i18n import term, tprint
 from .data.feeds import SimulatedFeed
 from .data.history import HistoryStore
 from .data.multitimeframe import configured_stack, parse_timeframes
@@ -96,21 +97,17 @@ def cmd_telegram_test(cfg):
     """
     status = telegram_mod.setup_status(cfg)
     if not status["ready"]:
-        print("Telegram CHUA SAN SANG — thieu:")
+        tprint("term.cli.tg_not_ready", cfg)
         for item in status["missing"]:
             print(f"  - {item}")
-        print("Huong dan: docs/live-loop.md §4 (dat token vao bien moi "
-              "truong DIAMONDX10_TELEGRAM_TOKEN, dien chat_id vao "
-              "config.yaml local, bat telegram.enabled: true).")
+        tprint("term.cli.tg_guide", cfg)
         return 1
     ok = telegram_mod.send_message(
         telegram_mod.format_test_message(cfg=cfg), cfg=cfg)
     if ok:
-        print("OK: tin nhan thu da gui toi Telegram — kiem tra chat nhan "
-              "khuyen nghi.")
+        tprint("term.cli.tg_test_ok", cfg)
         return 0
-    print("LOI: khong gui duoc tin thu (xem CANH BAO Telegram o tren) — "
-          "kiem tra token/chat_id va mang.")
+    tprint("term.cli.tg_test_fail", cfg)
     return 1
 
 
@@ -186,37 +183,35 @@ def cmd_portfolio_risk(cfg, mc_paths=None, horizon_days=None, demo=False,
             validate_portfolio_risk_config,
         )
     except ImportError as exc:
-        print(f"LOI: chua co module portfolio_risk ({exc}) — doi worker "
-              "portfolio-risk hoan thanh roi chay lai.")
+        tprint("term.cli.portrisk_no_module", cfg, exc=exc)
         return 1
     if mc_paths is not None and int(mc_paths) <= 0:
-        print(f"LOI: --mc phai > 0 (nhan {mc_paths!r})")
+        tprint("term.cli.portrisk_mc_bad", cfg, value=mc_paths)
         return 1
     if horizon_days is not None and int(horizon_days) <= 0:
-        print(f"LOI: --horizon-days phai > 0 (nhan {horizon_days!r})")
+        tprint("term.cli.portrisk_horizon_bad", cfg, value=horizon_days)
         return 1
     try:
         validate_portfolio_risk_config(cfg)
     except ValueError as exc:
-        print(f"LOI cau hinh portfolio-risk: {exc}")
+        tprint("term.cli.portrisk_config_error", cfg, exc=exc)
         return 1
     own_store = store is None
     if own_store:
         try:
             store = _history_store(cfg)
         except Exception as exc:  # noqa: BLE001 — khong co kho thi bao cao rong
-            print(f"Canh bao: khong mo duoc kho lich su ({exc}) — bao "
-                  "cao rui ro se khong co du lieu lich su.")
+            tprint("term.cli.portrisk_history_warn", cfg, exc=exc)
             store = None
     try:
         rep = build_portfolio_risk_report(
             cfg, mc_paths=mc_paths, horizon_days=horizon_days,
             demo=demo, store=store)
     except ValueError as exc:
-        print(f"LOI: {exc}")
+        tprint("term.cli.error", cfg, exc=exc)
         return 1
     except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
-        print(f"LOI: khong tinh duoc rui ro danh muc ({exc})")
+        tprint("term.cli.portrisk_calc_error", cfg, exc=exc)
         return 0
     finally:
         if own_store and store is not None:
@@ -237,14 +232,12 @@ def cmd_portfolio_risk(cfg, mc_paths=None, horizon_days=None, demo=False,
                 ok = telegram_mod.send_message(
                     format_portfolio_risk_alert(rep), cfg=cfg)
             except Exception as exc:  # noqa: BLE001 — canh bao khong bao gio crash lenh
-                print(f"CANH BAO: khong gui duoc canh bao Telegram "
-                      f"({exc}).")
+                tprint("term.cli.portrisk_alert_send_warn", cfg, exc=exc)
                 return 0
             if ok:
-                print("Da gui canh bao rui ro danh muc qua Telegram.")
+                tprint("term.cli.portrisk_alert_sent", cfg)
             else:
-                print("CANH BAO: khong gui duoc canh bao rui ro danh "
-                      "muc qua Telegram (xem CANH BAO Telegram o tren).")
+                tprint("term.cli.portrisk_alert_failed", cfg)
     return 0
 
 
@@ -265,8 +258,7 @@ def cmd_evaluate_signals(cfg, outcomes=None, evaluated=None, window=None,
                       else DEFAULT_EVALUATED)
     if (not outcomes_path.exists()
             or outcomes_path.stat().st_size == 0):
-        print("Khong co gi de danh gia: khong tim thay file ket qua tin "
-              f"hieu ({outcomes_path}) hoac file rong.")
+        tprint("term.cli.eval_no_file", cfg, path=outcomes_path)
         return 1
     own_store = store is None
     if own_store:
@@ -283,11 +275,7 @@ def cmd_evaluate_signals(cfg, outcomes=None, evaluated=None, window=None,
                     close()
                 except Exception:  # noqa: BLE001 — dong kho loi thi thoi
                     pass
-    print(f"Danh gia tin hieu: moi {summary['evaluated']}, da danh gia "
-          f"truoc {summary['skipped_already']}, thieu bar "
-          f"{summary['skipped_no_bars']}, loi {summary['skipped_bad']}; "
-          f"thang {summary['wins']}, thua {summary['losses']}, het han "
-          f"{summary['timeouts']}. Ghi ra {evaluated_path}")
+    tprint("term.cli.eval_summary", cfg, evaluated=summary['evaluated'], skipped_already=summary['skipped_already'], skipped_no_bars=summary['skipped_no_bars'], skipped_bad=summary['skipped_bad'], wins=summary['wins'], losses=summary['losses'], timeouts=summary['timeouts'], path=evaluated_path)
     if summary["evaluated"] > 0:
         return 0
     if (summary["skipped_already"] > 0
@@ -295,11 +283,9 @@ def cmd_evaluate_signals(cfg, outcomes=None, evaluated=None, window=None,
             and summary["skipped_bad"] == 0):
         return 0
     if summary["skipped_no_bars"] > 0:
-        print("LOI: khong co bar lich su cho cac tin hieu can danh gia — "
-              "chay backfill truoc roi chay lai evaluate-signals.")
+        tprint("term.cli.eval_no_bars", cfg)
     else:
-        print("LOI: khong danh gia duoc ban ghi moi nao (xem so luong "
-              "thieu bar / loi o tren).")
+        tprint("term.cli.eval_none", cfg)
     return 1
 
 
@@ -328,32 +314,29 @@ def cmd_ta_review(cfg, evaluated=None, proposals=None, no_proposals=False,
             changed, skipped = apply_proposals(
                 apply_path, Path("config.yaml"), confirm=confirm)
         except (ValueError, FileNotFoundError, OSError) as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
         if changed:
-            print(f"Da ap {len(changed)} thay doi vao config.yaml.")
+            tprint("term.cli.tareview_applied", cfg, n=len(changed))
             return 0
-        print("Khong ap thay doi nao.")
+        tprint("term.cli.tareview_no_change", cfg)
         return 1 if not skipped else 0
     evaluated_path = (Path(evaluated) if evaluated is not None
                       else DEFAULT_EVALUATED)
     if (not evaluated_path.exists()
             or evaluated_path.stat().st_size == 0):
-        print("Khong co gi de xem xet: khong tim thay file da danh gia "
-              f"({evaluated_path}) hoac file rong — chay "
-              "evaluate-signals truoc.")
+        tprint("term.cli.tareview_no_file", cfg, path=evaluated_path)
         return 1
     try:
         records, bad_lines = load_evaluated_records(evaluated_path)
     except OSError as exc:
-        print(f"LOI: khong doc duoc file da danh gia ({exc})")
+        tprint("term.cli.tareview_read_error", cfg, exc=exc)
         return 1
     if not records:
-        print("LOI: file da danh gia khong co ban ghi nao.")
+        tprint("term.cli.tareview_no_records", cfg)
         return 1
     if bad_lines:
-        print(f"Canh bao: bo qua {bad_lines} dong loi trong file da "
-              "danh gia.")
+        tprint("term.cli.tareview_bad_lines", cfg, n=bad_lines)
     report = review(records, cfg)
     print(format_report(report))
     if no_proposals:
@@ -365,19 +348,17 @@ def cmd_ta_review(cfg, evaluated=None, proposals=None, no_proposals=False,
                      / f"ta-tuning-proposals-{stamp}.yaml")
     proposals_path = Path(proposals)
     write_proposals(proposals_list, proposals_path)
-    print(f"\nDe xuat tinh chinh ({len(proposals_list)} de xuat): "
-          f"ghi ra {proposals_path}")
+    tprint("term.cli.tareview_proposals_header", cfg, n=len(proposals_list), path=proposals_path)
     for proposal in proposals_list:
         oos = proposal.get("oos_validation") or {}
-        status = ("DA KIEM CHUNG OOS" if oos.get("validated")
-                  else "CHUA KIEM CHUNG — KHONG SAN SANG AP DUNG")
-        print(f"  - {proposal['symbol']} {proposal['param_or_rule']}: "
-              f"{proposal.get('current_value')} -> "
-              f"{proposal.get('proposed_value')} [{status}]")
+        status = (term("term.cli.tareview_oos_ok", cfg)
+                  if oos.get("validated")
+                  else term("term.cli.tareview_oos_no", cfg))
+        tprint("term.cli.tareview_proposal", cfg, symbol=proposal['symbol'], param=proposal['param_or_rule'], current=proposal.get('current_value'), proposed=proposal.get('proposed_value'), status=status)
     return 0
 
 
-def cmd_muse_setup():
+def cmd_muse_setup(cfg=None):
     """Cai Playwright + Chromium cho lenh muse-send. Tra 0 neu xong,
     1 neu cai that (in huong dan, khong traceback).
 
@@ -389,8 +370,8 @@ def cmd_muse_setup():
     dong mo dau roi goi no) de CLI va quickstart dung chung 1 ban
     cai dat, output giong het nhu cu.
     """
-    print("Cai Playwright + Chromium cho Muse browser ...")
-    return 0 if install_playwright() else 1
+    tprint("term.cli.muse_setup_start", cfg)
+    return 0 if install_playwright(cfg=cfg) else 1
 
 
 def cmd_ai_setup():
@@ -411,8 +392,7 @@ def _ai_symbols(cfg, symbol, all_symbols):
         return [symbol]
     if all_symbols:
         return _all_symbols(cfg)
-    print("LOI: truyen --symbol SYMBOL hoac --all (vd: ai-train "
-          "--symbol EURUSD --days 90).")
+    tprint("term.cli.ai_no_symbol", cfg)
     return None
 
 
@@ -439,15 +419,15 @@ def cmd_ai_train(cfg, symbol=None, all_symbols=False, days=90, epochs=50,
                                  source=source, promote=not no_promote,
                                  models_dir=models_dir)
         except TorchNotAvailable as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
         except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
-            print(f"LOI ({sym}): {exc}")
+            tprint("term.cli.ai_symbol_error", cfg, sym=sym, exc=exc)
             failed += 1
             continue
         print(format_report(report))
     if failed:
-        print(f"Co {failed}/{len(symbols)} symbol train loi.")
+        tprint("term.cli.ai_train_failed", cfg, failed=failed, total=len(symbols))
         return 1
     return 0
 
@@ -480,9 +460,7 @@ def cmd_ai_tune(cfg, symbol=None, all_symbols=False, days=90,
     for sym in symbols:
         pt_path, json_path = model_paths(sym, models_dir)
         if not pt_path.exists() or not json_path.exists():
-            print(f"LOI ({sym}): chua co mo hinh outcome — chay "
-                  f"python -m diamondx10 ai-train --symbol {sym} "
-                  "--days 90 truoc.")
+            tprint("term.cli.ai_no_model", cfg, sym=sym)
             failed += 1
             continue
         try:
@@ -493,32 +471,25 @@ def cmd_ai_tune(cfg, symbol=None, all_symbols=False, days=90,
                 rank_bars=rank_bars, min_trades=min_trades,
                 min_oos_n=min_oos_n)
         except TorchNotAvailable as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
         except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
-            print(f"LOI ({sym}): {exc}")
+            tprint("term.cli.ai_symbol_error", cfg, sym=sym, exc=exc)
             failed += 1
             continue
-        print(f"== AI-TUNE {sym} ==")
+        tprint("term.cli.ai_tune_header", cfg, sym=sym)
         for row in report["ranked"]:
-            print(f"  {row['candidate']}: win rate du doan "
-                  f"{row['mean_p_tp']:.1%} "
-                  f"({row['n_windows']} lenh du doan)")
+            tprint("term.cli.ai_tune_ranked", cfg, candidate=row['candidate'], rate=f"{row['mean_p_tp']:.1%}", n=row['n_windows'])
         for row in report["filtered"]:
-            print(f"  (loai) {row['candidate']}: "
-                  f"{row.get('filter_reason')}")
+            tprint("term.cli.ai_tune_filtered", cfg, candidate=row['candidate'], reason=row.get('filter_reason'))
         for row in report["rejected"]:
-            print(f"  (khong qua OOS) {row['candidate']}: "
-                  f"{row.get('reject_reason')}")
+            tprint("term.cli.ai_tune_rejected", cfg, candidate=row['candidate'], reason=row.get('reject_reason'))
         if report["proposals"]:
-            print(f"  OK: {len(report['proposals'])} de xuat — ghi ra "
-                  f"{report['proposals_path']} (CHUA AP DUNG; ap bang "
-                  "ta-review --apply, go APPLY).")
+            tprint("term.cli.ai_tune_proposals", cfg, n=len(report['proposals']), path=report['proposals_path'])
         else:
-            print("  Khong co de xuat nao qua kiem chung OOS — "
-                  "giu tham so hien tai.")
+            tprint("term.cli.ai_tune_no_proposals", cfg)
     if failed:
-        print(f"Co {failed}/{len(symbols)} symbol tune loi.")
+        tprint("term.cli.ai_tune_failed", cfg, failed=failed, total=len(symbols))
         return 1
     return 0
 
@@ -536,9 +507,7 @@ def _cmd_news(cfg, desk=None, days=2, include_seen=False, *, fetcher=None,
     """
     news_cfg = cfg.get("news") or {}
     if not (news_cfg.get("sources") or []):
-        print("Chua cau hinh nguon tin (muc 'news' trong "
-              "config.yaml). Xem config.example.yaml va "
-              "docs/market-news.md.")
+        tprint("term.cli.news_no_sources", cfg)
         return 1
     result = run_news(news_cfg, desk=desk, max_age_days=days,
                       fetcher=fetcher, store=store,
@@ -560,7 +529,7 @@ def _cmd_news(cfg, desk=None, days=2, include_seen=False, *, fetcher=None,
         if cards:
             store.publish_cards(cards)
     except Exception as exc:  # noqa: BLE001 — dang the loi thi bao, khong hong bao cao
-        print(f"CANH BAO: khong dang duoc tin len feed tin ({exc}).")
+        tprint("term.cli.news_publish_warn", cfg, exc=exc)
     return 0
 
 
@@ -574,31 +543,31 @@ def cmd_muse_send(cfg, file, prompt=None, headless=None, wait_min=None,
     """
     path = Path(file)
     if not path.exists():
-        print(f"LOI: khong tim thay file {file}")
+        tprint("term.muse.file_not_found", cfg, file=file)
         return 1
     try:
         result = send_briefing(str(path), cfg, prompt=prompt,
                                headless=headless, driver=driver)
     except MuseBrowserError as exc:
-        print(f"LOI: {exc}")
+        tprint("term.cli.error", cfg, exc=exc)
         return 1
     except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
-        print(f"LOI: khong gui duoc briefing ({exc})")
+        tprint("term.cli.briefing_build_error", cfg, exc=exc)
         return 1
     if not result.get("sent"):
-        print(f"LOI: {result.get('message') or 'khong gui duoc briefing.'}")
+        tprint("term.cli.error", cfg, exc=result.get('message') or term("term.muse.send_failed_default", cfg))
         return 1
-    print(f"OK: {result.get('message')} ({result.get('url') or ''})")
+    tprint("term.muse.sent_ok_plain", cfg, message=result.get('message'), url=result.get('url') or '')
     if no_wait:
-        print("Khong cho verdict (--no-wait).")
+        tprint("term.muse.no_wait", cfg)
         return 0
     muse_cfg = (cfg or {}).get("muse") or {}
     wait = (int(wait_min) if wait_min is not None
             else int(muse_cfg.get("wait_min") or DEFAULT_WAIT_MIN))
-    print(f"Cho verdict toi da {wait} phut ...")
+    tprint("term.muse.wait_verdict", cfg, wait=wait)
     verdict = wait_for_verdict(cfg, timeout_min=wait, driver=driver)
     if verdict is None:
-        print("Chua luu duoc verdict — xem huong dan fallback tay o tren.")
+        tprint("term.muse.verdict_not_saved", cfg)
         return 1
     # wait_for_verdict da luu verdict; gan nhan dinh tac dong tung
     # tin cua no len the tin (CHI hien thi tren feed tin, KHONG gui
@@ -609,13 +578,10 @@ def cmd_muse_send(cfg, file, prompt=None, headless=None, wait_min=None,
             matched = NewsCardStore().attach_impacts(
                 verdict["news_impacts"], verdict["created_utc"])
             if matched:
-                print(f"Da gan {matched} nhan dinh tac dong len the tin.")
+                tprint("term.muse.impacts_attached", cfg, matched=matched)
         except Exception as exc:  # noqa: BLE001 — gan the loi thi bao, khong hong verdict
-            print(f"CANH BAO: khong gan duoc nhan dinh tac dong len "
-                  f"the tin ({exc}).")
-    print(f"OK: verdict da luu — desk {verdict['desk']} — "
-          f"direction {verdict['direction']} "
-          f"(tin cay {verdict['confidence']:g})")
+            tprint("term.muse.impacts_attach_warn", cfg, exc=exc)
+    tprint("term.muse.verdict_saved", cfg, desk=verdict['desk'], direction=verdict['direction'], confidence=f"{verdict['confidence']:g}")
     return 0
 
 
@@ -628,37 +594,31 @@ def _cmd_briefing_send(cfg, desk="forex", days=3, all_desks=False, *,
     try:
         results = [build_briefing(cfg, d, days) for d in desks]
     except (ValueError, ImportError, ConnectionError, OSError) as exc:
-        print(f"LOI: {exc}")
+        tprint("term.cli.error", cfg, exc=exc)
         return 1
     except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
-        print(f"LOI: khong tao duoc briefing ({exc})")
+        tprint("term.cli.briefing_build_error", cfg, exc=exc)
         return 1
     for result in results:
-        print(f"OK: briefing {result['desk']} cho {result['analyst']}")
-        print(f"  MD: {result['md_path']}")
-        print(f"  JSON: {result['json_path']}")
+        tprint("term.cli.briefing_ok", cfg, desk=result['desk'], analyst=result['analyst'])
+        tprint("term.cli.briefing_md", cfg, path=result['md_path'])
+        tprint("term.cli.briefing_json", cfg, path=result['json_path'])
     for result in results:
         try:
             sent = send_briefing(result["md_path"], cfg, driver=driver)
         except MuseBrowserError as exc:
-            print(f"LOI: khong gui duoc briefing {result['desk']}: {exc}")
-            print("Briefing da ghi ra file (xem duong dan o tren) — gui "
-                  "tay hoac chay: python -m diamondx10 muse-send --file "
-                  f"{result['md_path']}")
+            tprint("term.cli.briefing_send_error", cfg, desk=result['desk'], exc=exc)
+            tprint("term.cli.briefing_file_note_cmd", cfg, path=result['md_path'])
             return 1
         except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
-            print(f"LOI: khong gui duoc briefing {result['desk']}: {exc}")
-            print("Briefing da ghi ra file (xem duong dan o tren).")
+            tprint("term.cli.briefing_send_error", cfg, desk=result['desk'], exc=exc)
+            tprint("term.cli.briefing_file_note", cfg)
             return 1
         if not sent.get("sent"):
-            print(f"LOI: khong gui duoc briefing {result['desk']}: "
-                  f"{sent.get('message')}")
-            print("Briefing da ghi ra file (xem duong dan o tren) — gui "
-                  "tay hoac chay: python -m diamondx10 muse-send --file "
-                  f"{result['md_path']}")
+            tprint("term.cli.briefing_send_error", cfg, desk=result['desk'], exc=sent.get('message'))
+            tprint("term.cli.briefing_file_note_cmd", cfg, path=result['md_path'])
             return 1
-        print(f"OK: da gui briefing {result['desk']} toi Muse "
-              f"({sent.get('url') or ''})")
+        tprint("term.cli.briefing_sent", cfg, desk=result['desk'], url=sent.get('url') or '')
     return 0
 
 
@@ -732,8 +692,7 @@ def _load_trend_bars_by_symbol(cfg, desk, symbols):
             if bars:
                 out[symbol] = bars
             else:
-                print(f"Canh bao MTF: kho lich su chua co bar "
-                      f"{tf_cfg['trend']} cho {symbol} — chay M15-only.")
+                tprint("term.cli.mtf_history_warn", cfg, trend=tf_cfg['trend'], symbol=symbol)
     return out
 
 
@@ -848,13 +807,13 @@ def run_backfill(cfg, symbols, timeframe, days, store=None,
             except ImportError:
                 raise
             except (ConnectionError, ValueError) as exc:
-                print(f"LOI ({symbol}): {exc}")
+                tprint("term.cli.symbol_error", cfg, symbol=symbol, exc=exc)
                 failed += 1
                 continue
             try:
                 bars = feed.bars_range(timeframe, start, now)
             except (ConnectionError, ValueError) as exc:
-                print(f"LOI ({symbol}): {exc}")
+                tprint("term.cli.symbol_error", cfg, symbol=symbol, exc=exc)
                 failed += 1
                 continue
             finally:
@@ -865,9 +824,7 @@ def run_backfill(cfg, symbols, timeframe, days, store=None,
                             "saved": saved,
                             "start": bars[0]["time"] if bars else None,
                             "end": bars[-1]["time"] if bars else None})
-            print(f"{symbol}: lay {len(bars)} bar {timeframe} "
-                  f"({_iso_utc(start.timestamp())}..{_iso_utc(now.timestamp())}), "
-                  f"luu {saved} bar vao kho ({store.path})")
+            tprint("term.cli.backfill_symbol_done", cfg, symbol=symbol, n=len(bars), timeframe=timeframe, start=_iso_utc(start.timestamp()), end=_iso_utc(now.timestamp()), saved=saved, path=store.path)
     finally:
         if own_store:
             store.close()
@@ -958,20 +915,17 @@ def run_export_bars(cfg, symbols, timeframe, days, out_dir, source,
                     except ImportError:
                         if source == "mt5":
                             raise
-                        print(f"CANH BAO ({symbol}): kho chua co bar ma "
-                              "MT5 chua cai — bo qua symbol nay.")
+                        tprint("term.cli.export_no_mt5_warn", cfg, symbol=symbol)
                         failed += 1
                         continue
                     except (ConnectionError, ValueError) as exc:
-                        print(f"CANH BAO ({symbol}): {exc} — bo qua "
-                              "symbol nay.")
+                        tprint("term.cli.export_error_warn", cfg, symbol=symbol, exc=exc)
                         failed += 1
                         continue
                     try:
                         bars = feed.bars_range(timeframe, start, now)
                     except (ConnectionError, ValueError) as exc:
-                        print(f"CANH BAO ({symbol}): {exc} — bo qua "
-                              "symbol nay.")
+                        tprint("term.cli.export_error_warn", cfg, symbol=symbol, exc=exc)
                         failed += 1
                         continue
                     finally:
@@ -980,7 +934,7 @@ def run_export_bars(cfg, symbols, timeframe, days, out_dir, source,
                     actual_source = ("mt5" if source == "mt5"
                                      else "mt5 (fallback)")
             if not bars:
-                print(f"CANH BAO ({symbol}): khong co bar nao — bo qua.")
+                tprint("term.cli.export_no_bars_warn", cfg, symbol=symbol)
                 failed += 1
                 continue
             path = out / f"{symbol}_{timeframe}.csv"
@@ -988,9 +942,7 @@ def run_export_bars(cfg, symbols, timeframe, days, out_dir, source,
             results.append({"symbol": symbol, "bars": len(bars),
                             "start": bars[0]["time"], "end": bars[-1]["time"],
                             "source": actual_source, "path": str(path)})
-            print(f"{symbol}: {len(bars)} bar {timeframe}, "
-                  f"{_iso_utc(bars[0]['time'])}..{_iso_utc(bars[-1]['time'])}, "
-                  f"nguon: {actual_source} -> {path}")
+            tprint("term.cli.export_done", cfg, symbol=symbol, n=len(bars), timeframe=timeframe, start=_iso_utc(bars[0]['time']), end=_iso_utc(bars[-1]['time']), source=actual_source, path=path)
     finally:
         if own_store:
             store.close()
@@ -1029,6 +981,9 @@ def _reconcile_for_symbol(cfg, desk, symbol, bars, strat, guard, positions,
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="diamondx10")
+    p.add_argument("--lang", default=None, choices=["vi", "en"],
+                   help="ngon ngu cho output terminal lan chay nay "
+                        "(ghi de muc language: trong config)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("demo", help="chay demo voi du lieu mo phong")
     b = sub.add_parser("backtest", help="backtest co P&L that (mo phong)")
@@ -1259,7 +1214,7 @@ def main(argv=None):
     ai_t.add_argument("--symbol", default=None,
                       help="chi train 1 symbol (vd EURUSD)")
     ai_t.add_argument("--all", action="store_true",
-                      help="train tat ca 10 symbol")
+                      help="train tat ca symbol")
     ai_t.add_argument("--days", type=int, default=90,
                       help="so ngay lich su gan nhat (mac dinh 90)")
     ai_t.add_argument("--epochs", type=int, default=50,
@@ -1280,7 +1235,7 @@ def main(argv=None):
     ai_u.add_argument("--symbol", default=None,
                       help="chi tune 1 symbol (vd EURUSD)")
     ai_u.add_argument("--all", action="store_true",
-                      help="tune tat ca 10 symbol")
+                      help="tune tat ca symbol")
     ai_u.add_argument("--days", type=int, default=90,
                       help="so ngay lich su gan nhat (mac dinh 90)")
     ai_u.add_argument("--source", default="history",
@@ -1415,16 +1370,19 @@ def main(argv=None):
                          "vao config.example.yaml)")
     args = p.parse_args(argv)
     cfg = load_config()
+    if args.lang:
+        cfg = dict(cfg)
+        cfg["language"] = args.lang
     if args.cmd == "demo":
-        print("DiamondX10 demo — du lieu MO PHONG, khong phai gia that")
+        tprint("term.cli.demo_header", cfg)
         for desk, strat in STRATEGIES.items():
             feed = SimulatedFeed(desk)
             bars = feed.bars(30)
-            print(f"[{desk}] {strat.name}: {len(bars)} bars, close cuoi={bars[-1]['close']:.2f}")
+            tprint("term.cli.demo_desk", cfg, desk=desk, name=strat.name, n=len(bars), close=f"{bars[-1]['close']:.2f}")
         pf = Portfolio.from_config(cfg)
         print(pf.summary())
         log_decision("DEMO", "HOLD", "demo run, khong co lenh that")
-        print("OK: demo chay xong. Xem decisions/decisions-log.csv")
+        tprint("term.cli.demo_done", cfg)
     elif args.cmd == "backtest":
         try:
             if args.source == "history":
@@ -1463,7 +1421,7 @@ def main(argv=None):
                     strategy_name=args.strategy)
                 print(format_backtest_report(result))
         except ValueError as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
     elif args.cmd == "compare":
         try:
@@ -1484,7 +1442,7 @@ def main(argv=None):
                 trend_bars_by_symbol=trend_bars_by_symbol)
             print(format_strategy_comparison(comp))
         except ValueError as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
     elif args.cmd == "sweep":
         try:
@@ -1511,19 +1469,17 @@ def main(argv=None):
                     step_bars=args.step_bars)
             print(format_sweep_report(sw))
         except ValueError as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
     elif args.cmd == "import-bars":
         try:
             with _history_store(cfg) as store:
                 result = import_csv_bars(store, args.file, args.symbol,
                                          args.timeframe)
-            print(f"OK: nhap {result['imported']}/{result['total_rows']} bar "
-                  f"({result['skipped']} trung bo qua) cho {args.symbol} "
-                  f"({args.timeframe}) tu {args.file}.")
-            print(f"Khoang thoi gian: {result['start']} -> {result['end']}.")
+            tprint("term.cli.import_ok", cfg, imported=result['imported'], total=result['total_rows'], skipped=result['skipped'], symbol=args.symbol, timeframe=args.timeframe, file=args.file)
+            tprint("term.cli.import_range", cfg, start=result['start'], end=result['end'])
         except (ValueError, FileNotFoundError, OSError) as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
     elif args.cmd == "news":
         return _cmd_news(cfg, desk=args.desk, days=args.days,
@@ -1541,7 +1497,7 @@ def main(argv=None):
             audit_mod.log_event(
                 "REPORT_GENERATED",
                 {"path": str(path), "date": rep["date"]})
-            print(f"Da ghi bao cao ra {path}")
+            tprint("term.cli.report_saved", cfg, path=path)
         else:
             print(text)
     elif args.cmd == "portfolio-risk":
@@ -1552,29 +1508,25 @@ def main(argv=None):
         if args.action == "on":
             st = killswitch.engage(
                 args.reason or "kill switch bat bang tay", by=args.by)
-            print(f"Kill switch: BAT — ly do: {st['reason']} "
-                  f"(boi {st['by']}, luc {st['engaged_at']}). "
-                  "Khong mo lenh moi nua; vi the mo van duoc doi chieu "
-                  "va dong theo SL/TP.")
+            tprint("term.cli.ks_on", cfg, reason=st['reason'], by=st['by'], at=st['engaged_at'])
         elif args.action == "off":
             killswitch.disengage(by=args.by)
-            print("Kill switch: TAT — giao dich tro lai binh thuong.")
+            tprint("term.cli.ks_off", cfg)
         else:
             st = killswitch.status()
             if st["engaged"]:
-                print(f"Kill switch: BAT — ly do: {st['reason']} "
-                      f"(boi {st['by']}, luc {st['engaged_at']}).")
+                tprint("term.cli.ks_status_on", cfg, reason=st['reason'], by=st['by'], at=st['engaged_at'])
             else:
-                print("Kill switch: TAT.")
+                tprint("term.cli.ks_status_off", cfg)
     elif args.cmd == "audit":
         events = audit_mod.read_events(limit=args.lines)
         if not events:
-            print("(chua co su kien audit nao)")
+            tprint("term.cli.audit_empty", cfg)
         for ev in events:
             print(f"{ev.get('ts')} {ev.get('actor')} {ev.get('event')}: "
                   f"{ev.get('details')}")
     elif args.cmd == "mt5-symbols":
-        print("DiamondX10 — kiem tra symbol tren MT5 DEMO (khong dat lenh)")
+        tprint("term.cli.mtsymbols_header", cfg)
         desks = [args.desk] if args.desk else list(STRATEGIES)
         all_symbols = []
         for desk in desks:
@@ -1582,34 +1534,32 @@ def main(argv=None):
         try:
             feed, mt5, account, server = _mt5_context(cfg, desks[0], all_symbols[0])
         except (ImportError, ConnectionError, ValueError) as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
         try:
             have, missing = check_symbols_available(mt5, all_symbols)
-            print(f"Server: {server or '(lay tu tai khoan dang dang nhap)'}")
-            print(f"Co tren server demo: {', '.join(have) if have else '(khong co symbol nao)'}")
+            tprint("term.cli.mtsymbols_server", cfg, server=server or term("term.cli.mtsymbols_server_fallback", cfg))
+            tprint("term.cli.mtsymbols_have", cfg, have=', '.join(have) if have else term("term.cli.mtsymbols_have_none", cfg))
             if missing:
-                print(f"CANH BAO — khong co tren server demo: {', '.join(missing)}")
-                print("  Vi du CDNS co the khong co tren Exness MT5 demo — "
-                      "doi symbol cho desk do hoac dung nguon du lieu khac.")
+                tprint("term.cli.mtsymbols_missing", cfg, missing=', '.join(missing))
+                tprint("term.cli.mtsymbols_missing_note", cfg)
         finally:
             feed.close()
     elif args.cmd == "backfill":
         try:
             symbols = _resolve_history_symbols(cfg, args.desk, args.symbol)
         except ValueError as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
         hist = _history_cfg(cfg)
         try:
             timeframes = _resolve_backfill_timeframes(cfg, args)
         except ValueError as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
         days = (args.days if args.days is not None
                 else int(hist.get("backfill_days", 90)))
-        print(f"DiamondX10 — backfill MT5 DEMO: {', '.join(symbols)}, "
-              f"{', '.join(timeframes)}, {days} ngay gan nhat")
+        tprint("term.cli.backfill_header", cfg, symbols=', '.join(symbols), timeframes=', '.join(timeframes), days=days)
         total_bars, failed, ok = 0, 0, 0
         try:
             for timeframe in timeframes:
@@ -1618,44 +1568,39 @@ def main(argv=None):
                 failed += result["failed"]
                 ok += len(result["results"])
         except (ImportError, ValueError) as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
         if len(timeframes) == 1:
-            print(f"Xong backfill: {total_bars} bar da luu, "
-                  f"{ok}/{len(symbols)} symbol OK.")
+            tprint("term.cli.backfill_done", cfg, total=total_bars, ok=ok, n=len(symbols))
             if failed:
-                print(f"Co {failed}/{len(symbols)} symbol loi.")
+                tprint("term.cli.backfill_failed", cfg, failed=failed, n=len(symbols))
                 return 1
         else:
-            print(f"Xong backfill: {total_bars} bar da luu, "
-                  f"{ok}/{len(symbols) * len(timeframes)} symbol-khung OK.")
+            tprint("term.cli.backfill_done_multi", cfg, total=total_bars, ok=ok, n=len(symbols) * len(timeframes))
             if failed:
-                print(f"Co {failed}/{len(symbols) * len(timeframes)} "
-                      "symbol-khung loi.")
+                tprint("term.cli.backfill_failed_multi", cfg, failed=failed, n=len(symbols) * len(timeframes))
                 return 1
     elif args.cmd == "export-bars":
         try:
             symbols = _resolve_history_symbols(cfg, args.desk, args.symbol)
         except ValueError as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
         hist = _history_cfg(cfg)
         timeframe = args.timeframe or hist.get("default_timeframe", "M15")
         days = (args.days if args.days is not None
                 else int(hist.get("backfill_days", 90)))
         out_dir = args.out or DEFAULT_EXPORT_DIR
-        print(f"DiamondX10 — xuat bar: {', '.join(symbols)}, {timeframe}, "
-              f"{days} ngay, nguon: {args.source}, ra {out_dir}")
+        tprint("term.cli.export_header", cfg, symbols=', '.join(symbols), timeframe=timeframe, days=days, source=args.source, out=out_dir)
         try:
             result = run_export_bars(cfg, symbols, timeframe, days,
                                      out_dir, args.source)
         except (ImportError, ValueError) as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
-        print(f"Xong xuat bar: {len(result['results'])}/{len(symbols)} "
-              f"file CSV trong {out_dir}.")
+        tprint("term.cli.export_done_cmd", cfg, n=len(result['results']), total=len(symbols), out=out_dir)
         if result["failed"]:
-            print(f"Co {result['failed']}/{len(symbols)} symbol loi.")
+            tprint("term.cli.export_failed", cfg, failed=result['failed'], total=len(symbols))
             return 1
     elif args.cmd == "evaluate-signals":
         return cmd_evaluate_signals(cfg, outcomes=args.outcomes,
@@ -1678,31 +1623,30 @@ def main(argv=None):
                             else int(live_cfg.get("interval_min", 15)))
             symbols = _desk_symbols(cfg, args.desk, args.symbol)
         except ValueError as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
-        print(f"DiamondX10 LIVE [{args.desk}] — {timeframe}, "
-              f"symbols {', '.join(symbols)}")
-        print("CHI TAI KHOAN DEMO. Khong bao gio dat lenh that.")
+        tprint("term.cli.live_header", cfg, desk=args.desk, timeframe=timeframe, symbols=', '.join(symbols))
+        tprint("term.cli.live_demo_only", cfg)
         try:
             if args.once:
                 summary = run_live_cycle(cfg, args.desk, symbols=symbols,
                                          timeframe=timeframe,
                                          recommend_only=args.recommend_only)
                 if summary["errors"] and not summary["results"]:
-                    print("LOI: khong chay duoc chu ky live (xem loi tren).")
+                    tprint("term.cli.live_cycle_failed", cfg)
                     return 1
                 return 0
             summaries = run_live_loop(
                 cfg, args.desk, symbols=symbols, timeframe=timeframe,
                 interval_min=interval_min, max_cycles=args.max_cycles,
                 recommend_only=args.recommend_only)
-            print(f"Xong vong lap live: {len(summaries)} chu ky.")
+            tprint("term.cli.live_loop_done", cfg, n=len(summaries))
             return 0
         except KeyboardInterrupt:
-            print("\nDung vong lap live (Ctrl+C) — khong dat lenh moi nua.")
+            tprint("term.cli.live_interrupted", cfg)
             return 0
         except (ImportError, ValueError) as exc:
-            print(f"LOI: {exc}")
+            tprint("term.cli.error", cfg, exc=exc)
             return 1
     elif args.cmd == "telegram-test":
         return cmd_telegram_test(cfg)
@@ -1720,7 +1664,7 @@ def main(argv=None):
         return cmd_briefing(cfg, desk=args.desk, days=args.days,
                             all_desks=args.all)
     elif args.cmd == "muse-setup":
-        return cmd_muse_setup()
+        return cmd_muse_setup(cfg)
     elif args.cmd == "muse-send":
         return cmd_muse_send(cfg, args.file, prompt=args.prompt,
                              headless=args.headless,
@@ -1757,14 +1701,12 @@ def main(argv=None):
     elif args.cmd in ("mt5-dry-run", "mt5-trade"):
         mode = "DRY-RUN" if args.cmd == "mt5-dry-run" else "TRADE"
         symbols = _desk_symbols(cfg, args.desk, args.symbol)
-        print(f"DiamondX10 MT5 DEMO [{mode}] — desk {args.desk}, "
-              f"symbols {', '.join(symbols)}")
-        print("CHI TAI KHOAN DEMO. Khong bao gio dat lenh that.")
+        tprint("term.cli.mt5_header", cfg, mode=mode, desk=args.desk, symbols=', '.join(symbols))
+        tprint("term.cli.live_demo_only", cfg)
         pf = Portfolio.from_config(cfg)
         desk_cap = pf.desks[args.desk].capital_usd
         per_symbol_cap = split_desk_capital(desk_cap, len(symbols))
-        print(f"Von desk {desk_cap:.0f} USD chia cho {len(symbols)} symbol: "
-              f"{per_symbol_cap:.0f} USD/symbol de tinh size.")
+        tprint("term.cli.mt5_capital", cfg, cap=f"{desk_cap:.0f}", n=len(symbols), per=f"{per_symbol_cap:.0f}")
         # Chien luoc lay tham so tu config (muc "strategy"); mac dinh
         # dung gia tri da chot Phase 2 neu config khong co muc do.
         # Tham so RIENG theo symbol (Phase B) duoc build trong vong lap
@@ -1773,12 +1715,11 @@ def main(argv=None):
         strategies = build_strategies(cfg.get("strategy"))
         failed = 0
         for symbol in symbols:
-            print(f"--- {symbol} "
-                  f"(rui ro {risk_pct_for_symbol(cfg, symbol):g}%/lenh) ---")
+            tprint("term.live.symbol_header", cfg, symbol=symbol, risk=f"{risk_pct_for_symbol(cfg, symbol):g}")
             try:
                 feed, mt5, account, server = _mt5_context(cfg, args.desk, symbol)
             except (ImportError, ConnectionError, ValueError) as exc:
-                print(f"LOI ({symbol}): {exc}")
+                tprint("term.cli.symbol_error", cfg, symbol=symbol, exc=exc)
                 failed += 1
                 continue
             try:
@@ -1807,7 +1748,7 @@ def main(argv=None):
                     try:
                         _save_guard_and_positions(guard, positions)
                     except Exception as exc:  # noqa: BLE001
-                        print(f"CANH BAO: khong ghi duoc vi the moi vao state: {exc}")
+                        tprint("term.cli.mt5_state_warn", cfg, exc=exc)
                     # mt5-trade cung gui khuyen nghi Telegram nhu vong live
                     # (chi khi co lenh DEMO da dat hoac lenh bi chan; HOLD
                     # thi khong gui). Dry-run o nhanh duoi KHONG gui.
@@ -1830,30 +1771,27 @@ def main(argv=None):
                                           guard, positions, mt5, manager)
                     _save_guard_and_positions(guard, positions)
                 except Exception as exc:  # noqa: BLE001 — giu vong lap chay
-                    print(f"LOI doi chieu vi the ({symbol}): {exc} — "
-                          "bo qua symbol nay.")
+                    tprint("term.live.reconcile_error", cfg, symbol=symbol, exc=exc)
                     failed += 1
                     continue
                 sig = generate_signals(args.desk, bars, symbol=symbol,
                                        cfg=cfg, strategies=strategies)
-                print(f"Gia moi nhat {symbol}: {feed.latest_price(symbol)}")
-                print(f"Tin hieu: {sig}")
+                tprint("term.live.latest_price", cfg, symbol=symbol, entry=feed.latest_price(symbol))
+                tprint("term.live.signal", cfg, sig=sig)
                 if sig.get("levels"):
                     lv = sig["levels"]
-                    print(f"Levels: entry={lv['entry']:.4f} SL={lv['sl']:.4f} "
-                          f"TP={lv['tp']:.4f} ATR={lv['atr']:.4f}")
+                    tprint("term.live.levels", cfg, entry=f"{lv['entry']:.4f}", sl=f"{lv['sl']:.4f}", tp=f"{lv['tp']:.4f}", atr=f"{lv['atr']:.4f}")
                 log_decision(symbol, f"DRY-RUN-{sig['action']}",
                              f"MT5 demo dry-run: {sig['reason']} [khong gui lenh]",
                              desk=args.desk,
                              manager=manager)
-                print("OK: dry-run xong, KHONG dat lenh.")
+                tprint("term.cli.mt5_dryrun_ok", cfg)
                 continue
             finally:
                 feed.close()
-        print(f"Xong {mode} desk {args.desk} ({len(symbols)} symbol). "
-              f"Xem decisions/decisions-log.csv")
+        tprint("term.cli.mt5_done", cfg, mode=mode, desk=args.desk, n=len(symbols))
         if failed:
-            print(f"Co {failed}/{len(symbols)} symbol loi.")
+            tprint("term.cli.mt5_failed", cfg, failed=failed, n=len(symbols))
             return 1
 
 

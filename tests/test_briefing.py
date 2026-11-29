@@ -230,7 +230,7 @@ def test_cmd_briefing_missing_news_returns_1_no_traceback(tmp_path, capsys):
                       news_fetcher=fake_fetcher, out_dir=tmp_path)
     assert rc == 1
     out = capsys.readouterr().out
-    assert "LOI" in out
+    assert "LỖI" in out
     assert "chua co news: trong config" in out
     assert "Traceback" not in out
     assert list(tmp_path.glob("briefing-*.md")) == []
@@ -301,6 +301,6 @@ def test_cmd_briefing_no_mt5_returns_1(tmp_path, capsys):
                       news_fetcher=fake_fetcher, out_dir=tmp_path)
     assert rc == 1
     out = capsys.readouterr().out
-    assert "LOI" in out
+    assert "LỖI" in out
     assert "Traceback" not in out
     assert list(tmp_path.glob("briefing-*.md")) == []

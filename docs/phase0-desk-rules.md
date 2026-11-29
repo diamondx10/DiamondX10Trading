@@ -24,7 +24,7 @@
 > Phase 0 (SMA5/20 + RSI 50–70 cho mọi desk). Từ 2026-11-27,
 > `strategy.per_symbol` trong `config.example.yaml` ghi đè theo
 > symbol (EURUSD 8/21, XAUUSD 10/30 + RSI 55–75, BTC/ETH 9/21,
-> NVDA/AMD/INTC riêng, CDNS/SNPS giữ mặc định chung — xem
+> NVDA/AMD/INTC riêng — xem
 > `docs/per-symbol-ta.md`, `docs/trading-principles.md` mục 61–62).
 > Khi hai chỗ khác nhau thì **bảng per-symbol là bản đang chạy**;
 > các bảng dưới đây giữ nguyên như hồ sơ Phase 0.
@@ -161,7 +161,7 @@ tắc viết dạng "nếu … thì …" với con số cụ thể để LJ/Kel 
 
 ---
 
-## Desk 4 — Chứng khoán Mỹ, AMD / CDNS / SNPS / INTC / NVDA (Kathy)
+## Desk 4 — Chứng khoán Mỹ, AMD / INTC / NVDA (Kathy)
 
 ### (a) Cơ bản
 
@@ -271,7 +271,7 @@ Phương án giữ 5% (SL 5% / TP 5%, tỉ lệ 1:1): **đã bị thay thế.**
   BTC/ETH/BNB, tách NVDA): **ĐÃ XONG 2026-11-27** — bang
   `strategy.per_symbol` trong `config.example.yaml` (xem
   `docs/per-symbol-ta.md`, quy tac 61); mac dinh chung chi con dung
-  cho CDNS/SNPS va nhung truong khong ghi de. Luu y: bang nay la
+  cho nhung truong khong ghi de. Luu y: bang nay la
   diem xuat phat theo tai lieu/thuc hanh, chua kiem chung tren du
   lieu that — kiem chung bang walk-forward OOS van cho o muc tren.
 - **Danh sách sự kiện cấm giao dịch:** mặc định rỗng; Phu/Kathy bổ sung

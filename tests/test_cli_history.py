@@ -29,7 +29,7 @@ def test_import_bars_then_backtest_history(tmp_path, monkeypatch, capsys):
                "--timeframe", "M15"])
     assert rc in (0, None)
     out = capsys.readouterr().out
-    assert "OK: nhap" in out
+    assert "OK: nhập" in out
     rc = main(["backtest", "--desk", "forex", "--source", "history",
                "--symbol", "EURUSD"])
     assert rc in (0, None)
@@ -44,7 +44,7 @@ def test_backtest_history_empty_store_fails_cleanly(tmp_path, monkeypatch,
                "--symbol", "EURUSD"])
     assert rc == 1
     out = capsys.readouterr().out
-    assert "LOI" in out
+    assert "LỖI" in out
 
 
 def test_compare_history_uses_store(tmp_path, monkeypatch, capsys):
