@@ -963,9 +963,9 @@
     va giong nhau o ca 2 ngon ngu:
     `TRADED` / `RECOMMENDED` / `BLOCKED-*` / `CLOSE` trong decisions
     log + bao cao, `PASS` / `FAIL` / `SKIP` trong log test_run. So
-    khoa that (cap nhat v21): `term.*` 424 khoa / ngon ngu (live 38,
-    cli 111, listener 20, muse 53, quickstart 98, testrun 69,
-    report 35); tong khoa i18n 513 / ngon ngu. **Honest limit:** chi
+    khoa that (cap nhat v23): `term.*` 433 khoa / ngon ngu (live 38,
+    cli 120, listener 20, muse 53, quickstart 98, testrun 69,
+    report 35); tong khoa i18n 522 / ngon ngu. **Honest limit:** chi
     template term.* duoc dich — noi dung du lieu van giu nguyen ngon
     ngu goc:
     dict tin hieu in nguyen (`Signal:` / `Tín hiệu:`) mang ly do
@@ -1030,6 +1030,52 @@
     2026-11-29 lan bam [Place order] that thu hai (lenh 64fda9e5)
     that bai voi retcode 10027 — khong phai do cuoi tuan, ma do nut
     Algo Trading dang tat.
+
+71. **[ĐÃ CÓ — 2026-11-30] Toi uu hoa phan bo von — CHI DE XUAT**
+    (optimizer.py, `portfolio-optimize`, xem
+    docs/portfolio-optimization.md): tren hiep phuong sai M15 tu
+    portfolio_risk (quy ve ngay bang x96, cung xap xi sqrt(96) nhu
+    Monte Carlo), 3 phuong phap — min_variance (giam phuong sai),
+    max_sharpe (tang Sharpe; loi nhuan ky vong <= lai suat phi rui
+    ro thi roi ve min_variance), risk_parity (dong gop rui ro bang
+    nhau; tran dinh thi chi gan bang, bao cao do lech). Rang buoc
+    YAML muc `optimization:` (mac dinh: toi da 35% / symbol, 60% /
+    desk, toi thieu 0%, turnover toi da 50% / lan, lai suat phi rui
+    ro 4%/nam, co loi nhuan 0.5, co hiep phuong sai 0.10, can toi
+    thieu 100 ky M15 chung). Trong so long-only, tong = 1 — chieu
+    BUY/SELL do tin hieu quyet, optimizer chi chia von. Ket qua la
+    bao cao + lenh DE XUAT (delta USD + lot goi y theo gia hien
+    tai), KHONG tu dat lenh, KHONG sua vi the, KHONG chan lenh.
+    Thieu lich su thi bao loi (chay backfill truoc); `--demo` dung
+    loi nhuan gia lap co hat giong de chay thu. Chua co: "views"
+    cua Yuling (loi nhuan ky vong nhap tay), tran tuong quan cheo
+    desk, tich hop nut Duyet len web UI — de ban sau.
+
+72. **[ĐÃ CHỐT — 2026-11-30, Phu duyệt] Cửa sổ dữ liệu 4 năm +
+    log kiểm định sau backfill** (history_validation.py,
+    `backfill` / `validate-history`): dữ liệu huấn luyện + kiểm
+    định dùng **4 năm gần nhất (1460 ngày, từ tháng 11/2022 — kỷ
+    nguyên AI bùng nổ)** thay cho 90 ngày trước đây
+    (`history.backfill_days` mặc định 1460; `backfill --days N`
+    vẫn ghi đè khi cần). Sau mỗi lần backfill, tool ghi log kiểm
+    định `logs/backfill-validation.md` (tên cố định, lần chạy sau
+    ghi đè): độ phủ + chất lượng dữ liệu theo từng symbol / khung
+    nến (số bar, khoảng thời gian, slot thiếu, khoảng trống dài
+    nhất, bar lỗi/trùng, biến động + lợi nhuận log) kèm verdict
+    READY / CHECK từng chuỗi và lệnh tiếp theo
+    (`backtest --days 1460`, `ai-train --all --days 1460`,
+    `portfolio-optimize`). Phu gửi lại file log thì Muse điều
+    chỉnh tham số TA theo symbol, cửa sổ huấn luyện AI và size
+    rủi ro theo số liệu thật trong file. Ghi log là best-effort
+    (lỗi chỉ cảnh báo, không đổi exit code của backfill).
+    `validate-history` chạy lại kiểm định trên kho hiện có mà
+    không cần MT5. Ngưỡng READY: M15 ≥ 20.000 bar, H1 ≥ 5.000,
+    D1 ≥ 800, không bar lỗi/trùng, khoảng trống dài nhất ≤ 96h
+    (forex/cổ phiếu, nghỉ cuối tuần + lễ) hoặc ≤ 24h (crypto
+    24/7), và đạt ≥ 50% cửa sổ yêu cầu. Honest limit: MT5 demo
+    chưa chắc giữ đủ 4 năm nến M15 — log sẽ cho thấy con số thật;
+    nếu thiếu thì walk-forward / ai-train chạy trên phần có thật
+    và ghi rõ trong báo cáo.
 
 ## 8. Những điểm đang lệch giữa nghiên cứu và code
 

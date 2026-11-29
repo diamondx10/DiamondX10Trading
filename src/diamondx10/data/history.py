@@ -150,3 +150,52 @@ class HistoryStore:
             return {"count": 0, "start": None, "end": None}
         return {"count": int(row[0]), "start": int(row[1]),
                 "end": int(row[2])}
+
+    def times(self, symbol, timeframe):
+        """Tat ca moc thoi gian (epoch, tang dan) — nhe hon get_bars
+        (chi 1 cot), dung de phat hien khoang trong (gap)."""
+        rows = self._conn.execute(
+            "SELECT time FROM bars WHERE symbol = ? AND timeframe = ?"
+            " ORDER BY time ASC",
+            (symbol, timeframe)).fetchall()
+        return [int(r[0]) for r in rows]
+
+    def closes(self, symbol, timeframe):
+        """Cac cap (time, close) theo thu tu tang dan — dung de tinh
+        loi nhuan / bien dong ma khong tai toan bo OHLC."""
+        rows = self._conn.execute(
+            "SELECT time, close FROM bars WHERE symbol = ?"
+            " AND timeframe = ? ORDER BY time ASC",
+            (symbol, timeframe)).fetchall()
+        return [(int(r[0]), float(r[1])) for r in rows]
+
+    def bar_stats(self, symbol, timeframe):
+        """Thong ke SQL nhe cho kiem dinh du lieu: {count,
+        distinct_times, first, last, bad_count, mean_range_pct,
+        max_range_pct}. bad_count: bar co close <= 0 hoac high < low
+        hoac close nam ngoai [low, high]. mean/max_range_pct: bien
+        do trong nen (high-low)/close, tinh theo %."""
+        row = self._conn.execute(
+            "SELECT COUNT(*), COUNT(DISTINCT time), MIN(time),"
+            " MAX(time),"
+            " SUM(CASE WHEN close <= 0 OR high < low OR close < low"
+            " OR close > high THEN 1 ELSE 0 END),"
+            " AVG((high - low) / NULLIF(close, 0)) * 100.0,"
+            " MAX((high - low) / NULLIF(close, 0)) * 100.0"
+            " FROM bars WHERE symbol = ? AND timeframe = ?",
+            (symbol, timeframe)).fetchone()
+        if not row or not row[0]:
+            return {"count": 0, "distinct_times": 0, "first": None,
+                    "last": None, "bad_count": 0,
+                    "mean_range_pct": None, "max_range_pct": None}
+        return {
+            "count": int(row[0]),
+            "distinct_times": int(row[1]),
+            "first": int(row[2]) if row[2] is not None else None,
+            "last": int(row[3]) if row[3] is not None else None,
+            "bad_count": int(row[4] or 0),
+            "mean_range_pct": (float(row[5]) if row[5] is not None
+                              else None),
+            "max_range_pct": (float(row[6]) if row[6] is not None
+                             else None),
+        }

@@ -2,7 +2,8 @@
 | sweep | import-bars | mt5-dry-run | mt5-trade | mt5-symbols
 | backfill | export-bars | live | telegram-listen | telegram-test
 | briefing | verdict | synthesize | publish-post | muse-setup | muse-send | muse-auto
-| evaluate-signals | live | ai-setup | ai-train | ai-tune | portfolio-risk.
+| evaluate-signals | live | ai-setup | ai-train | ai-tune | portfolio-risk
+| portfolio-optimize | backfill | validate-history.
 
 Lenh mt5-* va live CHI dung voi tai khoan DEMO (Exness demo + MT5 terminal).
 Xem docs/mt5-demo.md va docs/live-loop.md truoc khi chay.
@@ -238,6 +239,74 @@ def cmd_portfolio_risk(cfg, mc_paths=None, horizon_days=None, demo=False,
                 tprint("term.cli.portrisk_alert_sent", cfg)
             else:
                 tprint("term.cli.portrisk_alert_failed", cfg)
+    return 0
+
+
+def cmd_portfolio_optimize(cfg, method=None, days=None, demo=False,
+                           out=None, *, store=None):
+    """Lenh CLI `portfolio-optimize`: toi uu hoa phan bo von
+    (min-variance / max-Sharpe / risk-parity, quy tac 71).
+
+    CHI DE XUAT — chi in bao cao + (neu --out) ghi JSON; khong dat
+    lenh, khong sua vi the. Tra 0 neu toi uu duoc it nhat 1 phuong
+    phap; tra 1 (khong traceback) neu loi cau hinh hoac thieu lich
+    su gia (chay `backfill` truoc hoac dung --demo de chay thu).
+    store: diem tiem kho lich su cho test (mac dinh mo theo config).
+    """
+    import json
+
+    try:
+        from .optimizer import (
+            build_optimization_report,
+            format_optimization_report,
+            validate_optimization_config,
+        )
+    except ImportError as exc:
+        tprint("term.cli.opt_no_module", cfg, exc=exc)
+        return 1
+    try:
+        validate_optimization_config(cfg)
+    except ValueError as exc:
+        tprint("term.cli.opt_config_error", cfg, exc=exc)
+        return 1
+    methods = None
+    if method is not None and method != "all":
+        methods = [method]
+    own_store = store is None and not demo
+    if own_store:
+        try:
+            store = _history_store(cfg)
+        except Exception as exc:  # noqa: BLE001 — khong co kho thi bao loi ro
+            tprint("term.cli.opt_history_warn", cfg, exc=exc)
+            store = None
+    try:
+        rep = build_optimization_report(
+            cfg, methods=methods, days=days, demo=demo, store=store)
+    except ValueError as exc:
+        tprint("term.cli.opt_no_history", cfg, exc=exc)
+        return 1
+    except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
+        tprint("term.cli.opt_calc_error", cfg, exc=exc)
+        return 1
+    finally:
+        if own_store and store is not None:
+            close = getattr(store, "close", None)
+            if callable(close):
+                try:
+                    close()
+                except Exception:  # noqa: BLE001 — dong kho loi thi thoi
+                    pass
+    print(format_optimization_report(rep))
+    if out is not None:
+        try:
+            path = Path(out)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(rep, indent=2, ensure_ascii=False),
+                            encoding="utf-8")
+            tprint("term.cli.opt_saved", cfg, path=path)
+        except OSError as exc:
+            tprint("term.cli.opt_save_error", cfg, exc=exc)
+            return 1
     return 0
 
 
@@ -638,7 +707,9 @@ def _desk_symbols(cfg, desk, symbol):
 SUPPORTED_TIMEFRAMES = {"M1", "M5", "M15", "H1", "D1"}
 TIMEFRAME_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "D1": 1440}
 DEFAULT_HISTORY = {"db_path": "data/history.db",
-                   "default_timeframe": "M15", "backfill_days": 90}
+                   "default_timeframe": "M15", "backfill_days": 1460}
+# backfill_days = 1460 (4 nam, tu thang 11/2022 — ky nguyen AI bung
+# no, quy tac 72). Xem config.example.yaml history.backfill_days.
 # Thu muc xuat CSV mac dinh (goc repo, da gitignore).
 DEFAULT_EXPORT_DIR = Path(__file__).resolve().parents[2] / "data" / "exports"
 
@@ -771,6 +842,42 @@ def _resolve_backfill_timeframes(cfg, args):
         return parse_timeframes(args.timeframes)
     hist = _history_cfg(cfg)
     return [args.timeframe or hist.get("default_timeframe", "M15")]
+
+
+def _write_validation_log(cfg, symbols, timeframes, days, out=None):
+    """Xay + ghi log kiem dinh du lieu (quy tac 72) tu kho lich su.
+
+    Best-effort: loi thi chi in canh bao, khong doi exit code cua
+    lenh goi. Tra Path da ghi hoac None neu khong ghi duoc.
+    """
+    try:
+        from .history_validation import (
+            build_history_validation_report,
+            write_history_validation_report,
+        )
+    except ImportError as exc:
+        tprint("term.cli.backfill_validation_warn", cfg, exc=exc)
+        return None
+    store = None
+    try:
+        store = _history_store(cfg)
+        rep = build_history_validation_report(
+            store, symbols, timeframes, days=days)
+        path = write_history_validation_report(rep, path=out)
+    except Exception as exc:  # noqa: BLE001 — log kiem dinh khong bao gio crash lenh
+        tprint("term.cli.backfill_validation_warn", cfg, exc=exc)
+        return None
+    finally:
+        if store is not None:
+            close = getattr(store, "close", None)
+            if callable(close):
+                try:
+                    close()
+                except Exception:  # noqa: BLE001 — dong kho loi thi thoi
+                    pass
+    tprint("term.cli.backfill_validation_saved", cfg, path=path,
+           verdict=rep["overall_verdict"])
+    return path
 
 
 def run_backfill(cfg, symbols, timeframe, days, store=None,
@@ -1090,6 +1197,24 @@ def main(argv=None):
     pr.add_argument("--alert", action="store_true",
                     help="gui 1 tin canh bao Telegram CHI khi vuot gioi "
                          "han (VaR hoac stress vuot drawdown)")
+    po = sub.add_parser("portfolio-optimize",
+                        help="toi uu hoa phan bo von: min-variance / "
+                             "max-Sharpe / risk-parity (CHI DE XUAT — "
+                             "khong dat lenh, khong sua vi the)")
+    po.add_argument("--method",
+                    choices=["min_variance", "max_sharpe", "risk_parity",
+                             "all"],
+                    default="all",
+                    help="phuong phap toi uu (mac dinh: all — chay ca 3)")
+    po.add_argument("--days", type=int, default=None,
+                    help="so ngay lich su gan nhat dung de toi uu "
+                         "(mac dinh: toan bo kho)")
+    po.add_argument("--demo", action="store_true",
+                    help="dung loi nhuan gia lap co hat giong de chay thu "
+                         "(khi chua co backfill)")
+    po.add_argument("--out", default=None,
+                    help="ghi bao cao JSON ra file (vd "
+                         "decisions/optimization-2026-11-30.json)")
     k = sub.add_parser("kill-switch",
                        help="nut dung khan cap: on (bat) | off (tat) | "
                             "status (xem trang thai) — xem docs/fund-risk-ops.md")
@@ -1321,7 +1446,31 @@ def main(argv=None):
                          "timeframes trong config (ghi de --timeframe / "
                          "--timeframes)")
     bf.add_argument("--days", type=int, default=None,
-                    help="so ngay gan nhat (mac dinh: history.backfill_days)")
+                    help="so ngay gan nhat (mac dinh: history.backfill_days "
+                         "= 1460 — 4 nam, ky nguyen AI)")
+    vh = sub.add_parser("validate-history",
+                        help="kiem dinh du lieu lich su trong kho (khong "
+                             "can MT5): ghi log logs/backfill-validation.md "
+                             "de gui lai cho Muse dieu chinh mo hinh")
+    vh.add_argument("--desk", default=None,
+                    help="chi kiem dinh desk nay (mac dinh: tat ca desk)")
+    vh.add_argument("--symbol", default=None,
+                    help="chi kiem dinh 1 symbol")
+    vh.add_argument("--timeframe", default=None,
+                    help="khung nen: M15, H1, D1 (mac dinh: "
+                         "history.default_timeframe trong config)")
+    vh.add_argument("--timeframes", default=None,
+                    help="nhieu khung nen, cach nhau bang dau phay, vd "
+                         "M15,H1 (ghi de --timeframe)")
+    vh.add_argument("--all-timeframes", action="store_true",
+                    help="kiem dinh ca stack da cau hinh (ghi de "
+                         "--timeframe / --timeframes)")
+    vh.add_argument("--days", type=int, default=None,
+                    help="so ngay cua so kiem dinh (mac dinh: "
+                         "history.backfill_days = 1460 — 4 nam)")
+    vh.add_argument("--out", default=None,
+                    help="ghi log ra file khac (mac dinh "
+                         "logs/backfill-validation.md)")
     e = sub.add_parser("export-bars",
                        help="xuat nen OHLC ra CSV (1 file / symbol) de "
                             "backtest / gui cho Muse")
@@ -1511,6 +1660,10 @@ def main(argv=None):
         return cmd_portfolio_risk(cfg, mc_paths=args.mc,
                                   horizon_days=args.horizon_days,
                                   demo=args.demo, alert=args.alert)
+    elif args.cmd == "portfolio-optimize":
+        return cmd_portfolio_optimize(cfg, method=args.method,
+                                      days=args.days, demo=args.demo,
+                                      out=args.out)
     elif args.cmd == "kill-switch":
         if args.action == "on":
             st = killswitch.engage(
@@ -1565,7 +1718,7 @@ def main(argv=None):
             tprint("term.cli.error", cfg, exc=exc)
             return 1
         days = (args.days if args.days is not None
-                else int(hist.get("backfill_days", 90)))
+                else int(hist.get("backfill_days", 1460)))
         tprint("term.cli.backfill_header", cfg, symbols=', '.join(symbols), timeframes=', '.join(timeframes), days=days)
         total_bars, failed, ok = 0, 0, 0
         try:
@@ -1577,6 +1730,9 @@ def main(argv=None):
         except (ImportError, ValueError) as exc:
             tprint("term.cli.error", cfg, exc=exc)
             return 1
+        # Log kiem dinh du lieu (quy tac 72): ghi ca khi 1 vai symbol
+        # loi — phan du lieu da luu van can kiem dinh.
+        _write_validation_log(cfg, symbols, timeframes, days)
         if len(timeframes) == 1:
             tprint("term.cli.backfill_done", cfg, total=total_bars, ok=ok, n=len(symbols))
             if failed:
@@ -1587,6 +1743,23 @@ def main(argv=None):
             if failed:
                 tprint("term.cli.backfill_failed_multi", cfg, failed=failed, n=len(symbols) * len(timeframes))
                 return 1
+    elif args.cmd == "validate-history":
+        try:
+            symbols = _resolve_history_symbols(cfg, args.desk, args.symbol)
+        except ValueError as exc:
+            tprint("term.cli.error", cfg, exc=exc)
+            return 1
+        hist = _history_cfg(cfg)
+        try:
+            timeframes = _resolve_backfill_timeframes(cfg, args)
+        except ValueError as exc:
+            tprint("term.cli.error", cfg, exc=exc)
+            return 1
+        days = (args.days if args.days is not None
+                else int(hist.get("backfill_days", 1460)))
+        path = _write_validation_log(cfg, symbols, timeframes, days,
+                                     out=args.out)
+        return 0 if path is not None else 1
     elif args.cmd == "export-bars":
         try:
             symbols = _resolve_history_symbols(cfg, args.desk, args.symbol)
@@ -1596,7 +1769,7 @@ def main(argv=None):
         hist = _history_cfg(cfg)
         timeframe = args.timeframe or hist.get("default_timeframe", "M15")
         days = (args.days if args.days is not None
-                else int(hist.get("backfill_days", 90)))
+                else int(hist.get("backfill_days", 1460)))
         out_dir = args.out or DEFAULT_EXPORT_DIR
         tprint("term.cli.export_header", cfg, symbols=', '.join(symbols), timeframe=timeframe, days=days, source=args.source, out=out_dir)
         try:

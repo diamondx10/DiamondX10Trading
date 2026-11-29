@@ -21,7 +21,7 @@ de chay lai backtest bat ky luc nao ma khong can mo MT5 moi lan.
 history:
   db_path: data/history.db
   default_timeframe: M15
-  backfill_days: 90
+  backfill_days: 1460
 ```
 
 `db_path` tuong doi hieu theo goc repo. Khong truyen `--timeframe` /
@@ -62,7 +62,20 @@ thoi gian chi **ghi de, khong nhan doi bar**.
 pip install MetaTrader5   # chi tren may chay MT5 terminal (Windows)
 python -m diamondx10 backfill --desk forex --timeframe M15 --days 30
 python -m diamondx10 backfill --symbol XAUUSD --timeframe H1 --days 90
-python -m diamondx10 backfill   # mac dinh: ca 8 symbol, M15, 90 ngay
+python -m diamondx10 backfill   # mac dinh: ca 8 symbol, M15, 1460 ngay (4 nam)
+```
+
+Sau moi lan backfill, tool ghi log kiem dinh
+`logs/backfill-validation.md` (quy tac 72): do phu + chat luong du
+lieu theo tung symbol / khung nen (so bar, khoang thoi gian, slot
+thieu, khoang trong dai nhat, bar loi/trung, bien dong + loi nhuan
+log) kem verdict READY / CHECK va lenh tiep theo. Gui file nay lai
+cho Muse de dieu chinh mo hinh. Chay lai kiem dinh tren kho hien
+co ma khong can MT5:
+
+```bash
+python -m diamondx10 validate-history --all-timeframes
+python -m diamondx10 validate-history --symbol BTCUSD --timeframe M15
 ```
 
 - Khung nen ho tro: M1, M5, **M15, H1, D1** (mac dinh M15).

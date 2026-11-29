@@ -59,14 +59,39 @@ risk:
   # Symbol LA trong scenario -> bao loi LOUD khi load, khong bo qua.
   stress_scenarios:
     - {name: "Crypto crash", shocks: {BTCUSD: -30, ETHUSD: -30, BNBUSD: -30}}
-    - {name: "Co phieu My crash", shocks: {AMD: -20, NVDA: -20, INTC: -20, CDNS: -20, SNPS: -20}}
+    - {name: "Co phieu My crash", shocks: {AMD: -20, NVDA: -20, INTC: -20}}
     - {name: "Vang tang manh", shocks: {XAUUSD: 10}}
     - {name: "Vang giam manh", shocks: {XAUUSD: -10}}
     - {name: "USD manh len", shocks: {EURUSD: -2}}
-    - {name: "Tat ca rui ro giam", shocks: {EURUSD: -10, XAUUSD: -10, BTCUSD: -10, ETHUSD: -10, BNBUSD: -10, AMD: -10, CDNS: -10, SNPS: -10, INTC: -10, NVDA: -10}}
-    - {name: "Soc kieu 2020", shocks: {AMD: -30, NVDA: -30, INTC: -30, CDNS: -30, SNPS: -30, BTCUSD: -40, ETHUSD: -40, BNBUSD: -40, XAUUSD: 5, EURUSD: -3}}
+    - {name: "Tat ca rui ro giam", shocks: {EURUSD: -10, XAUUSD: -10, BTCUSD: -10, ETHUSD: -10, BNBUSD: -10, AMD: -10, INTC: -10, NVDA: -10}}
+    - {name: "Soc kieu 2020", shocks: {AMD: -30, NVDA: -30, INTC: -30, BTCUSD: -40, ETHUSD: -40, BNBUSD: -40, XAUUSD: 5, EURUSD: -3}}
   default_stop_loss_pct: 5.0
   default_take_profit_pct: 5.0
+# Toi uu hoa phan bo von (xem optimizer.py, quy tac 71): CHI DE XUAT
+# bao cao + lenh de xuat — KHONG tu dat lenh, KHONG sua vi the.
+# methods: min_variance (giam phuong sai), max_sharpe (tang Sharpe),
+#   risk_parity (dong gop rui ro bang nhau). Chay `portfolio-optimize
+#   --method <ten>` de chay rieng 1 phuong phap.
+# max_weight_symbol: toi da 35% von vao 1 symbol.
+# max_weight_desk: toi da 60% von vao 1 desk.
+# min_weight_symbol: toi thieu moi symbol (0 = duoc bo symbol).
+# max_turnover: 1 lan tai can bang chi doi toi da 50% von (turnover =
+#   1/2 * tong |w_moi - w_hien tai|); vuot thi thu nho buoc di.
+# risk_free_rate_annual: lai suat phi rui ro dung cho Sharpe (4%/nam).
+# return_shrinkage: co loi nhuan ky vong ve trung binh chung (0.5).
+# cov_shrinkage: co hiep phuong sai ve duong cheo (0.10).
+# min_history_bars: can toi thieu 100 ky M15 chung moi toi uu duoc;
+#   thieu thi bao loi (chay backfill truoc hoac dung --demo).
+optimization:
+  methods: [min_variance, max_sharpe, risk_parity]
+  max_weight_symbol: 0.35
+  max_weight_desk: 0.60
+  min_weight_symbol: 0.0
+  max_turnover: 0.50
+  risk_free_rate_annual: 0.04
+  return_shrinkage: 0.5
+  cov_shrinkage: 0.10
+  min_history_bars: 100
 # Chien luoc chung Phase 2 (docs/phase0-desk-rules.md, Phu duyet 2026-11-27):
 # vao lenh SMA5/SMA20 + loc RSI(14) (BUY khi 50 < RSI < 70,
 # SELL khi 30 < RSI < 50; RSI > 80 hoac < 20 thi khong mo lenh moi),
@@ -308,7 +333,10 @@ muse:
 history:
   db_path: data/history.db
   default_timeframe: M15
-  backfill_days: 90
+  # backfill_days: 1460 = 4 nam gan nhat (tu thang 11/2022, ky nguyen
+  # AI bung no — quy tac 72). Backfill mac dinh keo 4 nam; log kiem
+  # dinh logs/backfill-validation.md ghi lai do phu + chat luong.
+  backfill_days: 1460
 # Tin tuc thi truong (Phase merge DiamondX10 + ThaoResearch — xem docs/market-news.md).
 # Lay tin RSS cong khai, khong can credential. Tin chi la boi canh —
 # khong tu dong doi tin hieu hay dat lenh. Chu ky chay: truoc phien

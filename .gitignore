@@ -20,6 +20,7 @@ decisions/signal-outcomes-evaluated.jsonl
 decisions/ta-tuning-proposals-*.yaml
 briefings/
 *.log
+logs/
 .pytest_cache/
 data/ai-models/
 *.pt
