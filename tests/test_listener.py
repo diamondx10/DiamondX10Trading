@@ -13,7 +13,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from diamondx10 import decisions, killswitch
-from diamondx10.listener import run_listener
+from diamondx10.listener import place_pending_order, run_listener
 
 CHAT_ID = "1234567890"
 ORIG_TEXT = "💎 DiamondX10 — BUY RECOMMENDATION (DEMO)\nEURUSD BUY @ 1.10"
@@ -137,6 +137,43 @@ class FakeMT5:
 
     def last_error(self):
         return (0, "ok")
+
+
+class FakeMT5Disconnected(FakeMT5):
+    """MT5 gia: chua initialize() — account_info() tra None, giong
+    listener that truoc khi sua (khong goi initialize bao gio)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._connected = False
+        self.initialize_calls = []
+
+    def terminal_info(self):
+        return SimpleNamespace() if self._connected else None
+
+    def initialize(self, path=None):
+        self.initialize_calls.append(path)
+        self._connected = True
+        return True
+
+    def account_info(self):
+        if not self._connected:
+            return None
+        return super().account_info()
+
+
+class FakeMT5Unreachable(FakeMT5):
+    """MT5 gia: terminal khong mo — initialize() that bai, khong co
+    account_info."""
+
+    def terminal_info(self):
+        return None
+
+    def initialize(self, path=None):
+        return False
+
+    def account_info(self):
+        return None
 
 
 def _callback(update_id, cb_id, chat_id, data, message_id=11,
@@ -313,6 +350,54 @@ def test_non_demo_account_refused(tmp_decisions, kill_off):
     tg = FakeTelegram([[_callback(1, "cb-1", 1234567890, "ord:ord-1")]])
     assert _run(tg, store, mt5, ks_path=ks_path) == 0
     assert tg.answers == [("cb-1", "Not a demo account")]
+    assert mt5.sent_orders == []
+
+
+def test_place_order_initializes_mt5_first(tmp_decisions, kill_off):
+    """Hoi quy 2026-11-29: listener khong goi initialize() nen
+    account_info() tra None, nut [Place order] nao cung bi chan
+    "Not a demo account" — du terminal da dang nhap demo."""
+    log_path, ks_path = tmp_decisions
+    store = FakePendingStore({"ord-1": _order()})
+    mt5 = FakeMT5Disconnected(bid=1.10)
+    res = place_pending_order(_cfg(), mt5, store, "ord-1",
+                              kill_switch_path=ks_path,
+                              price_fn=lambda symbol: 1.10)
+    assert res["ok"] is True
+    assert res["ticket"] == 777001
+    assert mt5.initialize_calls  # da goi initialize truoc khi dat lenh
+    assert len(mt5.sent_orders) == 1
+    assert store.orders["ord-1"]["status"] == "placed"
+
+
+def test_place_order_skips_initialize_when_connected(
+        tmp_decisions, kill_off):
+    """Da noi san thi khong initialize lai."""
+    log_path, ks_path = tmp_decisions
+    store = FakePendingStore({"ord-1": _order()})
+    mt5 = FakeMT5Disconnected(bid=1.10)
+    mt5._connected = True
+    res = place_pending_order(_cfg(), mt5, store, "ord-1",
+                              kill_switch_path=ks_path,
+                              price_fn=lambda symbol: 1.10)
+    assert res["ok"] is True
+    assert mt5.initialize_calls == []
+    assert len(mt5.sent_orders) == 1
+
+
+def test_place_order_unreachable_mt5_says_not_connected(
+        tmp_decisions, kill_off):
+    """Terminal khong mo / initialize that bai: ly do phai noi ro
+    la chua ket noi MT5, khong phai chi "Not a demo account"."""
+    log_path, ks_path = tmp_decisions
+    store = FakePendingStore({"ord-1": _order()})
+    mt5 = FakeMT5Unreachable(bid=1.10)
+    res = place_pending_order(_cfg(), mt5, store, "ord-1",
+                              kill_switch_path=ks_path,
+                              price_fn=lambda symbol: 1.10)
+    assert res["ok"] is False
+    assert res["kind"] == "refused"
+    assert "not connected" in res["reason"].lower()
     assert mt5.sent_orders == []
 
 

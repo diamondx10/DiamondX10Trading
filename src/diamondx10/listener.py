@@ -34,7 +34,8 @@ duoc truyen vao (de test) hoac import lazy luc chay — xem run_listener.
 import time
 
 from . import execution, killswitch
-from .data.mt5_feed import build_symbol_map, resolve_mt5_symbol
+from .data.mt5_feed import (build_symbol_map, resolve_mt5_symbol,
+                            resolve_mt5_terminal_path)
 from .decisions import log_decision
 from .i18n import get_language, t, tprint
 
@@ -245,6 +246,46 @@ def _handle_skip(tg, store, callback_query_id, chat_id, message_id,
                   (orig_text or "") + "\n\n" + ignored + ".", cfg=cfg)
 
 
+def _ensure_mt5_connected(mt5, cfg=None):
+    """Ket noi MT5 terminal neu chua noi (listener chay rieng 1 process).
+
+    Listener KHONG ke thua ket noi cua live: moi process phai tu
+    initialize(). Neu chua initialize() thi account_info() tra None
+    va moi nut [Place order] deu bi chan "Not a demo account" —
+    dung terminal da dang nhap demo cung vay. Ham nay thu
+    initialize(path=terminal da quet) roi xuong initialize() thuong.
+    Tra True neu terminal_info() doc duoc sau do, False neu khong.
+    Best-effort: khong bao gio raise (module gia trong test co the
+    khong co initialize/terminal_info — luc do tra False va buoc
+    kiem tra demo phia sau tu quyet dinh).
+    """
+    if mt5 is None:
+        return False
+    terminal_info = getattr(mt5, "terminal_info", None)
+    try:
+        if callable(terminal_info) and terminal_info() is not None:
+            return True
+    except Exception:
+        pass
+    try:
+        path = resolve_mt5_terminal_path(cfg)
+    except Exception:
+        path = None
+    try:
+        if path is not None:
+            ok = mt5.initialize(path=str(path))
+        else:
+            ok = mt5.initialize()
+    except Exception:
+        return False
+    if not ok:
+        return False
+    try:
+        return callable(terminal_info) and terminal_info() is not None
+    except Exception:
+        return True  # initialize() OK — coi nhu da noi
+
+
 def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
                         price_fn=None):
     """Dat 1 lenh cho — phan loai (core) khong phu thuoc Telegram.
@@ -290,7 +331,10 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
         return {"ok": False, "ticket": None, "reason": "Kill switch is ON",
                 "kind": "refused"}
     # 2. Tai khoan demo (lay account_info 1 lan, dung chung cho ca
-    #    chan demo-only, margin check va place_demo_order).
+    #    chan demo-only, margin check va place_demo_order). Listener
+    #    chay rieng 1 process nen phai tu initialize() MT5 truoc —
+    #    neu khong account_info() tra None va nut nao cung bi chan.
+    _ensure_mt5_connected(mt5, cfg)
     account_info = None
     server = None
     if mt5 is not None and hasattr(mt5, "account_info"):
@@ -302,9 +346,16 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
             account_info = None
     try:
         execution.check_demo_only(cfg, mt5, account_info, server)
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 — ghi ro ly do that, dung nuot
+        tprint("term.listener.demo_check_failed", cfg, exc=exc)
+        if account_info is None:
+            reason = ("Not a demo account: MT5 terminal not connected "
+                      "(no account info — open the terminal and log into "
+                      "the demo account)")
+        else:
+            reason = "Not a demo account"
         return {"ok": False, "ticket": None,
-                "reason": "Not a demo account", "kind": "refused"}
+                "reason": reason, "kind": "refused"}
     # 2b. Ten tren broker (vd 'EURUSDm' tren server Trial): giai quyet
     # truoc khi lay gia / kiem tra ky quy / dat lenh. Server uu tien
     # config mt5.server, roi xuong server tai khoan dang dang nhap;
@@ -548,6 +599,8 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
         except Exception as exc:  # noqa: BLE001 — chay tiep, ord: se bi chan
             tprint("term.listener.mt5_load_warn", cfg, exc=exc)
             mt5 = None
+    if mt5 is not None and not _ensure_mt5_connected(mt5, cfg):
+        tprint("term.listener.mt5_not_connected", cfg)
     offset = None
     try:
         while True:
