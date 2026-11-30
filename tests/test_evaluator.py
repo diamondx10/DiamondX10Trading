@@ -357,3 +357,9 @@ def test_cli_no_bars_at_all_exits_1(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "backfill" in out
     assert "Traceback" not in out
+
+
+def test_default_window_bars_is_96():
+    """Mac dinh moi (v29): danh gia tin hieu tren 96 bar = 24 gio."""
+    from diamondx10.evaluator import DEFAULT_WINDOW_BARS
+    assert DEFAULT_WINDOW_BARS == 96

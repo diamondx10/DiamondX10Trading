@@ -139,7 +139,7 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
     bars: list bar sap theo time. candidates: list {name,
     overrides} (None = candidate_param_sets). stride: chi xet
     moi `stride` bar (mac dinh 1 — moi bar). Tra (X, y, meta,
-    stats): X hang 53 cot (40 context + 13 tham so), y ma lop
+    stats): X hang 48 cot (35 context + 13 tham so), y ma lop
     tp_sl, meta {symbol, time, direction, entry, sl, tp, atr,
     bars_held, label_name, source, candidate, param_key, params,
     feature_version}, stats {bars_scanned, fired, by_candidate,
@@ -377,7 +377,7 @@ def fallback_dataset(cfg, symbol, bars=None, *, outcome_window=None):
     san — moi bar deu sinh mau voi tham so HIEN TAI (vector tham
     so hang so, mo hinh khong hoc duoc tac dong tham so nhung van
     train duoc). Tra dict cung shape voi build_tuning_dataset
-    (X 53 cot) + stats {fallback: True}."""
+    (X 48 cot) + stats {fallback: True}."""
     from .dataset import build_dataset as _build
     base = _build(cfg, symbol, bars=bars, outcome_window=outcome_window)
     pvec = param_vector(base["params"])

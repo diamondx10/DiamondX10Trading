@@ -10,7 +10,7 @@ NHAN (label) — 2 che do, mac dinh TP/SL-first:
     t, gia vao = close[t], SL/TP theo ATR cua symbol (atr_sl_mult va
     tp_mult tu tham so da resolve — xem strategies/registry.py).
     Quet cac bar SAU t, toi da outcome_window_bars bar (mac dinh lay
-    tu config learning.outcome_window_bars, fallback 20 — giong
+    tu config learning.outcome_window_bars, fallback 96 — giong
     evaluator.DEFAULT_WINDOW_BARS):
       - TP cham truoc  -> lop 2 "tp_first"   (thang)
       - SL cham truoc  -> lop 0 "sl_first"   (thua)
@@ -53,8 +53,8 @@ hien tai chi dung M15; khong co code nao o day doc 2 timeframe
 cung luc.
 
 SO BAR CAN: can it nhat FEATURE_WINDOW + outcome_window
-+ min_samples - 1 bar (mac dinh min_samples = 10, tuc 50 + 20 + 9
-= 79 bar M15 cho 10 mau). Thieu hon thi raise InsufficientHistoryError
++ min_samples - 1 bar (mac dinh min_samples = 10, tuc 50 + 96 + 9
+= 155 bar M15 cho 10 mau). Thieu hon thi raise InsufficientHistoryError
 ghi ro can bao nhieu / co bao nhieu — khong bao gio tra dataset rac
 lang le. Lich su trong thi bao "chay backfill truoc".
 
@@ -89,7 +89,7 @@ from ..outcomes import load as load_outcomes
 from ..strategies.registry import resolve_strategy_params
 
 TIMEFRAME = "M15"
-DEFAULT_OUTCOME_WINDOW_BARS = 20
+DEFAULT_OUTCOME_WINDOW_BARS = 96
 DEFAULT_MIN_SAMPLES = 10
 DEFAULT_DIRECTION_THRESHOLD = 0.002
 
@@ -129,7 +129,7 @@ def _positive_number(value):
 
 def _learning_window(cfg, outcome_window):
     """Cua so cham diem: --window > config learning.outcome_window_bars
-    > 20 (giong evaluator._learning_window)."""
+    > 96 (giong evaluator._learning_window)."""
     if outcome_window is not None:
         try:
             return max(1, int(outcome_window))
@@ -238,7 +238,7 @@ def class_counts(y, label_names):
     return counts
 
 
-def build_samples(bars, *, symbol, params, outcome_window=20,
+def build_samples(bars, *, symbol, params, outcome_window=96,
                   label_mode="tp_sl", directions=("BUY", "SELL"),
                   direction_threshold=DEFAULT_DIRECTION_THRESHOLD,
                   horizon=None):

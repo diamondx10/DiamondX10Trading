@@ -217,7 +217,7 @@ def test_event_sequences_dense_consecutive_bars():
         cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32)
     assert len(Xseq) > 0
     assert all(len(seq) == 32 for seq in Xseq)
-    assert all(len(row) == 53 for seq in Xseq for row in seq)
+    assert all(len(row) == 48 for seq in Xseq for row in seq)
     assert [m["time"] for m in mseq] == sorted(
         m["time"] for m in mseq)
     # Hang cuoi cua chuoi phai bang hang feature cua chinh su kien.
@@ -238,22 +238,38 @@ def test_event_sequences_dense_consecutive_bars():
 
 # --- Promotion gate + loi file (khong can torch) -------------------------
 
-def _report_with_win_rate(new_wr, rule_wr, blocked_wr=None):
+def _report_with_win_rate(new_wr, rule_wr, blocked_wr=None,
+                          window=None):
     baselines = {"rule_based": {"trade_score": {"win_rate": rule_wr}}}
     if blocked_wr is not None:
         baselines["rule_based_blocked"] = {
             "min_win_prob": 0.30,
             "trade_score": {"win_rate": blocked_wr}}
-    return {"oos": {
+    report = {"oos": {
         "trade_score": {"win_rate": new_wr},
         "baselines": baselines}}
+    if window is not None:
+        report["outcome_window_bars"] = window
+    return report
 
 
-def _write_live_sidecar(path, win_rate):
+def _write_live_sidecar(path, win_rate, window=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     sidecar = {"symbol": "EURUSD", "oos_metrics": {
         "trade_score": {"win_rate": win_rate}}}
+    if window is not None:
+        sidecar["outcome_window_bars"] = window
     path.write_text(json.dumps(sidecar), encoding="utf-8")
+
+
+def test_learning_window_default_is_96_bars():
+    """Mac dinh moi (v29): cua so cham diem 96 bar M15 = 24 gio."""
+    from diamondx10.ai.dataset import _learning_window
+    assert _learning_window({}, None) == 96
+    assert _learning_window({"learning": {}}, None) == 96
+    assert _learning_window(
+        {"learning": {"outcome_window_bars": 20}}, None) == 20
+    assert _learning_window({}, 40) == 40  # --window van uu tien
 
 
 def test_promotion_gate_beats_both(tmp_path):
@@ -314,6 +330,38 @@ def test_promotion_gate_blocked_below_live_keeps_old(tmp_path):
     _write_live_sidecar(tmp_path / "EURUSD.json", 0.462)
     gate = train_mod.evaluate_model_promotion(
         "EURUSD", _report_with_win_rate(0.37, 0.385, 0.397), tmp_path)
+    assert gate["promote"] is False
+
+
+def test_promotion_ignores_live_model_from_other_window(tmp_path):
+    """File live cu do tren cua so 20 bar, model moi tren 96 bar
+    -> khong so truc tiep: chi can thang quy tac la promote."""
+    _write_live_sidecar(tmp_path / "EURUSD.json", 0.50, window=20)
+    gate = train_mod.evaluate_model_promotion(
+        "EURUSD", _report_with_win_rate(0.45, 0.385, window=96),
+        tmp_path)
+    assert gate["promote"] is True
+    assert gate["live_win_rate"] is None
+    assert "khac cua so" in gate["reason"]
+
+
+def test_promotion_live_sidecar_without_window_counts_as_20(tmp_path):
+    """File live cu khong luu cua so -> coi nhu 20 bar (mac dinh
+    truoc v29), cung bi bo qua khi model moi dung 96 bar."""
+    _write_live_sidecar(tmp_path / "EURUSD.json", 0.50)
+    gate = train_mod.evaluate_model_promotion(
+        "EURUSD", _report_with_win_rate(0.45, 0.385, window=96),
+        tmp_path)
+    assert gate["promote"] is True
+    assert gate["live_win_rate"] is None
+
+
+def test_promotion_same_window_still_compares_live(tmp_path):
+    """Cung cua so 96 bar thi van so voi live nhu cu."""
+    _write_live_sidecar(tmp_path / "EURUSD.json", 0.50, window=96)
+    gate = train_mod.evaluate_model_promotion(
+        "EURUSD", _report_with_win_rate(0.45, 0.385, window=96),
+        tmp_path)
     assert gate["promote"] is False
 
 

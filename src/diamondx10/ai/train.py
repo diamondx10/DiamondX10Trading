@@ -2,7 +2,7 @@
 
 Mo hinh hoc P(ket qua lenh | context thi truong, tham so TA) tu
 dataset tune (ai/tune.py: mau counterfactual + log da danh gia).
-Dau vao moi hang = 40 cot context + 13 cot tham so (53 cot);
+Dau vao moi hang = 35 cot context + 13 cot tham so (48 cot);
 mo hinh an chuoi 32 hang lien tiep (cung huong + cung bo tham so).
 
 KY LUAT OOS (bat buoc):
@@ -451,6 +451,7 @@ def evaluate_model_promotion(symbol, report, models_dir=None):
     rule_wr = ((report.get("oos") or {}).get("baselines") or {}).get(
         "rule_based", {}).get("trade_score", {}).get("win_rate")
     live_wr = None
+    live_window_mismatch = False
     _pt, live_json = model_paths(symbol, models_dir)
     if live_json.exists():
         try:
@@ -458,6 +459,21 @@ def evaluate_model_promotion(symbol, report, models_dir=None):
             live = load_sidecar(live_json)
             live_wr = ((live.get("oos_metrics") or {})
                        .get("trade_score", {}).get("win_rate"))
+            # Cua so cham diem doi (20 -> 96, v29): file live cu do
+            # tren cua so cu, khong so sanh truc tiep duoc — gate
+            # chi so voi quy tac (cung cua so moi). File cu khong
+            # luu cua so thi coi nhu 20 (mac dinh truoc v29).
+            try:
+                live_window = int(live.get("outcome_window_bars")
+                                  or 20)
+                new_window = int(report.get("outcome_window_bars")
+                                 or 0)
+            except (TypeError, ValueError):
+                live_window = new_window = None
+            if (live_window is not None and new_window
+                    and live_window != new_window):
+                live_wr = None
+                live_window_mismatch = True
         except Exception:  # noqa: BLE001 — sidecar live hong thi coi nhu khong co
             live_wr = None
     candidates = [w for w in (new_wr, blocked_wr) if w is not None]
@@ -492,6 +508,9 @@ def evaluate_model_promotion(symbol, report, models_dir=None):
                    "(baseline quy tac khong co lenh OOS)")
     if live_wr is not None:
         reason += f" va mo hinh live ({live_wr:.1%})"
+    elif live_window_mismatch:
+        reason += (" (mo hinh live cu khac cua so cham diem — "
+                   "chi so voi quy tac)")
     else:
         reason += " (chua co mo hinh live)"
     return {"promote": True, "reason": reason,
@@ -681,6 +700,7 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
         "mean": list(mean), "std": list(std), "seq_len": int(seq_len),
         "trained_at": datetime.now(timezone.utc).isoformat(),
         "bars_used": len(bars),
+        "outcome_window_bars": dataset["outcome_window_bars"],
         "walkforward_metrics": wf_metrics,
         "temperature": temperature,
         "oos_metrics": oos,
@@ -695,6 +715,7 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
         "feature_version": FEATURE_VERSION,
         "n_features": N_FEATURES,
         "bars_used": len(bars),
+        "outcome_window_bars": dataset["outcome_window_bars"],
         "n_samples": dataset["n_samples"],
         "n_windows": len(Xseq),
         "used_fallback_dataset": used_fallback,

@@ -15,7 +15,7 @@ Mo hinh nay hoc anh xa **(context thi truong + tham so TA) ->
 ket qua lenh**, de tra loi mot cau duy nhat: *"voi bo tham so nay,
 trong context nay, xac suat thang la bao nhieu?"* Dau ra la
 **P(tp_first) / P(sl_first) / P(timeout)** cua lenh sap dat —
-tuc la xac suat TP cham truoc / SL cham truoc / het cua so 20 bar
+tuc la xac suat TP cham truoc / SL cham truoc / het cua so 96 bar
 M15 ma khong cham cai nao (theo huong cua tin hieu).
 
 **Khong co head du doan huong rieng** (`ai_direction` /
@@ -68,11 +68,11 @@ chi nang cap khi OOS chung minh GRU thieu suc.
 
 ## 3. Kien truc + du lieu
 
-**Input — 53 cot, cua so 32 bar (`seq_len=32`):**
+**Input — 48 cot, cua so 32 bar (`seq_len=32`):**
 
 | Nhom | So cot | Noi dung |
 |---|---|---|
-| Context thi truong (`ai/features.py`, `FEATURE_VERSION = 2`) | 40 | log-return (1/3/5/10/20 bar), bien dong, volume tuong doi, SMA/RSI/ATR/ADX (tinh theo tham so da resolve), regime, diem + 13 mau hinh, cot huong lenh (`direction_long`: BUY +1 / SELL -1), + 5 cot v2 (2026-11-30): `range_pct_rank`, `range_pos`, `vol_ratio`, `ret_50`, `sma_slow_slope` — boi canh rong tu cua so 50 bar, khong them du lieu moi. |
+| Context thi truong (`ai/features.py`, `FEATURE_VERSION = 1`) | 35 | log-return (1/3/5/10/20 bar), bien dong, volume tuong doi, SMA/RSI/ATR/ADX (tinh theo tham so da resolve), regime, diem + 13 mau hinh, cot huong lenh (`direction_long`: BUY +1 / SELL -1). (v4, 2026-11-30: bo 5 cot v2 — ablation cho thay feature v2 lam OOS te hon, xem muc 9.) |
 | Tham so TA (`ai/params.py`, `PARAM_FEATURE_VERSION = 1`) | 13 | SMA fast/slow, 6 nguong RSI, `atr_sl_mult`, `tp_mult`, `trail_mult`, `adx_min`, `min_atr_pct` — chuan hoa ve [0, 1]. Tham so vao mo hinh theo 2 duong: gian tiep qua cac cot chi bao (tinh theo tham so ung vien) va truc tiep qua vector tham so — nho vay mo hinh moi hoc duoc anh huong rieng cua tham so. |
 
 **Mo hinh (`ai/model.py` — `DirectionGRU`):** GRU 2 lop,
@@ -80,8 +80,8 @@ hidden 64, dropout 0.2, lay hidden state buoc cuoi -> Linear
 head -> **3 logits** `[sl_first, timeout, tp_first]`. Khong co
 head huong rieng.
 
-**Nhan (`ai/dataset.py`):** TP/SL-first tren 20 bar M15 sau
-diem vao (`learning.outcome_window_bars` mac dinh 20 = 5 gio):
+**Nhan (`ai/dataset.py`):** TP/SL-first tren 96 bar M15 sau
+diem vao (`learning.outcome_window_bars` mac dinh 96 = 24 gio, doi tu 20 bar = 5 gio theo quyet dinh cua Phu 2026-11-30 — lenh chay den TP/SL nhu lenh that):
 TP cham truoc = thang, SL cham truoc = thua, het cua so = timeout.
 Mau chi ton tai o diem quy tac kich hoat (khong phai moi bar).
 

@@ -207,7 +207,7 @@ def install_fake_model(monkeypatch, tmp_path, probs=(0.1, 0.2, 0.7),
         return object(), dict(sidecar)
 
     def fake_predict(model, X):
-        assert len(X) == 1 and len(X[0]) == 32 and len(X[0][0]) == 53
+        assert len(X) == 1 and len(X[0]) == 32 and len(X[0][0]) == 48
         return [list(probs)]
 
     monkeypatch.setattr(live_hook, "load_model_fn", fake_load)
@@ -313,7 +313,7 @@ def test_fake_model_prediction_canonical_order(tmp_path, monkeypatch):
     assert pred["ai_win_prob"] == pytest.approx(0.7)
     assert pred["ai_probs"] == pytest.approx([0.1, 0.2, 0.7])
     assert "202" in pred["ai_model_version"]  # trained_at
-    assert "feature v2" in pred["ai_model_version"]
+    assert "feature v1" in pred["ai_model_version"]
     assert "params v1" in pred["ai_model_version"]
 
 
@@ -390,13 +390,13 @@ def test_outcome_record_carries_ai_fields():
               "sl": 101.5, "tp": 106.0, "volume": 0.01,
               "ai_win_prob": 0.7, "ai_probs": [0.1, 0.2, 0.7],
               "ai_model_version": "2026-11-27T00:00:00+00:00 "
-                                  "(feature v2, params v1)"}
+                                  "(feature v1, params v1)"}
     sig = {"action": "BUY", "reason": "x", "levels": {"atr": 1.0},
            "params": {}}
     record = build_record(result, sig, {}, "forex", "EURUSD")
     assert record["context"]["ai_win_prob"] == pytest.approx(0.7)
     assert record["context"]["ai_probs"] == pytest.approx([0.1, 0.2, 0.7])
-    assert "feature v2" in record["context"]["ai_model_version"]
+    assert "feature v1" in record["context"]["ai_model_version"]
 
 
 def test_outcome_record_without_ai_is_unchanged():
@@ -437,13 +437,13 @@ def test_live_trades_with_ai_context_by_default(tmp_decisions, tmp_path,
     assert len(mt5.sent_orders) == 1  # hanh vi dat lenh khong doi
     assert result["ai_win_prob"] == pytest.approx(0.7)
     assert result["ai_probs"] == pytest.approx([0.1, 0.2, 0.7])
-    assert "feature v2" in result["ai_model_version"]
+    assert "feature v1" in result["ai_model_version"]
     records = load_outcomes(tmp_path / "outcomes.jsonl")
     assert len(records) == 1
     assert records[0]["context"]["ai_win_prob"] == pytest.approx(0.7)
     assert records[0]["context"]["ai_probs"] == pytest.approx(
         [0.1, 0.2, 0.7])
-    assert "feature v2" in records[0]["context"]["ai_model_version"]
+    assert "feature v1" in records[0]["context"]["ai_model_version"]
 
 
 def test_live_low_win_prob_still_trades_by_default(tmp_decisions, tmp_path,

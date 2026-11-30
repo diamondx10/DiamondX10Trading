@@ -24,7 +24,7 @@ DEFAULT_OUTCOMES = REPO_ROOT / "decisions" / "signal-outcomes.jsonl"
 DEFAULT_EVALUATED = (REPO_ROOT / "decisions"
                      / "signal-outcomes-evaluated.jsonl")
 
-DEFAULT_WINDOW_BARS = 20
+DEFAULT_WINDOW_BARS = 96
 TIMEFRAME = "M15"
 
 
@@ -193,7 +193,7 @@ def score_signal(record, bars, window_bars=20):
 
 
 def _learning_window(cfg, window_bars):
-    """Cua so danh gia: --window > config learning.outcome_window_bars > 20."""
+    """Cua so danh gia: --window > config learning.outcome_window_bars > 96."""
     if window_bars is not None:
         try:
             return max(1, int(window_bars))

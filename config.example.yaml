@@ -177,10 +177,12 @@ strategy:
 # Vong hoc KHONG tu doi tham so — de xuat chi ap khi Phu duyet tay
 # (ta-review --apply, co xac nhan go chu).
 learning:
-  # So nen M15 cham diem sau khi vao lenh (20 nen = 5 gio): trong
-  # cua so nay, TP cham truoc -> thang, SL cham truoc -> thua,
-  # khong cham cai nao -> timeout, tinh theo gia cuoi cua so.
-  outcome_window_bars: 20
+  # So nen M15 cham diem sau khi vao lenh (96 nen = 24 gio, doi
+  # tu 20 nen = 5 gio theo quyet dinh cua Phu 2026-11-30 — lenh
+  # chay den TP/SL nhu lenh that, timeout chi con khi di ngang ca
+  # ngay): trong cua so nay, TP cham truoc -> thang, SL cham
+  # truoc -> thua, khong cham cai nao -> timeout.
+  outcome_window_bars: 96
   # So mau toi thieu moi lat cat (symbol / chien luoc / soft rule /
   # PTCB) moi duoc de xuat tinh chinh — it hon thi bao "chua du mau".
   min_sample_for_proposal: 20
@@ -222,12 +224,10 @@ ai:
   # Model cu hon so ngay nay thi coi nhu het han: live chay tiep
   # khong co AI (train lai bang ai-train). None = khong gioi han.
   max_age_days: 90
-  # Train v3 (2026-11-30, quy tac 73): QUAY LAI dong luc v1
-  # (patience 5, khong san epoch, plain CE — v2 train lau hon
-  # nhung OOS te hon ca 2 symbol) + giu feature v2 (40 cot
-  # context) + temperature scaling (fit tren val, luu vao sidecar);
-  # bao cao OOS them sweep 4 nguong chan (0.20/0.30/0.40/0.50) va
-  # gate promote tinh ca duong chan (xem block_symbols o tren).
+  # Train v4 (2026-11-30, quy tac 73): ABLATION — quay lai feature
+  # v1 (35 cot context) vi v3 chi khac v1 o feature nhung OOS te hon
+  # (XAUUSD WR 46.2% -> 37.3%); giu temperature scaling + sweep
+  # 4 nguong chan + gate tinh duong chan (xem block_symbols o tren).
 # Multi-timeframe TA v1 (xem multitimeframe.py): trend H1 loc tin
 # hieu entry M15 — tin hieu nguoc trend H1 manh bi chan thanh HOLD.
 # Thieu muc nay thi loc TAT (M15-only, hanh vi cu). Timing M5 va

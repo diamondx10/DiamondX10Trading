@@ -15,8 +15,8 @@ vendor bat ky thu vien nao; chi tham chieu):
     (Karim et al. 2017, 2019) va InceptionTime (Fawaz et al. 2019)
     la duong nang cap da ghi nhan neu GRU underfit.
   - Dau vao: cua so 32 hang lien tiep (seq_len=32), moi hang =
-    40 feature context thi truong (features.py, version 2) + 13
-    feature tham so TA (ai/params.py, PARAM_FEATURE_NAMES) = 53 cot.
+    35 feature context thi truong (features.py, version 1) + 13
+    feature tham so TA (ai/params.py, PARAM_FEATURE_NAMES) = 48 cot.
     Tham so vao mo hinh theo 2 duong: gian tiep qua cac cot chi bao
     (SMA/RSI/ATR/ADX tinh theo tham so ung vien) va truc tiep qua
     vector tham so chuan hoa — nho vay mo hinh moi hoc duoc anh

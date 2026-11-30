@@ -76,7 +76,7 @@ def test_counterfactual_samples_match_live_rule():
         cfg, "EURUSD", bars)
     assert stats["fired"] > 0
     assert len(X) == len(y) == len(meta) == stats["fired"]
-    assert all(len(row) == 53 for row in X)
+    assert all(len(row) == 48 for row in X)
     assert set(y) <= {0, 1, 2}
     strat, _merged = strategy_with_params(cfg, "forex", "EURUSD", {})
     checked = 0
@@ -126,14 +126,14 @@ def test_counterfactual_no_lookahead_in_features():
 
 
 def test_build_tuning_dataset_shape_and_timeframe():
-    """Dataset tune: du 53 cot, co timeframe M15, co class counts."""
+    """Dataset tune: du 48 cot, co timeframe M15, co class counts."""
     cfg = make_cfg()
     bars = make_bars(400)
     ds = tune_mod.build_tuning_dataset(cfg, "EURUSD", bars,
                                        include_outcomes=False)
     assert ds["timeframe"] == "M15"
-    assert ds["feature_version"] == 2
-    assert len(ds["feature_names"]) == 40
+    assert ds["feature_version"] == 1
+    assert len(ds["feature_names"]) == 35
     assert len(ds["param_feature_names"]) == 13
     assert ds["n_samples"] > 0
     assert sum(ds["class_counts"].values()) == ds["n_samples"]
@@ -163,7 +163,7 @@ def test_log_samples_use_historical_params(tmp_path):
     assert y == [2]
     assert meta[0]["source"] == "outcomes-log"
     assert meta[0]["params"]["sma_fast"] == 8
-    assert X[0][40] == pytest.approx(8 / 50)  # cot tham so dau tien
+    assert X[0][35] == pytest.approx(8 / 50)  # cot tham so dau tien
 
 
 # --- Kiem chung OOS + de xuat (khong can torch) -----------------------------

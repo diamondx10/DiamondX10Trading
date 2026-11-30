@@ -69,33 +69,30 @@ def _params():
 # --- Feature version / ten cot on dinh ---
 
 def test_feature_version_and_names_stable():
-    assert FEATURE_VERSION == 2
-    assert len(FEATURE_NAMES) == 40
+    assert FEATURE_VERSION == 1
+    assert len(FEATURE_NAMES) == 35
     assert len(set(FEATURE_NAMES)) == len(FEATURE_NAMES)
     assert FEATURE_NAMES[0] == "log_ret_1"
     assert FEATURE_NAMES[34] == "direction_long"
-    assert FEATURE_NAMES[-1] == "sma_slow_slope"
+    assert FEATURE_NAMES[-1] == "direction_long"
     assert "pat_hammer" in FEATURE_NAMES
     assert "pat_breakout_up" in FEATURE_NAMES
     assert "regime_trending" in FEATURE_NAMES
-    for name in ("range_pct_rank", "range_pos", "vol_ratio", "ret_50",
-                 "sma_slow_slope"):
-        assert name in FEATURE_NAMES
 
 
 def test_assert_feature_version_ok_and_mismatch():
-    assert_feature_version(2, FEATURE_NAMES)
-    assert_feature_version(2)  # chi version cung duoc
+    assert_feature_version(1, FEATURE_NAMES)
+    assert_feature_version(1)  # chi version cung duoc
     with pytest.raises(ValueError, match="version khong khop"):
-        assert_feature_version(3, FEATURE_NAMES)
+        assert_feature_version(2, FEATURE_NAMES)
     with pytest.raises(ValueError, match="FEATURE_NAMES khong khop"):
-        assert_feature_version(2, ["log_ret_1"])
+        assert_feature_version(1, ["log_ret_1"])
 
 
 def test_build_features_shape_values_and_determinism():
     bars = _walk_bars(60)
     row = build_features(bars)
-    assert len(row) == len(FEATURE_NAMES) == 40
+    assert len(row) == len(FEATURE_NAMES) == 35
     assert all(isinstance(v, float) for v in row)
     assert all(math.isfinite(v) for v in row)
     # Deterministic: goi lai ra giong het.
@@ -119,30 +116,6 @@ def test_build_features_shape_values_and_determinism():
             FEATURE_NAMES.index("direction_long")] == -1.0
     with pytest.raises(ValueError, match="direction"):
         build_features(bars, direction="HOLD")
-
-
-def test_build_features_v2_context_values():
-    """5 cot v2: nam trong khoang, ret_50 khop gia, khong lookahead."""
-    closes = [100.0 + i for i in range(60)]
-    bars = [_bar(i, c - 0.5, c + 0.5, c - 0.5, c) for i, c in
-            enumerate(closes)]
-    row = build_features(bars)
-    idx = FEATURE_NAMES.index
-    # Gia tang deu: close gan dinh range 50 bar gan nhat.
-    assert row[idx("range_pos")] > 0.98
-    assert 0.0 < row[idx("range_pct_rank")] <= 1.0
-    assert row[idx("vol_ratio")] > 0.0
-    # ret_50 = log(close[59] / close[10]) tren cua so 50 bar cuoi.
-    assert row[idx("ret_50")] == pytest.approx(math.log(159 / 110))
-    # SMA slow doc len (gia tang deu) -> slope duong.
-    assert row[idx("sma_slow_slope")] > 0.0
-    # Gia giam deu: range_pos ve 0, slope am.
-    closes_down = [160.0 - i for i in range(60)]
-    bars_down = [_bar(i, c - 0.5, c + 0.5, c - 0.5, c) for i, c in
-                 enumerate(closes_down)]
-    row_down = build_features(bars_down)
-    assert row_down[idx("range_pos")] < 0.02
-    assert row_down[idx("sma_slow_slope")] < 0.0
 
 
 def test_build_features_returns_match_prices():
@@ -266,7 +239,7 @@ def test_build_samples_shapes_and_meta():
                                outcome_window=20)
     # t = 49..179 -> 131 bar t x 2 huong = 262 mau.
     assert len(X) == len(y) == len(meta) == 262
-    assert all(len(row) == 40 for row in X)
+    assert all(len(row) == 35 for row in X)
     assert set(y) <= {0, 1, 2}
     assert sum(class_counts(y, LABEL_NAMES_TP_SL).values()) == 262
     m = meta[0]
@@ -388,7 +361,7 @@ def test_samples_from_outcomes_mapping():
     assert [m["label_name"] for m in meta] == ["tp_first", "sl_first",
                                                "timeout"]
     assert all(m["source"] == "outcomes-log" for m in meta)
-    assert all(len(row) == 40 for row in X)
+    assert all(len(row) == 35 for row in X)
     assert meta[0]["outcome_id"] == "a1b2c3d4"
     assert meta[0]["rule_status"] == "TRADED"
 
