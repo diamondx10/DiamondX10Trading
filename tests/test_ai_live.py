@@ -160,7 +160,11 @@ def cfg_with_models(tmp_path, **ai_overrides):
               "seq_len": 32,
               "block_on_low_win_prob": False,
               "min_win_prob": 0.30,
-              "max_age_days": 90}
+              "max_age_days": 90,
+              # Liet ke ro de test dung EURUSD van chay (mac dinh
+              # that tu v28 chi con XAUUSD; hanh vi mac dinh do
+              # test_ai_model.py kiem tra).
+              "symbols": ["EURUSD", "XAUUSD"]}
     ai_cfg.update(ai_overrides)
     cfg["ai"] = ai_cfg
     return cfg
@@ -348,9 +352,28 @@ def test_model_load_cached_once_per_process(tmp_path, monkeypatch):
 def test_should_block_ai_defaults_and_opt_in():
     assert live_hook.should_block_ai({}, {"ai_win_prob": 0.01}) is False
     cfg_on = {"ai": {"block_on_low_win_prob": True, "min_win_prob": 0.30}}
-    assert live_hook.should_block_ai(cfg_on, {"ai_win_prob": 0.05}) is True
-    assert live_hook.should_block_ai(cfg_on, {"ai_win_prob": 0.70}) is False
-    assert live_hook.should_block_ai(cfg_on, None) is False
+    assert live_hook.should_block_ai(
+        cfg_on, {"ai_win_prob": 0.05}, "EURUSD") is True
+    assert live_hook.should_block_ai(
+        cfg_on, {"ai_win_prob": 0.70}, "EURUSD") is False
+    assert live_hook.should_block_ai(cfg_on, None, "EURUSD") is False
+
+
+def test_should_block_ai_respects_block_symbols():
+    """ai.block_symbols: chi symbol trong danh sach moi bi chan;
+    thieu key thi chan moi symbol (hanh vi cu)."""
+    base = {"block_on_low_win_prob": True, "min_win_prob": 0.30}
+    cfg = {"ai": dict(base, block_symbols=["XAUUSD"])}
+    assert live_hook.should_block_ai(
+        cfg, {"ai_win_prob": 0.05}, "XAUUSD") is True
+    assert live_hook.should_block_ai(
+        cfg, {"ai_win_prob": 0.05}, "EURUSD") is False
+    cfg_none = {"ai": dict(base, block_symbols=[])}
+    assert live_hook.should_block_ai(
+        cfg_none, {"ai_win_prob": 0.05}, "XAUUSD") is False
+    cfg_all = {"ai": dict(base)}
+    assert live_hook.should_block_ai(
+        cfg_all, {"ai_win_prob": 0.05}, "EURUSD") is True
 
 
 def test_bars_needed_only_when_model_files_exist(tmp_path):

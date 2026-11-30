@@ -551,7 +551,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # lenh sap dat — khong bao gio mo duong cho lenh nao, khong doi
     # size/risk, khong ghi de tong hop TA+FA. Khong co du doan AI
     # thi khong chan gi ca.
-    if ai_hook.should_block_ai(cfg, ai_pred):
+    if ai_hook.should_block_ai(cfg, ai_pred, symbol):
         ai_cfg = ai_hook.resolve_ai_config(cfg)
         reason = (f"AI du doan xac suat thang thap "
                   f"({ai_pred['ai_win_prob']:.0%} < "

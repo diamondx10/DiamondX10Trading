@@ -96,14 +96,15 @@ def resolve_ai_config(cfg=None):
             max_age_days = int(max_age_days)
         except (TypeError, ValueError):
             max_age_days = DEFAULT_MAX_AGE_DAYS
-    from .model import resolve_ai_symbols
+    from .model import resolve_ai_block_symbols, resolve_ai_symbols
     return {"models_dir": resolve_models_dir(cfg),
             "seq_len": max(1, seq_len),
             "block_on_low_win_prob": bool(
                 ai_cfg.get("block_on_low_win_prob", False)),
             "min_win_prob": min(1.0, max(0.0, min_win_prob)),
             "max_age_days": max_age_days,
-            "symbols": resolve_ai_symbols(cfg)}
+            "symbols": resolve_ai_symbols(cfg),
+            "block_symbols": resolve_ai_block_symbols(cfg)}
 
 
 def bars_needed(cfg, symbol):
@@ -350,8 +351,10 @@ def attach_ai_prediction(cfg, symbol, bars, sig):
     return prediction
 
 
-def should_block_ai(cfg, prediction):
-    """True khi chan opt-in bat VA du doan AI duoi nguong.
+def should_block_ai(cfg, prediction, symbol=None):
+    """True khi chan opt-in bat VA du doan AI duoi nguong VA symbol
+    nam trong danh sach chan (ai.block_symbols; thieu key = chan
+    moi symbol — hanh vi cu).
 
     Mac dinh (block_on_low_win_prob false) luon False — AI chi la
     boi canh. prediction None thi False (khong co AI thi khong
@@ -361,6 +364,10 @@ def should_block_ai(cfg, prediction):
         return False
     ai_cfg = resolve_ai_config(cfg)
     if not ai_cfg["block_on_low_win_prob"]:
+        return False
+    block_symbols = ai_cfg.get("block_symbols")
+    if (symbol is not None and block_symbols is not None
+            and symbol not in block_symbols):
         return False
     try:
         win_prob = float(prediction.get("ai_win_prob"))

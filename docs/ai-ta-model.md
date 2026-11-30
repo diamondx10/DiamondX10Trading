@@ -87,21 +87,26 @@ Mau chi ton tai o diem quy tac kich hoat (khong phai moi bar).
 
 **Train (`ai/train.py`):** tach chronological 70/15/15
 (train/val/test — khong tron lan thoi gian); scaler (mean/std
-theo cot) chi fit tren train fold; class weights cap 3x; label
-smoothing 0.1 + cosine LR + early stopping patience 10 + toi
-thieu 10 epoch (`min_epochs`, v26) truoc khi duoc dung (v2,
-2026-11-30 — v1 dung o epoch 1/50 ca 5 symbol, val loss tot
-nhat xau hon ca doan bua deu ln 3 ≈ 1,10, nghia la mo hinh tu tin
-sai; xem muc 9); walk-forward 3 folds truoc khi train mo hinh
-chinh. Sau train, fit temperature scaling tren val (luu vao
-sidecar + report) de xac suat P(tp_first) dang tin khi dung lam
-nguong chan live. Bao cao OOS so voi 3 baseline: naive + quy tac
-(rule-based) + quy tac + chan AI (`rule_based_blocked`, lenh quy
-tac nao co P(tp_first) hieu chuan >= `ai.min_win_prob` moi tinh
-— do dung hanh vi live khi bat chan). **Focus (v26):** AI chi
-tap trung EURUSD + XAUUSD (`ai.symbols`); `ai-train` / `ai-tune`
-`--all` chi chay 2 symbol nay, live chi du doan AI cho 2 symbol
-nay — symbol khac chay quy tac thuan.
+theo cot) chi fit tren train fold; class weights cap 3x; early
+stopping patience 5, plain CE (v3, 2026-11-30 — v2 dung
+smoothing 0.1 + cosine LR + patience 10 + san 10 epoch nhung OOS
+te hon ca 2 symbol, xem muc 9); walk-forward 3 folds truoc khi
+train mo hinh chinh. Sau train, fit temperature scaling tren val
+(luu vao sidecar + report) de xac suat P(tp_first) dang tin khi
+dung lam nguong chan live. Bao cao OOS so voi 3 baseline: naive +
+quy tac (rule-based) + quy tac + chan AI (`rule_based_blocked`,
+lenh quy tac nao co P(tp_first) hieu chuan >= `ai.min_win_prob`
+moi tinh — do dung hanh vi live khi bat chan) + sweep 4 nguong
+chan 0.20/0.30/0.40/0.50 (`rule_based_blocked_sweep`) de chon
+nguong theo tung symbol. Gate promote tinh ca duong chan: model
+chi thay file live khi cach dung tot nhat (du doan doc lap hoac
+loc) thang ca quy tac lan model live. **Focus (v26):** AI chi
+tap trung XAUUSD (`ai.symbols`, v28 thu hep tu 2 symbol xuong 1);
+`ai-train` / `ai-tune` `--all` chi chay symbol nay, live chi du
+doan AI cho symbol nay — symbol khac chay quy tac thuan. **Chan theo symbol (v3):**
+`ai.block_symbols` (mac dinh `[XAUUSD]`, thieu key = chan moi
+symbol) — chi symbol trong danh sach moi bi chan khi bat
+`ai.block_on_low_win_prob`.
 
 **Luu / tai (weights-only, khong bao gio pickle ca object):**
 `<SYMBOL>.pt` (state_dict) + `<SYMBOL>.json` (sidecar: symbol,

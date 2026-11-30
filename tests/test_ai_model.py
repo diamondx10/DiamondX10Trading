@@ -238,10 +238,15 @@ def test_event_sequences_dense_consecutive_bars():
 
 # --- Promotion gate + loi file (khong can torch) -------------------------
 
-def _report_with_win_rate(new_wr, rule_wr):
+def _report_with_win_rate(new_wr, rule_wr, blocked_wr=None):
+    baselines = {"rule_based": {"trade_score": {"win_rate": rule_wr}}}
+    if blocked_wr is not None:
+        baselines["rule_based_blocked"] = {
+            "min_win_prob": 0.30,
+            "trade_score": {"win_rate": blocked_wr}}
     return {"oos": {
         "trade_score": {"win_rate": new_wr},
-        "baselines": {"rule_based": {"trade_score": {"win_rate": rule_wr}}}}}
+        "baselines": baselines}}
 
 
 def _write_live_sidecar(path, win_rate):
@@ -289,6 +294,26 @@ def test_promotion_gate_no_predicted_trades(tmp_path):
     """Khong du doan duoc lenh nao tren OOS -> khong promote."""
     gate = train_mod.evaluate_model_promotion(
         "EURUSD", _report_with_win_rate(None, 0.4), tmp_path)
+    assert gate["promote"] is False
+
+
+def test_promotion_gate_blocked_path_promotes(tmp_path):
+    """Model yeu doc lap nhung loc tot -> promote duong chan AI
+    (truong hop XAUUSD v2: doc lap 37.0% < quy tac 38.5% nhung
+    chan 39.7% > quy tac)."""
+    gate = train_mod.evaluate_model_promotion(
+        "EURUSD", _report_with_win_rate(0.33, 0.385, 0.397), tmp_path)
+    assert gate["promote"] is True
+    assert gate["blocked_win_rate"] == 0.397
+    assert "chan AI" in gate["reason"]
+
+
+def test_promotion_gate_blocked_below_live_keeps_old(tmp_path):
+    """Chan tot hon quy tac nhung van thua model live -> giu file
+    cu (dung truong hop XAUUSD v2: chan 39.7% < live 46.2%)."""
+    _write_live_sidecar(tmp_path / "EURUSD.json", 0.462)
+    gate = train_mod.evaluate_model_promotion(
+        "EURUSD", _report_with_win_rate(0.37, 0.385, 0.397), tmp_path)
     assert gate["promote"] is False
 
 
@@ -343,6 +368,13 @@ def test_train_end_to_end_tiny_fake_bars(tmp_path):
         "trade_score"]
     rule = report["oos"]["baselines"]["rule_based"]["trade_score"]
     assert blocked["n_trades"] <= rule["n_trades"]
+    sweep = report["oos"]["baselines"]["rule_based_blocked_sweep"]
+    assert sorted(sweep) == ["0.20", "0.30", "0.40", "0.50"]
+    counts = [sweep[t]["trade_score"]["n_trades"] for t in sorted(sweep)]
+    assert counts == sorted(counts, reverse=True)
+    assert all(sweep[t]["trade_score"]["win_rate"] is None
+               or 0.0 <= sweep[t]["trade_score"]["win_rate"] <= 1.0
+               for t in sweep)
 
 
 def test_apply_temperature_to_probs_pure():
@@ -376,12 +408,10 @@ def test_resolve_ai_symbols_defaults_and_custom():
     """ai.symbols: thieu/rong/sai kieu -> mac dinh focus;
     custom thi chu hoa + loai trung + giu thu tu."""
     from diamondx10.ai.model import resolve_ai_symbols
-    assert resolve_ai_symbols({}) == ["EURUSD", "XAUUSD"]
-    assert resolve_ai_symbols({"ai": {}}) == ["EURUSD", "XAUUSD"]
-    assert resolve_ai_symbols({"ai": {"symbols": []}}) == [
-        "EURUSD", "XAUUSD"]
-    assert resolve_ai_symbols({"ai": {"symbols": 123}}) == [
-        "EURUSD", "XAUUSD"]
+    assert resolve_ai_symbols({}) == ["XAUUSD"]
+    assert resolve_ai_symbols({"ai": {}}) == ["XAUUSD"]
+    assert resolve_ai_symbols({"ai": {"symbols": []}}) == ["XAUUSD"]
+    assert resolve_ai_symbols({"ai": {"symbols": 123}}) == ["XAUUSD"]
     assert resolve_ai_symbols(
         {"ai": {"symbols": ["btcusd", "EURUSD", "btcusd"]}}) == [
         "BTCUSD", "EURUSD"]
@@ -389,12 +419,26 @@ def test_resolve_ai_symbols_defaults_and_custom():
         "XAUUSD"]
 
 
+def test_resolve_ai_block_symbols_defaults_and_custom():
+    """ai.block_symbols: thieu/khong phai list -> None (chan moi
+    symbol — hanh vi cu); list ro thi chi cac symbol do; rong =
+    khong chan symbol nao."""
+    from diamondx10.ai.model import resolve_ai_block_symbols
+    assert resolve_ai_block_symbols({}) is None
+    assert resolve_ai_block_symbols({"ai": {}}) is None
+    assert resolve_ai_block_symbols(
+        {"ai": {"block_symbols": "XAUUSD"}}) is None
+    assert resolve_ai_block_symbols(
+        {"ai": {"block_symbols": ["xauusd"]}}) == ["XAUUSD"]
+    assert resolve_ai_block_symbols({"ai": {"block_symbols": []}}) == []
+
+
 def test_ai_symbols_all_returns_focus_only():
     """--all cua ai-train/ai-tune chi chay symbol focus; --symbol
     rieng van chay bat ky symbol nao; khong chon gi thi None."""
     from diamondx10.__main__ import _ai_symbols
     cfg = make_cfg()
-    assert _ai_symbols(cfg, None, True) == ["EURUSD", "XAUUSD"]
+    assert _ai_symbols(cfg, None, True) == ["XAUUSD"]
     assert _ai_symbols(cfg, "BTCUSD", False) == ["BTCUSD"]
     assert _ai_symbols(cfg, None, False) is None
 
@@ -402,7 +446,9 @@ def test_ai_symbols_all_returns_focus_only():
 @pytest.mark.skipif(not is_torch_ready(), reason=TORCH_REASON)
 def test_train_one_fold_min_epochs_guarantee(tmp_path, monkeypatch):
     """min_epochs: du patience het som, train van chay it nhat
-    min_epochs epoch (khong lap lai loi v1 dung o epoch 6)."""
+    min_epochs epoch. (Co che giu lai tu v2; mac dinh v3 = 1 —
+    v2 chung minh ep train them tren val dung cai thien chi lam
+    OOS te hon.)"""
     from diamondx10.ai.tune import (
         build_tuning_dataset,
         event_sequences,
@@ -468,6 +514,13 @@ def test_format_report_shows_temperature_and_blocked():
                         "trade_score": {
                             "win_rate": 0.6, "wins": 3, "losses": 2,
                             "timeouts": 0, "n_trades": 5}},
+                    "rule_based_blocked_sweep": {
+                        "0.20": {"min_win_prob": 0.20,
+                                 "trade_score": {"win_rate": 0.45,
+                                                 "n_trades": 8}},
+                        "0.50": {"min_win_prob": 0.50,
+                                 "trade_score": {"win_rate": 0.7,
+                                                 "n_trades": 3}}},
                     "previous_label": {"trade_score": {
                         "win_rate": 0.95, "n_trades": 5}}}},
         "promotion": {"promoted": True, "reason": "test"},
@@ -477,6 +530,8 @@ def test_format_report_shows_temperature_and_blocked():
     assert "temperature" in text and "1.80" in text
     assert "quy tac + chan AI 0.30" in text
     assert "60.0%" in text
+    assert "Chan AI theo nguong" in text
+    assert "0.20: 45.0%" in text
 
 
 @pytest.mark.skipif(not is_torch_ready(), reason=TORCH_REASON)

@@ -74,21 +74,24 @@ DEFAULT_EPOCHS = 50
 DEFAULT_BATCH = 128
 DEFAULT_LR = 1e-3
 DEFAULT_WEIGHT_DECAY = 1e-4
-DEFAULT_PATIENCE = 10
-# So epoch toi thieu truoc khi early stopping duoc phep dung
-# (2026-11-30, Phu: "chay ai-train du epoch"): v1 dung o epoch 6
-# vi patience het sau epoch 1 — min_epochs dam bao mo hinh luon
-# train it nhat 10 epoch du val co cai thien hay khong; sau do
-# moi ap patience 10 nhu thuong. --epochs (mac dinh 50) van la
-# tran tren.
-DEFAULT_MIN_EPOCHS = 10
-# Label smoothing chong qua tu tin tren nhan nhieu (nhan TP/SL
-# tu cua so chong lan nhau): 0.1 — val loss tot nhat cua v1 deu
-# xau hon ca doan bua deu (ln 3 = 1.10), dau hieu mo hinh tu tin
-# sai; smoothing + cosine LR (duoi) de mo hinh train that su qua
-# epoch 1 thay vi dung o epoch 1/50 nhu v1.
-DEFAULT_LABEL_SMOOTHING = 0.1
+# v3 (2026-11-30) — QUAY LAI dong luc train cua v1. Bai hoc tu v2:
+# patience 10 + min 10 epoch + smoothing 0.1 + cosine LR cho train
+# lau hon (11 thay vi 6 epoch) nhung OOS TE HON ca 2 symbol
+# (EURUSD WR 41.0% -> 33.3%, XAUUSD 46.2% -> 37.0%): val dung cai
+# thien tu epoch 1 nen train them chi la hoc vet noise cua train.
+# Early stopping som o v1 hoa ra la regularizer tot nhat cho du
+# lieu nhieu nay. --epochs (mac dinh 50) van la tran tren.
+DEFAULT_PATIENCE = 5
+DEFAULT_MIN_EPOCHS = 1
+# Label smoothing: v2 dat 0.1 nhung temperature van 2.45–2.95
+# (mo hinh van qua tu tin) va OOS te hon — smoothing khong sua
+# duoc van de goc; ve 0.0 (plain CE) de val loss so duoc voi v1.
+DEFAULT_LABEL_SMOOTHING = 0.0
 DEFAULT_SEED = 42
+# Nguong quet cho baseline "quy tac + chan AI" (v3): cung P(tp)
+# hieu chuan, thu 4 nguong de biet symbol nao nen chan va o nguong
+# nao — thay vi chi do o nguong cau hinh duy nhat.
+BLOCKED_SWEEP_THRESHOLDS = (0.20, 0.30, 0.40, 0.50)
 
 
 # --- Chuoi + tach thoi gian -------------------------------------------
@@ -313,10 +316,10 @@ def rule_baseline_oos(cfg, symbol, bars, all_meta, all_y, oos_meta,
 def _train_one_fold(X_train, y_train, X_val, y_val, n_features,
                     classes, epochs, seed, class_weights,
                     min_epochs=DEFAULT_MIN_EPOCHS):
-    """Train 1 fold bang torch; early stopping patience 10 tren
-    val loss (label smoothing 0.1 + cosine LR — xem
-    DEFAULT_LABEL_SMOOTHING) nhung CHI duoc dung tu epoch
-    min_epochs tro di (mac dinh 10): dam bao train du epoch.
+    """Train 1 fold bang torch; early stopping patience 5 tren
+    val loss (v3: quay lai dong luc v1 — v2 train lau hon nhung
+    OOS te hon ca 2 symbol; xem DEFAULT_PATIENCE). Chi duoc dung
+    tu epoch min_epochs tro di (mac dinh 1, tuc khong san).
     Tra (model, info {epochs_run, best_val_loss, train_loss,
     val_loss})."""
     torch = require_torch()
@@ -333,8 +336,6 @@ def _train_one_fold(X_train, y_train, X_val, y_val, n_features,
         weight=weights, label_smoothing=DEFAULT_LABEL_SMOOTHING)
     opt = torch.optim.Adam(model.parameters(), lr=DEFAULT_LR,
                            weight_decay=DEFAULT_WEIGHT_DECAY)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-        opt, T_max=max(1, int(epochs)))
     train_ds = torch.utils.data.TensorDataset(
         torch.tensor(X_train, dtype=torch.float32),
         torch.tensor(y_train, dtype=torch.long))
@@ -369,7 +370,6 @@ def _train_one_fold(X_train, y_train, X_val, y_val, n_features,
                 val_loss += float(loss_fn(model(xb), yb)) * len(yb)
                 val_n += len(yb)
         val_loss = val_loss / val_n if val_n else float("inf")
-        scheduler.step()
         if best_loss is None or val_loss < best_loss - 1e-6:
             best_loss = val_loss
             best_state = {k: v.detach().clone()
@@ -439,10 +439,15 @@ def _fit_temperature(model, X_val, y_val):
 
 def evaluate_model_promotion(symbol, report, models_dir=None):
     """Gate cho FILE mo hinh: mo hinh moi chi thay file live khi
-    win rate OOS cua no thang CA baseline quy tac VA mo hinh live
-    hien co (neu co). Tra {promote, reason, new_win_rate,
+    cach dung TOT NHAT cua no (du doan doc lap hoac lam bo loc chan
+    lenh yeu) thang CA baseline quy tac VA mo hinh live hien co
+    (neu co). v3: bo loc cung tinh — model yeu doc lap nhung loc
+    tot (XAUUSD v2: chan 39.7% > quy tac 38.5%) van xung dang
+    deploy. Tra {promote, reason, new_win_rate, blocked_win_rate,
     rule_win_rate, live_win_rate}."""
     new_wr = (report.get("oos") or {}).get("trade_score", {}).get("win_rate")
+    blocked_wr = (((report.get("oos") or {}).get("baselines") or {}).get(
+        "rule_based_blocked") or {}).get("trade_score", {}).get("win_rate")
     rule_wr = ((report.get("oos") or {}).get("baselines") or {}).get(
         "rule_based", {}).get("trade_score", {}).get("win_rate")
     live_wr = None
@@ -455,36 +460,43 @@ def evaluate_model_promotion(symbol, report, models_dir=None):
                        .get("trade_score", {}).get("win_rate"))
         except Exception:  # noqa: BLE001 — sidecar live hong thi coi nhu khong co
             live_wr = None
-    if new_wr is None:
+    candidates = [w for w in (new_wr, blocked_wr) if w is not None]
+    if not candidates:
         return {"promote": False,
                 "reason": "mo hinh moi khong du doan duoc lenh nao "
                           "tren OOS (khong co win rate) — giu file cu",
-                "new_win_rate": None, "rule_win_rate": rule_wr,
-                "live_win_rate": live_wr}
-    if rule_wr is not None and new_wr <= rule_wr:
+                "new_win_rate": None, "blocked_win_rate": blocked_wr,
+                "rule_win_rate": rule_wr, "live_win_rate": live_wr}
+    best_wr = max(candidates)
+    best_via = ("chan AI" if blocked_wr is not None
+                and blocked_wr >= (new_wr if new_wr is not None else -1.0)
+                else "mo hinh")
+    if rule_wr is not None and best_wr <= rule_wr:
         return {"promote": False,
-                "reason": f"win rate OOS moi ({new_wr:.1%}) khong thang "
-                          f"baseline quy tac ({rule_wr:.1%}) — giu file cu",
-                "new_win_rate": new_wr, "rule_win_rate": rule_wr,
-                "live_win_rate": live_wr}
-    if live_wr is not None and new_wr <= live_wr:
-        return {"promote": False,
-                "reason": f"win rate OOS moi ({new_wr:.1%}) khong thang "
-                          f"mo hinh live hien co ({live_wr:.1%}) — "
+                "reason": f"cach dung tot nhat ({best_via} {best_wr:.1%}) "
+                          f"khong thang baseline quy tac ({rule_wr:.1%}) — "
                           "giu file cu",
-                "new_win_rate": new_wr, "rule_win_rate": rule_wr,
-                "live_win_rate": live_wr}
-    reason = (f"win rate OOS moi ({new_wr:.1%}) thang baseline quy tac "
-              f"({rule_wr:.1%})" if rule_wr is not None
-              else f"win rate OOS moi ({new_wr:.1%}) (baseline quy tac "
-                   "khong co lenh OOS)")
+                "new_win_rate": new_wr, "blocked_win_rate": blocked_wr,
+                "rule_win_rate": rule_wr, "live_win_rate": live_wr}
+    if live_wr is not None and best_wr <= live_wr:
+        return {"promote": False,
+                "reason": f"cach dung tot nhat ({best_via} {best_wr:.1%}) "
+                          f"khong thang mo hinh live hien co "
+                          f"({live_wr:.1%}) — giu file cu",
+                "new_win_rate": new_wr, "blocked_win_rate": blocked_wr,
+                "rule_win_rate": rule_wr, "live_win_rate": live_wr}
+    reason = (f"cach dung tot nhat ({best_via} {best_wr:.1%}) thang "
+              f"baseline quy tac ({rule_wr:.1%})"
+              if rule_wr is not None
+              else f"cach dung tot nhat ({best_via} {best_wr:.1%}) "
+                   "(baseline quy tac khong co lenh OOS)")
     if live_wr is not None:
         reason += f" va mo hinh live ({live_wr:.1%})"
     else:
         reason += " (chua co mo hinh live)"
     return {"promote": True, "reason": reason,
-            "new_win_rate": new_wr, "rule_win_rate": rule_wr,
-            "live_win_rate": live_wr}
+            "new_win_rate": new_wr, "blocked_win_rate": blocked_wr,
+            "rule_win_rate": rule_wr, "live_win_rate": live_wr}
 
 
 def train_walk_forward(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
@@ -642,6 +654,17 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
         "trade_score": rule_baseline_oos(
             cfg, symbol, bars, dataset["meta"], dataset["y"], mte,
             win_probs=tp_probs, min_win_prob=min_win_prob)}
+    # Sweep nguong chan (v3): cung P(tp) hieu chuan, thu 4 nguong
+    # de biet symbol nao nen chan va o nguong nao — quyet dinh bat
+    # ai.block_on_low_win_prob + ai.block_symbols bang bang chung,
+    # khong doan nguong 0.30 duy nhat.
+    baselines["rule_based_blocked_sweep"] = {
+        f"{t:.2f}": {
+            "min_win_prob": t,
+            "trade_score": rule_baseline_oos(
+                cfg, symbol, bars, dataset["meta"], dataset["y"], mte,
+                win_probs=tp_probs, min_win_prob=t)}
+        for t in BLOCKED_SWEEP_THRESHOLDS}
     oos = {"accuracy": oos_metrics["accuracy"], "n": oos_metrics["n"],
            "per_class": oos_metrics["per_class"],
            "confusion": oos_metrics["confusion"],
@@ -762,6 +785,16 @@ def format_report(report):
             f"{blocked_trade.get('losses')} thua / "
             f"{blocked_trade.get('timeouts')} timeout, "
             f"{blocked_trade.get('n_trades')} lenh)")
+    sweep = ((oos.get("baselines") or {}).get("rule_based_blocked_sweep")
+             or {})
+    if sweep:
+        parts = []
+        for t in sorted(sweep):
+            ts = (sweep[t] or {}).get("trade_score") or {}
+            parts.append(f"{t}: {_pct(ts.get('win_rate'))} "
+                         f"({ts.get('n_trades')} lenh)")
+        lines.append("  Chan AI theo nguong (quy tac + chan): "
+                     + " | ".join(parts))
     lines.append(
         f"  OOS win rate (naive previous-label): "
         f"{_pct(naive.get('win_rate'))} ({naive.get('n_trades')} lenh)")

@@ -404,11 +404,12 @@ def resolve_models_dir(cfg=None, models_dir=None):
     return DEFAULT_MODELS_DIR
 
 
-# Symbol AI tap trung (quyet dinh cua Phu 2026-11-30 — chi 2 symbol
-# model thang ro quy tac tren OOS v1): mac dinh khi config thieu
-# hoac rong. --symbol van train/tune bat ky symbol nao khi chi
-# dinh ro; --all chi chay cac symbol trong danh sach nay.
-DEFAULT_AI_FOCUS_SYMBOLS = ("EURUSD", "XAUUSD")
+# Symbol AI tap trung (quyet dinh cua Phu 2026-11-30, thu hep
+# con 1 symbol — XAUUSD la symbol duy nhat model thang ro quy tac
+# tren OOS v1 va loc tot tren v2): mac dinh khi config thieu hoac
+# rong. --symbol van train/tune bat ky symbol nao khi chi dinh ro;
+# --all chi chay cac symbol trong danh sach nay.
+DEFAULT_AI_FOCUS_SYMBOLS = ("XAUUSD",)
 
 
 def resolve_ai_symbols(cfg=None):
@@ -431,3 +432,23 @@ def resolve_ai_symbols(cfg=None):
         if name not in seen:
             seen.append(name)
     return seen or list(DEFAULT_AI_FOCUS_SYMBOLS)
+
+
+def resolve_ai_block_symbols(cfg=None):
+    """Symbol duoc phep chan AI (ai.block_symbols).
+
+    Tra None khi config thieu / khong phai list = chan ap cho MOI
+    symbol (hanh vi cu, giu tuong thich). Tra list (ke ca rong =
+    khong chan symbol nao) khi cau hinh ro."""
+    ai_cfg = (cfg or {}).get("ai") or {}
+    configured = ai_cfg.get("block_symbols")
+    if not isinstance(configured, (list, tuple)):
+        return None
+    seen = []
+    for item in configured:
+        if not isinstance(item, str) or not item.strip():
+            continue
+        name = item.strip().upper()
+        if name not in seen:
+            seen.append(name)
+    return seen
