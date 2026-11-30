@@ -77,9 +77,8 @@ with HistoryStore("data/history.db") as store:  # mac dinh theo config
 
 ## Buoc 3 — Chay backtest / walk-forward / compare / sweep tren du lieu that
 
-**Chua co CLI** — goi truc tiep ham Python (xem muc "CLI se co").
-CLI `backtest --source history` se goi dung cac ham nay o buoc tich
-hop sau; ham public da on dinh de noi.
+CLI `backtest --source history` goi dung cac ham nay (xem muc "CLI"
+duoi day); ham public van on dinh de goi truc tiep khi can.
 
 ```python
 from diamondx10.backtest import (
@@ -135,7 +134,7 @@ Tham so chinh:
 | `run_walk_forward_from_history(desk, cfg, *, symbols=None, timeframe="M15", start=None, end=None, train_bars=60, test_bars=20, step_bars=20, strategy_name="default", store=None)` | nhu tren; moi symbol can it nhat `train_bars + test_bars` bar |
 | `import_csv_bars(store, path, symbol, timeframe)` | tra `{imported, skipped, total_rows, start, end, ...}` |
 
-### CLI se co (buoc tich hop sau — chua chay duoc)
+### CLI
 
 ```bash
 python -m diamondx10 backtest --desk forex --source history --timeframe M15
@@ -143,8 +142,22 @@ python -m diamondx10 backtest --desk forex --source history --walk-forward --tra
 python -m diamondx10 compare --desk forex --strategies default donchian --source history
 ```
 
-Cho toi luc do, dung ham Python o tren. **Khong** dung CLI `backtest`
-hien tai de ket luan ve du lieu that — no van chay `SimulatedFeed`.
+**Chon dung 1 thang (vd thang 10/2026) voi `--from` / `--to`**
+(ngay YYYY-MM-DD, UTC; `--to` bao het ngay do; chi voi
+`--source history`, khong dung voi du lieu mo phong):
+
+```bash
+python -m diamondx10 backtest --desk xauusd --source history --symbol XAUUSD --from 2026-10-01 --to 2026-10-31
+python -m diamondx10 backtest --desk forex --source history --symbol EURUSD --from 2026-10-01 --to 2026-10-31
+```
+
+Khong co `--from`/`--to` thi backtest chay tren toan bo kho (hien
+`--days` khong loc kho lich su). Chi truyen 1 dau cung duoc:
+`--from` thi tu ngay do den bar moi nhat, `--to` thi tu bar dau
+tien den het ngay do. `--from` > `--to` hoac sai dinh dang thi bao
+loi thay vi chay. Luu y: backtest do P&L cua **quy tac TA**; model
+AI the hien qua chenh lech ky vong/lenh trong bao cao `ai-train`,
+khong phai mot con so P&L rieng.
 
 ### Engine dung lai — khong viet engine thu hai
 

@@ -1096,6 +1096,33 @@ def _reconcile_for_symbol(cfg, desk, symbol, bars, strat, guard, positions,
                                       positions, mt5, manager)
 
 
+def _parse_backtest_date(value, name):
+    """Ngay --from/--to (YYYY-MM-DD, hoac ISO datetime) -> epoch UTC.
+
+    Ngay don: --from lay 00:00:00 UTC dau ngay, --to lay 23:59:59 UTC
+    cuoi ngay (bao ca bar M15 23:45 cua ngay do). Sai dinh dang thi
+    ValueError de main() in ERROR va tra 1.
+    """
+    text = (value or "").strip()
+    try:
+        parsed = datetime.strptime(text, "%Y-%m-%d")
+    except ValueError:
+        try:
+            parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            raise ValueError(
+                f"--{name} khong hop le: {value!r} "
+                "(dung YYYY-MM-DD, vd 2026-10-01)") from None
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return int(parsed.timestamp())
+    day = datetime(parsed.year, parsed.month, parsed.day,
+                   tzinfo=timezone.utc)
+    if name == "from":
+        return int(day.timestamp())
+    return int((day + timedelta(days=1)).timestamp()) - 1
+
+
 def main(argv=None):
     # Windows: stdout la pipe thi locale mac dinh cp1252 — in tieng
     # Viet co dau crash UnicodeEncodeError (loi 2026-11-29). Ep UTF-8
@@ -1107,6 +1134,12 @@ def main(argv=None):
     b = sub.add_parser("backtest", help="backtest co P&L that (mo phong)")
     b.add_argument("--desk", default="forex")
     b.add_argument("--days", type=int, default=30)
+    b.add_argument("--from", dest="from_date", default=None,
+                   help="chi backtest tu ngay nay (YYYY-MM-DD, UTC) — chi "
+                        "voi --source history; vd --from 2026-10-01")
+    b.add_argument("--to", dest="to_date", default=None,
+                   help="chi backtest den het ngay nay (YYYY-MM-DD, UTC) — "
+                        "chi voi --source history; vd --to 2026-10-31")
     b.add_argument("--split", type=float, default=0.7,
                    help="ty le train cho tach in-sample/out-of-sample (mac dinh 0.7)")
     b.add_argument("--symbol", default=None,
@@ -1551,6 +1584,18 @@ def main(argv=None):
         tprint("term.cli.demo_done", cfg)
     elif args.cmd == "backtest":
         try:
+            start = (_parse_backtest_date(args.from_date, "from")
+                     if args.from_date else None)
+            end = (_parse_backtest_date(args.to_date, "to")
+                   if args.to_date else None)
+            if start is not None and end is not None and start > end:
+                raise ValueError(
+                    f"--from ({args.from_date}) phai <= --to ({args.to_date})")
+            if args.source != "history" and (start is not None
+                                             or end is not None):
+                raise ValueError(
+                    "--from/--to chi dung voi --source history "
+                    "(du lieu mo phong khong co ngay that)")
             if args.source == "history":
                 with _history_store(cfg) as store:
                     if args.walk_forward:
@@ -1558,6 +1603,7 @@ def main(argv=None):
                             args.desk, cfg,
                             symbols=[args.symbol] if args.symbol else None,
                             timeframe=args.timeframe,
+                            start=start, end=end,
                             train_bars=args.train_bars,
                             test_bars=args.test_bars,
                             step_bars=args.step_bars,
@@ -1568,6 +1614,7 @@ def main(argv=None):
                             args.desk, cfg,
                             symbols=[args.symbol] if args.symbol else None,
                             timeframe=args.timeframe,
+                            start=start, end=end,
                             train_fraction=args.split,
                             strategy_name=args.strategy, store=store)
                         print(format_backtest_report(result))
