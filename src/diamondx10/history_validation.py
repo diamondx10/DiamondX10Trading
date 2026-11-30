@@ -13,8 +13,10 @@ Khong tai toan bo OHLC vao RAM: thong ke tinh bang SQL
 (bar_stats), gap tinh tu cot time, return tinh tu cot close.
 
 Quy uoc:
-- Cua so mac dinh 4 nam (1460 ngay, tu thang 11/2022 — ky
-  nguyen AI bung no) — xem FOUR_YEARS_DAYS.
+- Cua so mac dinh 1 nam gan nhat (365 ngay) — xem ONE_YEAR_DAYS
+  (doi tu 4 nam -> 2 nam -> 1 nam ngay 2026-11-30: M15 4 nam
+  vuot tran 100.000 bar cua terminal doi voi crypto, va BNB
+  thung 418 ngay; Phu chot 1 nam la du).
 - Khoang trong (gap) tinh theo so slot khung nen thieu giua bar
   dau va bar cuoi; forex / co phieu nghi cuoi tuan nen missing
   ~29% / ~81% slot M15 la BINH THUONG — chi khoang trong DAI
@@ -32,9 +34,15 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_VALIDATION_LOG_PATH = REPO_ROOT / "logs" / "backfill-validation.md"
 
-# Cua so du lieu mac dinh: 4 nam gan nhat (thang 11/2022 -> nay),
-# thoi gian AI bung no — quy tac 72.
-FOUR_YEARS_DAYS = 1460
+# Cua so du lieu mac dinh: 1 nam gan nhat — quy tac 72 (doi tu
+# 4 nam -> 2 nam -> 1 nam ngay 2026-11-30, Phu: 1 nam la du).
+ONE_YEAR_DAYS = 365
+
+# Nguong MIN_BARS duoc hieu chuan cho cua so 1460 ngay; khi cua
+# so kiem dinh ngan hon, nguong giam ti le theo (1 nam: M15
+# 5.000, H1 1.250, D1 200) de verdict phan anh dung do day du
+# cua chinh cua so do.
+MIN_BARS_BASE_DAYS = 1460
 
 TIMEFRAME_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60,
                      "D1": 1440}
@@ -77,9 +85,19 @@ def _desk_for(symbol):
     return _DESK_OF_SYMBOL.get(symbol, "")
 
 
-def _analyze_series(symbol, timeframe, store):
+def _min_bars_for_window(timeframe, days=None):
+    """Nguong bar toi thieu theo cua so kiem dinh (ngay). Khong
+    truyen days thi dung nguong goc (hieu chuan cho 1460 ngay)."""
+    base = MIN_BARS.get(timeframe, DEFAULT_MIN_BARS)
+    if not days:
+        return base
+    return max(1, math.ceil(base * int(days) / MIN_BARS_BASE_DAYS))
+
+
+def _analyze_series(symbol, timeframe, store, days=None):
     """Kiem dinh 1 chuoi (symbol, timeframe). Tra dict day du
-    so lieu + verdict READY / CHECK + ly do."""
+    so lieu + verdict READY / CHECK + ly do. days: cua so ngay
+    da backfill (de scale nguong bar toi thieu theo cua so)."""
     step = TIMEFRAME_MINUTES[timeframe] * 60
     stats = store.bar_stats(symbol, timeframe)
     count = stats["count"]
@@ -153,7 +171,7 @@ def _analyze_series(symbol, timeframe, store):
             result["vol_daily_pct"] * math.sqrt(252.0))
     # --- Verdict ---
     reasons = []
-    min_bars = MIN_BARS.get(timeframe, DEFAULT_MIN_BARS)
+    min_bars = _min_bars_for_window(timeframe, days)
     if count < min_bars:
         reasons.append(
             f"only {count} bars (< {min_bars} minimum)")
@@ -189,7 +207,7 @@ def build_history_validation_report(store, symbols, timeframes, *,
     for symbol in symbols or []:
         series[symbol] = {}
         for timeframe in timeframes or []:
-            row = _analyze_series(symbol, timeframe, store)
+            row = _analyze_series(symbol, timeframe, store, days=days)
             if days:
                 step = TIMEFRAME_MINUTES[timeframe] * 60
                 steps_per_day = 86400.0 / step
@@ -229,14 +247,17 @@ def build_history_validation_report(store, symbols, timeframes, *,
 def format_history_validation_report(rep):
     """In bao cao kiem dinh thanh Markdown (tieng Anh — file nay
     Phu gui lai cho Muse de dieu chinh mo hinh)."""
+    if rep.get("window_days"):
+        _w = rep["window_days"]
+        _label = (f" ({_w // 365}-year window)"
+                  if _w % 365 == 0 else "")
+        _generated = (f"Generated: {rep['generated_at']} (UTC) | "
+                      f"Window: {_w} days{_label}")
+    else:
+        _generated = f"Generated: {rep['generated_at']} (UTC)"
     lines = ["# DiamondX10 — History Validation Log",
              "",
-             f"Generated: {rep['generated_at']} (UTC) | "
-             f"Window: {rep['window_days']} days"
-             + (" (4-year AI-era window, Nov 2022 — now)"
-                if rep.get("window_days") == FOUR_YEARS_DAYS else "")
-             if rep.get("window_days")
-             else f"Generated: {rep['generated_at']} (UTC)",
+             _generated,
              "",
              f"Overall: **{rep['overall_verdict']}** — "
              f"{rep['summary']['ready']} READY / "
@@ -318,11 +339,12 @@ def format_history_validation_report(rep):
     lines.append("")
     lines.append("## Next steps (run on Windows, in D:\\DiamondX\\DiamondX10Trading)")
     lines.append("")
+    _days = rep.get("window_days") or ONE_YEAR_DAYS
     lines.append("```powershell")
-    lines.append("# Walk-forward validation on the full 4-year window")
-    lines.append("python -m diamondx10 backtest --days 1460 --train-bars 60 --test-bars 20")
-    lines.append("# Train the AI on the full 4-year window (manual, ~10+ min CPU)")
-    lines.append("python -m diamondx10 ai-train --all --days 1460")
+    lines.append(f"# Walk-forward validation on the full {_days}-day window")
+    lines.append(f"python -m diamondx10 backtest --days {_days} --train-bars 60 --test-bars 20")
+    lines.append(f"# Train the AI on the full {_days}-day window (manual, ~10+ min CPU)")
+    lines.append(f"python -m diamondx10 ai-train --all --days {_days}")
     lines.append("# Portfolio optimizer (needs >= 100 M15 bars in common)")
     lines.append("python -m diamondx10 portfolio-optimize")
     lines.append("```")

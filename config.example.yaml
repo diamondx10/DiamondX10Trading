@@ -333,10 +333,12 @@ muse:
 history:
   db_path: data/history.db
   default_timeframe: M15
-  # backfill_days: 1460 = 4 nam gan nhat (tu thang 11/2022, ky nguyen
-  # AI bung no — quy tac 72). Backfill mac dinh keo 4 nam; log kiem
-  # dinh logs/backfill-validation.md ghi lai do phu + chat luong.
-  backfill_days: 1460
+  # backfill_days: 365 = 1 nam gan nhat (quy tac 72, doi tu 1460
+  # -> 730 -> 365 ngay 2026-11-30: M15 4 nam vuot tran 100.000
+  # bar cua terminal doi voi crypto). Backfill mac dinh keo 1 nam;
+  # log kiem dinh logs/backfill-validation.md ghi lai do phu +
+  # chat luong.
+  backfill_days: 365
 # Tin tuc thi truong (Phase merge DiamondX10 + ThaoResearch — xem docs/market-news.md).
 # Lay tin RSS cong khai, khong can credential. Tin chi la boi canh —
 # khong tu dong doi tin hieu hay dat lenh. Chu ky chay: truoc phien

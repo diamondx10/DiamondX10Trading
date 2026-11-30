@@ -21,7 +21,7 @@ de chay lai backtest bat ky luc nao ma khong can mo MT5 moi lan.
 history:
   db_path: data/history.db
   default_timeframe: M15
-  backfill_days: 1460
+  backfill_days: 365
 ```
 
 `db_path` tuong doi hieu theo goc repo. Khong truyen `--timeframe` /
@@ -62,7 +62,7 @@ thoi gian chi **ghi de, khong nhan doi bar**.
 pip install MetaTrader5   # chi tren may chay MT5 terminal (Windows)
 python -m diamondx10 backfill --desk forex --timeframe M15 --days 30
 python -m diamondx10 backfill --symbol XAUUSD --timeframe H1 --days 90
-python -m diamondx10 backfill   # mac dinh: ca 8 symbol, M15, 1460 ngay (4 nam)
+python -m diamondx10 backfill   # mac dinh: ca 8 symbol, M15, 365 ngay (1 nam)
 ```
 
 Sau moi lan backfill, tool ghi log kiem dinh

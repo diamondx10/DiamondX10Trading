@@ -707,9 +707,10 @@ def _desk_symbols(cfg, desk, symbol):
 SUPPORTED_TIMEFRAMES = {"M1", "M5", "M15", "H1", "D1"}
 TIMEFRAME_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "D1": 1440}
 DEFAULT_HISTORY = {"db_path": "data/history.db",
-                   "default_timeframe": "M15", "backfill_days": 1460}
-# backfill_days = 1460 (4 nam, tu thang 11/2022 — ky nguyen AI bung
-# no, quy tac 72). Xem config.example.yaml history.backfill_days.
+                   "default_timeframe": "M15", "backfill_days": 365}
+# backfill_days = 365 (1 nam gan nhat — quy tac 72, doi tu 1460
+# -> 730 -> 365 ngay 2026-11-30). Xem config.example.yaml
+# history.backfill_days.
 # Thu muc xuat CSV mac dinh (goc repo, da gitignore).
 DEFAULT_EXPORT_DIR = Path(__file__).resolve().parents[2] / "data" / "exports"
 
@@ -1447,7 +1448,7 @@ def main(argv=None):
                          "--timeframes)")
     bf.add_argument("--days", type=int, default=None,
                     help="so ngay gan nhat (mac dinh: history.backfill_days "
-                         "= 1460 — 4 nam, ky nguyen AI)")
+                         "= 365 — 1 nam gan nhat)")
     vh = sub.add_parser("validate-history",
                         help="kiem dinh du lieu lich su trong kho (khong "
                              "can MT5): ghi log logs/backfill-validation.md "
@@ -1467,7 +1468,7 @@ def main(argv=None):
                          "--timeframe / --timeframes)")
     vh.add_argument("--days", type=int, default=None,
                     help="so ngay cua so kiem dinh (mac dinh: "
-                         "history.backfill_days = 1460 — 4 nam)")
+                         "history.backfill_days = 365 — 1 nam gan nhat)")
     vh.add_argument("--out", default=None,
                     help="ghi log ra file khac (mac dinh "
                          "logs/backfill-validation.md)")
@@ -1718,7 +1719,7 @@ def main(argv=None):
             tprint("term.cli.error", cfg, exc=exc)
             return 1
         days = (args.days if args.days is not None
-                else int(hist.get("backfill_days", 1460)))
+                else int(hist.get("backfill_days", 365)))
         tprint("term.cli.backfill_header", cfg, symbols=', '.join(symbols), timeframes=', '.join(timeframes), days=days)
         total_bars, failed, ok = 0, 0, 0
         try:
@@ -1756,7 +1757,7 @@ def main(argv=None):
             tprint("term.cli.error", cfg, exc=exc)
             return 1
         days = (args.days if args.days is not None
-                else int(hist.get("backfill_days", 1460)))
+                else int(hist.get("backfill_days", 365)))
         path = _write_validation_log(cfg, symbols, timeframes, days,
                                      out=args.out)
         return 0 if path is not None else 1
@@ -1769,7 +1770,7 @@ def main(argv=None):
         hist = _history_cfg(cfg)
         timeframe = args.timeframe or hist.get("default_timeframe", "M15")
         days = (args.days if args.days is not None
-                else int(hist.get("backfill_days", 1460)))
+                else int(hist.get("backfill_days", 365)))
         out_dir = args.out or DEFAULT_EXPORT_DIR
         tprint("term.cli.export_header", cfg, symbols=', '.join(symbols), timeframe=timeframe, days=days, source=args.source, out=out_dir)
         try:

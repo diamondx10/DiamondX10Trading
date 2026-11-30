@@ -1051,31 +1051,32 @@
     cua Yuling (loi nhuan ky vong nhap tay), tran tuong quan cheo
     desk, tich hop nut Duyet len web UI — de ban sau.
 
-72. **[ĐÃ CHỐT — 2026-11-30, Phu duyệt] Cửa sổ dữ liệu 4 năm +
-    log kiểm định sau backfill** (history_validation.py,
+72. **[ĐÃ CHỐT — 2026-11-30, Phu duyệt; ĐỔI 4 năm → 2 năm →
+    1 năm cùng ngày, Phu: "1 năm gần nhất thôi"] Cửa sổ dữ liệu
+    1 năm + log kiểm định sau backfill** (history_validation.py,
     `backfill` / `validate-history`): dữ liệu huấn luyện + kiểm
-    định dùng **4 năm gần nhất (1460 ngày, từ tháng 11/2022 — kỷ
-    nguyên AI bùng nổ)** thay cho 90 ngày trước đây
-    (`history.backfill_days` mặc định 1460; `backfill --days N`
-    vẫn ghi đè khi cần). Sau mỗi lần backfill, tool ghi log kiểm
+    định dùng **1 năm gần nhất (365 ngày)**
+    (`history.backfill_days` mặc định 365; `backfill --days N`
+    vẫn ghi đè khi cần). Lý do đổi: M15 4 năm vượt trần 100.000
+    bar của terminal đối với crypto (BTC/ETH M15 chỉ về tới
+    01/2024) và BNB thủng ~418 ngày; 1 năm vừa dưới trần
+    (M15 crypto ~35.000 bar). Sau mỗi lần backfill, tool ghi log kiểm
     định `logs/backfill-validation.md` (tên cố định, lần chạy sau
     ghi đè): độ phủ + chất lượng dữ liệu theo từng symbol / khung
     nến (số bar, khoảng thời gian, slot thiếu, khoảng trống dài
     nhất, bar lỗi/trùng, biến động + lợi nhuận log) kèm verdict
     READY / CHECK từng chuỗi và lệnh tiếp theo
-    (`backtest --days 1460`, `ai-train --all --days 1460`,
+    (`backtest --days 365`, `ai-train --all --days 365`,
     `portfolio-optimize`). Phu gửi lại file log thì Muse điều
     chỉnh tham số TA theo symbol, cửa sổ huấn luyện AI và size
     rủi ro theo số liệu thật trong file. Ghi log là best-effort
     (lỗi chỉ cảnh báo, không đổi exit code của backfill).
     `validate-history` chạy lại kiểm định trên kho hiện có mà
-    không cần MT5. Ngưỡng READY: M15 ≥ 20.000 bar, H1 ≥ 5.000,
-    D1 ≥ 800, không bar lỗi/trùng, khoảng trống dài nhất ≤ 96h
+    không cần MT5. Ngưỡng READY scale theo cửa sổ (gốc 1460 ngày:
+    M15 ≥ 20.000 bar, H1 ≥ 5.000, D1 ≥ 800; ở 365 ngày: M15 ≥
+    5.000, H1 ≥ 1.250, D1 ≥ 200), không bar lỗi/trùng, khoảng trống dài nhất ≤ 96h
     (forex/cổ phiếu, nghỉ cuối tuần + lễ) hoặc ≤ 24h (crypto
-    24/7), và đạt ≥ 50% cửa sổ yêu cầu. Honest limit: MT5 demo
-    chưa chắc giữ đủ 4 năm nến M15 — log sẽ cho thấy con số thật;
-    nếu thiếu thì walk-forward / ai-train chạy trên phần có thật
-    và ghi rõ trong báo cáo.
+    24/7), và đạt ≥ 50% cửa sổ yêu cầu.
 
 ## 8. Những điểm đang lệch giữa nghiên cứu và code
 

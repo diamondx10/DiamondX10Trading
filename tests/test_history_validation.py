@@ -232,11 +232,24 @@ def test_write_report_creates_file(tmp_path, monkeypatch):
         store.close()
 
 
-# --- 4. Mac dinh 4 nam ------------------------------------------------------
+# --- 4. Mac dinh 1 nam ------------------------------------------------------
 
-def test_four_year_default():
-    assert hv.FOUR_YEARS_DAYS == 1460
-    assert DEFAULT_HISTORY["backfill_days"] == 1460
+def test_one_year_default():
+    assert hv.ONE_YEAR_DAYS == 365
+    assert DEFAULT_HISTORY["backfill_days"] == 365
+
+
+def test_min_bars_scales_with_window():
+    """Nguong bar toi thieu giam ti le theo cua so (goc 1460 ngay)."""
+    assert hv._min_bars_for_window("M15", 1460) == 20000
+    assert hv._min_bars_for_window("M15", 730) == 10000
+    assert hv._min_bars_for_window("H1", 730) == 2500
+    assert hv._min_bars_for_window("D1", 730) == 400
+    assert hv._min_bars_for_window("M15", 365) == 5000
+    assert hv._min_bars_for_window("H1", 365) == 1250
+    assert hv._min_bars_for_window("D1", 365) == 200
+    assert hv._min_bars_for_window("M15") == 20000
+    assert hv._min_bars_for_window("M15", None) == 20000
 
 
 # --- 5. CLI -----------------------------------------------------------------
