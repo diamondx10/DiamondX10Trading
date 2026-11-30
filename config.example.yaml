@@ -193,6 +193,13 @@ learning:
 ai:
   # Thu muc weights + sidecar JSON + bao cao train (gitignore).
   models_dir: data/ai-models
+  # Symbol AI tap trung (quyet dinh cua Phu 2026-11-30 — chi 2
+  # symbol model thang ro quy tac tren OOS v1): ai-train / ai-tune
+  # --all chi chay cac symbol nay; live chi du doan AI cho cac
+  # symbol nay (symbol khac chay quy tac thuan, khong AI). --symbol
+  # rieng van train/tune bat ky symbol nao. Thieu/rong = mac dinh
+  # 2 symbol duoi.
+  symbols: [EURUSD, XAUUSD]
   # Do dai chuoi feature mo hinh an (32 hang lien tiep).
   seq_len: 32
   # So bar gan nhat dung de xep hang ung vien tham so (ai-tune).
@@ -208,6 +215,11 @@ ai:
   # Model cu hon so ngay nay thi coi nhu het han: live chay tiep
   # khong co AI (train lai bang ai-train). None = khong gioi han.
   max_age_days: 90
+  # Train v2 (2026-11-30, quy tac 73): label smoothing 0.1 +
+  # cosine LR + patience 10 + feature v2 (40 cot context) +
+  # temperature scaling tu dong (fit tren val, luu vao sidecar)
+  # — khong co nut cau hinh moi; bao cao OOS them dong
+  # "quy tac + chan AI" dung chinh min_win_prob o tren.
 # Multi-timeframe TA v1 (xem multitimeframe.py): trend H1 loc tin
 # hieu entry M15 — tin hieu nguoc trend H1 manh bi chan thanh HOLD.
 # Thieu muc nay thi loc TAT (M15-only, hanh vi cu). Timing M5 va

@@ -15,8 +15,8 @@ vendor bat ky thu vien nao; chi tham chieu):
     (Karim et al. 2017, 2019) va InceptionTime (Fawaz et al. 2019)
     la duong nang cap da ghi nhan neu GRU underfit.
   - Dau vao: cua so 32 hang lien tiep (seq_len=32), moi hang =
-    35 feature context thi truong (features.py, version 1) + 13
-    feature tham so TA (ai/params.py, PARAM_FEATURE_NAMES) = 48 cot.
+    40 feature context thi truong (features.py, version 2) + 13
+    feature tham so TA (ai/params.py, PARAM_FEATURE_NAMES) = 53 cot.
     Tham so vao mo hinh theo 2 duong: gian tiep qua cac cot chi bao
     (SMA/RSI/ATR/ADX tinh theo tham so ung vien) va truc tiep qua
     vector tham so chuan hoa — nho vay mo hinh moi hoc duoc anh
@@ -345,12 +345,41 @@ def predict_logits(model, X):
         return model(tensor)
 
 
-def predict_proba(model, X):
+def apply_temperature_to_probs(probs, temperature=1.0):
+    """Hieu chuan 1 hang xac suat bang nhiet do T (thuan python).
+
+    p_i^(1/T) roi chuan hoa tong = 1 — tuong duong voi
+    softmax(logits / T). T = 1.0 thi giu nguyen; T > 1 lam phang
+    (bot tu tin), T < 1 lam sac (tu tin hon). T <= 0 / None thi
+    giu nguyen. Dung o live_hook (chi co probs, khong co logits).
+    """
+    try:
+        temp = float(temperature) if temperature is not None else 1.0
+    except (TypeError, ValueError):
+        return [float(p) for p in probs]
+    if temp <= 0 or temp == 1.0:
+        return [float(p) for p in probs]
+    inv = 1.0 / temp
+    scaled = [max(0.0, float(p)) ** inv for p in probs]
+    total = sum(scaled)
+    if total <= 0:
+        return [float(p) for p in probs]
+    return [v / total for v in scaled]
+
+
+def predict_proba(model, X, temperature=1.0):
     """Xac suat lop (n, 3) — softmax tren logits (tra list thuan,
-    khong can numpy)."""
+    khong can numpy). temperature != 1.0 thi chia logits cho T
+    truoc softmax (temperature scaling, hieu chuan sau train)."""
     torch = require_torch()
     logits = predict_logits(model, X)
-    probs = torch.softmax(logits, dim=1)
+    try:
+        temp = float(temperature) if temperature is not None else 1.0
+    except (TypeError, ValueError):
+        temp = 1.0
+    if temp <= 0:
+        temp = 1.0
+    probs = torch.softmax(logits / temp, dim=1)
     return probs.tolist()
 
 
@@ -373,3 +402,32 @@ def resolve_models_dir(cfg=None, models_dir=None):
         path = Path(configured)
         return path if path.is_absolute() else REPO_ROOT / path
     return DEFAULT_MODELS_DIR
+
+
+# Symbol AI tap trung (quyet dinh cua Phu 2026-11-30 — chi 2 symbol
+# model thang ro quy tac tren OOS v1): mac dinh khi config thieu
+# hoac rong. --symbol van train/tune bat ky symbol nao khi chi
+# dinh ro; --all chi chay cac symbol trong danh sach nay.
+DEFAULT_AI_FOCUS_SYMBOLS = ("EURUSD", "XAUUSD")
+
+
+def resolve_ai_symbols(cfg=None):
+    """Danh sach symbol AI tap trung tu config ai.symbols.
+
+    Tra list chu hoa, giu thu tu, loai trung. Thieu / rong / sai
+    kieu thi tra mac dinh DEFAULT_AI_FOCUS_SYMBOLS. Chuoi don
+    thi hieu la 1 symbol."""
+    ai_cfg = (cfg or {}).get("ai") or {}
+    configured = ai_cfg.get("symbols")
+    if isinstance(configured, str):
+        configured = [configured]
+    if not isinstance(configured, (list, tuple)):
+        return list(DEFAULT_AI_FOCUS_SYMBOLS)
+    seen = []
+    for item in configured:
+        if not isinstance(item, str) or not item.strip():
+            continue
+        name = item.strip().upper()
+        if name not in seen:
+            seen.append(name)
+    return seen or list(DEFAULT_AI_FOCUS_SYMBOLS)

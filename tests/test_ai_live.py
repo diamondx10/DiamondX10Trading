@@ -203,7 +203,7 @@ def install_fake_model(monkeypatch, tmp_path, probs=(0.1, 0.2, 0.7),
         return object(), dict(sidecar)
 
     def fake_predict(model, X):
-        assert len(X) == 1 and len(X[0]) == 32 and len(X[0][0]) == 48
+        assert len(X) == 1 and len(X[0]) == 32 and len(X[0][0]) == 53
         return [list(probs)]
 
     monkeypatch.setattr(live_hook, "load_model_fn", fake_load)
@@ -309,8 +309,32 @@ def test_fake_model_prediction_canonical_order(tmp_path, monkeypatch):
     assert pred["ai_win_prob"] == pytest.approx(0.7)
     assert pred["ai_probs"] == pytest.approx([0.1, 0.2, 0.7])
     assert "202" in pred["ai_model_version"]  # trained_at
-    assert "feature v1" in pred["ai_model_version"]
+    assert "feature v2" in pred["ai_model_version"]
     assert "params v1" in pred["ai_model_version"]
+
+
+def test_non_focus_symbol_gets_no_ai_prediction(tmp_path, monkeypatch):
+    """Symbol ngoai danh sach focus (mac dinh EURUSD+XAUUSD):
+    khong du doan, khong can bar AI — chay quy tac thuan."""
+    cfg = cfg_with_models(tmp_path)
+    install_fake_model(monkeypatch, tmp_path, symbol="BTCUSD")
+    assert live_hook.predict_win_prob(
+        cfg, "BTCUSD", trend_bars(), "BUY") is None
+    assert live_hook.bars_needed(cfg, "BTCUSD") is None
+
+
+def test_custom_focus_symbols_list(tmp_path, monkeypatch):
+    """ai.symbols custom: chi symbol trong danh sach duoc du doan."""
+    cfg = cfg_with_models(tmp_path, symbols=["BTCUSD"])
+    install_fake_model(monkeypatch, tmp_path, symbol="BTCUSD",
+                       probs=(0.1, 0.2, 0.7))
+    pred = live_hook.predict_win_prob(
+        cfg, "BTCUSD", trend_bars(), "BUY")
+    assert pred is not None
+    assert pred["ai_win_prob"] == pytest.approx(0.7)
+    assert live_hook.predict_win_prob(
+        cfg, "EURUSD", trend_bars(), "BUY") is None
+    assert live_hook.bars_needed(cfg, "EURUSD") is None
 
 
 def test_model_load_cached_once_per_process(tmp_path, monkeypatch):
@@ -343,13 +367,13 @@ def test_outcome_record_carries_ai_fields():
               "sl": 101.5, "tp": 106.0, "volume": 0.01,
               "ai_win_prob": 0.7, "ai_probs": [0.1, 0.2, 0.7],
               "ai_model_version": "2026-11-27T00:00:00+00:00 "
-                                  "(feature v1, params v1)"}
+                                  "(feature v2, params v1)"}
     sig = {"action": "BUY", "reason": "x", "levels": {"atr": 1.0},
            "params": {}}
     record = build_record(result, sig, {}, "forex", "EURUSD")
     assert record["context"]["ai_win_prob"] == pytest.approx(0.7)
     assert record["context"]["ai_probs"] == pytest.approx([0.1, 0.2, 0.7])
-    assert "feature v1" in record["context"]["ai_model_version"]
+    assert "feature v2" in record["context"]["ai_model_version"]
 
 
 def test_outcome_record_without_ai_is_unchanged():
@@ -390,13 +414,13 @@ def test_live_trades_with_ai_context_by_default(tmp_decisions, tmp_path,
     assert len(mt5.sent_orders) == 1  # hanh vi dat lenh khong doi
     assert result["ai_win_prob"] == pytest.approx(0.7)
     assert result["ai_probs"] == pytest.approx([0.1, 0.2, 0.7])
-    assert "feature v1" in result["ai_model_version"]
+    assert "feature v2" in result["ai_model_version"]
     records = load_outcomes(tmp_path / "outcomes.jsonl")
     assert len(records) == 1
     assert records[0]["context"]["ai_win_prob"] == pytest.approx(0.7)
     assert records[0]["context"]["ai_probs"] == pytest.approx(
         [0.1, 0.2, 0.7])
-    assert "feature v1" in records[0]["context"]["ai_model_version"]
+    assert "feature v2" in records[0]["context"]["ai_model_version"]
 
 
 def test_live_low_win_prob_still_trades_by_default(tmp_decisions, tmp_path,
@@ -519,7 +543,9 @@ def test_real_tiny_model_end_to_end(tmp_decisions, tmp_path):
     cfg = cfg_with_models(tmp_path)
     models_dir = Path(tmp_path / "models")
     models_dir.mkdir(parents=True, exist_ok=True)
-    config = ModelConfig(n_features=48, seq_len=32)
+    config = ModelConfig(
+        n_features=len(FEATURE_NAMES) + len(PARAM_FEATURE_NAMES),
+        seq_len=32)
     model = DirectionGRU(config)
     sidecar = {"symbol": "EURUSD", "label_mode": "tp_sl",
                "classes": ["sl_first", "timeout", "tp_first"],

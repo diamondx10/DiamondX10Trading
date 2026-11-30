@@ -2,7 +2,7 @@
 
 Mo hinh hoc P(ket qua lenh | context thi truong, tham so TA) tu
 dataset tune (ai/tune.py: mau counterfactual + log da danh gia).
-Dau vao moi hang = 35 cot context + 13 cot tham so (48 cot);
+Dau vao moi hang = 40 cot context + 13 cot tham so (53 cot);
 mo hinh an chuoi 32 hang lien tiep (cung huong + cung bo tham so).
 
 KY LUAT OOS (bat buoc):
@@ -47,6 +47,7 @@ from .model import (
     build_model,
     load_model,
     model_paths,
+    predict_proba,
     require_torch,
     resolve_models_dir,
     save_model,
@@ -73,7 +74,20 @@ DEFAULT_EPOCHS = 50
 DEFAULT_BATCH = 128
 DEFAULT_LR = 1e-3
 DEFAULT_WEIGHT_DECAY = 1e-4
-DEFAULT_PATIENCE = 5
+DEFAULT_PATIENCE = 10
+# So epoch toi thieu truoc khi early stopping duoc phep dung
+# (2026-11-30, Phu: "chay ai-train du epoch"): v1 dung o epoch 6
+# vi patience het sau epoch 1 — min_epochs dam bao mo hinh luon
+# train it nhat 10 epoch du val co cai thien hay khong; sau do
+# moi ap patience 10 nhu thuong. --epochs (mac dinh 50) van la
+# tran tren.
+DEFAULT_MIN_EPOCHS = 10
+# Label smoothing chong qua tu tin tren nhan nhieu (nhan TP/SL
+# tu cua so chong lan nhau): 0.1 — val loss tot nhat cua v1 deu
+# xau hon ca doan bua deu (ln 3 = 1.10), dau hieu mo hinh tu tin
+# sai; smoothing + cosine LR (duoi) de mo hinh train that su qua
+# epoch 1 thay vi dung o epoch 1/50 nhu v1.
+DEFAULT_LABEL_SMOOTHING = 0.1
 DEFAULT_SEED = 42
 
 
@@ -220,7 +234,8 @@ def naive_baselines(y_true):
     }
 
 
-def rule_baseline_oos(cfg, symbol, bars, all_meta, all_y, oos_meta):
+def rule_baseline_oos(cfg, symbol, bars, all_meta, all_y, oos_meta,
+                      win_probs=None, min_win_prob=0.30):
     """Baseline QUY TAC hien tai tren cung fold OOS.
 
     Voi moi cua so OOS (lay time t cua hang cuoi), chay chien
@@ -230,7 +245,13 @@ def rule_baseline_oos(cfg, symbol, bars, all_meta, all_y, oos_meta):
     (all_meta/all_y), khong chi trong fold OOS (mau hien tai tai
     t co the nam o fold train/val); HOLD thi khong vao lenh. Tra
     {n_trades, wins, losses, timeouts, win_rate, n_windows}.
-    Loi chien luoc o 1 cua so thi coi nhu HOLD (khong crash)."""
+    Loi chien luoc o 1 cua so thi coi nhu HOLD (khong crash).
+
+    win_probs: neu truyen (list P(tp_first) cung thu tu oos_meta)
+    thi chi tinh lenh co xac suat >= min_win_prob — baseline
+    "quy tac + chan AI", do dung hanh vi live khi bat
+    ai.block_on_low_win_prob (mo hinh chi chan, khong tao lenh).
+    """
     from .params import strategy_with_params
     from .tune import LIVE_WINDOW_BARS, _desk_for_symbol
     desk = _desk_for_symbol(cfg, symbol)
@@ -251,7 +272,7 @@ def rule_baseline_oos(cfg, symbol, bars, all_meta, all_y, oos_meta):
                 "win_rate": None, "n_windows": len(oos_meta),
                 "error": "khong dung duoc chien luoc hien tai"}
     wins = losses = timeouts = trades = 0
-    for m in oos_meta:
+    for wi, m in enumerate(oos_meta):
         t = m.get("time")
         idx = time_to_idx.get(t)
         if idx is None:
@@ -263,6 +284,13 @@ def rule_baseline_oos(cfg, symbol, bars, all_meta, all_y, oos_meta):
             continue
         if action not in ("BUY", "SELL"):
             continue
+        if win_probs is not None:
+            try:
+                prob = float(win_probs[wi])
+            except (TypeError, ValueError, IndexError):
+                prob = None
+            if prob is None or prob < min_win_prob:
+                continue
         code = lookup.get((t, action))
         if code is None:
             continue
@@ -283,10 +311,14 @@ def rule_baseline_oos(cfg, symbol, bars, all_meta, all_y, oos_meta):
 # --- Vong train torch -----------------------------------------------------
 
 def _train_one_fold(X_train, y_train, X_val, y_val, n_features,
-                    classes, epochs, seed, class_weights):
-    """Train 1 fold bang torch; early stopping patience 5 tren
-    val loss. Tra (model, info {epochs_run, best_val_loss,
-    train_loss, val_loss})."""
+                    classes, epochs, seed, class_weights,
+                    min_epochs=DEFAULT_MIN_EPOCHS):
+    """Train 1 fold bang torch; early stopping patience 10 tren
+    val loss (label smoothing 0.1 + cosine LR — xem
+    DEFAULT_LABEL_SMOOTHING) nhung CHI duoc dung tu epoch
+    min_epochs tro di (mac dinh 10): dam bao train du epoch.
+    Tra (model, info {epochs_run, best_val_loss, train_loss,
+    val_loss})."""
     torch = require_torch()
     random.seed(seed)
     torch.manual_seed(seed)
@@ -297,9 +329,12 @@ def _train_one_fold(X_train, y_train, X_val, y_val, n_features,
     config = ModelConfig(n_features=n_features, classes=tuple(classes))
     model = build_model(config)
     weights = torch.tensor(class_weights, dtype=torch.float32)
-    loss_fn = torch.nn.CrossEntropyLoss(weight=weights)
+    loss_fn = torch.nn.CrossEntropyLoss(
+        weight=weights, label_smoothing=DEFAULT_LABEL_SMOOTHING)
     opt = torch.optim.Adam(model.parameters(), lr=DEFAULT_LR,
                            weight_decay=DEFAULT_WEIGHT_DECAY)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        opt, T_max=max(1, int(epochs)))
     train_ds = torch.utils.data.TensorDataset(
         torch.tensor(X_train, dtype=torch.float32),
         torch.tensor(y_train, dtype=torch.long))
@@ -334,6 +369,7 @@ def _train_one_fold(X_train, y_train, X_val, y_val, n_features,
                 val_loss += float(loss_fn(model(xb), yb)) * len(yb)
                 val_n += len(yb)
         val_loss = val_loss / val_n if val_n else float("inf")
+        scheduler.step()
         if best_loss is None or val_loss < best_loss - 1e-6:
             best_loss = val_loss
             best_state = {k: v.detach().clone()
@@ -341,7 +377,7 @@ def _train_one_fold(X_train, y_train, X_val, y_val, n_features,
             patience_left = DEFAULT_PATIENCE
         else:
             patience_left -= 1
-            if patience_left <= 0:
+            if patience_left <= 0 and epochs_run >= max(1, int(min_epochs)):
                 break
     if best_state is not None:
         model.load_state_dict(best_state)
@@ -355,6 +391,50 @@ def _predict(model, X):
     from .model import predict_logits
     logits = predict_logits(model, X)
     return [int(v) for v in logits.argmax(dim=1).tolist()]
+
+
+def _nll_at_temperature(logits, y, temperature):
+    """NLL (khong trong so) cua logits khi chia cho T — thuan
+    python, dung cho ca test (khong can torch)."""
+    temp = float(temperature)
+    if temp <= 0:
+        temp = 1.0
+    total = 0.0
+    for row, code in zip(logits, y):
+        scaled = [v / temp for v in row]
+        top = max(scaled)
+        denom = sum(math.exp(v - top) for v in scaled)
+        total += -(scaled[int(code)] - top) + math.log(denom)
+    return total / len(y) if y else float("inf")
+
+
+def _best_temperature_from_logits(logits, y):
+    """Tim T toi uu tren tap giu lai (grid 0.5..5.0, buoc 0.05)
+    toi thieu NLL. Tra float (1.0 neu khong co mau)."""
+    if not logits or not y:
+        return 1.0
+    best_t, best_nll = 1.0, None
+    for i in range(91):
+        temp = 0.5 + 0.05 * i
+        nll = _nll_at_temperature(logits, y, temp)
+        if best_nll is None or nll < best_nll - 1e-9:
+            best_nll, best_t = nll, temp
+    return round(best_t, 2)
+
+
+def _fit_temperature(model, X_val, y_val):
+    """Hieu chuan nhiet do T tren fold val (sau khi chon best
+    state): mo hinh v1 tu tin sai (val loss > ln 3) nen xac suat
+    tho P(tp_first) khong dang tin de dung lam nguong chan live.
+    Tra float; luu vao sidecar + report, live ap dung luc du doan.
+    """
+    from .model import predict_logits
+    if not X_val or not y_val:
+        return 1.0
+    logits = predict_logits(model, X_val)
+    return _best_temperature_from_logits(
+        [[float(v) for v in row] for row in logits.tolist()],
+        [int(v) for v in y_val])
 
 
 def evaluate_model_promotion(symbol, report, models_dir=None):
@@ -541,6 +621,15 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
     weights, train_counts = _class_weights(ytr)
     model, info = _train_one_fold(Xtr, ytr, Xva, yva, N_FEATURES,
                                   CLASSES, epochs, seed, weights)
+    temperature = _fit_temperature(model, Xva, yva)
+    oos_probs = predict_proba(model, Xte, temperature=temperature)
+    tp_probs = [row[TP_INDEX] for row in oos_probs]
+    try:
+        min_win_prob = float(((cfg or {}).get("ai") or {}).get(
+            "min_win_prob", 0.30))
+    except (TypeError, ValueError):
+        min_win_prob = 0.30
+    min_win_prob = min(1.0, max(0.0, min_win_prob))
     pred = _predict(model, Xte)
     oos_metrics = classification_metrics(yte, pred)
     oos_trade = trade_score(yte, pred)
@@ -548,6 +637,11 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
     baselines["rule_based"] = {
         "trade_score": rule_baseline_oos(
             cfg, symbol, bars, dataset["meta"], dataset["y"], mte)}
+    baselines["rule_based_blocked"] = {
+        "min_win_prob": min_win_prob,
+        "trade_score": rule_baseline_oos(
+            cfg, symbol, bars, dataset["meta"], dataset["y"], mte,
+            win_probs=tp_probs, min_win_prob=min_win_prob)}
     oos = {"accuracy": oos_metrics["accuracy"], "n": oos_metrics["n"],
            "per_class": oos_metrics["per_class"],
            "confusion": oos_metrics["confusion"],
@@ -565,6 +659,7 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
         "trained_at": datetime.now(timezone.utc).isoformat(),
         "bars_used": len(bars),
         "walkforward_metrics": wf_metrics,
+        "temperature": temperature,
         "oos_metrics": oos,
     }
     models_base = resolve_models_dir(cfg, models_dir)
@@ -589,6 +684,7 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
         "epochs_run": info["epochs_run"],
         "epochs_requested": int(epochs),
         "best_val_loss": info["best_val_loss"],
+        "temperature": temperature,
         "train_seconds": round(time.perf_counter() - started, 2),
         "oos": oos,
         "walkforward_metrics": wf_metrics,
@@ -618,6 +714,9 @@ def format_report(report):
     trade = oos.get("trade_score") or {}
     rule = ((oos.get("baselines") or {}).get("rule_based") or {}).get(
         "trade_score") or {}
+    blocked = ((oos.get("baselines") or {}).get("rule_based_blocked")
+               or {})
+    blocked_trade = blocked.get("trade_score") or {}
     naive = ((oos.get("baselines") or {}).get("previous_label") or {}).get(
         "trade_score") or {}
     promo = report.get("promotion") or {}
@@ -642,6 +741,10 @@ def format_report(report):
             f"{f'{p:.1%}' if p is not None else 'n/a'} | recall "
             f"{f'{r:.1%}' if r is not None else 'n/a'} | "
             f"n={pc.get('support')}")
+    if report.get("temperature") is not None:
+        lines.append(
+            f"  Nhiet do hieu chuan (temperature): "
+            f"{report.get('temperature'):.2f} (1.0 = khong doi)")
     lines.append(
         f"  OOS win rate (mo hinh): {_pct(trade.get('win_rate'))} "
         f"({trade.get('wins')} thang / {trade.get('losses')} thua / "
@@ -650,6 +753,15 @@ def format_report(report):
         f"  OOS win rate (quy tac hien tai): {_pct(rule.get('win_rate'))} "
         f"({rule.get('wins')} thang / {rule.get('losses')} thua / "
         f"{rule.get('timeouts')} timeout, {rule.get('n_trades')} lenh)")
+    if blocked_trade:
+        lines.append(
+            f"  OOS win rate (quy tac + chan AI "
+            f"{blocked.get('min_win_prob', 0.30):.2f}): "
+            f"{_pct(blocked_trade.get('win_rate'))} "
+            f"({blocked_trade.get('wins')} thang / "
+            f"{blocked_trade.get('losses')} thua / "
+            f"{blocked_trade.get('timeouts')} timeout, "
+            f"{blocked_trade.get('n_trades')} lenh)")
     lines.append(
         f"  OOS win rate (naive previous-label): "
         f"{_pct(naive.get('win_rate'))} ({naive.get('n_trades')} lenh)")

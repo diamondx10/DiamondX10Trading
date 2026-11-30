@@ -217,7 +217,7 @@ def test_event_sequences_dense_consecutive_bars():
         cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32)
     assert len(Xseq) > 0
     assert all(len(seq) == 32 for seq in Xseq)
-    assert all(len(row) == 48 for seq in Xseq for row in seq)
+    assert all(len(row) == 53 for seq in Xseq for row in seq)
     assert [m["time"] for m in mseq] == sorted(
         m["time"] for m in mseq)
     # Hang cuoi cua chuoi phai bang hang feature cua chinh su kien.
@@ -230,7 +230,7 @@ def test_event_sequences_dense_consecutive_bars():
         want = 1.0 if m["direction"] == "BUY" else -1.0
         assert all(row[34] == want for row in seq)
         # 13 cot tham so cuoi hang so trong chuoi.
-        assert all(row[35:] == seq[0][35:] for row in seq)
+        assert all(row[40:] == seq[0][40:] for row in seq)
     # Nhan cua chuoi = nhan su kien.
     code_of = {"sl_first": 0, "timeout": 1, "tp_first": 2}
     assert yseq == [code_of[m["label_name"]] for m in mseq]
@@ -337,33 +337,174 @@ def test_train_end_to_end_tiny_fake_bars(tmp_path):
     assert Path(report["report_path"]).exists()
     assert "rule_based" in report["oos"]["baselines"]
     assert "previous_label" in report["oos"]["baselines"]
+    assert "rule_based_blocked" in report["oos"]["baselines"]
+    assert 0.5 <= report["temperature"] <= 5.0
+    blocked = report["oos"]["baselines"]["rule_based_blocked"][
+        "trade_score"]
+    rule = report["oos"]["baselines"]["rule_based"]["trade_score"]
+    assert blocked["n_trades"] <= rule["n_trades"]
+
+
+def test_apply_temperature_to_probs_pure():
+    """Hieu chuan thuan python: T=1 giu nguyen, T>1 lam phang,
+    T<1 lam sac, tong luon = 1, T vo hieu thi giu nguyen."""
+    from diamondx10.ai.model import apply_temperature_to_probs
+    probs = [0.7, 0.2, 0.1]
+    assert apply_temperature_to_probs(probs, 1.0) == probs
+    flat = apply_temperature_to_probs(probs, 2.0)
+    assert sum(flat) == pytest.approx(1.0)
+    assert max(flat) < 0.7
+    sharp = apply_temperature_to_probs(probs, 0.5)
+    assert sum(sharp) == pytest.approx(1.0)
+    assert max(sharp) > 0.7
+    assert apply_temperature_to_probs(probs, 0) == probs
+    assert apply_temperature_to_probs(probs, None) == probs
+
+
+def test_best_temperature_from_logits_pure():
+    """Grid T: tu tin sai -> T lon (lam phang), tu tin dung ->
+    T nho (lam sac), rong -> 1.0."""
+    from diamondx10.ai.train import _best_temperature_from_logits
+    assert _best_temperature_from_logits(
+        [[5.0, 0.0, 0.0]], [2]) == 5.0
+    assert _best_temperature_from_logits(
+        [[5.0, 0.0, 0.0]], [0]) == 0.5
+    assert _best_temperature_from_logits([], []) == 1.0
+
+
+def test_resolve_ai_symbols_defaults_and_custom():
+    """ai.symbols: thieu/rong/sai kieu -> mac dinh focus;
+    custom thi chu hoa + loai trung + giu thu tu."""
+    from diamondx10.ai.model import resolve_ai_symbols
+    assert resolve_ai_symbols({}) == ["EURUSD", "XAUUSD"]
+    assert resolve_ai_symbols({"ai": {}}) == ["EURUSD", "XAUUSD"]
+    assert resolve_ai_symbols({"ai": {"symbols": []}}) == [
+        "EURUSD", "XAUUSD"]
+    assert resolve_ai_symbols({"ai": {"symbols": 123}}) == [
+        "EURUSD", "XAUUSD"]
+    assert resolve_ai_symbols(
+        {"ai": {"symbols": ["btcusd", "EURUSD", "btcusd"]}}) == [
+        "BTCUSD", "EURUSD"]
+    assert resolve_ai_symbols({"ai": {"symbols": "xauusd"}}) == [
+        "XAUUSD"]
+
+
+def test_ai_symbols_all_returns_focus_only():
+    """--all cua ai-train/ai-tune chi chay symbol focus; --symbol
+    rieng van chay bat ky symbol nao; khong chon gi thi None."""
+    from diamondx10.__main__ import _ai_symbols
+    cfg = make_cfg()
+    assert _ai_symbols(cfg, None, True) == ["EURUSD", "XAUUSD"]
+    assert _ai_symbols(cfg, "BTCUSD", False) == ["BTCUSD"]
+    assert _ai_symbols(cfg, None, False) is None
+
+
+@pytest.mark.skipif(not is_torch_ready(), reason=TORCH_REASON)
+def test_train_one_fold_min_epochs_guarantee(tmp_path, monkeypatch):
+    """min_epochs: du patience het som, train van chay it nhat
+    min_epochs epoch (khong lap lai loi v1 dung o epoch 6)."""
+    from diamondx10.ai.tune import (
+        build_tuning_dataset,
+        event_sequences,
+    )
+    from diamondx10.ai.train import (
+        N_FEATURES, _train_one_fold, apply_scaler, fit_scaler,
+    )
+    monkeypatch.setattr(train_mod, "DEFAULT_PATIENCE", 1)
+    cfg = make_cfg()
+    bars = make_bars(400)
+    ds = build_tuning_dataset(cfg, "EURUSD", bars,
+                              include_outcomes=False)
+    Xseq, yseq, _m = event_sequences(
+        cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32)
+    mean, std = fit_scaler(Xseq[:70])
+    _model, info = _train_one_fold(
+        apply_scaler(Xseq[:70], mean, std), yseq[:70],
+        apply_scaler(Xseq[70:85], mean, std), yseq[70:85],
+        N_FEATURES, ["sl_first", "timeout", "tp_first"], 8, 42,
+        [1.0, 1.0, 1.0], min_epochs=5)
+    assert info["epochs_run"] >= 5
+    assert info["best_val_loss"] is not None
+    assert info["best_val_loss"] == info["best_val_loss"]  # finite
+
+
+@pytest.mark.skipif(not is_torch_ready(), reason=TORCH_REASON)
+def test_predict_proba_temperature(tmp_path):
+    """predict_proba(temperature): T=1 nhu mac dinh, T>1 lam
+    phang xac suat, tong van = 1."""
+    from diamondx10.ai.model import predict_proba
+    model = build_model(ModelConfig(n_features=train_mod.N_FEATURES))
+    model.eval()  # khong eval thi dropout lam 2 lan goi khac nhau
+    x = [[[0.1] * train_mod.N_FEATURES] * 32]
+    base = predict_proba(model, x)[0]
+    assert predict_proba(model, x, temperature=1.0)[0] == base
+    flat = predict_proba(model, x, temperature=2.0)[0]
+    assert sum(flat) == pytest.approx(1.0, abs=1e-5)
+    assert max(flat) <= max(base)
+    assert predict_proba(model, x, temperature=0)[0] == base
+
+
+def test_format_report_shows_temperature_and_blocked():
+    """format_report: co dong temperature + dong quy tac + chan AI."""
+    report = {
+        "symbol": "EURUSD", "n_windows": 100, "n_samples": 120,
+        "bars_used": 500,
+        "split": {"train": 70, "val": 15, "test": 15},
+        "epochs_run": 12, "epochs_requested": 50,
+        "train_seconds": 1.5, "temperature": 1.8,
+        "oos": {"accuracy": 0.45, "n": 15,
+                "per_class": {"tp_first": {"precision": 0.4,
+                                           "recall": 0.3,
+                                           "support": 5}},
+                "trade_score": {"win_rate": 0.5, "wins": 5,
+                                "losses": 5, "timeouts": 1,
+                                "n_trades": 11},
+                "baselines": {
+                    "rule_based": {"trade_score": {
+                        "win_rate": 0.4, "wins": 4, "losses": 6,
+                        "timeouts": 2, "n_trades": 12}},
+                    "rule_based_blocked": {
+                        "min_win_prob": 0.30,
+                        "trade_score": {
+                            "win_rate": 0.6, "wins": 3, "losses": 2,
+                            "timeouts": 0, "n_trades": 5}},
+                    "previous_label": {"trade_score": {
+                        "win_rate": 0.95, "n_trades": 5}}}},
+        "promotion": {"promoted": True, "reason": "test"},
+        "model_path": "/tmp/x.pt", "report_path": "/tmp/x.report.json",
+    }
+    text = train_mod.format_report(report)
+    assert "temperature" in text and "1.80" in text
+    assert "quy tac + chan AI 0.30" in text
+    assert "60.0%" in text
 
 
 @pytest.mark.skipif(not is_torch_ready(), reason=TORCH_REASON)
 def test_save_load_predict_roundtrip(tmp_path):
     """Save -> load -> predict: weights-only, sidecar day du,
     xac suat chuan hoa, load 2 lan cho cung ket qua."""
-    from diamondx10.ai.features import FEATURE_NAMES
+    from diamondx10.ai.features import FEATURE_NAMES, FEATURE_VERSION
     from diamondx10.ai.model import predict_proba
     from diamondx10.ai.params import PARAM_FEATURE_NAMES
-    model = build_model(ModelConfig(n_features=48))
-    sidecar = {"symbol": "EURUSD", "feature_version": 1,
+    n_feat = train_mod.N_FEATURES
+    model = build_model(ModelConfig(n_features=n_feat))
+    sidecar = {"symbol": "EURUSD", "feature_version": FEATURE_VERSION,
                "feature_names": list(FEATURE_NAMES),
                "param_feature_names": list(PARAM_FEATURE_NAMES),
-               "mean": [0.0] * 48, "std": [1.0] * 48}
-    pt, js = save_model(model, ModelConfig(n_features=48), sidecar,
+               "mean": [0.0] * n_feat, "std": [1.0] * n_feat}
+    pt, js = save_model(model, ModelConfig(n_features=n_feat), sidecar,
                         tmp_path / "EURUSD.pt")
     assert pt.exists() and js.exists()
     model2, sidecar2 = load_model(pt, js)
     assert sidecar2["symbol"] == "EURUSD"
-    assert sidecar2["feature_version"] == 1
-    assert len(sidecar2["feature_names"]) == 35
+    assert sidecar2["feature_version"] == FEATURE_VERSION
+    assert len(sidecar2["feature_names"]) == len(FEATURE_NAMES)
     assert len(sidecar2["param_feature_names"]) == 13
-    assert len(sidecar2["mean"]) == 48
+    assert len(sidecar2["mean"]) == n_feat
     assert sidecar2["torch_version"]
-    probs1 = predict_proba(model2, [[[0.0] * 48] * 32])
+    probs1 = predict_proba(model2, [[[0.0] * n_feat] * 32])
     model3, _ = load_model(pt, js)
-    probs2 = predict_proba(model3, [[[0.0] * 48] * 32])
+    probs2 = predict_proba(model3, [[[0.0] * n_feat] * 32])
     assert len(probs1) == 1 and len(probs1[0]) == 3
     assert sum(probs1[0]) == pytest.approx(1.0, abs=1e-5)
     assert probs1 == probs2
@@ -400,15 +541,16 @@ def test_train_worse_model_does_not_replace_live(tmp_path):
 @pytest.mark.skipif(not is_torch_ready(), reason=TORCH_REASON)
 def test_corrupt_weights_clean_error_naming_file(tmp_path):
     """Sidecar dung + weights hong -> ModelLoadError ten file .pt."""
-    from diamondx10.ai.features import FEATURE_NAMES
+    from diamondx10.ai.features import FEATURE_NAMES, FEATURE_VERSION
     from diamondx10.ai.model import save_model
     from diamondx10.ai.params import PARAM_FEATURE_NAMES
-    model = build_model(ModelConfig(n_features=48))
-    sidecar = {"symbol": "EURUSD", "feature_version": 1,
+    n_feat = train_mod.N_FEATURES
+    model = build_model(ModelConfig(n_features=n_feat))
+    sidecar = {"symbol": "EURUSD", "feature_version": FEATURE_VERSION,
                "feature_names": list(FEATURE_NAMES),
                "param_feature_names": list(PARAM_FEATURE_NAMES),
-               "mean": [0.0] * 48, "std": [1.0] * 48}
-    pt, js = save_model(model, ModelConfig(n_features=48), sidecar,
+               "mean": [0.0] * n_feat, "std": [1.0] * n_feat}
+    pt, js = save_model(model, ModelConfig(n_features=n_feat), sidecar,
                         tmp_path / "EURUSD.pt")
     pt.write_bytes(b"khong phai torch state dict")
     with pytest.raises(ModelLoadError) as exc:
@@ -420,11 +562,12 @@ def test_corrupt_weights_clean_error_naming_file(tmp_path):
 def test_feature_version_mismatch_refuses_load(tmp_path):
     """Sidecar version cu -> load tu choi (khong dung weights cu)."""
     from diamondx10.ai.model import save_model
-    model = build_model(ModelConfig(n_features=48))
+    n_feat = train_mod.N_FEATURES
+    model = build_model(ModelConfig(n_features=n_feat))
     sidecar = {"symbol": "EURUSD", "feature_version": 999,
-               "feature_names": ["cot-cu"] * 35,
-               "mean": [0.0] * 48, "std": [1.0] * 48}
-    pt, js = save_model(model, ModelConfig(n_features=48), sidecar,
+               "feature_names": ["cot-cu"] * 40,
+               "mean": [0.0] * n_feat, "std": [1.0] * n_feat}
+    pt, js = save_model(model, ModelConfig(n_features=n_feat), sidecar,
                         tmp_path / "EURUSD.pt")
     with pytest.raises(ModelLoadError):
         load_model(pt, js)

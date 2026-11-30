@@ -7,7 +7,7 @@ co dinh boi FEATURE_NAMES, phien ban boi FEATURE_VERSION. Mo hinh da
 luu phai kiem tra FEATURE_VERSION + FEATURE_NAMES khop luc load
 (xem assert_feature_version) truoc khi dung.
 
-DANH SACH FEATURE (FEATURE_VERSION = 1, 35 cot, thu tu co dinh):
+DANH SACH FEATURE (FEATURE_VERSION = 2, 40 cot, thu tu co dinh):
   Returns / bien dong (chi tu gia dong cua va OHLC):
     0  log_ret_1    log(close[t] / close[t-1])
     1  log_ret_3    log(close[t] / close[t-3])
@@ -44,6 +44,16 @@ DANH SACH FEATURE (FEATURE_VERSION = 1, 35 cot, thu tu co dinh):
                     Hai mau cung bar t khac nhau chi o cot nay co the
                     co nhan khac nhau — dung nhu thiet ke: mo hinh
                     hoc P(ket qua | feature, huong).
+  Boi canh rong v2 (them 2026-11-30 — tu cua so 50 bar san co,
+  khong them du lieu moi, khong lookahead):
+    35 range_pct_rank  hang phan vi cua bien do (high-low)/close
+                    hom nay trong 50 bar (0..1) — che do bien dong.
+    36 range_pos       (close - thap nhat 50 bar) / (cao nhat - thap
+                    nhat 50 bar) (0..1) — vi tri trong range.
+    37 vol_ratio       vol_5 / vol_20 — bien dong dang no hay xep.
+    38 ret_50          log(close[t] / close[t-49]) — dong luong dai.
+    39 sma_slow_slope  (SMA_slow[t] - SMA_slow[t-5]) / close — do doc
+                    trend dai.
 
 KHONG LOOKAHEAD (bao dam): build_features chi doc cac bar duoc truyen
 vao — tuc la cua so ket thuc o bar t, khong bao gio doc bar > t.
@@ -64,7 +74,7 @@ import math
 from ..models.quant import adx, atr, classify_regime, rsi, sma
 from ..patterns import detect_patterns, pattern_summary
 
-FEATURE_VERSION = 1
+FEATURE_VERSION = 2
 FEATURE_WINDOW = 50
 RETURN_LOOKBACKS = (1, 3, 5, 10, 20)
 VOL_LOOKBACKS = (5, 10, 20)
@@ -87,6 +97,8 @@ FEATURE_NAMES = (
     "pattern_score",
 ) + tuple("pat_%s" % name for name in PATTERN_NAMES) + (
     "direction_long",
+    "range_pct_rank", "range_pos", "vol_ratio", "ret_50",
+    "sma_slow_slope",
 )
 
 # Tham so mac dinh khi caller khong truyen params (giong
@@ -246,6 +258,20 @@ def build_features(bars, params=None, direction=None):
         raise ValueError("build_features: direction phai la 'BUY' / "
                          "'SELL' / None, nhan %r" % (direction,))
 
+    # --- Boi canh rong v2 (tu cua so 50 bar, khong lookahead) ---
+    hl_ranges = [(h - l) / c for h, l, c in zip(highs, lows, closes)]
+    range_pct_rank = (sum(1 for r in hl_ranges if r <= hl_range)
+                      / len(hl_ranges))
+    hi_50 = max(highs)
+    lo_50 = min(lows)
+    span_50 = hi_50 - lo_50
+    range_pos = (last - lo_50) / span_50 if span_50 > 0 else 0.5
+    vol_ratio = vols[0] / vols[2] if vols[2] > 0 else 1.0
+    ret_50 = sum(rets)
+    sma_slow_prev = sma(closes[:-5], sma_slow_p)
+    sma_slow_slope = ((sma_slow - sma_slow_prev) / last
+                      if sma_slow_prev is not None else 0.0)
+
     row = ([_ret(k) for k in RETURN_LOOKBACKS]
            + [hl_range, co_move]
            + vols
@@ -259,7 +285,8 @@ def build_features(bars, params=None, direction=None):
            + list(regime_feats)
            + [float(pattern_score)]
            + pattern_flags
-           + [direction_long])
+           + [direction_long, range_pct_rank, range_pos, vol_ratio,
+              ret_50, sma_slow_slope])
     assert len(row) == len(FEATURE_NAMES), (len(row), len(FEATURE_NAMES))
     return [float(v) for v in row]
 

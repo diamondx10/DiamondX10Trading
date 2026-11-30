@@ -456,11 +456,17 @@ def cmd_ai_setup():
 
 
 def _ai_symbols(cfg, symbol, all_symbols):
-    """Symbol cho ai-train / ai-tune: --symbol > --all > loi sach."""
+    """Symbol cho ai-train / ai-tune: --symbol > --all > loi sach.
+
+    --all chi chay cac symbol AI tap trung (ai.symbols trong
+    config, mac dinh EURUSD + XAUUSD — quyet dinh cua Phu
+    2026-11-30); --symbol rieng van train/tune bat ky symbol nao.
+    """
     if symbol:
         return [symbol]
     if all_symbols:
-        return _all_symbols(cfg)
+        from .ai.model import resolve_ai_symbols
+        return resolve_ai_symbols(cfg)
     tprint("term.cli.ai_no_symbol", cfg)
     return None
 
@@ -481,6 +487,9 @@ def cmd_ai_train(cfg, symbol=None, all_symbols=False, days=90, epochs=50,
     symbols = _ai_symbols(cfg, symbol, all_symbols)
     if symbols is None:
         return 1
+    if all_symbols:
+        print("AI chi train cac symbol focus: %s (ai.symbols trong "
+              "config)" % ", ".join(symbols))
     failed = 0
     for sym in symbols:
         try:

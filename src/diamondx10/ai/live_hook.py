@@ -96,21 +96,28 @@ def resolve_ai_config(cfg=None):
             max_age_days = int(max_age_days)
         except (TypeError, ValueError):
             max_age_days = DEFAULT_MAX_AGE_DAYS
+    from .model import resolve_ai_symbols
     return {"models_dir": resolve_models_dir(cfg),
             "seq_len": max(1, seq_len),
             "block_on_low_win_prob": bool(
                 ai_cfg.get("block_on_low_win_prob", False)),
             "min_win_prob": min(1.0, max(0.0, min_win_prob)),
-            "max_age_days": max_age_days}
+            "max_age_days": max_age_days,
+            "symbols": resolve_ai_symbols(cfg)}
 
 
 def bars_needed(cfg, symbol):
     """So bar M15 toi thieu de du doan cho symbol (81 mac dinh).
 
     Tra None khi chua co file mo hinh (.pt + .json) — live lay 60
-    bar nhu cu. Chi kiem tra file ton tai (re, khong cham torch).
+    bar nhu cu — hoac khi symbol ngoai danh sach AI tap trung
+    (ai.symbols, mac dinh EURUSD + XAUUSD): symbol do chay quy
+    tac thuan, khong can bar AI. Chi kiem tra file ton tai (re,
+    khong cham torch).
     """
     ai_cfg = resolve_ai_config(cfg)
+    if symbol not in ai_cfg["symbols"]:
+        return None
     pt_path, json_path = model_paths(symbol, ai_cfg["models_dir"])
     if pt_path.exists() and json_path.exists():
         return FEATURE_WINDOW + ai_cfg["seq_len"] - 1
@@ -263,6 +270,10 @@ def predict_win_prob(cfg, symbol, bars, direction, params=None):
     if direction not in ("BUY", "SELL"):
         return None
     ai_cfg = resolve_ai_config(cfg)
+    if symbol not in ai_cfg["symbols"]:
+        # Symbol ngoai danh sach AI tap trung: chay quy tac thuan,
+        # khong du doan, khong canh bao (dung thiet ke).
+        return None
     loaded = _load_cached(cfg, symbol)
     if loaded is None:
         return None
@@ -299,6 +310,15 @@ def predict_win_prob(cfg, symbol, bars, direction, params=None):
                    "mo hinh tra xac suat khong hop le — chay tiep "
                    "khong co AI.")
         return None
+    # Hieu chuan: ai-train fit temperature tren val (sidecar) vi
+    # mo hinh tho tu tin sai; ap dung truoc khi so voi nguong chan.
+    try:
+        temperature = float((sidecar or {}).get("temperature") or 1.0)
+    except (TypeError, ValueError):
+        temperature = 1.0
+    if temperature != 1.0:
+        from .model import apply_temperature_to_probs
+        ai_probs = apply_temperature_to_probs(ai_probs, temperature)
     return {"ai_win_prob": ai_probs[2], "ai_probs": ai_probs,
             "ai_model_version": model_version_str(sidecar)}
 

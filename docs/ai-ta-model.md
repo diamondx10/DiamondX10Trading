@@ -68,11 +68,11 @@ chi nang cap khi OOS chung minh GRU thieu suc.
 
 ## 3. Kien truc + du lieu
 
-**Input — 48 cot, cua so 32 bar (`seq_len=32`):**
+**Input — 53 cot, cua so 32 bar (`seq_len=32`):**
 
 | Nhom | So cot | Noi dung |
 |---|---|---|
-| Context thi truong (`ai/features.py`, `FEATURE_VERSION = 1`) | 35 | log-return (1/3/5/10/20 bar), bien dong, volume tuong doi, SMA/RSI/ATR/ADX (tinh theo tham so da resolve), regime, diem + 13 mau hinh, cot huong lenh (`direction_long`: BUY +1 / SELL -1). |
+| Context thi truong (`ai/features.py`, `FEATURE_VERSION = 2`) | 40 | log-return (1/3/5/10/20 bar), bien dong, volume tuong doi, SMA/RSI/ATR/ADX (tinh theo tham so da resolve), regime, diem + 13 mau hinh, cot huong lenh (`direction_long`: BUY +1 / SELL -1), + 5 cot v2 (2026-11-30): `range_pct_rank`, `range_pos`, `vol_ratio`, `ret_50`, `sma_slow_slope` — boi canh rong tu cua so 50 bar, khong them du lieu moi. |
 | Tham so TA (`ai/params.py`, `PARAM_FEATURE_VERSION = 1`) | 13 | SMA fast/slow, 6 nguong RSI, `atr_sl_mult`, `tp_mult`, `trail_mult`, `adx_min`, `min_atr_pct` — chuan hoa ve [0, 1]. Tham so vao mo hinh theo 2 duong: gian tiep qua cac cot chi bao (tinh theo tham so ung vien) va truc tiep qua vector tham so — nho vay mo hinh moi hoc duoc anh huong rieng cua tham so. |
 
 **Mo hinh (`ai/model.py` — `DirectionGRU`):** GRU 2 lop,
@@ -87,10 +87,21 @@ Mau chi ton tai o diem quy tac kich hoat (khong phai moi bar).
 
 **Train (`ai/train.py`):** tach chronological 70/15/15
 (train/val/test — khong tron lan thoi gian); scaler (mean/std
-theo cot) chi fit tren train fold; class weights cap 3x; early
-stopping patience 5; walk-forward 3 folds truoc khi train mo
-hinh chinh. Bao cao OOS so voi 2 baseline: naive + quy tac
-(rule-based).
+theo cot) chi fit tren train fold; class weights cap 3x; label
+smoothing 0.1 + cosine LR + early stopping patience 10 + toi
+thieu 10 epoch (`min_epochs`, v26) truoc khi duoc dung (v2,
+2026-11-30 — v1 dung o epoch 1/50 ca 5 symbol, val loss tot
+nhat xau hon ca doan bua deu ln 3 ≈ 1,10, nghia la mo hinh tu tin
+sai; xem muc 9); walk-forward 3 folds truoc khi train mo hinh
+chinh. Sau train, fit temperature scaling tren val (luu vao
+sidecar + report) de xac suat P(tp_first) dang tin khi dung lam
+nguong chan live. Bao cao OOS so voi 3 baseline: naive + quy tac
+(rule-based) + quy tac + chan AI (`rule_based_blocked`, lenh quy
+tac nao co P(tp_first) hieu chuan >= `ai.min_win_prob` moi tinh
+— do dung hanh vi live khi bat chan). **Focus (v26):** AI chi
+tap trung EURUSD + XAUUSD (`ai.symbols`); `ai-train` / `ai-tune`
+`--all` chi chay 2 symbol nay, live chi du doan AI cho 2 symbol
+nay — symbol khac chay quy tac thuan.
 
 **Luu / tai (weights-only, khong bao gio pickle ca object):**
 `<SYMBOL>.pt` (state_dict) + `<SYMBOL>.json` (sidecar: symbol,
@@ -243,14 +254,24 @@ tuan), chay bang cung user Windows, Start in = thu muc repo:
   nguoi ra quyet dinh:** no khong tao tin hieu, khong vuot gate
   cung, khong dat lenh, khong doi size/risk. AI chinh mo hinh TA
   tu du lieu log — no khong thay the mo hinh TA hay cac gate cung.
-- **Chua kiem chung that:** train that / du doan that / de xuat
-  that / lenh demo that qua vong live — tat ca can may Windows co
-  MT5 demo + lich su that (history.db hien trong tren may Linux
-  dang trong; test chi dung nen gia).
+- **Chua kiem chung that:** du doan that / de xuat that / lenh
+  demo that qua vong live — tat ca can may Windows co MT5 demo +
+  lich su that (test chi dung nen gia). Train that DA xong lan
+  dau 2026-11-30 tren du lieu 1 nam (5 symbol: EURUSD, XAUUSD,
+  AMD, BTCUSD, NVDA; INTC khong promote, ETH/BNB chua gui bao
+  cao): win rate OOS model 34–46%, thang quy tac o 4/5; nhung
+  ca 5 deu dung o epoch 6/50 (best val loss o epoch 1) — do la
+  ly do co v2 o tren. V2 chua train that — can chay lai
+  `ai-train --all --days 365` tren Windows roi so bao cao moi
+  (epochs_run, best_val_loss, temperature, win rate chan AI)
+  voi v1.
+- **Mo hinh v1 het han khi len v2:** `FEATURE_VERSION` 1 -> 2
+  nen file `.pt` v1 khong load duoc nua (live chay tiep khong
+  co AI, an toan) — phai train lai tat ca symbol sau khi pull v26.
 
 ## 10. File + tai lieu lien quan
 
-- `src/diamondx10/ai/features.py` — 35 feature context (v1)
+- `src/diamondx10/ai/features.py` — 40 feature context (v2)
 - `src/diamondx10/ai/dataset.py` — nhan TP/SL-first, build_dataset
 - `src/diamondx10/ai/model.py` — DirectionGRU + luu/tai weights-only
 - `src/diamondx10/ai/params.py` — 13 feature tham so + ung vien
