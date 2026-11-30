@@ -101,7 +101,8 @@ def test_install_torch_argv_fake_runner():
     assert install_torch(runner=_fake) is True
     assert seen == [[sys.executable, "-m", "pip", "install", "torch",
                      "--index-url",
-                     "https://download.pytorch.org/whl/cpu",
+                     "https://download.pytorch.org/whl/cpu"],
+                    [sys.executable, "-m", "pip", "install",
                      "numpy", "pandas"]]
 
 

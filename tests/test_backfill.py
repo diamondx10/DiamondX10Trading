@@ -111,6 +111,75 @@ def test_mt5feed_bars_range_with_volume():
     assert bars[-1]["time"] == BASE + 5 * 900
 
 
+def test_mt5feed_bars_range_chunks_long_range(tmp_path):
+    """bars_range chia nho khoang dai: 400 ngay -> 3 lan goi
+    (180+180+40), ghep du bar, khu trung o bien chunk.
+
+    Hoi quy loi that tren Windows 2026-11-30: backfill M15 4 nam 1 lan
+    goi bi MT5 tu choi (-2, 'Terminal: Invalid params') trong khi H1
+    cung khoang thi qua.
+    """
+    from datetime import timedelta
+
+    class FakeMT5Chunked:
+        TIMEFRAME_M15 = 15
+        TIMEFRAME_H1 = 60
+        TIMEFRAME_D1 = 1440
+
+        def __init__(self):
+            self.calls = []
+
+        def initialize(self, path=None):
+            return True
+
+        def login(self, login, password, server=None):
+            return True
+
+        def last_error(self):
+            return (0, "ok")
+
+        def symbol_info(self, symbol):
+            return SimpleNamespace(name=symbol)
+
+        def symbol_select(self, symbol, enable):
+            return True
+
+        def copy_rates_from_pos(self, symbol, timeframe, start, count):
+            return []
+
+        def copy_rates_range(self, symbol, timeframe, start, end):
+            self.calls.append((start, end))
+            lo, hi = int(start.timestamp()), int(end.timestamp())
+            first = ((lo + 86399) // 86400) * 86400
+            return [{"time": t, "open": 100.0, "high": 101.0,
+                     "low": 99.0, "close": 100.5, "tick_volume": 1}
+                    for t in range(first, hi + 1, 86400)]
+
+        def symbol_info_tick(self, symbol):
+            return SimpleNamespace(bid=101.5, ask=101.6)
+
+        def account_info(self):
+            return SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7")
+
+        def shutdown(self):
+            return True
+
+    fake = FakeMT5Chunked()
+    feed = MT5Feed("EURUSD", login=123, password="x",
+                   server="Exness-MT5Trial7", mt5_module=fake)
+    start = datetime(2023, 1, 1, tzinfo=timezone.utc)
+    end = start + timedelta(days=400)
+    bars = feed.bars_range("M15", start, end)
+    assert len(fake.calls) == 3
+    for call_start, call_end in fake.calls:
+        assert (call_end - call_start).days <= 180
+    times = [b["time"] for b in bars]
+    assert times == sorted(times) and len(set(times)) == len(times)
+    assert len(bars) == 401  # 1 bar/ngay, ca 2 dau moc
+    assert times[0] == int(start.timestamp())
+    assert times[-1] == int(end.timestamp())
+
+
 def test_rate_to_bar_volume_opt_in():
     rate = {"time": BASE, "open": 100.0, "high": 101.0, "low": 99.0,
             "close": 100.5, "tick_volume": 42}

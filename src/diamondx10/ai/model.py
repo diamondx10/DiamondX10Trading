@@ -113,8 +113,13 @@ def install_torch(runner=None):
     try:
         pip = run([sys.executable, "-m", "pip", "install", "torch",
                    "--index-url",
-                   "https://download.pytorch.org/whl/cpu",
-                   "numpy", "pandas"])
+                   "https://download.pytorch.org/whl/cpu"])
+        if pip.returncode == 0:
+            # numpy/pandas KHONG co tren index PyTorch: --index-url o
+            # tren thay the PyPI cho ca lenh nen pandas ve 0 version.
+            # Cai rieng tu PyPI mac dinh.
+            pip = run([sys.executable, "-m", "pip", "install",
+                       "numpy", "pandas"])
     except OSError as exc:
         print(f"LOI: khong chay duoc pip: {exc}")
         print("Huong dan: cai Python 3.10+ roi chay lai "

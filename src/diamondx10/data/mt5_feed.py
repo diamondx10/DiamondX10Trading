@@ -22,6 +22,13 @@ from .feeds import DataFeed
 # Khung thoi gian mac dinh cho bar: M15 (15 phut / nen).
 DEFAULT_TIMEFRAME = "M15"
 
+# bars_range chia nho moi lan copy_rates_range toi da 180 ngay: MT5
+# tu choi 1 lan keo qua dai — M15 4 nam (~100k+ bar) tra
+# (-2, 'Terminal: Invalid params') trong khi H1 cung khoang (~35k
+# bar) thi qua. 180 ngay = toi da ~17k bar M15, nam duoi ca hai moc
+# da thay tren may that (that bai ~100k, thanh cong ~35k).
+BARS_RANGE_CHUNK_DAYS = 180
+
 # Duong dan terminal MT5 da biet, theo thu tu uu tien (duong dan TUONG
 # DOI so voi 1 thu muc goc Program Files). Duong dan cua user dung dau:
 # C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe
@@ -463,8 +470,11 @@ class MT5Feed(DataFeed):
 
         timeframe: ten khung nen (mac dinh khung cua feed); start/end:
         datetime (naive hieu la UTC). Tra list bar OHLC + volume,
-        theo thu tu thoi gian tang dan. Dung copy_rates_range cua MT5.
+        theo thu tu thoi gian tang dan. Dung copy_rates_range cua MT5,
+        chia nho moi lan toi da BARS_RANGE_CHUNK_DAYS (MT5 tu choi 1
+        lan keo qua dai) roi ghep lai, khu trung o bien chunk.
         """
+        from datetime import timedelta as _td
         from datetime import timezone as _tz
 
         tf_name = timeframe or self.timeframe
@@ -478,15 +488,23 @@ class MT5Feed(DataFeed):
         if end <= start:
             raise ValueError("bars_range: end phai sau start")
         broker = self.broker_symbol(self.symbol) or self.symbol
-        rates = self.mt5.copy_rates_range(broker, tf, start, end)
-        if rates is None:
-            raise ConnectionError(
-                f"MT5 khong tra ve bar nao cho {self.symbol!r} "
-                f"({tf_name}, {start}..{end}). "
-                f"Loi MT5: {self.mt5.last_error()}"
-            )
-        bars = [_rate_to_bar(r, include_volume=True) for r in rates]
-        return sorted(bars, key=lambda b: b["time"])
+        chunk = _td(days=BARS_RANGE_CHUNK_DAYS)
+        bars_by_time = {}
+        cur = start
+        while cur < end:
+            nxt = min(cur + chunk, end)
+            rates = self.mt5.copy_rates_range(broker, tf, cur, nxt)
+            if rates is None:
+                raise ConnectionError(
+                    f"MT5 khong tra ve bar nao cho {self.symbol!r} "
+                    f"({tf_name}, {cur}..{nxt}). "
+                    f"Loi MT5: {self.mt5.last_error()}"
+                )
+            for bar in (_rate_to_bar(r, include_volume=True)
+                        for r in rates):
+                bars_by_time.setdefault(bar["time"], bar)
+            cur = nxt
+        return [bars_by_time[t] for t in sorted(bars_by_time)]
 
     def bars_for_days(self, timeframe=None, days=30, end=None):
         """Bar trong N ngay gan nhat (tien ich cho backfill).
