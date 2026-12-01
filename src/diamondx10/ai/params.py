@@ -9,8 +9,8 @@ nay dinh nghia 2 thu (chi stdlib, khong can torch):
    [0, 1] (chia cho max cua PARAM_RANGES trong
    strategies/registry.py — gioi han ve sinh, khong phai khuyen
    nghi gia tri tot). Thu tu co dinh, phien ban
-   PARAM_FEATURE_VERSION = 1. Mo hinh an 35 cot context
-   (features.py) + 13 cot nay = 48 cot.
+   PARAM_FEATURE_VERSION = 1. Mo hinh an 37 cot context
+   (features.py) + 13 cot nay = 50 cot.
 2. candidate_param_sets() — tap ung vien de lay mau
    counterfactual + de tune: tham so hien tai + bien doi MOT
    tham so mot luc (coordinate variations) quanh gia tri hien

@@ -2,7 +2,7 @@
 
 Mo hinh hoc P(ket qua lenh | context thi truong, tham so TA) tu
 dataset tune (ai/tune.py: mau counterfactual + log da danh gia).
-Dau vao moi hang = 35 cot context + 13 cot tham so (48 cot);
+Dau vao moi hang = 37 cot context + 13 cot tham so (50 cot);
 mo hinh an chuoi 32 hang lien tiep (cung huong + cung bo tham so).
 
 KY LUAT OOS (bat buoc):

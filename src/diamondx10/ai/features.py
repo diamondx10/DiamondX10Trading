@@ -7,7 +7,7 @@ co dinh boi FEATURE_NAMES, phien ban boi FEATURE_VERSION. Mo hinh da
 luu phai kiem tra FEATURE_VERSION + FEATURE_NAMES khop luc load
 (xem assert_feature_version) truoc khi dung.
 
-DANH SACH FEATURE (FEATURE_VERSION = 1, 35 cot, thu tu co dinh):
+DANH SACH FEATURE (FEATURE_VERSION = 3, 37 cot, thu tu co dinh):
   Returns / bien dong (chi tu gia dong cua va OHLC):
     0  log_ret_1    log(close[t] / close[t-1])
     1  log_ret_3    log(close[t] / close[t-3])
@@ -44,6 +44,15 @@ DANH SACH FEATURE (FEATURE_VERSION = 1, 35 cot, thu tu co dinh):
                     Hai mau cung bar t khac nhau chi o cot nay co the
                     co nhan khac nhau — dung nhu thiet ke: mo hinh
                     hoc P(ket qua | feature, huong).
+  Boi canh H1 (FEATURE_VERSION = 3 — mo hinh chi thay M15, live loc
+  bang trend H1 (muc 64), nen dua trend H1 vao feature de mo hinh
+  biet huong khung lon; caller tinh bang multitimeframe.htf_context_at
+  tren bar H1 DA DONG truoc bar t, khong lookahead):
+    35 htf_direction  +1.0 H1 SMA_fast > SMA_slow, -1.0 <, 0.0
+                    neutral / khong tinh duoc (do dai SMA lay tu
+                    params cua symbol — giong compute_htf_trend).
+    36 htf_adx_scaled ADX(14) tren H1 / 100 (0..1), 0.0 neu khong
+                    tinh duoc.
 
 KHONG LOOKAHEAD (bao dam): build_features chi doc cac bar duoc truyen
 vao — tuc la cua so ket thuc o bar t, khong bao gio doc bar > t.
@@ -64,7 +73,7 @@ import math
 from ..models.quant import adx, atr, classify_regime, rsi, sma
 from ..patterns import detect_patterns, pattern_summary
 
-FEATURE_VERSION = 1
+FEATURE_VERSION = 3
 FEATURE_WINDOW = 50
 RETURN_LOOKBACKS = (1, 3, 5, 10, 20)
 VOL_LOOKBACKS = (5, 10, 20)
@@ -86,7 +95,7 @@ FEATURE_NAMES = (
     "regime_trending", "regime_transitional", "regime_ranging",
     "pattern_score",
 ) + tuple("pat_%s" % name for name in PATTERN_NAMES) + (
-    "direction_long",
+    "direction_long", "htf_direction", "htf_adx_scaled",
 )
 
 # Tham so mac dinh khi caller khong truyen params (giong
@@ -129,11 +138,11 @@ def assert_feature_version(version, names=None):
 
 
 def feature_names():
-    """Ban sao danh sach ten cot (thu tu co dinh, version 1)."""
+    """Ban sao danh sach ten cot (thu tu co dinh, version 3)."""
     return list(FEATURE_NAMES)
 
 
-def build_features(bars, params=None, direction=None):
+def build_features(bars, params=None, direction=None, htf=None):
     """Xay 1 vector feature (list[float], dai len(FEATURE_NAMES))
     tu cua so bar ket thuc o bar t.
 
@@ -148,6 +157,13 @@ def build_features(bars, params=None, direction=None):
         ADX luon chu ky 14 (chuan dx10, strategies/base.py).
     direction: "BUY" -> +1.0, "SELL" -> -1.0, None -> 0.0 (cot
         direction_long). Gia tri khac thi raise ValueError.
+    htf: tuple (direction, adx_scaled) — boi canh H1 tai bar t
+        (multitimeframe.htf_context_at). BAT BUOC tu
+        FEATURE_VERSION 3: None hoac khong phai 2 so thi raise
+        ValueError — khong dien (0.0, 0.0) lang le, vi mo hinh
+        khong duoc chay tren boi canh gia khi thieu du lieu H1
+        (caller phai quyet dinh suy giam: live bo AI, train
+        resample H1 tu M15).
 
     Raise ValueError (khong dien gia tri gia) khi: thieu bar, gia
     <= 0, hoac chi bao khong tinh duoc (vd sma_slow > cua so).
@@ -246,6 +262,19 @@ def build_features(bars, params=None, direction=None):
         raise ValueError("build_features: direction phai la 'BUY' / "
                          "'SELL' / None, nhan %r" % (direction,))
 
+    # --- Boi canh H1 (bat buoc tu v3, xem docstring) ---
+    if htf is None:
+        raise ValueError(
+            "build_features: thieu boi canh H1 (htf) — truyen tuple "
+            "(direction, adx_scaled) tu multitimeframe.htf_context_at; "
+            "khong dien (0.0, 0.0) lang le")
+    try:
+        htf_direction, htf_adx = float(htf[0]), float(htf[1])
+    except (TypeError, ValueError, IndexError):
+        raise ValueError(
+            "build_features: htf phai la tuple 2 so (direction, "
+            "adx_scaled), nhan %r" % (htf,))
+
     row = ([_ret(k) for k in RETURN_LOOKBACKS]
            + [hl_range, co_move]
            + vols
@@ -259,7 +288,7 @@ def build_features(bars, params=None, direction=None):
            + list(regime_feats)
            + [float(pattern_score)]
            + pattern_flags
-           + [direction_long])
+           + [direction_long, htf_direction, htf_adx])
     assert len(row) == len(FEATURE_NAMES), (len(row), len(FEATURE_NAMES))
     return [float(v) for v in row]
 

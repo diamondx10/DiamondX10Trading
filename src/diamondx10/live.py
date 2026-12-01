@@ -376,6 +376,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # chi ghi chu trong reason (kem 1 dong canh bao o day).
     tf_cfg = resolve_timeframes(cfg)
     htf_trend = None
+    htf_bars_used = htf_bars
     if htf_bars is not None:
         htf_trend = compute_htf_trend(
             htf_bars, cfg, timeframe=tf_cfg["trend"], desk=desk,
@@ -384,6 +385,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         trend_bars = _fetch_trend_bars(
             feed, tf_cfg["trend"], tf_cfg["trend_bars"])
         if trend_bars is not None:
+            htf_bars_used = trend_bars
             htf_trend = compute_htf_trend(
                 trend_bars, cfg, timeframe=tf_cfg["trend"], desk=desk,
                 symbol=symbol)
@@ -403,9 +405,11 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # (5b) Du doan AI outcome (muc 65) — CHI LA BOI CANH: gan
     # ai_win_prob / ai_probs / ai_model_version vao dict tin hieu
     # (de outcomes log lai); khong doi gate nao o duoi. Khong co
-    # mo hinh / het han / hong / chua cai torch / khong du bar thi
-    # hook tra None, in toi da 1 canh bao, tin hieu chay tiep nhu cu.
-    ai_pred = ai_hook.attach_ai_prediction(cfg, symbol, bars, sig)
+    # mo hinh / het han / hong / chua cai torch / khong du bar /
+    # thieu bar H1 (boi canh feature v3) thi hook tra None, in toi
+    # da 1 canh bao, tin hieu chay tiep nhu cu.
+    ai_pred = ai_hook.attach_ai_prediction(cfg, symbol, bars, sig,
+                                          h1_bars=htf_bars_used)
     if ai_pred is not None:
         tprint("term.live.ai_outcome", cfg, symbol=symbol, prob=f"{ai_pred['ai_win_prob']:.0%}", model=ai_pred['ai_model_version'])
     # Ten tren broker (vd 'EURUSDm' tren server Trial): feed MT5Feed

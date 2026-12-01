@@ -19,7 +19,10 @@ from diamondx10.config import DEFAULT
 from diamondx10.data.history import HistoryStore
 from diamondx10.multitimeframe import (
     compute_htf_trend,
+    htf_context_at,
+    htf_feature_pair,
     htf_filter,
+    resample_h1,
     resolve_timeframes,
 )
 from diamondx10.outcomes import build_record
@@ -447,3 +450,80 @@ def test_compare_inherits_mtf_filter_when_trend_bars_given():
         bars_by_symbol={"EURUSD": m15},
         trend_bars_by_symbol={"EURUSD": h1_down})
     assert filtered["rows"][0]["oos_n_trades"] == 0
+
+
+# --- Boi canh H1 cho feature AI (FEATURE_VERSION 3) ---
+
+def _m15_bars(n=8, t0=0, start=100.0, step=1.0):
+    """Bar M15 gia: moi bar tang `step`, cach nhau 900s."""
+    return [{"time": t0 + i * 900, "open": start + i * step - 0.2,
+             "high": start + i * step + 0.5,
+             "low": start + i * step - 0.5,
+             "close": start + i * step, "volume": 10.0}
+            for i in range(n)]
+
+
+def test_resample_h1_groups_complete_hours():
+    bars = _m15_bars(8)  # 2 gio day du
+    h1 = resample_h1(bars)
+    assert len(h1) == 2
+    assert h1[0]["time"] == 0
+    assert h1[0]["open"] == pytest.approx(99.8)
+    assert h1[0]["high"] == pytest.approx(103.5)
+    assert h1[0]["low"] == pytest.approx(99.5)
+    assert h1[0]["close"] == pytest.approx(103.0)
+    assert h1[0]["volume"] == pytest.approx(40.0)
+    assert h1[1]["time"] == 3600
+    assert h1[1]["close"] == pytest.approx(107.0)
+
+
+def test_resample_h1_skips_incomplete_bucket():
+    # 6 bar: 1 gio day du + 2 bar cua gio sau (chua dong) -> 1 bar H1.
+    assert len(resample_h1(_m15_bars(6))) == 1
+    # Gap giua gio: thieu 2 bar o gio giua -> chi 2 bar H1 (gio 0, gio 2).
+    bars = _m15_bars(4) + _m15_bars(4, t0=7200, start=108.0)
+    assert len(resample_h1(bars)) == 2
+    assert resample_h1([]) == []
+    assert resample_h1(None) == []
+
+
+def test_htf_feature_pair_up_down_flat_and_short():
+    up = _bars(_up_closes(60))
+    direction, adx_scaled = htf_feature_pair(up)
+    assert direction == 1.0
+    assert 0.0 < adx_scaled <= 1.0
+    down = _bars(_down_closes(60))
+    assert htf_feature_pair(down)[0] == -1.0
+    flat = _bars([100.0] * 60)
+    assert htf_feature_pair(flat) == (0.0, 0.0)
+    assert htf_feature_pair(_bars(_up_closes(10))) == (0.0, 0.0)
+    assert htf_feature_pair([]) == (0.0, 0.0)
+
+
+def test_htf_context_at_uses_only_closed_bars():
+    h1 = _bars(_up_closes(60))  # bar H1 o 0, 3600, 7200, ...
+    # Tai t=3600: bar H1 dau tien (mo o 0) vua dong -> dung duoc.
+    assert htf_context_at(h1, 3600)[0] == 0.0  # 1 bar < 31 -> chua du
+    # Tai t=3599: chua co bar H1 nao dong -> (0, 0).
+    assert htf_context_at(h1, 3599) == (0.0, 0.0)
+    # Tai t=40*3600: 40 bar H1 da dong, trend len ro -> +1.
+    assert htf_context_at(h1, 40 * 3600)[0] == 1.0
+    # Gio hien tai chua dong khong anh huong: them bar H1 mo o
+    # 40*3600 (chua dong) vao list thi ket qua tai t=40*3600 giong het.
+    extended = h1 + [_bars([200.0], t0=40 * 3600)[0]]
+    assert htf_context_at(extended, 40 * 3600) == htf_context_at(
+        h1, 40 * 3600)
+
+
+def test_htf_context_at_cache_reuses_closed_bar():
+    h1 = _bars(_up_closes(60))
+    cache = {}
+    first = htf_context_at(h1, 40 * 3600, cache=cache)
+    assert len(cache) == 1
+    # 4 bar M15 sau (cung gio H1) -> cung key cache, khong tinh lai.
+    second = htf_context_at(h1, 40 * 3600 + 900, cache=cache)
+    assert second == first
+    assert len(cache) == 1
+    # Gio H1 moi dong -> key moi.
+    htf_context_at(h1, 41 * 3600, cache=cache)
+    assert len(cache) == 2

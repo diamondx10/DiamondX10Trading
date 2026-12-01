@@ -16,8 +16,9 @@ bar <= t, nhan chi bar > t):
       tren dung 60 bar gan nhat (= DEFAULT_BARS cua vong live,
       live.py — cung cua so, cung cach tinh chi bao nhu live that).
       Ung vien nao kich hoat (BUY/SELL) thi sinh 1 mau: feature
-      35 cot context (tinh theo tham so ung vien) + 13 cot tham
-      so, nhan TP/SL-first tren 20 bar sau (giong evaluator).
+      37 cot context (tinh theo tham so ung vien) + 13 cot tham
+      so, nhan TP/SL-first tren cua so outcome sau (96 bar mac
+      dinh, giong evaluator).
       Mau chi ton tai o noi quy tac kich hoat duoi tham so do —
       dung nhu thiet ke (mo hinh hoc P(thang | context, params)
       tai chinh nhung diem quy tac se vao lenh).
@@ -65,6 +66,7 @@ from .dataset import (
     levels_for,
 )
 from .features import FEATURE_NAMES, FEATURE_VERSION, build_features
+from ..multitimeframe import htf_context_at, resample_h1
 from .params import (
     PARAM_FEATURE_NAMES,
     PARAM_FEATURE_VERSION,
@@ -133,13 +135,15 @@ def load_history_bars(cfg, symbol, days=None, source="history",
 
 
 def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
-                           outcome_window=None, stride=1):
+                           outcome_window=None, stride=1, h1_bars=None):
     """Mau counterfactual: quy tac chay voi tung bo tham so ung vien.
 
     bars: list bar sap theo time. candidates: list {name,
     overrides} (None = candidate_param_sets). stride: chi xet
-    moi `stride` bar (mac dinh 1 — moi bar). Tra (X, y, meta,
-    stats): X hang 48 cot (35 context + 13 tham so), y ma lop
+    moi `stride` bar (mac dinh 1 — moi bar). h1_bars: list bar H1
+    cho boi canh (FEATURE_VERSION 3); None thi resample tu bar M15.
+    Tra (X, y, meta,
+    stats): X hang 50 cot (37 context + 13 tham so), y ma lop
     tp_sl, meta {symbol, time, direction, entry, sl, tp, atr,
     bars_held, label_name, source, candidate, param_key, params,
     feature_version}, stats {bars_scanned, fired, by_candidate,
@@ -150,6 +154,8 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
     if candidates is None:
         candidates, _cstats = candidate_param_sets(cfg, desk, symbol)
     ordered = sorted(bars or [], key=lambda b: b.get("time", 0))
+    h1 = h1_bars if h1_bars is not None else resample_h1(ordered)
+    htf_cache = {}
     n = len(ordered)
     X, y, meta = [], [], []
     stats = {"bars_scanned": 0, "fired": 0, "by_candidate": {},
@@ -180,8 +186,13 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
             future = ordered[t + 1:t + 1 + window]
             try:
                 code, held = label_tp_sl(action, entry, sl, tp, future)
+                htf = htf_context_at(
+                    h1, win60[-1].get("time"),
+                    int(merged.get("sma_fast", 5)),
+                    int(merged.get("sma_slow", 20)), htf_cache)
                 row = build_features(win60[-FEATURE_WINDOW:],
-                                     params=merged, direction=action)
+                                     params=merged, direction=action,
+                                     htf=htf)
             except ValueError:
                 continue
             X.append(list(row) + list(pvec))
@@ -208,14 +219,17 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
 
 
 def log_samples(cfg, symbol, bars=None, *, store=None,
-                outcomes_records=None, outcomes_path=None):
+                outcomes_records=None, outcomes_path=None,
+                h1_bars=None):
     """Mau tu log outcome DA DANH GIA, voi tham so THAT luc phat
     tin hieu (record.context.resolved_params).
 
     bars: list bar (None thi doc HistoryStore). outcomes_records:
     list ban ghi (None thi doc file mac dinh
     decisions/signal-outcomes-evaluated.jsonl; neu file thieu thi
-    thu file signal-outcomes.jsonl goc). Ban ghi chua co outcome /
+    thu file signal-outcomes.jsonl goc). h1_bars: list bar H1 cho
+    boi canh (FEATURE_VERSION 3); None thi resample tu bar M15.
+    Ban ghi chua co outcome /
     khac symbol / thieu bar truoc thoi diem tin hieu thi bo qua,
     dem vao stats. Tra (X, y, meta, stats)."""
     from ..evaluator import _signal_time
@@ -235,6 +249,8 @@ def log_samples(cfg, symbol, bars=None, *, store=None,
                                  source="history", store=store)
     ordered = sorted(bars or [], key=lambda b: b.get("time", 0))
     times = [b.get("time", 0) for b in ordered]
+    h1 = h1_bars if h1_bars is not None else resample_h1(ordered)
+    htf_cache = {}
     stats = {"included": 0, "skipped_unevaluated": 0, "skipped_bad": 0,
              "skipped_no_bars": 0, "skipped_other_symbol": 0}
     X, y, meta = [], [], []
@@ -266,7 +282,12 @@ def log_samples(cfg, symbol, bars=None, *, store=None,
             continue
         window = ordered[idx - FEATURE_WINDOW + 1:idx + 1]
         try:
-            row = build_features(window, params=params, direction=action)
+            htf = htf_context_at(
+                h1, window[-1].get("time"),
+                int(params.get("sma_fast", 5)),
+                int(params.get("sma_slow", 20)), htf_cache)
+            row = build_features(window, params=params, direction=action,
+                                 htf=htf)
         except ValueError:
             stats["skipped_bad"] += 1
             continue
@@ -299,7 +320,7 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
                          outcome_window=None, stride=1,
                          include_outcomes=True, store=None,
                          outcomes_records=None, outcomes_path=None,
-                         min_samples=10):
+                         min_samples=10, h1_bars=None):
     """Dataset huan luyen mo hinh outcome cho 1 symbol.
 
     Gop mau counterfactual (nguon chinh — co bien doi tham so) +
@@ -335,13 +356,13 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
                       "skipped_invalid": 0, "skipped_duplicate": 0}
     X, y, meta, cf_stats = counterfactual_samples(
         cfg, symbol, ordered, candidates, outcome_window=window,
-        stride=stride)
+        stride=stride, h1_bars=h1_bars)
     stats = {"candidates": cand_stats, "counterfactual": cf_stats,
              "outcomes": None, "deduped": 0}
     if include_outcomes:
         oX, oy, ometa, ostats = log_samples(
             cfg, symbol, ordered, outcomes_records=outcomes_records,
-            outcomes_path=outcomes_path)
+            outcomes_path=outcomes_path, h1_bars=h1_bars)
         stats["outcomes"] = ostats
         seen = {(m["symbol"], m.get("time"), m["direction"])
                 for m in meta}
@@ -371,15 +392,17 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
     }
 
 
-def fallback_dataset(cfg, symbol, bars=None, *, outcome_window=None):
+def fallback_dataset(cfg, symbol, bars=None, *, outcome_window=None,
+                     h1_bars=None):
     """Dataset du phong khi counterfactual khong sinh duoc mau nao
     (vd quy tac khong kich hoat lan nao): dung build_dataset co
     san — moi bar deu sinh mau voi tham so HIEN TAI (vector tham
     so hang so, mo hinh khong hoc duoc tac dong tham so nhung van
     train duoc). Tra dict cung shape voi build_tuning_dataset
-    (X 48 cot) + stats {fallback: True}."""
+    (X 50 cot) + stats {fallback: True}."""
     from .dataset import build_dataset as _build
-    base = _build(cfg, symbol, bars=bars, outcome_window=outcome_window)
+    base = _build(cfg, symbol, bars=bars, outcome_window=outcome_window,
+                  h1_bars=h1_bars)
     pvec = param_vector(base["params"])
     X = [list(row) + list(pvec) for row in base["X"]]
     meta = []
@@ -403,14 +426,15 @@ def fallback_dataset(cfg, symbol, bars=None, *, outcome_window=None):
     return out
 
 
-def event_sequences(cfg, symbol, bars, meta, y, seq_len=32):
+def event_sequences(cfg, symbol, bars, meta, y, seq_len=32,
+                    h1_bars=None):
     """Chuoi 32 bar lien tiep cho moi su kien vao lenh (mau).
 
     Moi mau (meta) la 1 lan quy tac kich hoat tai bar t (huong +
     bo tham so trong meta["params"]). Chuoi cua no la 32 hang
     feature LIEN TIEP theo thoi gian ket thuc o t (hang s =
     build_features tren 50 bar ket thuc o s + vector tham so),
-    nhan = nhan cua su kien (TP/SL-first tren 20 bar SAU t).
+    nhan = nhan cua su kien (TP/SL-first tren cua so outcome SAU t).
     Hang trong chuoi CHI dung bar <= s (khong lookahead); nhan
     chi dung bar > t. Cac chuoi sap theo time tang dan (de tach
     chronological). Row cache theo (bar, huong, bo tham so) —
@@ -427,6 +451,8 @@ def event_sequences(cfg, symbol, bars, meta, y, seq_len=32):
     time_to_idx = {}
     for i, b in enumerate(ordered):
         time_to_idx.setdefault(b.get("time"), i)
+    h1 = h1_bars if h1_bars is not None else resample_h1(ordered)
+    htf_cache = {}
     cache = {}
     seqs = []
     for m, code in zip(meta or [], y or []):
@@ -449,8 +475,13 @@ def event_sequences(cfg, symbol, bars, meta, y, seq_len=32):
                     ok = False
                     break
                 try:
+                    htf = htf_context_at(
+                        h1, win[-1].get("time"),
+                        int(params.get("sma_fast", 5)),
+                        int(params.get("sma_slow", 20)), htf_cache)
                     row = (list(build_features(win, params=params,
-                                               direction=direction))
+                                               direction=direction,
+                                               htf=htf))
                            + param_vector(params))
                 except ValueError:
                     ok = False

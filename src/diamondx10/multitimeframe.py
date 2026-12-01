@@ -13,6 +13,10 @@ SUPPORTED_TIMEFRAMES).
 - `htf_filter(action, trend)`: loc tin hieu M15 theo trend H1 —
   chan lenh nguoc trend manh, cho qua khi trend yeu / thieu du lieu
   (degradation giong live: khong co du lieu thi khong loc).
+- `resample_h1(bars)` + `htf_feature_pair(...)` + `htf_context_at(...)`:
+  boi canh H1 cho feature AI (muc 65, FEATURE_VERSION 3): gop bar
+  M15 thanh H1 roi lay huong SMA + ADX — cung dinh nghia trend nhu
+  compute_htf_trend, nhung tra so (direction, adx) thay vi dict.
 
 Module nay chi tinh toan + loc, KHONG doc MT5 / kho / Telegram.
 Live loop (coordinator tich hop sau) goi compute_htf_trend tren bar
@@ -174,6 +178,119 @@ def compute_htf_trend(bars, cfg=None, *, timeframe="H1", desk=None,
             "adx": adx_val, "sma_fast": fast, "sma_slow": slow,
             "trusted": trusted, "bars": len(bars), "reason": reason,
             "htf_adx_min": htf_adx_min}
+
+
+def resample_h1(bars):
+    """Gop bar M15 thanh bar H1 (OHLC theo gio).
+
+    Chi tra bucket du 4 bar M15 (gio day du); bucket thieu bar
+    (kho co gap / gio hien tai chua dong) thi bo qua — khong doan
+    gia dong cua cua gio chua dong (lookahead). Tra list dict
+    {time, open, high, low, close, volume} sap theo time (time =
+    dau gio). Bar rac (thieu time / gia) thi bo qua.
+    """
+    buckets = {}
+    for b in bars or []:
+        if not isinstance(b, dict):
+            continue
+        try:
+            t = int(b["time"])
+            open_ = float(b["open"])
+            high = float(b["high"])
+            low = float(b["low"])
+            close = float(b["close"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        buckets.setdefault(t // 3600 * 3600, []).append(
+            (t, open_, high, low, close,
+             float(b.get("volume") or 0.0)))
+    out = []
+    for start in sorted(buckets):
+        group = sorted(buckets[start], key=lambda x: x[0])
+        if len(group) != 4:
+            continue
+        out.append({"time": start,
+                    "open": group[0][1],
+                    "high": max(g[2] for g in group),
+                    "low": min(g[3] for g in group),
+                    "close": group[-1][4],
+                    "volume": sum(g[5] for g in group)})
+    return out
+
+
+def htf_feature_pair(h1_bars, sma_fast=5, sma_slow=20):
+    """(direction, adx_scaled) cho feature AI tu list bar H1.
+
+    Cung dinh nghia trend nhu compute_htf_trend (SMA nhanh/cham +
+    ADX(14)) nhung tra so thay vi dict, de ghep vao vector feature:
+    direction +1.0 (SMA_fast > SMA_slow), -1.0 (<), 0.0 (= hoac
+    khong tinh duoc); adx_scaled = ADX(14)/100 (0..1), 0.0 neu
+    khong tinh duoc. Khong bao gio raise — thieu du lieu thi
+    (0.0, 0.0).
+    """
+    bars = list(h1_bars or [])
+    try:
+        fast_p, slow_p = int(sma_fast), int(sma_slow)
+    except (TypeError, ValueError):
+        return (0.0, 0.0)
+    need = max(slow_p, 15) + 1
+    if len(bars) < need:
+        return (0.0, 0.0)
+    try:
+        closes = [float(b["close"]) for b in bars]
+        highs = [float(b["high"]) for b in bars]
+        lows = [float(b["low"]) for b in bars]
+        fast = _sma(closes, fast_p)
+        slow = _sma(closes, slow_p)
+        adx_val = _adx(highs, lows, closes, 14)
+    except (KeyError, TypeError, ValueError):
+        return (0.0, 0.0)
+    if fast is None or slow is None:
+        return (0.0, 0.0)
+    direction = 1.0 if fast > slow else (-1.0 if fast < slow else 0.0)
+    adx_scaled = (float(adx_val) / 100.0
+                  if adx_val is not None else 0.0)
+    return (direction, adx_scaled)
+
+
+def htf_context_at(h1_bars, t_time, sma_fast=5, sma_slow=20, cache=None):
+    """Boi canh H1 tai thoi diem M15 t_time (khong lookahead).
+
+    Chi dung bar H1 DA DONG truoc t_time (bar H1 mo o h dong o
+    h+3600 — lay cac bar co time + 3600 <= t_time). Tra
+    (direction, adx_scaled) nhu htf_feature_pair. cache (dict,
+    tuy chon) luu theo thoi gian bar H1 dong gan nhat + do dai
+    SMA — trend chi doi khi co bar H1 moi dong (moi 4 bar M15)
+    nen goi lap khong tinh lai SMA/ADX.
+    """
+    try:
+        t_time = float(t_time)
+    except (TypeError, ValueError):
+        return (0.0, 0.0)
+    closed = []
+    for b in (h1_bars or []):
+        if not isinstance(b, dict):
+            continue
+        try:
+            bt = float(b.get("time", 0))
+        except (TypeError, ValueError):
+            continue
+        if bt + 3600 <= t_time:
+            closed.append(b)
+    closed.sort(key=lambda b: float(b.get("time", 0)))
+    if not closed:
+        return (0.0, 0.0)
+    try:
+        key = (float(closed[-1].get("time", 0)),
+               int(sma_fast), int(sma_slow))
+    except (TypeError, ValueError):
+        return (0.0, 0.0)
+    if cache is not None and key in cache:
+        return cache[key]
+    pair = htf_feature_pair(closed, sma_fast, sma_slow)
+    if cache is not None:
+        cache[key] = pair
+    return pair
 
 
 def htf_filter(action, trend):

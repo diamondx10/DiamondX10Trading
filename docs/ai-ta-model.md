@@ -42,7 +42,7 @@ MT5 bars (M15) + outcomes log            ai-tune
 ## 2. Vi sao chon GRU PyTorch thuan (khong vendor thu vien)
 
 Tieu chi chon: (a) bai toan la **phan loai ket qua** (TP/SL/timeout)
-chu khong phai du bao gia; (b) input la **48 cot tu che** (35
+chu khong phai du bao gia; (b) input la **50 cot tu che** (37
 context + 13 tham so) — thu vien phai an duoc feature tuy chinh,
 khong ep kieu du lieu rieng; (c) chay **offline, CPU-only, tren
 may Windows cua Phu**, khong them phu thuoc nang; (d) luu/tai
@@ -51,13 +51,13 @@ phep mo cho phep dung thuong mai.
 
 | Thu vien | Giay phep | Vi sao loai |
 |---|---|---|
-| NeuralForecast (Nixtla) | Apache-2.0 | Du bao gia / chuoi thoi gian, khong phai phan loai ket qua lenh theo tham so; API fit/predict cua no khong an feature 48 cot tu che + vector tham so. |
+| NeuralForecast (Nixtla) | Apache-2.0 | Du bao gia / chuoi thoi gian, khong phai phan loai ket qua lenh theo tham so; API fit/predict cua no khong an feature 50 cot tu che + vector tham so. |
 | Darts (Unit8) | Apache-2.0 | Cung la thu vien du bao (forecasting/anomaly detection) voi kieu `TimeSeries` rieng; qua nang cho 1 head phan loai 3 lop, khong can TimeSeries container. |
 | FinRL (AI4Finance) | MIT | Hoc tang cuong (RL agent hoc chinh sach giao dich) — thay ca bo ra quyet dinh, nguoc voi vai tro "co van chinh tham so"; can moi truong gym + du lieu lon hon nhieu. |
 | Qlib (Microsoft) | MIT | Nen tang nghien cuu quant toan dien (factor library Alpha158/360, tap trung co phieu ngay) — qua nang, khong thiet ke cho M15 FX/vang/crypto + tham so TA rieng cua dx10. |
 | tsai (timeseriesAI) | Apache-2.0 | Gan nhat (phan loai chuoi thoi gian, co LSTM-FCN/InceptionTime san) — nhung keo theo fastai + training loop rieng, kho giu co che luu/tai weights-only + sidecar + scaler cua dx10; loi ich khong bu duoc phu thuoc them. |
 | pytorch-forecasting | MIT | Du bao voi N-BEATS/TFT/DeepAR tren PyTorch Lightning — lai la bai toan du bao gia, khong phai phan loai ket qua; Lightning la phu thuoc nang khong can thiet. |
-| **GRU PyTorch thuan (chon)** | PyTorch: BSD-3-Clause | Chi them torch CPU (~250 MB, opt-in qua `ai-setup`); toan quyen kiem soat input 48 cot, scaler, sidecar, weights-only save/load; kien truc nho, train/inference CPU duoc. |
+| **GRU PyTorch thuan (chon)** | PyTorch: BSD-3-Clause | Chi them torch CPU (~250 MB, opt-in qua `ai-setup`); toan quyen kiem soat input 50 cot, scaler, sidecar, weights-only save/load; kien truc nho, train/inference CPU duoc. |
 
 Kien truc tham chieu (khong vendor code): GRU — Cho et al.
 2014 ("Learning Phrase Representations using RNN
@@ -68,11 +68,11 @@ chi nang cap khi OOS chung minh GRU thieu suc.
 
 ## 3. Kien truc + du lieu
 
-**Input — 48 cot, cua so 32 bar (`seq_len=32`):**
+**Input — 50 cot, cua so 32 bar (`seq_len=32`):**
 
 | Nhom | So cot | Noi dung |
 |---|---|---|
-| Context thi truong (`ai/features.py`, `FEATURE_VERSION = 1`) | 35 | log-return (1/3/5/10/20 bar), bien dong, volume tuong doi, SMA/RSI/ATR/ADX (tinh theo tham so da resolve), regime, diem + 13 mau hinh, cot huong lenh (`direction_long`: BUY +1 / SELL -1). (v4, 2026-11-30: bo 5 cot v2 — ablation cho thay feature v2 lam OOS te hon, xem muc 9.) |
+| Context thi truong (`ai/features.py`, `FEATURE_VERSION = 3`) | 37 | log-return (1/3/5/10/20 bar), bien dong, volume tuong doi, SMA/RSI/ATR/ADX (tinh theo tham so da resolve), regime, diem + 13 mau hinh, cot huong lenh (`direction_long`: BUY +1 / SELL -1), **boi canh H1** (`htf_direction`: +1/-1/0 theo SMA H1, `htf_adx_scaled`: ADX H1 / 100 — cung dinh nghia trend nhu `compute_htf_trend`, chi dung bar H1 da dong truoc bar t). (v4, 2026-11-30: bo 5 cot v2 — ablation cho thay feature v2 lam OOS te hon, xem muc 9. v31, 2026-12-01: them 2 cot H1 — xem muc 8.) |
 | Tham so TA (`ai/params.py`, `PARAM_FEATURE_VERSION = 1`) | 13 | SMA fast/slow, 6 nguong RSI, `atr_sl_mult`, `tp_mult`, `trail_mult`, `adx_min`, `min_atr_pct` — chuan hoa ve [0, 1]. Tham so vao mo hinh theo 2 duong: gian tiep qua cac cot chi bao (tinh theo tham so ung vien) va truc tiep qua vector tham so — nho vay mo hinh moi hoc duoc anh huong rieng cua tham so. |
 
 **Mo hinh (`ai/model.py` — `DirectionGRU`):** GRU 2 lop,
@@ -237,9 +237,20 @@ tuan), chay bang cung user Windows, Start in = thu muc repo:
 
 ## 8. Khung thoi gian
 
-- **v1 chi M15:** dataset mang `"timeframe": "M15"`; train/tune/
-  du doan live deu an bar M15. HTF (H1 trend, muc 64) chua phai
-  feature cua mo hinh — chi la boi canh `htf` trong outcome log.
+**Boi canh H1 — tu v31 (2026-12-01):** dataset van mang
+`"timeframe": "M15"`, nhung moi hang feature co them 2 cot H1
+(`htf_direction`, `htf_adx_scaled` — xem muc 3). Ly do: live
+loc tin hieu bang trend H1 (muc 64) nhung mo hinh chi thay M15,
+nen no khong biet huong khung lon — chinh la tin hieu lon nhat
+con thieu. Nguon bar H1: **train/tune resample tu bar M15**
+(`multitimeframe.resample_h1` — gop 4 bar M15 thanh 1 bar H1,
+chi bucket du 4 bar); **live dung bar H1 that tu MT5** (da lay
+san cho loc trend, truyen qua `attach_ai_prediction(..., h1_bars)`)
+— thieu bar H1 thi hook suy giam ve khong AI (khong dien boi
+canh gia). Trend tinh bang `multitimeframe.htf_feature_pair`
+(SMA nhanh/cham + ADX(14), do dai SMA lay tu params cua symbol
+— cung dinh nghia nhu `compute_htf_trend`), chi dung bar H1 da
+dong truoc bar t (khong lookahead), cache theo gio H1.
 - Them khung khac sau nay: cot HTF phai dat ten co tien to
   (`htf_h1_*`), kem tang `FEATURE_VERSION` (mo hinh cu tu choi
   tai vi version khong khop) — khong tron lan cot M15 voi cot HTF.
@@ -270,13 +281,32 @@ tuan), chay bang cung user Windows, Start in = thu muc repo:
   `ai-train --all --days 365` tren Windows roi so bao cao moi
   (epochs_run, best_val_loss, temperature, win rate chan AI)
   voi v1.
+**(2026-12-01, v31) Baseline 96-bar that — model thua quy tac:**
+sau khi fix config len 96 bar (v29, Phu chay lai `ai-train`),
+XAUUSD OOS: model WR **40,3%** (+0,21R) so voi quy tac **41,8%**
+(+0,26R); bo loc AI phang o moi nguong (41,2–41,9%); accuracy
+49,3% thap hon ca baseline doan bua "luon SL" (58,7%); P(tp)
+cua model gan nhu khong xep hang duoc ket qua 24 gio. Ket luan:
+loi the cua model nam o chan troi ngan (5 gio) — qua 24 gio,
+ket qua bi chi phoi boi drift ca ngay chu khong phai chat luong
+diem vao M15; quy tac lai cai thien khi cua so dai hon (38,5%
+-> 41,8%) vi trend co thoi gian chay. Vi vay v31 them boi canh
+H1 (xem muc 8) — mo hinh can biet huong khung lon moi du doan
+duoc ket qua 24 gio. Gate tu choi promote, live van chay model
+v1 (20-bar) — loi the 5 gio cua no dung tren chan troi cua no,
+nhung co dich duoc sang P&L lenh that (giu den TP/SL) hay khong
+thi CHUA do duoc.
 - **Mo hinh v1 het han khi len v2:** `FEATURE_VERSION` 1 -> 2
   nen file `.pt` v1 khong load duoc nua (live chay tiep khong
   co AI, an toan) — phai train lai tat ca symbol sau khi pull v26.
+- **Mo hinh v1 het han khi len v31:** `FEATURE_VERSION` 1 -> 3
+  (them 2 cot H1) nen file `.pt` v1 (20-bar) khong load duoc
+  nua — phai train lai XAUUSD sau khi pull v31 roi moi co AI
+  tro lai.
 
 ## 10. File + tai lieu lien quan
 
-- `src/diamondx10/ai/features.py` — 40 feature context (v2)
+- `src/diamondx10/ai/features.py` — 37 feature context (v3, H1-context)
 - `src/diamondx10/ai/dataset.py` — nhan TP/SL-first, build_dataset
 - `src/diamondx10/ai/model.py` — DirectionGRU + luu/tai weights-only
 - `src/diamondx10/ai/params.py` — 13 feature tham so + ung vien

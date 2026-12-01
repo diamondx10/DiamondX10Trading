@@ -69,36 +69,38 @@ def _params():
 # --- Feature version / ten cot on dinh ---
 
 def test_feature_version_and_names_stable():
-    assert FEATURE_VERSION == 1
-    assert len(FEATURE_NAMES) == 35
+    assert FEATURE_VERSION == 3
+    assert len(FEATURE_NAMES) == 37
     assert len(set(FEATURE_NAMES)) == len(FEATURE_NAMES)
     assert FEATURE_NAMES[0] == "log_ret_1"
     assert FEATURE_NAMES[34] == "direction_long"
-    assert FEATURE_NAMES[-1] == "direction_long"
+    assert FEATURE_NAMES[35] == "htf_direction"
+    assert FEATURE_NAMES[36] == "htf_adx_scaled"
+    assert FEATURE_NAMES[-1] == "htf_adx_scaled"
     assert "pat_hammer" in FEATURE_NAMES
     assert "pat_breakout_up" in FEATURE_NAMES
     assert "regime_trending" in FEATURE_NAMES
 
 
 def test_assert_feature_version_ok_and_mismatch():
-    assert_feature_version(1, FEATURE_NAMES)
-    assert_feature_version(1)  # chi version cung duoc
+    assert_feature_version(3, FEATURE_NAMES)
+    assert_feature_version(3)  # chi version cung duoc
     with pytest.raises(ValueError, match="version khong khop"):
         assert_feature_version(2, FEATURE_NAMES)
     with pytest.raises(ValueError, match="FEATURE_NAMES khong khop"):
-        assert_feature_version(1, ["log_ret_1"])
+        assert_feature_version(3, ["log_ret_1"])
 
 
 def test_build_features_shape_values_and_determinism():
     bars = _walk_bars(60)
-    row = build_features(bars)
-    assert len(row) == len(FEATURE_NAMES) == 35
+    row = build_features(bars, htf=(1.0, 0.25))
+    assert len(row) == len(FEATURE_NAMES) == 37
     assert all(isinstance(v, float) for v in row)
     assert all(math.isfinite(v) for v in row)
     # Deterministic: goi lai ra giong het.
-    assert build_features(bars) == row
+    assert build_features(bars, htf=(1.0, 0.25)) == row
     # Chi dung 50 bar cuoi: them bar cu vao dau khong doi ket qua.
-    assert build_features(bars[-50:]) == row
+    assert build_features(bars[-50:], htf=(1.0, 0.25)) == row
     # rsi / adx da scale ve 0..1; regime one-hot toi da 1 cot bang 1.
     assert 0.0 <= row[FEATURE_NAMES.index("rsi_scaled")] <= 1.0
     assert 0.0 <= row[FEATURE_NAMES.index("adx_scaled")] <= 1.0
@@ -109,13 +111,30 @@ def test_build_features_shape_values_and_determinism():
     # Mac dinh direction_long = 0; BUY/SELL gan +-1.
     assert row[FEATURE_NAMES.index("direction_long")] == 0.0
     assert build_features(
-        bars, direction="BUY")[
+        bars, direction="BUY", htf=(1.0, 0.25))[
             FEATURE_NAMES.index("direction_long")] == 1.0
     assert build_features(
-        bars, direction="SELL")[
+        bars, direction="SELL", htf=(1.0, 0.25))[
             FEATURE_NAMES.index("direction_long")] == -1.0
     with pytest.raises(ValueError, match="direction"):
-        build_features(bars, direction="HOLD")
+        build_features(bars, direction="HOLD", htf=(1.0, 0.25))
+    # Cot H1 nam cuoi, theo dung tuple htf truyen vao.
+    assert row[FEATURE_NAMES.index("htf_direction")] == 1.0
+    assert row[FEATURE_NAMES.index("htf_adx_scaled")] == 0.25
+
+
+def test_build_features_requires_htf():
+    bars = _walk_bars(60)
+    with pytest.raises(ValueError, match="thieu boi canh H1"):
+        build_features(bars)
+    with pytest.raises(ValueError, match="htf phai la tuple"):
+        build_features(bars, htf=(1.0,))
+    with pytest.raises(ValueError, match="htf phai la tuple"):
+        build_features(bars, htf="up")
+    # (0.0, 0.0) — H1 khong tinh duoc — van la gia tri hop le.
+    row = build_features(bars, htf=(0.0, 0.0))
+    assert row[FEATURE_NAMES.index("htf_direction")] == 0.0
+    assert row[FEATURE_NAMES.index("htf_adx_scaled")] == 0.0
 
 
 def test_build_features_returns_match_prices():
@@ -123,7 +142,7 @@ def test_build_features_returns_match_prices():
     closes = [100.0 + i for i in range(60)]
     bars = [_bar(i, c - 0.5, c + 0.5, c - 0.5, c) for i, c in
             enumerate(closes)]
-    row = build_features(bars)
+    row = build_features(bars, htf=(0.0, 0.0))
     assert row[FEATURE_NAMES.index("log_ret_1")] == pytest.approx(
         math.log(159 / 158))
     assert row[FEATURE_NAMES.index("log_ret_5")] == pytest.approx(
@@ -137,16 +156,16 @@ def test_build_features_returns_match_prices():
 
 def test_build_features_needs_full_window():
     with pytest.raises(ValueError, match="it nhat 50 bar"):
-        build_features(_walk_bars(49))
+        build_features(_walk_bars(49), htf=(0.0, 0.0))
     with pytest.raises(ValueError, match="it nhat 50 bar"):
-        build_features([])
+        build_features([], htf=(0.0, 0.0))
 
 
 def test_build_features_rejects_bad_params_silently():
     # sma_slow vuot cua so 50 bar -> raise ro ten chi bao, khong dien 0.
     bars = _walk_bars(60)
     with pytest.raises(ValueError, match="SMA\\(60\\)"):
-        build_features(bars, params={"sma_slow": 60})
+        build_features(bars, params={"sma_slow": 60}, htf=(0.0, 0.0))
 
 
 def test_pattern_flag_hammer_at_last_bar():
@@ -154,7 +173,7 @@ def test_pattern_flag_hammer_at_last_bar():
     # Nen hammer o bar cuoi: than 0.5 (19% bien do — vuot nguong doji
     # 10%), bong duoi dai 2.0, bong tren 0.1.
     bars.append(_bar(49, 100.0, 100.6, 98.0, 100.5))
-    row = build_features(bars)
+    row = build_features(bars, htf=(0.0, 0.0))
     assert row[FEATURE_NAMES.index("pat_hammer")] == 1.0
     assert row[FEATURE_NAMES.index("pat_doji")] == 0.0
     assert row[FEATURE_NAMES.index("pattern_score")] > 0
@@ -239,7 +258,7 @@ def test_build_samples_shapes_and_meta():
                                outcome_window=20)
     # t = 49..179 -> 131 bar t x 2 huong = 262 mau.
     assert len(X) == len(y) == len(meta) == 262
-    assert all(len(row) == 35 for row in X)
+    assert all(len(row) == 37 for row in X)
     assert set(y) <= {0, 1, 2}
     assert sum(class_counts(y, LABEL_NAMES_TP_SL).values()) == 262
     m = meta[0]
@@ -361,7 +380,7 @@ def test_samples_from_outcomes_mapping():
     assert [m["label_name"] for m in meta] == ["tp_first", "sl_first",
                                                "timeout"]
     assert all(m["source"] == "outcomes-log" for m in meta)
-    assert all(len(row) == 35 for row in X)
+    assert all(len(row) == 37 for row in X)
     assert meta[0]["outcome_id"] == "a1b2c3d4"
     assert meta[0]["rule_status"] == "TRADED"
 

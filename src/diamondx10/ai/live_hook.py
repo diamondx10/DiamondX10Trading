@@ -45,6 +45,7 @@ from .model import (
     predict_proba,
     resolve_models_dir,
 )
+from ..multitimeframe import htf_context_at
 from .params import param_vector
 
 # Thu tu lop chuan cua dau ra: [P(sl_first), P(timeout), P(tp_first)].
@@ -234,35 +235,50 @@ def _load_cached(cfg, symbol):
     return loaded
 
 
-def _build_sequence(bars, params, direction, seq_len):
-    """1 chuoi (1, seq_len, 48) ket thuc o bar cuoi cung.
+def _build_sequence(bars, params, direction, seq_len, h1_bars=None):
+    """1 chuoi (1, seq_len, 50) ket thuc o bar cuoi cung.
 
     Moi hang s = build_features(50 bar ket thuc o s, params,
-    direction) + param_vector(params) — giong event_sequences()
-    cua tune.py (hang chi dung bar <= s, khong lookahead). Can it
-    nhat FEATURE_WINDOW + seq_len - 1 bar; thieu thi ValueError.
+    direction, htf) + param_vector(params) — giong event_sequences()
+    cua tune.py (hang chi dung bar <= s, khong lookahead). htf la
+    boi canh H1 tai bar s (bar H1 that tu MT5 — live khong resample
+    duoc vi chi co 81 bar M15); thieu h1_bars thi ValueError (hook
+    suy giam ve khong AI). Can it nhat FEATURE_WINDOW + seq_len - 1
+    bar; thieu thi ValueError.
     """
     ordered = list(bars or [])
+    if not h1_bars:
+        raise ValueError(
+            "can bar H1 cho boi canh AI (FEATURE_VERSION 3) — "
+            "khong co bar H1 thi khong du doan")
     needed = FEATURE_WINDOW + seq_len - 1
     if len(ordered) < needed:
         raise ValueError(
             f"can it nhat {needed} bar de du doan AI, chi co "
             f"{len(ordered)} bar")
+    sma_fast_p = int((params or {}).get("sma_fast", 5))
+    sma_slow_p = int((params or {}).get("sma_slow", 20))
+    htf_cache = {}
     rows = []
     last = len(ordered)
     for s in range(last - seq_len, last):
         window = ordered[s - FEATURE_WINDOW + 1:s + 1]
         if len(window) < FEATURE_WINDOW:
             raise ValueError("khong du bar cho cua so feature AI")
+        htf = htf_context_at(h1_bars, window[-1].get("time"),
+                             sma_fast_p, sma_slow_p, htf_cache)
         rows.append(list(build_features(window, params=params,
-                                       direction=direction))
+                                       direction=direction, htf=htf))
                     + param_vector(params))
     return [rows]
 
 
-def predict_win_prob(cfg, symbol, bars, direction, params=None):
+def predict_win_prob(cfg, symbol, bars, direction, params=None,
+                     h1_bars=None):
     """Du doan P(tp_first) cho 1 tin hieu BUY/SELL.
 
+    h1_bars: list bar H1 that (tu MT5) cho boi canh feature v3 —
+    thieu thi khong du doan (suy giam ve khong AI).
     Tra {"ai_win_prob", "ai_probs", "ai_model_version"} hoac None
     khi: huong khong phai BUY/SELL, khong du bar, khong co / het
     han / hong mo hinh, chua cai torch, hoac du doan loi. KHONG
@@ -281,7 +297,8 @@ def predict_win_prob(cfg, symbol, bars, direction, params=None):
     model, sidecar = loaded
     seq_len = int(sidecar.get("seq_len") or ai_cfg["seq_len"])
     try:
-        sequence = _build_sequence(bars, params, direction, seq_len)
+        sequence = _build_sequence(bars, params, direction, seq_len,
+                                   h1_bars=h1_bars)
     except ValueError as exc:
         _warn_once(symbol, "not-enough-bars",
                    f"{exc} — chay tiep khong co AI.")
@@ -324,11 +341,13 @@ def predict_win_prob(cfg, symbol, bars, direction, params=None):
             "ai_model_version": model_version_str(sidecar)}
 
 
-def attach_ai_prediction(cfg, symbol, bars, sig):
+def attach_ai_prediction(cfg, symbol, bars, sig, h1_bars=None):
     """Gan du doan AI vao dict tin hieu `sig` (sua tai cho).
 
     Chi chay khi tin hieu la BUY/SELL (HOLD khong co huong de
-    du doan). Tra dict du doan hoac None. KHONG BAO GIO raise.
+    du doan). h1_bars: list bar H1 that cho boi canh feature v3 —
+    thieu thi khong du doan. Tra dict du doan hoac None. KHONG BAO
+    GIO raise.
     """
     if not isinstance(sig, dict):
         return None
@@ -339,7 +358,8 @@ def attach_ai_prediction(cfg, symbol, bars, sig):
         if not isinstance(params, dict):
             params = None
         prediction = predict_win_prob(cfg, symbol, bars,
-                                      sig["action"], params)
+                                      sig["action"], params,
+                                      h1_bars=h1_bars)
     except Exception as exc:  # noqa: BLE001 — hook khong duoc crash live
         _warn_once(symbol, "predict-error",
                    f"khong gan duoc du doan AI ({exc}) — chay tiep "

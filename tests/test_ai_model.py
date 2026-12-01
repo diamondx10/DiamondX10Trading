@@ -118,10 +118,10 @@ def test_install_torch_failed_runner_returns_false(capsys):
 
 def test_model_config_roundtrip():
     """ModelConfig -> dict -> ModelConfig giu nguyen gia tri."""
-    cfg = ModelConfig(n_features=48, hidden=32, layers=1, dropout=0.1,
+    cfg = ModelConfig(n_features=50, hidden=32, layers=1, dropout=0.1,
                       seq_len=16, label_mode="direction")
     cfg2 = ModelConfig.from_dict(cfg.to_dict())
-    assert cfg2.n_features == 48 and cfg2.hidden == 32
+    assert cfg2.n_features == 50 and cfg2.hidden == 32
     assert cfg2.layers == 1 and cfg2.seq_len == 16
     assert cfg2.label_mode == "direction"
 
@@ -217,7 +217,7 @@ def test_event_sequences_dense_consecutive_bars():
         cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32)
     assert len(Xseq) > 0
     assert all(len(seq) == 32 for seq in Xseq)
-    assert all(len(row) == 48 for seq in Xseq for row in seq)
+    assert all(len(row) == 50 for seq in Xseq for row in seq)
     assert [m["time"] for m in mseq] == sorted(
         m["time"] for m in mseq)
     # Hang cuoi cua chuoi phai bang hang feature cua chinh su kien.
