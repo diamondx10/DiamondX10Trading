@@ -688,3 +688,20 @@ def test_feature_version_mismatch_refuses_load(tmp_path):
                         tmp_path / "EURUSD.pt")
     with pytest.raises(ModelLoadError):
         load_model(pt, js)
+
+
+def test_example_config_enables_ai_block_at_050():
+    """Pin quyet dinh cua Phu 2026-12-01 (v33): config mau bat chan
+    AI cho XAUUSD o nguong 0.50 (bang chung v32: sweep 52.8%,
+    +0.58R/lenh). Doi gia tri nay la doi hanh vi live — sua test
+    nay cung luc voi quyet dinh moi, khong sua lang le."""
+    import yaml
+
+    repo_root = Path(__file__).resolve().parents[1]
+    with open(repo_root / "config.example.yaml",
+              encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    ai_cfg = cfg.get("ai") or {}
+    assert ai_cfg.get("block_on_low_win_prob") is True
+    assert ai_cfg.get("min_win_prob") == 0.50
+    assert ai_cfg.get("block_symbols") == ["XAUUSD"]

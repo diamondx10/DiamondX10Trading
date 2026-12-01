@@ -206,20 +206,25 @@ ai:
   seq_len: 32
   # So bar gan nhat dung de xep hang ung vien tham so (ai-tune).
   rank_bars: 2000
-  # Chan lenh theo AI — OPT-IN (muc 65), mac dinh TAT: chi khi bat,
+  # Chan lenh theo AI — BAT tu v33 (Phu duyet 2026-12-01, muc 73):
   # tin hieu BUY/SELL vuot moi gate ma ai_win_prob < min_win_prob
   # thi bi chan thanh BLOCKED-AI-LOW-WIN-PROB (sau gate PTCB, truoc
-  # khi dat lenh). Mac dinh false = AI chi la boi canh trong tin
-  # hieu + outcome log, khong doi hanh vi live.
-  block_on_low_win_prob: false
-  # Nguong xac suat thang toi thieu khi bat chan o tren.
-  min_win_prob: 0.30
+  # khi dat lenh). Bang chung v32 (XAUUSD, nhan 96-bar): sweep tang
+  # deu theo nguong, 0.50 cho 52.8% (+0.58R/lenh) thang quy tac
+  # 41.9% — model doc lap 47.8% (+0.43R). Chan chi loc them, khong
+  # bao gio mo duong cho lenh nao; tat lai bang false thi AI ve
+  # lam boi canh trong tin hieu + outcome log.
+  block_on_low_win_prob: true
+  # Nguong xac suat thang toi thieu khi bat chan o tren (v33: 0.50
+  # theo bang chung v32 o tren — giu ~30% lenh quy tac, chat luong
+  # cao nhat; 0.30 cu chi cho 44.9%).
+  min_win_prob: 0.50
   # Symbol duoc phep chan AI khi bat chan o tren (v3): chi XAUUSD
-  # vi bang chung v2 — chan 0.30 cho XAUUSD 39.7% thang quy tac
-  # 38.5% (ky vong/lenh +0.19R so voi +0.15R, nhung it lenh hon),
-  # con EURUSD chan chi con 35.2% thua quy tac 37.4%. Thieu key
-  # = chan moi symbol (hanh vi cu); list rong = khong chan symbol
-  # nao. Van can bat block_on_low_win_prob o tren thi moi chan.
+  # vi bang chung v32 — chan 0.50 cho XAUUSD 52.8% thang quy tac
+  # 41.9% (ky vong/lenh +0.58R so voi +0.26R, nhung chi giu 3.422
+  # trong 11.563 lenh quy tac). Thieu key = chan moi symbol (hanh
+  # vi cu); list rong = khong chan symbol nao. Van can bat
+  # block_on_low_win_prob o tren thi moi chan.
   block_symbols: [XAUUSD]
   # Model cu hon so ngay nay thi coi nhu het han: live chay tiep
   # khong co AI (train lai bang ai-train). None = khong gioi han.

@@ -166,12 +166,16 @@ File: `src/diamondx10/ai/live_hook.py`, moc trong
   ghi de ma tran tong hop TA+FA (muc 39-40, 61-63). Tin hieu HOLD
   khong duoc du doan (khong co huong).
 
-**Chan opt-in (mac dinh TAT):** chi khi
-`ai.block_on_low_win_prob: true` trong config thi tin hieu vuot
-MOI gate (ke ca PTCB) ma `ai_win_prob < ai.min_win_prob` (mac
-dinh 0.30) moi bi chan thanh `BLOCKED-AI-LOW-WIN-PROB`, truoc
-khi dat lenh / tao khuyen nghi. Chan nay nam sau moi gate cung
-nen no chi chan them — khong bao gio mo duong cho lenh nao.
+**Chan — BAT trong config tu v33 (2026-12-01, Phu duyet):**
+`ai.block_on_low_win_prob: true`, nguong `ai.min_win_prob`
+0.50 (chi XAUUSD, `ai.block_symbols`) — tin hieu vuot MOI gate
+(ke ca PTCB) ma `ai_win_prob < 0.50` thi bi chan thanh
+`BLOCKED-AI-LOW-WIN-PROB`, truoc khi dat lenh / tao khuyen nghi.
+Bang chung v32 (nhan 96-bar): sweep tang deu theo nguong,
+0.50 cho 52.8% (+0.58R/lenh) thang quy tac 41.9%, giu ~30%
+lenh quy tac. Chan nay nam sau moi gate cung nen no chi chan
+them — khong bao gio mo duong cho lenh nao. Tat lai bang
+`block_on_low_win_prob: false` thi AI ve lam boi canh.
 Day la cau hinh YAML (theo quy tac "rule moi bang YAML" —
 xem `docs/trading-principles.md` muc 65), khong phai luat cung
 trong code.
