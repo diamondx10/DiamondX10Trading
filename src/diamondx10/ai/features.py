@@ -7,7 +7,7 @@ co dinh boi FEATURE_NAMES, phien ban boi FEATURE_VERSION. Mo hinh da
 luu phai kiem tra FEATURE_VERSION + FEATURE_NAMES khop luc load
 (xem assert_feature_version) truoc khi dung.
 
-DANH SACH FEATURE (FEATURE_VERSION = 3, 37 cot, thu tu co dinh):
+DANH SACH FEATURE (FEATURE_VERSION = 4, 48 cot, thu tu co dinh):
   Returns / bien dong (chi tu gia dong cua va OHLC):
     0  log_ret_1    log(close[t] / close[t-1])
     1  log_ret_3    log(close[t] / close[t-3])
@@ -53,6 +53,38 @@ DANH SACH FEATURE (FEATURE_VERSION = 3, 37 cot, thu tu co dinh):
                     params cua symbol — giong compute_htf_trend).
     36 htf_adx_scaled ADX(14) tren H1 / 100 (0..1), 0.0 neu khong
                     tinh duoc.
+  Cross-asset macro (FEATURE_VERSION = 4 — proxy gia cho driver
+  co ban cua vang; caller tinh bang
+  multitimeframe.peer_feature_values tren bar peer DA DONG truoc
+  bar t, khong lookahead; peer1 / peer2 theo bang
+  multitimeframe.PEER_SYMBOLS — XAUUSD: peer1 = EURUSD (proxy
+  suc manh USD: DXY gom ~57% EUR, vang chay nguoc USD + loi suat
+  thuc), peer2 = BTCUSD (proxy tam ly rui ro)):
+    37 peer1_ret_1   log(peer1_close[t] / peer1_close[t-1 bar])
+    38 peer1_ret_5   log(peer1_close[t] / peer1_close[t-5 bar])
+    39 peer1_ret_20  log(peer1_close[t] / peer1_close[t-20 bar])
+    40 peer2_ret_1   nhu tren cho peer2
+    41 peer2_ret_5
+    42 peer2_ret_20
+  Regime vang / TA trong cua so 50 bar (FEATURE_VERSION = 4):
+    43 range_pos_50  (close[t] - min(low, 50 bar)) /
+                    (max(high, 50 bar) - min(low, 50 bar)) — vi tri
+                    gia trong bien do 50 bar (0..1); bien do = 0
+                    thi 0.5 (trung lap).
+    44 atr_pct_rank_50  percentile cua ATR hien tai so voi chuoi
+                    ATR(14) trong cua so: ti le gia tri ATR <= ATR
+                    hien tai (0..1) — che do bien dong hien tai
+                    manh hay yeu so voi 50 bar vua qua.
+    45 sma50_slope  (SMA50[t] - SMA50[t-5]) / ATR[t] — do doc SMA50
+                    chuan hoa theo ATR. Trong cua so 50 bar, SMA50
+                    truoc 5 bar tinh tren 45 bar co san (bar t-49
+                    .. t-5) — dai so: cot nay = (trung binh 5 close
+                    gan nhat - trung binh 45 close truoc do) /
+                    (10 * ATR). ATR = 0 thi 0.0 (gia phang).
+  Phien / thoi gian (FEATURE_VERSION = 4 — hieu ung phien London /
+  New York len vang la co that; tinh tu gio UTC cua bar t):
+    46 hour_sin  sin(2*pi*gio_utc/24) (gio thap phan: gio + phut/60)
+    47 hour_cos  cos(2*pi*gio_utc/24)
 
 KHONG LOOKAHEAD (bao dam): build_features chi doc cac bar duoc truyen
 vao — tuc la cua so ket thuc o bar t, khong bao gio doc bar > t.
@@ -69,11 +101,12 @@ sma_slow > 50 (vuot khoang thuc te, du PARAM_RANGES cho toi 200) thi
 build_features raise ValueError ro ten chi bao thay vi dien 0 lang le.
 """
 import math
+from datetime import datetime, timezone
 
-from ..models.quant import adx, atr, classify_regime, rsi, sma
+from ..models.quant import adx, atr, atr_series, classify_regime, rsi, sma
 from ..patterns import detect_patterns, pattern_summary
 
-FEATURE_VERSION = 3
+FEATURE_VERSION = 4
 FEATURE_WINDOW = 50
 RETURN_LOOKBACKS = (1, 3, 5, 10, 20)
 VOL_LOOKBACKS = (5, 10, 20)
@@ -96,6 +129,10 @@ FEATURE_NAMES = (
     "pattern_score",
 ) + tuple("pat_%s" % name for name in PATTERN_NAMES) + (
     "direction_long", "htf_direction", "htf_adx_scaled",
+    "peer1_ret_1", "peer1_ret_5", "peer1_ret_20",
+    "peer2_ret_1", "peer2_ret_5", "peer2_ret_20",
+    "range_pos_50", "atr_pct_rank_50", "sma50_slope",
+    "hour_sin", "hour_cos",
 )
 
 # Tham so mac dinh khi caller khong truyen params (giong
@@ -138,11 +175,12 @@ def assert_feature_version(version, names=None):
 
 
 def feature_names():
-    """Ban sao danh sach ten cot (thu tu co dinh, version 3)."""
+    """Ban sao danh sach ten cot (thu tu co dinh, version 4)."""
     return list(FEATURE_NAMES)
 
 
-def build_features(bars, params=None, direction=None, htf=None):
+def build_features(bars, params=None, direction=None, htf=None,
+                   peers=None):
     """Xay 1 vector feature (list[float], dai len(FEATURE_NAMES))
     tu cua so bar ket thuc o bar t.
 
@@ -164,6 +202,14 @@ def build_features(bars, params=None, direction=None, htf=None):
         khong duoc chay tren boi canh gia khi thieu du lieu H1
         (caller phai quyet dinh suy giam: live bo AI, train
         resample H1 tu M15).
+    peers: tuple 6 so (peer1_ret_1, peer1_ret_5, peer1_ret_20,
+        peer2_ret_1, peer2_ret_5, peer2_ret_20) — boi canh
+        cross-asset macro tai bar t
+        (multitimeframe.peer_feature_values; peer1 / peer2 theo
+        bang PEER_SYMBOLS). BAT BUOC tu FEATURE_VERSION 4: None
+        hoac khong phai 6 so huu han thi raise ValueError —
+        khong dien 0 lang le (caller skip mau / suy giam ve
+        khong AI khi thieu bar peer).
 
     Raise ValueError (khong dien gia tri gia) khi: thieu bar, gia
     <= 0, hoac chi bao khong tinh duoc (vd sma_slow > cua so).
@@ -275,6 +321,63 @@ def build_features(bars, params=None, direction=None, htf=None):
             "build_features: htf phai la tuple 2 so (direction, "
             "adx_scaled), nhan %r" % (htf,))
 
+    # --- Boi canh cross-asset macro (bat buoc tu v4) ---
+    if peers is None:
+        raise ValueError(
+            "build_features: thieu cot peer macro (peers) — truyen "
+            "tuple 6 so (peer1_ret_1/5/20, peer2_ret_1/5/20) tu "
+            "multitimeframe.peer_feature_values; khong dien 0 lang le")
+    try:
+        peer_vals = [float(v) for v in peers]
+    except (TypeError, ValueError):
+        raise ValueError(
+            "build_features: peers phai la tuple 6 so "
+            "(peer1_ret_1/5/20, peer2_ret_1/5/20), nhan %r"
+            % (peers,))
+    if len(peer_vals) != 6 or not all(
+            math.isfinite(v) for v in peer_vals):
+        raise ValueError(
+            "build_features: peers phai la tuple 6 so huu han, "
+            "nhan %r" % (peers,))
+
+    # --- Regime vang / TA trong cua so 50 bar (v4) ---
+    hi_50 = max(highs)
+    lo_50 = min(lows)
+    rng_50 = hi_50 - lo_50
+    range_pos = (last - lo_50) / rng_50 if rng_50 > 0 else 0.5
+    atr_hist = [v for v in atr_series(highs, lows, closes, atr_p)
+                if v is not None]
+    if atr_hist:
+        atr_rank = (sum(1 for v in atr_hist if v <= atr_val)
+                    / len(atr_hist))
+    else:
+        atr_rank = 0.5
+    sma50_now = sum(closes) / len(closes)
+    # SMA50 truoc 5 bar: chi co 45 bar co san trong cua so
+    # (bar t-49 .. t-5) — dai so: (SMA50[t] - SMA50[t-5]) =
+    # (trung binh 5 close gan nhat - trung binh 45 close truoc)
+    # / 10 (xem docstring module).
+    sma50_lag = sum(closes[:45]) / 45.0
+    sma50_slope = ((sma50_now - sma50_lag) / atr_val
+                   if atr_val > 0 else 0.0)
+
+    # --- Phien / thoi gian (v4): gio UTC cua bar t ---
+    t_epoch = window[-1].get("time")
+    if t_epoch is None:
+        raise ValueError(
+            "build_features: can time cua bar t de tinh cot session "
+            "(hour_sin / hour_cos) — bar thieu truong 'time'")
+    try:
+        dt = datetime.fromtimestamp(float(t_epoch), tz=timezone.utc)
+    except (TypeError, ValueError, OverflowError, OSError):
+        raise ValueError(
+            "build_features: time cua bar t khong hop le (%r) — "
+            "khong tinh duoc cot session" % (t_epoch,))
+    hour_frac = dt.hour + dt.minute / 60.0
+    hour_angle = 2.0 * math.pi * hour_frac / 24.0
+    hour_sin = math.sin(hour_angle)
+    hour_cos = math.cos(hour_angle)
+
     row = ([_ret(k) for k in RETURN_LOOKBACKS]
            + [hl_range, co_move]
            + vols
@@ -288,7 +391,9 @@ def build_features(bars, params=None, direction=None, htf=None):
            + list(regime_feats)
            + [float(pattern_score)]
            + pattern_flags
-           + [direction_long, htf_direction, htf_adx])
+           + [direction_long, htf_direction, htf_adx]
+           + peer_vals
+           + [range_pos, atr_rank, sma50_slope, hour_sin, hour_cos])
     assert len(row) == len(FEATURE_NAMES), (len(row), len(FEATURE_NAMES))
     return [float(v) for v in row]
 

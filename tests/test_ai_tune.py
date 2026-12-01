@@ -32,6 +32,12 @@ from test_ai_model import make_bars, make_cfg
 TORCH_REASON = "torch chua cai — chay python -m diamondx10 ai-setup"
 
 
+def _peer_bars(n=400):
+    """Dict {peer: [bar]} cho EURUSD (peer XAUUSD + BTCUSD)."""
+    return {"XAUUSD": make_bars(n, seed=11),
+            "BTCUSD": make_bars(n, seed=23)}
+
+
 # --- Ung vien tham so ------------------------------------------------------
 
 def test_candidates_include_current_and_validate():
@@ -73,10 +79,10 @@ def test_counterfactual_samples_match_live_rule():
     cfg = make_cfg()
     bars = make_bars(400)
     X, y, meta, stats = tune_mod.counterfactual_samples(
-        cfg, "EURUSD", bars)
+        cfg, "EURUSD", bars, peer_bars=_peer_bars())
     assert stats["fired"] > 0
     assert len(X) == len(y) == len(meta) == stats["fired"]
-    assert all(len(row) == 50 for row in X)
+    assert all(len(row) == 61 for row in X)
     assert set(y) <= {0, 1, 2}
     strat, _merged = strategy_with_params(cfg, "forex", "EURUSD", {})
     checked = 0
@@ -103,7 +109,7 @@ def test_counterfactual_no_lookahead_in_features():
     cfg = make_cfg()
     bars = make_bars(400)
     X1, _y1, meta1, _s1 = tune_mod.counterfactual_samples(
-        cfg, "EURUSD", bars)
+        cfg, "EURUSD", bars, peer_bars=_peer_bars())
     bars2 = copy.deepcopy(bars)
     for b in bars2[300:]:
         b["close"] *= 1.5
@@ -111,7 +117,7 @@ def test_counterfactual_no_lookahead_in_features():
         b["low"] *= 1.5
         b["open"] *= 1.5
     X2, _y2, meta2, _s2 = tune_mod.counterfactual_samples(
-        cfg, "EURUSD", bars2)
+        cfg, "EURUSD", bars2, peer_bars=_peer_bars())
     key1 = {(m["time"], m["direction"], m["candidate"]): row
             for m, row in zip(meta1, X1)}
     key2 = {(m["time"], m["direction"], m["candidate"]): row
@@ -130,10 +136,11 @@ def test_build_tuning_dataset_shape_and_timeframe():
     cfg = make_cfg()
     bars = make_bars(400)
     ds = tune_mod.build_tuning_dataset(cfg, "EURUSD", bars,
-                                       include_outcomes=False)
+                                       include_outcomes=False,
+                                       peer_bars=_peer_bars())
     assert ds["timeframe"] == "M15"
-    assert ds["feature_version"] == 3
-    assert len(ds["feature_names"]) == 37
+    assert ds["feature_version"] == 4
+    assert len(ds["feature_names"]) == 48
     assert len(ds["param_feature_names"]) == 13
     assert ds["n_samples"] > 0
     assert sum(ds["class_counts"].values()) == ds["n_samples"]
@@ -158,12 +165,13 @@ def test_log_samples_use_historical_params(tmp_path):
                   "atr_period": 14, "atr_sl_mult": 1.5, "tp_mult": 2.0,
                   "trail_mult": 1.5, "adx_min": 0}}}
     X, y, meta, stats = tune_mod.log_samples(
-        cfg, "EURUSD", bars, outcomes_records=[record])
+        cfg, "EURUSD", bars, outcomes_records=[record],
+        peer_bars=_peer_bars())
     assert stats["included"] == 1
     assert y == [2]
     assert meta[0]["source"] == "outcomes-log"
     assert meta[0]["params"]["sma_fast"] == 8
-    assert X[0][37] == pytest.approx(8 / 50)  # cot tham so dau tien
+    assert X[0][48] == pytest.approx(8 / 50)  # cot tham so dau tien
 
 
 # --- Kiem chung OOS + de xuat (khong can torch) -----------------------------
@@ -249,7 +257,8 @@ def test_tune_symbol_end_to_end(tmp_path):
     bars = make_bars(400)
     models_dir = tmp_path / "models"
     report = train_model(cfg, "EURUSD", bars, epochs=2,
-                         models_dir=models_dir, promote=True)
+                         models_dir=models_dir, promote=True,
+                         peer_bars=_peer_bars())
     pt = models_dir / "EURUSD.pt"
     js = models_dir / "EURUSD.json"
     if not pt.exists():
@@ -267,9 +276,11 @@ def test_tune_symbol_end_to_end(tmp_path):
             event_sequences,
         )
         ds = build_tuning_dataset(cfg, "EURUSD", bars,
-                                  include_outcomes=False)
+                                  include_outcomes=False,
+                                  peer_bars=_peer_bars())
         Xseq, yseq, _m = event_sequences(
-            cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32)
+            cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32,
+            peer_bars=_peer_bars())
         mean, std = fit_scaler(Xseq[:70])
         model, _info = _train_one_fold(
             apply_scaler(Xseq[:70], mean, std), yseq[:70],
@@ -285,7 +296,7 @@ def test_tune_symbol_end_to_end(tmp_path):
     model, sidecar = load_model(pt, js)
     tune_report = tune_mod.tune_symbol(
         cfg, "EURUSD", bars, model, sidecar, top_k=2, rank_bars=200,
-        min_trades=1, min_oos_n=1,
+        min_trades=1, min_oos_n=1, peer_bars=_peer_bars(),
         proposals_path=tmp_path / "proposals.yaml")
     assert tune_report["ranked"], "can co ung vien du lenh de xep hang"
     assert tune_report["ranked"][0]["mean_p_tp"] is not None
@@ -300,3 +311,61 @@ def test_tune_symbol_end_to_end(tmp_path):
             Path(tune_report["proposals_path"]).read_text(
                 encoding="utf-8"))
         assert "strategy" in data
+
+
+# --- load_peer_bars ---------------------------------------------------------
+
+def test_load_peer_bars_from_store_and_missing_peer_raises(tmp_path):
+    """Peer load tu HistoryStore: du 2 peer thi ve dict; thieu 1
+    peer thi loi ro ten peer + lenh backfill, khong train lang le."""
+    from datetime import datetime, timedelta, timezone
+
+    from diamondx10.data.history import HistoryStore
+    cfg = make_cfg()
+    db = tmp_path / "hist.db"
+    cfg["history"] = {"db_path": str(db), "backfill_days": 30}
+    store = HistoryStore(db)
+    try:
+        end = datetime.now(timezone.utc)
+        start = end - timedelta(days=30)
+        # Bar peer trong cua so 30 ngay: dung make_bars roi doi time
+        # ve gan hien tai (make_bars dung time 0..).
+        base = int(end.timestamp()) - 400 * 900
+        for sym, seed in (("XAUUSD", 11), ("BTCUSD", 23)):
+            pbars = make_bars(400, seed=seed)
+            for i, b in enumerate(pbars):
+                b["time"] = base + i * 900
+            assert store.upsert_bars(sym, "M15", pbars) == 400
+        peers = tune_mod.load_peer_bars(cfg, "EURUSD", days=30,
+                                        store=store)
+        assert set(peers) == {"XAUUSD", "BTCUSD"}
+        assert len(peers["XAUUSD"]) == 400
+        assert peers["XAUUSD"][0]["time"] == base
+    finally:
+        store.close()
+    # Store chi co 1 peer -> loi ro ten peer thieu.
+    store2 = HistoryStore(tmp_path / "hist2.db")
+    try:
+        pbars = make_bars(400, seed=11)
+        for i, b in enumerate(pbars):
+            b["time"] = base + i * 900
+        store2.upsert_bars("XAUUSD", "M15", pbars)
+        with pytest.raises(ValueError, match="BTCUSD"):
+            tune_mod.load_peer_bars(cfg, "EURUSD", days=30,
+                                    store=store2)
+    finally:
+        store2.close()
+
+
+def test_load_peer_bars_simulated():
+    """Nguon simulated: peer lay tu SimulatedFeed cua desk peer,
+    cung moc thoi gian voi bar symbol (time 0..499)."""
+    cfg = make_cfg()
+    peers = tune_mod.load_peer_bars(cfg, "EURUSD", days=5,
+                                    source="simulated")
+    assert set(peers) == {"XAUUSD", "BTCUSD"}
+    assert len(peers["XAUUSD"]) == 480  # 5 ngay * 96 bar, < 500
+    # SimulatedFeed tra n bar CUOI: 500 - 480 = 20.
+    assert peers["XAUUSD"][0]["time"] == 20
+    with pytest.raises(ValueError, match="source phai la"):
+        tune_mod.load_peer_bars(cfg, "EURUSD", source="random")

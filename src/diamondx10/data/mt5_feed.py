@@ -465,6 +465,25 @@ class MT5Feed(DataFeed):
             )
         return [_rate_to_bar(r) for r in rates]
 
+    def bars_for_symbol(self, symbol, n: int = 60):
+        """n bar M15 gan nhat cua 1 symbol KHAC symbol cua feed
+        (dung cho cot macro AI v32 — bar peer EURUSD/BTCUSD cho
+        XAUUSD). Ten tren broker giai quyet nhu symbol chinh
+        (hau to 'm' tren server Trial). Raise ConnectionError khi
+        MT5 khong tra bar (live suy giam ve khong AI, khong
+        crash)."""
+        if not symbol:
+            raise ValueError("bars_for_symbol can 1 symbol")
+        tf = _timeframe_const(self.mt5, self.timeframe)
+        broker = self.broker_symbol(symbol) or symbol
+        rates = self.mt5.copy_rates_from_pos(broker, tf, 0, n)
+        if rates is None or len(rates) == 0:
+            raise ConnectionError(
+                f"MT5 khong tra ve bar nao cho {symbol!r} "
+                f"(server={self.server!r}). Loi MT5: {self.mt5.last_error()}"
+            )
+        return [_rate_to_bar(r) for r in rates]
+
     def bars_range(self, timeframe=None, start=None, end=None):
         """Bar trong 1 khoang thoi gian (dung cho backfill — Phase A).
 

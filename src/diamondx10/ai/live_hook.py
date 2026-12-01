@@ -45,7 +45,8 @@ from .model import (
     predict_proba,
     resolve_models_dir,
 )
-from ..multitimeframe import htf_context_at
+from ..multitimeframe import (htf_context_at, peer_closes_index,
+                              peer_feature_values)
 from .params import param_vector
 
 # Thu tu lop chuan cua dau ra: [P(sl_first), P(timeout), P(tp_first)].
@@ -235,22 +236,34 @@ def _load_cached(cfg, symbol):
     return loaded
 
 
-def _build_sequence(bars, params, direction, seq_len, h1_bars=None):
-    """1 chuoi (1, seq_len, 50) ket thuc o bar cuoi cung.
+def _build_sequence(bars, params, direction, seq_len, h1_bars=None,
+                    peer_bars=None, symbol=None):
+    """1 chuoi (1, seq_len, 61) ket thuc o bar cuoi cung.
 
     Moi hang s = build_features(50 bar ket thuc o s, params,
-    direction, htf) + param_vector(params) — giong event_sequences()
-    cua tune.py (hang chi dung bar <= s, khong lookahead). htf la
-    boi canh H1 tai bar s (bar H1 that tu MT5 — live khong resample
-    duoc vi chi co 81 bar M15); thieu h1_bars thi ValueError (hook
-    suy giam ve khong AI). Can it nhat FEATURE_WINDOW + seq_len - 1
-    bar; thieu thi ValueError.
+    direction, htf, peers) + param_vector(params) — giong
+    event_sequences() cua tune.py (hang chi dung bar <= s, khong
+    lookahead). htf la boi canh H1 tai bar s (bar H1 that tu MT5
+    — live khong resample duoc vi chi co 81 bar M15); peers la
+    boi canh macro tai bar s (bar peer M15 that tu MT5). Thieu
+    h1_bars / peer_bars / symbol thi ValueError (hook suy giam ve
+    khong AI); hang nao thieu bar peer thi ValueError (khong dien
+    0 gia). Can it nhat FEATURE_WINDOW + seq_len - 1 bar; thieu
+    thi ValueError.
     """
     ordered = list(bars or [])
     if not h1_bars:
         raise ValueError(
             "can bar H1 cho boi canh AI (FEATURE_VERSION 3) — "
             "khong co bar H1 thi khong du doan")
+    if not peer_bars:
+        raise ValueError(
+            "can bar peer cho cot macro AI (FEATURE_VERSION 4) — "
+            "khong co bar peer thi khong du doan")
+    if not symbol:
+        raise ValueError(
+            "can symbol de xac dinh 2 peer cho cot macro AI")
+    peer_index = peer_closes_index(peer_bars, symbol)
     needed = FEATURE_WINDOW + seq_len - 1
     if len(ordered) < needed:
         raise ValueError(
@@ -267,17 +280,26 @@ def _build_sequence(bars, params, direction, seq_len, h1_bars=None):
             raise ValueError("khong du bar cho cua so feature AI")
         htf = htf_context_at(h1_bars, window[-1].get("time"),
                              sma_fast_p, sma_slow_p, htf_cache)
+        peers = peer_feature_values(peer_index, symbol,
+                                    window[-1].get("time"))
+        if peers is None:
+            raise ValueError(
+                "thieu bar peer tai bar %s — khong du doan"
+                % (window[-1].get("time"),))
         rows.append(list(build_features(window, params=params,
-                                       direction=direction, htf=htf))
+                                       direction=direction, htf=htf,
+                                       peers=peers))
                     + param_vector(params))
     return [rows]
 
 
 def predict_win_prob(cfg, symbol, bars, direction, params=None,
-                     h1_bars=None):
+                     h1_bars=None, peer_bars=None):
     """Du doan P(tp_first) cho 1 tin hieu BUY/SELL.
 
     h1_bars: list bar H1 that (tu MT5) cho boi canh feature v3 —
+    thieu thi khong du doan (suy giam ve khong AI).
+    peer_bars: dict {peer: [bar M15 that]} cho cot macro v4 —
     thieu thi khong du doan (suy giam ve khong AI).
     Tra {"ai_win_prob", "ai_probs", "ai_model_version"} hoac None
     khi: huong khong phai BUY/SELL, khong du bar, khong co / het
@@ -298,9 +320,17 @@ def predict_win_prob(cfg, symbol, bars, direction, params=None,
     seq_len = int(sidecar.get("seq_len") or ai_cfg["seq_len"])
     try:
         sequence = _build_sequence(bars, params, direction, seq_len,
-                                   h1_bars=h1_bars)
+                                   h1_bars=h1_bars, peer_bars=peer_bars,
+                                   symbol=symbol)
     except ValueError as exc:
-        _warn_once(symbol, "not-enough-bars",
+        text = str(exc)
+        if "peer" in text:
+            kind = "no-peer-bars"
+        elif "H1" in text:
+            kind = "no-h1-bars"
+        else:
+            kind = "not-enough-bars"
+        _warn_once(symbol, kind,
                    f"{exc} — chay tiep khong co AI.")
         return None
     try:
@@ -341,13 +371,15 @@ def predict_win_prob(cfg, symbol, bars, direction, params=None,
             "ai_model_version": model_version_str(sidecar)}
 
 
-def attach_ai_prediction(cfg, symbol, bars, sig, h1_bars=None):
+def attach_ai_prediction(cfg, symbol, bars, sig, h1_bars=None,
+                         peer_bars=None):
     """Gan du doan AI vao dict tin hieu `sig` (sua tai cho).
 
     Chi chay khi tin hieu la BUY/SELL (HOLD khong co huong de
     du doan). h1_bars: list bar H1 that cho boi canh feature v3 —
-    thieu thi khong du doan. Tra dict du doan hoac None. KHONG BAO
-    GIO raise.
+    thieu thi khong du doan. peer_bars: dict {peer: [bar M15 that]}
+    cho cot macro v4 — thieu thi khong du doan. Tra dict du doan
+    hoac None. KHONG BAO GIO raise.
     """
     if not isinstance(sig, dict):
         return None
@@ -359,7 +391,8 @@ def attach_ai_prediction(cfg, symbol, bars, sig, h1_bars=None):
             params = None
         prediction = predict_win_prob(cfg, symbol, bars,
                                       sig["action"], params,
-                                      h1_bars=h1_bars)
+                                      h1_bars=h1_bars,
+                                      peer_bars=peer_bars)
     except Exception as exc:  # noqa: BLE001 — hook khong duoc crash live
         _warn_once(symbol, "predict-error",
                    f"khong gan duoc du doan AI ({exc}) — chay tiep "

@@ -2,7 +2,7 @@
 
 Mo hinh hoc P(ket qua lenh | context thi truong, tham so TA) tu
 dataset tune (ai/tune.py: mau counterfactual + log da danh gia).
-Dau vao moi hang = 37 cot context + 13 cot tham so (50 cot);
+Dau vao moi hang = 48 cot context + 13 cot tham so (61 cot);
 mo hinh an chuoi 32 hang lien tiep (cung huong + cung bo tham so).
 
 KY LUAT OOS (bat buoc):
@@ -62,6 +62,7 @@ from .tune import (
     event_sequences,
     fallback_dataset,
     load_history_bars,
+    load_peer_bars,
 )
 
 CLASSES = list(LABEL_NAMES_TP_SL)
@@ -522,7 +523,8 @@ def train_walk_forward(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
                        seq_len=DEFAULT_SEQ_LEN, seed=DEFAULT_SEED,
                        folds=3, train_bars=60, test_bars=20,
                        step_bars=20, candidates=None, stride=1,
-                       include_outcomes=True, days=90, source="history"):
+                       include_outcomes=True, days=90, source="history",
+                       peer_bars=None):
     """Kiem dinh walk-forward cho mo hinh outcome (validation
     only — KHONG ghi file mo hinh, KHONG promote).
 
@@ -533,14 +535,18 @@ def train_walk_forward(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
     require_torch()
     if bars is None:
         bars = load_history_bars(cfg, symbol, days=days, source=source)
+    if peer_bars is None:
+        peer_bars = load_peer_bars(cfg, symbol, days=days,
+                                   source=source)
     dataset = build_tuning_dataset(
         cfg, symbol, bars, candidates=candidates, stride=stride,
-        include_outcomes=include_outcomes)
+        include_outcomes=include_outcomes, peer_bars=peer_bars)
     if dataset["n_samples"] == 0:
-        dataset = fallback_dataset(cfg, symbol, bars)
+        dataset = fallback_dataset(cfg, symbol, bars,
+                                   peer_bars=peer_bars)
     Xseq, yseq, _mseq = event_sequences(
         cfg, symbol, bars, dataset["meta"], dataset["y"],
-        seq_len=seq_len)
+        seq_len=seq_len, peer_bars=peer_bars)
     if len(Xseq) < train_bars + test_bars:
         raise ValueError(
             f"Khong du cua so cho walk-forward ({symbol}): can toi "
@@ -587,7 +593,8 @@ def train_walk_forward(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
 def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
           seq_len=DEFAULT_SEQ_LEN, models_dir=None, promote=True,
           seed=DEFAULT_SEED, folds=1, candidates=None, stride=1,
-          include_outcomes=True, days=90, source="history"):
+          include_outcomes=True, days=90, source="history",
+          peer_bars=None):
     """Train mo hinh outcome cho 1 symbol. Tra report dict.
 
     bars: list bar M15 (None thi doc kho lich su theo days/source).
@@ -602,22 +609,27 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
     if bars is None:
         bars = load_history_bars(cfg, symbol, days=days, source=source)
     bars = sorted(bars or [], key=lambda b: b.get("time", 0))
+    if peer_bars is None:
+        peer_bars = load_peer_bars(cfg, symbol, days=days,
+                                   source=source)
     wf_metrics = None
     if int(folds) > 1:
         try:
             wf_metrics = train_walk_forward(
                 cfg, symbol, bars, epochs=epochs, seq_len=seq_len,
                 seed=seed, folds=folds, candidates=candidates,
-                stride=stride, include_outcomes=include_outcomes)
+                stride=stride, include_outcomes=include_outcomes,
+                peer_bars=peer_bars)
         except ValueError as exc:
             wf_metrics = {"error": str(exc), "n_folds": 0}
     try:
         dataset = build_tuning_dataset(
             cfg, symbol, bars, candidates=candidates, stride=stride,
-            include_outcomes=include_outcomes)
+            include_outcomes=include_outcomes, peer_bars=peer_bars)
         used_fallback = False
         if dataset["n_samples"] == 0:
-            dataset = fallback_dataset(cfg, symbol, bars)
+            dataset = fallback_dataset(cfg, symbol, bars,
+                                       peer_bars=peer_bars)
             used_fallback = True
     except InsufficientHistoryError:
         raise
@@ -630,7 +642,7 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
             "hoac backfill them lich su.")
     Xseq, yseq, mseq = event_sequences(
         cfg, symbol, bars, dataset["meta"], dataset["y"],
-        seq_len=seq_len)
+        seq_len=seq_len, peer_bars=peer_bars)
     if len(Xseq) < 10:
         raise ValueError(
             f"Khong du cua so huan luyen cho {symbol}: can it nhat "

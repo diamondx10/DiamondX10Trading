@@ -16,7 +16,7 @@ bar <= t, nhan chi bar > t):
       tren dung 60 bar gan nhat (= DEFAULT_BARS cua vong live,
       live.py — cung cua so, cung cach tinh chi bao nhu live that).
       Ung vien nao kich hoat (BUY/SELL) thi sinh 1 mau: feature
-      37 cot context (tinh theo tham so ung vien) + 13 cot tham
+      48 cot context (tinh theo tham so ung vien) + 13 cot tham
       so, nhan TP/SL-first tren cua so outcome sau (96 bar mac
       dinh, giong evaluator).
       Mau chi ton tai o noi quy tac kich hoat duoi tham so do —
@@ -66,7 +66,8 @@ from .dataset import (
     levels_for,
 )
 from .features import FEATURE_NAMES, FEATURE_VERSION, build_features
-from ..multitimeframe import htf_context_at, resample_h1
+from ..multitimeframe import (htf_context_at, peer_closes_index,
+                              peer_feature_values, resample_h1)
 from .params import (
     PARAM_FEATURE_NAMES,
     PARAM_FEATURE_VERSION,
@@ -134,16 +135,76 @@ def load_history_bars(cfg, symbol, days=None, source="history",
     return sorted(bars, key=lambda b: b.get("time", 0))
 
 
+def load_peer_bars(cfg, symbol, days=None, source="history", store=None):
+    """Bar M15 cua 2 peer cho cot macro v4 (FEATURE_VERSION 4).
+
+    Tra dict {peer: [bar]} sap theo time, peer theo bang
+    multitimeframe.PEER_SYMBOLS. 'history': doc HistoryStore cung
+    cua so ngay voi bar symbol (can backfill peer truoc); peer
+    nao khong co bar nao trong cua so thi raise ValueError ro ten
+    peer + lenh backfill — khong train lang le thieu feature.
+    'simulated': SimulatedFeed cua desk peer (chi demo/test).
+    store: HistoryStore co san (khong dong); None thi tu mo theo
+    config roi dong (chi khi source == 'history').
+    """
+    from datetime import timedelta
+    from ..multitimeframe import peer_symbols_for
+    peers = peer_symbols_for(symbol)
+    if source == "simulated":
+        from ..data.feeds import SimulatedFeed
+        out = {}
+        for peer in peers:
+            desk = _desk_for_symbol(cfg, peer)
+            n = max(1, int(days or 90)) * 96  # 96 bar M15 / ngay
+            out[peer] = sorted(
+                SimulatedFeed(desk).bars(min(n, 500)),
+                key=lambda b: b.get("time", 0))
+        return out
+    if source != "history":
+        raise ValueError("source phai la 'history' hoac 'simulated', "
+                         f"nhan {source!r}")
+    history_cfg = (cfg or {}).get("history") or {}
+    days = int(days) if days is not None else int(
+        history_cfg.get("backfill_days") or 90)
+    if days <= 0:
+        raise ValueError(f"--days phai > 0 (nhan {days!r})")
+    from ..data.history import HistoryStore
+    own_store = store is None
+    store = store or HistoryStore(history_cfg.get("db_path")
+                                  or "data/history.db")
+    try:
+        end = datetime.now(timezone.utc)
+        start = end - timedelta(days=days)
+        out = {}
+        for peer in peers:
+            bars = store.get_bars(peer, "M15", start=start, end=end)
+            if not bars:
+                raise ValueError(
+                    f"chua co bar {peer} trong store (khung M15, "
+                    f"{days} ngay gan nhat) — chay `backfill "
+                    f"--symbol {peer}` truoc roi train/tune lai")
+            out[peer] = sorted(bars, key=lambda b: b.get("time", 0))
+    finally:
+        if own_store:
+            store.close()
+    return out
+
+
 def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
-                           outcome_window=None, stride=1, h1_bars=None):
+                           outcome_window=None, stride=1, h1_bars=None,
+                           peer_bars=None):
     """Mau counterfactual: quy tac chay voi tung bo tham so ung vien.
 
     bars: list bar sap theo time. candidates: list {name,
     overrides} (None = candidate_param_sets). stride: chi xet
     moi `stride` bar (mac dinh 1 — moi bar). h1_bars: list bar H1
     cho boi canh (FEATURE_VERSION 3); None thi resample tu bar M15.
+    peer_bars: dict {peer: [bar M15]} cho cot macro v4 — BAT BUOC
+    (None hoac thieu bar 1 peer thi raise ValueError ro ten peer);
+    mau nao thieu bar peer tai thoi diem t thi bo qua (khong dien
+    0 gia).
     Tra (X, y, meta,
-    stats): X hang 50 cot (37 context + 13 tham so), y ma lop
+    stats): X hang 61 cot (48 context + 13 tham so), y ma lop
     tp_sl, meta {symbol, time, direction, entry, sl, tp, atr,
     bars_held, label_name, source, candidate, param_key, params,
     feature_version}, stats {bars_scanned, fired, by_candidate,
@@ -156,6 +217,7 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
     ordered = sorted(bars or [], key=lambda b: b.get("time", 0))
     h1 = h1_bars if h1_bars is not None else resample_h1(ordered)
     htf_cache = {}
+    peer_index = peer_closes_index(peer_bars, symbol)
     n = len(ordered)
     X, y, meta = [], [], []
     stats = {"bars_scanned": 0, "fired": 0, "by_candidate": {},
@@ -190,9 +252,13 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
                     h1, win60[-1].get("time"),
                     int(merged.get("sma_fast", 5)),
                     int(merged.get("sma_slow", 20)), htf_cache)
+                peers = peer_feature_values(
+                    peer_index, symbol, win60[-1].get("time"))
+                if peers is None:
+                    continue
                 row = build_features(win60[-FEATURE_WINDOW:],
                                      params=merged, direction=action,
-                                     htf=htf)
+                                     htf=htf, peers=peers)
             except ValueError:
                 continue
             X.append(list(row) + list(pvec))
@@ -220,7 +286,7 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
 
 def log_samples(cfg, symbol, bars=None, *, store=None,
                 outcomes_records=None, outcomes_path=None,
-                h1_bars=None):
+                h1_bars=None, peer_bars=None):
     """Mau tu log outcome DA DANH GIA, voi tham so THAT luc phat
     tin hieu (record.context.resolved_params).
 
@@ -229,6 +295,10 @@ def log_samples(cfg, symbol, bars=None, *, store=None,
     decisions/signal-outcomes-evaluated.jsonl; neu file thieu thi
     thu file signal-outcomes.jsonl goc). h1_bars: list bar H1 cho
     boi canh (FEATURE_VERSION 3); None thi resample tu bar M15.
+    peer_bars: dict {peer: [bar M15]} cho cot macro v4 — BAT BUOC
+    (None hoac thieu bar 1 peer thi raise ValueError ro ten peer);
+    ban ghi nao thieu bar peer tai thoi diem tin hieu thi dem vao
+    skipped_bad.
     Ban ghi chua co outcome /
     khac symbol / thieu bar truoc thoi diem tin hieu thi bo qua,
     dem vao stats. Tra (X, y, meta, stats)."""
@@ -251,6 +321,7 @@ def log_samples(cfg, symbol, bars=None, *, store=None,
     times = [b.get("time", 0) for b in ordered]
     h1 = h1_bars if h1_bars is not None else resample_h1(ordered)
     htf_cache = {}
+    peer_index = peer_closes_index(peer_bars, symbol)
     stats = {"included": 0, "skipped_unevaluated": 0, "skipped_bad": 0,
              "skipped_no_bars": 0, "skipped_other_symbol": 0}
     X, y, meta = [], [], []
@@ -286,8 +357,14 @@ def log_samples(cfg, symbol, bars=None, *, store=None,
                 h1, window[-1].get("time"),
                 int(params.get("sma_fast", 5)),
                 int(params.get("sma_slow", 20)), htf_cache)
+            peers = peer_feature_values(
+                peer_index, symbol, window[-1].get("time"))
+            if peers is None:
+                raise ValueError(
+                    "thieu bar peer tai thoi diem tin hieu %s"
+                    % (window[-1].get("time"),))
             row = build_features(window, params=params, direction=action,
-                                 htf=htf)
+                                 htf=htf, peers=peers)
         except ValueError:
             stats["skipped_bad"] += 1
             continue
@@ -320,7 +397,7 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
                          outcome_window=None, stride=1,
                          include_outcomes=True, store=None,
                          outcomes_records=None, outcomes_path=None,
-                         min_samples=10, h1_bars=None):
+                         min_samples=10, h1_bars=None, peer_bars=None):
     """Dataset huan luyen mo hinh outcome cho 1 symbol.
 
     Gop mau counterfactual (nguon chinh — co bien doi tham so) +
@@ -332,7 +409,9 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
     current_params, X, y, meta, stats}.
     Raise InsufficientHistoryError khi lich su qua ngan (giong
     build_dataset); n_samples == 0 van tra dict (train() se
-    fallback ve build_dataset hoac bao loi sach)."""
+    fallback ve build_dataset hoac bao loi sach). peer_bars: dict
+    {peer: [bar M15]} cho cot macro v4 — BAT BUOC (None hoac
+    thieu bar 1 peer thi raise ValueError ro ten peer)."""
     from .dataset import InsufficientHistoryError
     desk = _desk_for_symbol(cfg, symbol)
     window = _learning_window(cfg, outcome_window)
@@ -356,13 +435,14 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
                       "skipped_invalid": 0, "skipped_duplicate": 0}
     X, y, meta, cf_stats = counterfactual_samples(
         cfg, symbol, ordered, candidates, outcome_window=window,
-        stride=stride, h1_bars=h1_bars)
+        stride=stride, h1_bars=h1_bars, peer_bars=peer_bars)
     stats = {"candidates": cand_stats, "counterfactual": cf_stats,
              "outcomes": None, "deduped": 0}
     if include_outcomes:
         oX, oy, ometa, ostats = log_samples(
             cfg, symbol, ordered, outcomes_records=outcomes_records,
-            outcomes_path=outcomes_path, h1_bars=h1_bars)
+            outcomes_path=outcomes_path, h1_bars=h1_bars,
+            peer_bars=peer_bars)
         stats["outcomes"] = ostats
         seen = {(m["symbol"], m.get("time"), m["direction"])
                 for m in meta}
@@ -393,16 +473,18 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
 
 
 def fallback_dataset(cfg, symbol, bars=None, *, outcome_window=None,
-                     h1_bars=None):
+                     h1_bars=None, peer_bars=None):
     """Dataset du phong khi counterfactual khong sinh duoc mau nao
     (vd quy tac khong kich hoat lan nao): dung build_dataset co
     san — moi bar deu sinh mau voi tham so HIEN TAI (vector tham
     so hang so, mo hinh khong hoc duoc tac dong tham so nhung van
     train duoc). Tra dict cung shape voi build_tuning_dataset
-    (X 50 cot) + stats {fallback: True}."""
+    (X 61 cot) + stats {fallback: True}. peer_bars: dict {peer:
+    [bar M15]} cho cot macro v4 — BAT BUOC (xem
+    build_tuning_dataset)."""
     from .dataset import build_dataset as _build
     base = _build(cfg, symbol, bars=bars, outcome_window=outcome_window,
-                  h1_bars=h1_bars)
+                  h1_bars=h1_bars, peer_bars=peer_bars)
     pvec = param_vector(base["params"])
     X = [list(row) + list(pvec) for row in base["X"]]
     meta = []
@@ -427,7 +509,7 @@ def fallback_dataset(cfg, symbol, bars=None, *, outcome_window=None,
 
 
 def event_sequences(cfg, symbol, bars, meta, y, seq_len=32,
-                    h1_bars=None):
+                    h1_bars=None, peer_bars=None):
     """Chuoi 32 bar lien tiep cho moi su kien vao lenh (mau).
 
     Moi mau (meta) la 1 lan quy tac kich hoat tai bar t (huong +
@@ -446,6 +528,9 @@ def event_sequences(cfg, symbol, bars, meta, y, seq_len=32,
     diem kich hoat cach nhau nhieu bar, khong phai 32 bar lien
     tiep, va nhom thuong ngan hon seq_len (0 chuoi). Tra (Xseq,
     yseq, mseq) voi mseq la meta cua su kien (hang cuoi chuoi).
+    peer_bars: dict {peer: [bar M15]} cho cot macro v4 — BAT BUOC
+    (None hoac thieu bar 1 peer thi raise ValueError ro ten peer);
+    hang nao thieu bar peer thi chuoi do bi bo qua.
     """
     ordered = sorted(bars or [], key=lambda b: b.get("time", 0))
     time_to_idx = {}
@@ -453,6 +538,7 @@ def event_sequences(cfg, symbol, bars, meta, y, seq_len=32,
         time_to_idx.setdefault(b.get("time"), i)
     h1 = h1_bars if h1_bars is not None else resample_h1(ordered)
     htf_cache = {}
+    peer_index = peer_closes_index(peer_bars, symbol)
     cache = {}
     seqs = []
     for m, code in zip(meta or [], y or []):
@@ -479,9 +565,15 @@ def event_sequences(cfg, symbol, bars, meta, y, seq_len=32,
                         h1, win[-1].get("time"),
                         int(params.get("sma_fast", 5)),
                         int(params.get("sma_slow", 20)), htf_cache)
+                    peers = peer_feature_values(
+                        peer_index, symbol, win[-1].get("time"))
+                    if peers is None:
+                        raise ValueError(
+                            "thieu bar peer tai bar %s"
+                            % (win[-1].get("time"),))
                     row = (list(build_features(win, params=params,
                                                direction=direction,
-                                               htf=htf))
+                                               htf=htf, peers=peers))
                            + param_vector(params))
                 except ValueError:
                     ok = False
@@ -497,7 +589,7 @@ def event_sequences(cfg, symbol, bars, meta, y, seq_len=32,
 
 
 def score_candidate(cfg, symbol, bars, candidate, model, sidecar, *,
-                    seq_len=32, outcome_window=None):
+                    seq_len=32, outcome_window=None, peer_bars=None):
     """Win rate DU DOAN cua 1 bo tham so ung vien.
 
     Chay quy tac voi tham so ung vien tren `bars` (bar gan nhat):
@@ -509,7 +601,8 @@ def score_candidate(cfg, symbol, bars, candidate, model, sidecar, *,
     from .model import predict_proba
     from .train import apply_scaler
     rows_X, rows_y, rows_meta, _stats = counterfactual_samples(
-        cfg, symbol, bars, [candidate], outcome_window=outcome_window)
+        cfg, symbol, bars, [candidate], outcome_window=outcome_window,
+        peer_bars=peer_bars)
     result = {"candidate": candidate["name"],
               "overrides": dict(candidate["overrides"]),
               "n_fired": len(rows_y), "n_windows": 0,
@@ -518,7 +611,8 @@ def score_candidate(cfg, symbol, bars, candidate, model, sidecar, *,
     if not rows_y:
         return result
     Xseq, _yseq, mseq = event_sequences(
-        cfg, symbol, bars, rows_meta, rows_y, seq_len=seq_len)
+        cfg, symbol, bars, rows_meta, rows_y, seq_len=seq_len,
+        peer_bars=peer_bars)
     if not Xseq:
         return result
     mean, std = sidecar.get("mean"), sidecar.get("std")
@@ -546,7 +640,7 @@ def score_candidate(cfg, symbol, bars, candidate, model, sidecar, *,
 def rank_candidates(cfg, symbol, bars, candidates, model, sidecar, *,
                     seq_len=32, rank_bars=DEFAULT_RANK_BARS,
                     min_trades=DEFAULT_MIN_TRADES,
-                    outcome_window=None):
+                    outcome_window=None, peer_bars=None):
     """Xep hang ung vien theo win rate du doan (cao -> thap).
 
     bars: toan bo lich su; chi dung `rank_bars` bar gan nhat de
@@ -558,7 +652,8 @@ def rank_candidates(cfg, symbol, bars, candidates, model, sidecar, *,
     for cand in candidates:
         scored = score_candidate(cfg, symbol, recent, cand, model,
                                  sidecar, seq_len=seq_len,
-                                 outcome_window=outcome_window)
+                                 outcome_window=outcome_window,
+                                 peer_bars=peer_bars)
         if scored["n_windows"] < min_trades:
             scored["filter_reason"] = (
                 f"it lenh du doan ({scored['n_windows']} < "
@@ -646,11 +741,14 @@ def tune_symbol(cfg, symbol, bars, model, sidecar, *,
                 candidates=None, seq_len=32,
                 rank_bars=DEFAULT_RANK_BARS, top_k=DEFAULT_TOP_K,
                 min_trades=DEFAULT_MIN_TRADES, min_oos_n=20,
-                proposals_path=None, outcome_window=None):
+                proposals_path=None, outcome_window=None,
+                peer_bars=None):
     """Chay 1 vong tune cho 1 symbol: xep hang -> kiem chung OOS
     -> ghi de xuat (chi ung vien QUA kiem chung).
 
     bars: toan bo lich su M15. candidates: None = tap mac dinh.
+    peer_bars: dict {peer: [bar M15]} cho cot macro v4 — BAT BUOC
+    (xem build_tuning_dataset).
     min_oos_n: so lenh OOS toi thieu moi duoc de xuat (mac dinh
     learning.min_sample_for_proposal, thuong 20). proposals_path:
     None = decisions/ta-tuning-proposals-<ngay-gio>.yaml mac dinh;
@@ -666,7 +764,7 @@ def tune_symbol(cfg, symbol, bars, model, sidecar, *,
     ranked, filtered = rank_candidates(
         cfg, symbol, bars, candidates, model, sidecar, seq_len=seq_len,
         rank_bars=rank_bars, min_trades=min_trades,
-        outcome_window=outcome_window)
+        outcome_window=outcome_window, peer_bars=peer_bars)
     current = next((r for r in ranked
                     if r["candidate"] == "current"), None)
     current_wr = (current or {}).get("mean_p_tp")
@@ -734,7 +832,7 @@ def tune_symbol(cfg, symbol, bars, model, sidecar, *,
 
 
 __all__ = ["LIVE_WINDOW_BARS", "DEFAULT_RANK_BARS", "DEFAULT_TOP_K",
-           "DEFAULT_MIN_TRADES", "load_history_bars",
+           "DEFAULT_MIN_TRADES", "load_history_bars", "load_peer_bars",
            "counterfactual_samples", "log_samples",
            "build_tuning_dataset", "fallback_dataset",
            "event_sequences", "score_candidate", "rank_candidates",

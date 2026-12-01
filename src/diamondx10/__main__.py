@@ -529,7 +529,7 @@ def cmd_ai_tune(cfg, symbol=None, all_symbols=False, days=90,
         model_paths,
         resolve_models_dir,
     )
-    from .ai.tune import load_history_bars, tune_symbol
+    from .ai.tune import load_history_bars, load_peer_bars, tune_symbol
     symbols = _ai_symbols(cfg, symbol, all_symbols)
     if symbols is None:
         return 1
@@ -544,10 +544,12 @@ def cmd_ai_tune(cfg, symbol=None, all_symbols=False, days=90,
         try:
             model, sidecar = load_model(pt_path, json_path)
             bars = load_history_bars(cfg, sym, days=days, source=source)
+            peer_bars = load_peer_bars(cfg, sym, days=days,
+                                       source=source)
             report = tune_symbol(
                 cfg, sym, bars, model, sidecar, top_k=top_k,
                 rank_bars=rank_bars, min_trades=min_trades,
-                min_oos_n=min_oos_n)
+                min_oos_n=min_oos_n, peer_bars=peer_bars)
         except TorchNotAvailable as exc:
             tprint("term.cli.error", cfg, exc=exc)
             return 1

@@ -527,3 +527,139 @@ def test_htf_context_at_cache_reuses_closed_bar():
     # Gio H1 moi dong -> key moi.
     htf_context_at(h1, 41 * 3600, cache=cache)
     assert len(cache) == 2
+
+
+# --- Peer cross-asset (FEATURE_VERSION 4) -------------------------------
+
+def _peer_bars(n=40, start=100.0, step=1.0, t0=0):
+    """Bar M15 peer gia dinh: close tang deu `step` / bar."""
+    return [{"time": t0 + i * 900, "open": start + i * step,
+             "high": start + i * step + 0.5,
+             "low": start + i * step - 0.5,
+             "close": start + i * step}
+            for i in range(n)]
+
+
+def test_peer_symbols_for_table_and_default():
+    from diamondx10.multitimeframe import (
+        DEFAULT_PEERS,
+        PEER_SYMBOLS,
+        peer_symbols_for,
+    )
+    assert PEER_SYMBOLS["XAUUSD"] == ("EURUSD", "BTCUSD")
+    assert PEER_SYMBOLS["EURUSD"] == ("XAUUSD", "BTCUSD")
+    assert PEER_SYMBOLS["BTCUSD"] == ("EURUSD", "XAUUSD")
+    assert peer_symbols_for("XAUUSD") == ("EURUSD", "BTCUSD")
+    assert peer_symbols_for("AMD") == DEFAULT_PEERS
+    assert peer_symbols_for(None) == DEFAULT_PEERS
+    assert peer_symbols_for(123) == DEFAULT_PEERS
+
+
+def test_peer_returns_at_aligns_by_timestamp():
+    import math
+
+    from diamondx10.multitimeframe import (
+        peer_closes_from_bars,
+        peer_returns_at,
+    )
+    closes = peer_closes_from_bars(_peer_bars(40, start=100.0, step=1.0))
+    t = 30 * 900  # bar 30, close 130
+    rets = peer_returns_at(closes, t)
+    assert rets == pytest.approx(
+        (math.log(130 / 129), math.log(130 / 125), math.log(130 / 110)))
+    # Chi dung timestamp: dao thu tu list (khong sap) thi ket qua
+    # sai — caller phai truyen list da sap (peer_closes_from_bars).
+    assert peer_returns_at(closes, t, horizons=(1,)) == pytest.approx(
+        (math.log(130 / 129),))
+
+
+def test_peer_returns_at_forward_fills_gap():
+    import math
+
+    from diamondx10.multitimeframe import (
+        peer_closes_from_bars,
+        peer_returns_at,
+    )
+    # Gap: thieu bar 10..14 (peer nghi giua phien).
+    bars = _peer_bars(10) + _peer_bars(25, start=115.0, t0=15 * 900)
+    closes = peer_closes_from_bars(bars)
+    t = 20 * 900  # bar 20, close 120
+    rets = peer_returns_at(closes, t)
+    # t-1 = bar 19 (close 119); t-5 = 13500 -> bar dau tien sau gap
+    # (close 115); t-20 = 0 -> bar 0 (close 100).
+    assert rets == pytest.approx(
+        (math.log(120 / 119), math.log(120 / 115), math.log(120 / 100)))
+
+
+def test_peer_returns_at_missing_returns_none():
+    from diamondx10.multitimeframe import (
+        peer_closes_from_bars,
+        peer_returns_at,
+    )
+    assert peer_returns_at([], 1000) is None
+    assert peer_returns_at(None, 1000) is None
+    closes = peer_closes_from_bars(_peer_bars(40))
+    # t truoc bar peer dau tien -> None.
+    assert peer_returns_at(closes, -900) is None
+    # t-20 truoc bar peer dau tien -> None (peer bat dau muon).
+    assert peer_returns_at(closes, 10 * 900) is None
+    # t-1 va t-5 co bar, t-20 khong -> None (khong dien 0 gia).
+    assert peer_returns_at(closes, 19 * 900) is None
+
+
+def test_peer_returns_at_no_lookahead():
+    from diamondx10.multitimeframe import (
+        peer_closes_from_bars,
+        peer_returns_at,
+    )
+    closes = peer_closes_from_bars(_peer_bars(40))
+    t = 30 * 900
+    before = peer_returns_at(closes, t)
+    # Them bar TUONG LAI (sau t) voi gia hoang da — ket qua tai t
+    # khong doi.
+    future = closes + [(t + 900, 9999.0), (t + 1800, 0.01)]
+    assert peer_returns_at(future, t) == before
+
+
+def test_peer_closes_index_validates_missing_peer():
+    from diamondx10.multitimeframe import peer_closes_index
+    idx = peer_closes_index({"EURUSD": _peer_bars(40),
+                             "BTCUSD": _peer_bars(40, start=60000.0)},
+                            "XAUUSD")
+    assert set(idx) == {"EURUSD", "BTCUSD"}
+    assert len(idx["EURUSD"]) == 40
+    with pytest.raises(ValueError, match="BTCUSD"):
+        peer_closes_index({"EURUSD": _peer_bars(40)}, "XAUUSD")
+    with pytest.raises(ValueError, match="peer_bars phai la dict"):
+        peer_closes_index(None, "XAUUSD")
+    with pytest.raises(ValueError, match="peer_bars phai la dict"):
+        peer_closes_index([_peer_bars(40)], "XAUUSD")
+
+
+def test_peer_feature_values_six_columns_in_peer_order():
+    import math
+
+    from diamondx10.multitimeframe import (
+        peer_closes_index,
+        peer_feature_values,
+    )
+    peer_bars = {"EURUSD": _peer_bars(40, start=1.0, step=0.01),
+                 "BTCUSD": _peer_bars(40, start=60000.0, step=100.0)}
+    idx = peer_closes_index(peer_bars, "XAUUSD")
+    t = 30 * 900
+    vals = peer_feature_values(idx, "XAUUSD", t)
+    assert len(vals) == 6
+    # peer1 = EURUSD: close 1.30 tai t; peer2 = BTCUSD: 63000 tai t.
+    assert vals[0] == pytest.approx(math.log(1.30 / 1.29))
+    assert vals[1] == pytest.approx(math.log(1.30 / 1.25))
+    assert vals[2] == pytest.approx(math.log(1.30 / 1.10))
+    assert vals[3] == pytest.approx(math.log(63000 / 62900))
+    assert vals[4] == pytest.approx(math.log(63000 / 62500))
+    assert vals[5] == pytest.approx(math.log(63000 / 61000))
+    # Symbol khong trong bang dung peer mac dinh (EURUSD, BTCUSD).
+    assert peer_feature_values(idx, "AMD", t) == vals
+    # Peer bat dau SAU t (khong co bar nao <= t) -> None.
+    idx_late = peer_closes_index(
+        {"EURUSD": _peer_bars(5, t0=40 * 900),
+         "BTCUSD": _peer_bars(40)}, "XAUUSD")
+    assert peer_feature_values(idx_late, "XAUUSD", t) is None

@@ -36,7 +36,8 @@ from .execution import (
 )
 from .killswitch import is_engaged, status as kill_switch_status
 from .i18n import get_language, term, tprint
-from .multitimeframe import compute_htf_trend, resolve_timeframes
+from .multitimeframe import (compute_htf_trend, peer_symbols_for,
+                             resolve_timeframes)
 from .portfolio import Portfolio
 from .positions import new_position, realize_deals, reconcile_positions
 from .risk import (
@@ -183,6 +184,38 @@ def _fetch_trend_bars(feed, trend_tf, n):
     return bars[-n:] if len(bars) > n else bars
 
 
+# So bar M15 peer lay cho cot macro AI (v32): chuoi du doan can
+# 81 bar symbol (50 cua so + 32 chuoi - 1); hang dau chuoi can
+# peer close truoc 20 bar nua — 100 bar (~25 gio) du do phong
+# gap / nghi phien, van re (2 lan goi copy_rates_from_pos).
+_AI_PEER_BARS = 100
+
+
+def _fetch_peer_bars(feed, symbol, n=_AI_PEER_BARS):
+    """Lay bar M15 cua 2 peer cho cot macro AI (v32).
+
+    Tra dict {peer: [bar]} hoac None khi: feed KHONG ho tro lay
+    bar symbol khac (vd SimulatedFeed / feed gia chi co bars(n)
+    — luc do hook AI suy giam ve khong AI, live chay tiep quy
+    tac thuan), lay loi, hoac 1 peer khong co bar. Chi goi khi
+    symbol co file mo hinh (bars_needed != None) — khong ton
+    them lan goi MT5 cho symbol khong co AI.
+    """
+    fn = getattr(feed, "bars_for_symbol", None)
+    if not callable(fn):
+        return None
+    out = {}
+    for peer in peer_symbols_for(symbol):
+        try:
+            bars = list(fn(peer, n))
+        except Exception:  # noqa: BLE001 — thieu du lieu, khong crash
+            return None
+        if not bars:
+            return None
+        out[peer] = bars
+    return out
+
+
 def _desk_symbols(cfg, desk, symbol=None):
     """Tat ca symbol cua desk; --symbol thi chi lay 1 symbol do."""
     if symbol:
@@ -307,7 +340,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                    per_symbol_cap=None, strategies=None, bars=None,
                    now=None, verdict_store=None, recommend_only=False,
                    pending_store=None, outcome_store=None,
-                   htf_bars=None):
+                   htf_bars=None, peer_bars=None):
     """Xu ly 1 symbol: dung trinh tu gate nhu lenh mt5-trade.
 
     (1) doi chieu vi the mo, (1b) thi truong dong (tick cu — muc 69:
@@ -343,14 +376,19 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     htf_bars: nen khung trend (vd H1) truyen vao (de test); khong truyen
     thi tu lay tu feed khi `timeframes.trend_enabled` bat (chi MT5Feed
     ho tro lay nen khung khac; feed khong ho tro thi loc tat lang le).
+    peer_bars: dict {peer: [bar M15]} truyen vao (de test); khong
+    truyen thi tu lay tu feed KHI symbol co file mo hinh (chi
+    MT5Feed ho tro bars_for_symbol; feed khong ho tro thi hook AI
+    suy giam ve khong AI, live chay tiep quy tac thuan).
     """
     strat = build_strategy(desk, symbol=symbol, cfg=cfg)
+    # AI outcome (muc 65) can 81 bar M15 (50 cua so feature + 32
+    # chuoi) — chi lay them khi co file mo hinh cho symbol; khong
+    # co file thi lay 60 bar nhu cu (bars_needed tra None). `needed`
+    # dung lai o duoi de quyet dinh co lay bar peer khong.
+    needed = ai_hook.bars_needed(cfg, symbol)
     if bars is None:
-        # AI outcome (muc 65) can 81 bar M15 (50 cua so feature + 32
-        # chuoi) — chi lay them khi co file mo hinh cho symbol; khong
-        # co file thi lay 60 bar nhu cu (bars_needed tra None).
         n_bars = DEFAULT_BARS
-        needed = ai_hook.bars_needed(cfg, symbol)
         if needed is not None:
             n_bars = max(n_bars, needed)
         try:
@@ -406,10 +444,16 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # ai_win_prob / ai_probs / ai_model_version vao dict tin hieu
     # (de outcomes log lai); khong doi gate nao o duoi. Khong co
     # mo hinh / het han / hong / chua cai torch / khong du bar /
-    # thieu bar H1 (boi canh feature v3) thi hook tra None, in toi
-    # da 1 canh bao, tin hieu chay tiep nhu cu.
+    # thieu bar H1 (boi canh feature v3) / thieu bar peer (cot
+    # macro feature v4) thi hook tra None, in toi da 1 canh bao,
+    # tin hieu chay tiep nhu cu. Bar peer chi lay khi co file mo
+    # hinh (needed != None) — khong ton lan goi MT5 thua.
+    peer_bars_used = peer_bars
+    if peer_bars_used is None and needed is not None:
+        peer_bars_used = _fetch_peer_bars(feed, symbol)
     ai_pred = ai_hook.attach_ai_prediction(cfg, symbol, bars, sig,
-                                          h1_bars=htf_bars_used)
+                                          h1_bars=htf_bars_used,
+                                          peer_bars=peer_bars_used)
     if ai_pred is not None:
         tprint("term.live.ai_outcome", cfg, symbol=symbol, prob=f"{ai_pred['ai_win_prob']:.0%}", model=ai_pred['ai_model_version'])
     # Ten tren broker (vd 'EURUSDm' tren server Trial): feed MT5Feed

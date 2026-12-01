@@ -17,12 +17,22 @@ SUPPORTED_TIMEFRAMES).
   boi canh H1 cho feature AI (muc 65, FEATURE_VERSION 3): gop bar
   M15 thanh H1 roi lay huong SMA + ADX — cung dinh nghia trend nhu
   compute_htf_trend, nhung tra so (direction, adx) thay vi dict.
+- `PEER_SYMBOLS` + `peer_closes_from_bars(...)` +
+  `peer_returns_at(...)` + `peer_feature_values(...)`: boi canh
+  cross-asset cho feature AI (muc 65, FEATURE_VERSION 4): moi
+  symbol co 2 peer (XAUUSD lay EURUSD + BTCUSD — proxy suc manh
+  USD va tam ly rui ro). Peer return tinh bang timestamp
+  (forward-fill), khong dung chi so bar — peer co the thieu bar
+  trong phien.
 
 Module nay chi tinh toan + loc, KHONG doc MT5 / kho / Telegram.
 Live loop (coordinator tich hop sau) goi compute_htf_trend tren bar
 H1 that roi truyen dict trend vao generate_signals(htf_trend=...);
 backtest goi cung duong do tu kho lich su (xem backtest.py).
 """
+import bisect
+import math
+
 from .models.quant import adx as _adx
 from .models.quant import sma as _sma
 
@@ -55,6 +65,145 @@ _PRESENT_DEFAULTS = {
 # Do dai SMA mac dinh khi khong resolve duoc tu config.
 _DEFAULT_SMA_FAST = 5
 _DEFAULT_SMA_SLOW = 20
+
+# Peer cross-asset cho feature AI (FEATURE_VERSION 4, muc 65):
+# moi symbol co 2 peer — peer1 / peer2 theo thu tu tuple nay
+# (thu tu cot peer1_ret_* / peer2_ret_* trong FEATURE_NAMES).
+#   XAUUSD -> (EURUSD, BTCUSD): EURUSD la proxy suc manh USD
+#     (DXY gom ~57% EUR — vang chay nguoc USD + loi suat thuc),
+#     BTCUSD la proxy tam ly rui ro.
+#   EURUSD -> (XAUUSD, BTCUSD): vang + crypto la 2 tai san nhay
+#     voi USD nhat trong vu tru dx10.
+#   BTCUSD -> (EURUSD, XAUUSD): USD + vang la 2 neo doi chieu.
+# Symbol khac (ETHUSD, BNBUSD, AMD, INTC, NVDA, ...) dung mac
+# dinh (EURUSD, BTCUSD) — cung 2 proxy vi mo / rui ro.
+PEER_SYMBOLS = {
+    "XAUUSD": ("EURUSD", "BTCUSD"),
+    "EURUSD": ("XAUUSD", "BTCUSD"),
+    "BTCUSD": ("EURUSD", "XAUUSD"),
+}
+DEFAULT_PEERS = ("EURUSD", "BTCUSD")
+
+# So giay / bar M15 (dung de doi horizon bar -> moc thoi gian).
+_M15_SECONDS = 900
+
+
+def peer_symbols_for(symbol):
+    """2 peer cua 1 symbol theo bang PEER_SYMBOLS (thu tu = thu
+    tu cot peer1 / peer2 trong FEATURE_NAMES). Symbol khong co
+    trong bang thi dung mac dinh (EURUSD, BTCUSD). Khong bao gio
+    raise — symbol None / la thi ve mac dinh."""
+    if isinstance(symbol, str):
+        return PEER_SYMBOLS.get(symbol, DEFAULT_PEERS)
+    return DEFAULT_PEERS
+
+
+def peer_closes_from_bars(bars):
+    """Chuan hoa list bar peer thanh list (time, close) sap theo
+    time tang dan, trung time thi bar sau thang (ghi de) — de
+    peer_returns_at tra cuu nhi phan, khong quet tuyen tinh moi
+    mau. Bar rac (thieu time / close <= 0) thi bo qua."""
+    by_time = {}
+    for b in (bars or []):
+        if not isinstance(b, dict):
+            continue
+        try:
+            t = float(b["time"])
+            close = float(b["close"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if close <= 0:
+            continue
+        by_time[t] = close
+    return sorted(by_time.items())
+
+
+def peer_returns_at(peer_closes, t_time, horizons=(1, 5, 20),
+                    bar_seconds=_M15_SECONDS):
+    """Log return cua 1 peer tai thoi diem t_time (khong lookahead).
+
+    peer_closes: list (time, close) sap theo time (xem
+    peer_closes_from_bars). Close tai moc u = close cua bar peer
+    cuoi cung co time <= u (forward-fill) — peer thieu bar trong
+    phien (nghi cuoi tuan / gap) van tinh duoc, khong dung chi so
+    bar. Tra tuple log(close[t] / close[t - h*bar_seconds]) cho
+    moi h trong horizons, hoac None khi: khong co bar peer nao
+    <= t, khong co bar peer nao <= t - h (peer bat dau muon hon),
+    hoac gia <= 0. None = caller skip mau / suy giam, KHONG dien
+    0 gia.
+    """
+    if not peer_closes:
+        return None
+    try:
+        t_time = float(t_time)
+    except (TypeError, ValueError):
+        return None
+
+    def _close_at(u):
+        # Vi tri chen sau phan tu cuoi co time <= u.
+        idx = bisect.bisect_right(peer_closes, (u, float("inf"))) - 1
+        if idx < 0:
+            return None
+        return peer_closes[idx][1]
+
+    close_t = _close_at(t_time)
+    if close_t is None or close_t <= 0:
+        return None
+    out = []
+    for h in horizons:
+        try:
+            lag = int(h) * int(bar_seconds)
+        except (TypeError, ValueError):
+            return None
+        close_lag = _close_at(t_time - lag)
+        if close_lag is None or close_lag <= 0:
+            return None
+        out.append(math.log(close_t / close_lag))
+    return tuple(out)
+
+
+def peer_closes_index(peer_bars, symbol):
+    """{peer: [(time, close)]} cho 2 peer cua symbol — chuan bi 1
+    lan truoc khi tinh peer_feature_values cho nhieu mau (tra cuu
+    nhi phan, khong quet lai moi mau). peer_bars: dict
+    {symbol: [bar]}. Raise ValueError neu peer_bars khong phai
+    dict, hoac thieu bar cua 1 peer (ghi ro ten peer — chay
+    backfill peer do truoc) — khong dien bar gia lang le."""
+    if not isinstance(peer_bars, dict):
+        raise ValueError(
+            "peer_bars phai la dict {symbol: [bar]}, nhan %r"
+            % (type(peer_bars).__name__,))
+    index = {}
+    for peer in peer_symbols_for(symbol):
+        bars = peer_bars.get(peer)
+        if not bars:
+            raise ValueError(
+                "thieu bar peer %s cho symbol %s — chay backfill "
+                "peer truoc (vd `backfill --symbol %s`) roi train "
+                "lai" % (peer, symbol, peer))
+        index[peer] = peer_closes_from_bars(bars)
+    return index
+
+
+def peer_feature_values(peer_closes_by_symbol, symbol, t_time,
+                        horizons=(1, 5, 20)):
+    """6 cot peer cho build_features tai thoi diem t_time:
+    (peer1_ret_1, peer1_ret_5, peer1_ret_20,
+     peer2_ret_1, peer2_ret_5, peer2_ret_20) — peer1 / peer2 theo
+    peer_symbols_for(symbol). peer_closes_by_symbol: {peer:
+    [(time, close)]} — caller chuan bi 1 lan bang
+    peer_closes_from_bars (tra cuu nhi phan, khong quet lai moi
+    mau). Tra None neu bat ky peer nao thieu du lieu (xem
+    peer_returns_at) — caller skip mau / suy giam, khong dien 0.
+    """
+    out = []
+    for peer in peer_symbols_for(symbol):
+        closes = (peer_closes_by_symbol or {}).get(peer)
+        rets = peer_returns_at(closes, t_time, horizons)
+        if rets is None:
+            return None
+        out.extend(rets)
+    return tuple(out)
 
 
 def resolve_timeframes(cfg):

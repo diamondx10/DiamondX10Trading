@@ -84,7 +84,8 @@ from .features import (FEATURE_NAMES, FEATURE_VERSION, FEATURE_WINDOW,
                        build_features)
 from ..data.history import HistoryStore
 from ..evaluator import _parse_time, _signal_time
-from ..multitimeframe import htf_context_at, resample_h1
+from ..multitimeframe import (htf_context_at, peer_closes_index,
+                              peer_feature_values, resample_h1)
 from ..outcomes import DEFAULT_STORE as DEFAULT_OUTCOMES_PATH
 from ..outcomes import load as load_outcomes
 from ..strategies.registry import resolve_strategy_params
@@ -242,7 +243,7 @@ def class_counts(y, label_names):
 def build_samples(bars, *, symbol, params, outcome_window=96,
                   label_mode="tp_sl", directions=("BUY", "SELL"),
                   direction_threshold=DEFAULT_DIRECTION_THRESHOLD,
-                  horizon=None, h1_bars=None):
+                  horizon=None, h1_bars=None, peer_bars=None):
     """Xay mau giam sat tu list bar cua 1 symbol (pure function).
 
     bars: list dict {time, open, high, low, close, volume?} theo
@@ -259,6 +260,12 @@ def build_samples(bars, *, symbol, params, outcome_window=96,
         resample tu bar M15 (multitimeframe.resample_h1) — dung cho
         train/tune (co toan bo lich su M15). Live truyen bar H1 that
         tu MT5 (khong resample duoc vi chi co 81 bar M15).
+    peer_bars: dict {peer: [bar M15]} cho cot macro v4 — BAT BUOC
+        (None hoac thieu bar 1 peer thi raise ValueError ro ten
+        peer; train load tu HistoryStore, live lay tu MT5). Mau
+        nao thieu bar peer tai thoi diem t (peer bat dau muon hon
+        symbol) thi bo qua mau do — khong dien 0 gia, khong raise
+        ca batch.
 
     Tra (X, y, meta): X list[list[float]] (moi hang dai
     len(FEATURE_NAMES)), y list[int], meta list[dict] {symbol, time,
@@ -290,6 +297,7 @@ def build_samples(bars, *, symbol, params, outcome_window=96,
     X, y, meta = [], [], []
     h1 = h1_bars if h1_bars is not None else resample_h1(ordered)
     htf_cache = {}
+    peer_index = peer_closes_index(peer_bars, symbol)
     sma_fast_p = int((params or {}).get("sma_fast", 5))
     sma_slow_p = int((params or {}).get("sma_slow", 20))
     last_t = len(ordered) - forward - 1
@@ -308,6 +316,12 @@ def build_samples(bars, *, symbol, params, outcome_window=96,
         future = ordered[t + 1:t + 1 + forward]
         htf = htf_context_at(h1, window[-1].get("time"),
                              sma_fast_p, sma_slow_p, htf_cache)
+        peers = peer_feature_values(peer_index, symbol,
+                                    window[-1].get("time"))
+        if peers is None:
+            # Thieu bar peer tai t (peer bat dau muon hon symbol):
+            # bo qua mau, khong dien 0 gia.
+            continue
         for direction in dirs:
             sl, tp = levels_for(direction, entry, atr_val,
                                 atr_sl_mult, tp_mult)
@@ -318,7 +332,8 @@ def build_samples(bars, *, symbol, params, outcome_window=96,
                 code, held = label_direction(entry, future, forward,
                                              direction_threshold)
             X.append(build_features(window, params=params,
-                                    direction=direction, htf=htf))
+                                    direction=direction, htf=htf,
+                                    peers=peers))
             y.append(code)
             meta.append({
                 "symbol": symbol,
@@ -339,7 +354,7 @@ def build_samples(bars, *, symbol, params, outcome_window=96,
 def samples_from_outcomes(records=None, *, cfg=None, store=None,
                           bars_by_symbol=None, outcomes_path=None,
                           params_by_symbol=None, timeframe=TIMEFRAME,
-                          h1_bars=None):
+                          h1_bars=None, peer_bars=None):
     """Mau tu log outcome da danh gia (xem mapping o docstring module).
 
     records: list ban ghi (doc tu outcomes.load) hoac None (doc tu
@@ -350,15 +365,24 @@ def samples_from_outcomes(records=None, *, cfg=None, store=None,
         thieu symbol va co cfg thi resolve tu cfg.
     h1_bars: list bar H1 cho boi canh (FEATURE_VERSION 3); None thi
         resample tu bar M15 da lay (du lich su truoc tin hieu).
+    peer_bars: dict {peer: [bar M15]} cho cot macro v4 — BAT BUOC
+        (None hoac thieu bar 1 peer thi raise ValueError ro ten
+        peer); ban ghi nao thieu bar peer tai thoi diem tin hieu
+        thi dem vao skipped_bad, khong raise ca batch.
     Tra (X, y, meta, stats): stats {included, skipped_unevaluated,
         skipped_bad, skipped_no_bars, skipped_no_params}.
     Khong bao gio raise vi 1 ban ghi hong — dem vao stats va bo qua.
     """
     if records is None:
         records = load_outcomes(outcomes_path or DEFAULT_OUTCOMES_PATH)
+    if not isinstance(peer_bars, dict):
+        raise ValueError(
+            "samples_from_outcomes: thieu bar peer (peer_bars) — "
+            "can dict {peer: [bar M15]} de tinh cot macro v4")
     stats = {"included": 0, "skipped_unevaluated": 0, "skipped_bad": 0,
              "skipped_no_bars": 0, "skipped_no_params": 0}
     X, y, meta = [], [], []
+    peer_indexes = {}  # symbol -> {peer: [(time, close)]} (lazy)
     for record in records or []:
         if not isinstance(record, dict):
             stats["skipped_bad"] += 1
@@ -412,8 +436,17 @@ def samples_from_outcomes(records=None, *, cfg=None, store=None,
                 h1, window[-1].get("time"),
                 int(params.get("sma_fast", 5)),
                 int(params.get("sma_slow", 20)))
+            if symbol not in peer_indexes:
+                peer_indexes[symbol] = peer_closes_index(
+                    peer_bars, symbol)
+            peers = peer_feature_values(peer_indexes[symbol], symbol,
+                                        window[-1].get("time"))
+            if peers is None:
+                raise ValueError(
+                    "thieu bar peer tai thoi diem tin hieu %s"
+                    % (window[-1].get("time"),))
             row = build_features(window, params=params, direction=action,
-                                 htf=htf)
+                                 htf=htf, peers=peers)
         except ValueError:
             stats["skipped_bad"] += 1
             continue
@@ -446,7 +479,7 @@ def build_dataset(cfg, symbol, bars=None, *, timeframe=TIMEFRAME,
                   horizon=None, min_samples=DEFAULT_MIN_SAMPLES,
                   store=None, include_outcomes=False,
                   outcomes_path=None, outcomes_records=None,
-                  h1_bars=None):
+                  h1_bars=None, peer_bars=None):
     """Xay dataset giam sat cho 1 symbol.
 
     cfg: config day du (strategy + data.symbols + learning tuy chon).
@@ -464,6 +497,9 @@ def build_dataset(cfg, symbol, bars=None, *, timeframe=TIMEFRAME,
         list ban ghi de test hoac dung outcomes_path.
     h1_bars: list bar H1 cho boi canh (FEATURE_VERSION 3); None thi
         resample tu bar M15 (xem build_samples).
+    peer_bars: dict {peer: [bar M15]} cho cot macro v4 — BAT BUOC
+        (None hoac thieu bar 1 peer thi raise ValueError ro ten
+        peer; train load tu HistoryStore truoc khi goi).
 
     Tra dict {symbol, desk, timeframe, feature_version,
     feature_names, label_mode, label_names, outcome_window_bars,
@@ -521,7 +557,7 @@ def build_dataset(cfg, symbol, bars=None, *, timeframe=TIMEFRAME,
         bars, symbol=symbol, params=params, outcome_window=window,
         label_mode=label_mode, directions=directions,
         direction_threshold=direction_threshold, horizon=horizon,
-        h1_bars=h1_bars)
+        h1_bars=h1_bars, peer_bars=peer_bars)
     dataset = {
         "symbol": symbol,
         "desk": desk,
@@ -553,7 +589,7 @@ def build_dataset(cfg, symbol, bars=None, *, timeframe=TIMEFRAME,
             bars_by_symbol={symbol: bars}
             if not bars_from_store else None,
             params_by_symbol={symbol: params},
-            h1_bars=h1_bars)
+            h1_bars=h1_bars, peer_bars=peer_bars)
         # Dedupe: mau log trung (symbol, time, direction) voi mau bar
         # thi bo qua (da co trong dataset tu bar).
         kept = [(x, c, m) for x, c, m in zip(oX, oy, ometa)

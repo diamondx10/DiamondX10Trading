@@ -52,6 +52,15 @@ def htf_bars_for(bars):
     return resample_h1(bars)
 
 
+def peer_bars_for(bars, symbol="EURUSD"):
+    """Bar M15 peer gia: 2 peer theo bang PEER_SYMBOLS, cung moc
+    thoi gian voi bar symbol — du de hook AI chay (v4)."""
+    from diamondx10.multitimeframe import peer_symbols_for
+    starts = {"EURUSD": 1.1, "XAUUSD": 2400.0, "BTCUSD": 60000.0}
+    return {peer: trend_bars(n=len(bars), start=starts.get(peer, 100.0))
+            for peer in peer_symbols_for(symbol)}
+
+
 class FakeMT5Live:
     """MT5 gia cho live: tai khoan demo, order_check tuy chinh duoc."""
 
@@ -122,10 +131,18 @@ class FakeLiveFeed:
         self._latest = latest
         self.mt5 = mt5
         self.bars_requested = []
+        self.peer_bars_requested = []
 
     def bars(self, n=60):
         self.bars_requested.append(n)
         return list(self.bars_data[-n:])
+
+    def bars_for_symbol(self, symbol, n=60):
+        """Bar M15 gia cho peer (v4) — cung moc thoi gian voi
+        bar symbol, gia khoi diem khac theo symbol."""
+        self.peer_bars_requested.append((symbol, n))
+        start = {"XAUUSD": 2400.0, "BTCUSD": 60000.0}.get(symbol, 100.0)
+        return trend_bars(n=n, start=start)
 
     def latest_price(self, symbol=None):
         return self._latest
@@ -213,7 +230,7 @@ def install_fake_model(monkeypatch, tmp_path, probs=(0.1, 0.2, 0.7),
         return object(), dict(sidecar)
 
     def fake_predict(model, X):
-        assert len(X) == 1 and len(X[0]) == 32 and len(X[0][0]) == 50
+        assert len(X) == 1 and len(X[0]) == 32 and len(X[0][0]) == 61
         return [list(probs)]
 
     monkeypatch.setattr(live_hook, "load_model_fn", fake_load)
@@ -251,7 +268,8 @@ def test_corrupt_weights_degrade_without_crash(tmp_path, capfd):
     cfg = cfg_with_models(tmp_path)
     write_model_files(tmp_path)  # sidecar hop le, .pt la rac
     assert live_hook.predict_win_prob(
-        cfg, "EURUSD", trend_bars(), "BUY") is None
+        cfg, "EURUSD", trend_bars(), "BUY",
+        peer_bars=peer_bars_for(trend_bars())) is None
     out = capfd.readouterr().out
     assert "Traceback" not in out
     assert "EURUSD" in out  # co 1 dong canh bao ghi ro symbol
@@ -266,7 +284,8 @@ def test_torch_absent_degrades_cleanly(tmp_path, monkeypatch, capfd):
 
     monkeypatch.setattr(live_hook, "load_model_fn", no_torch)
     assert live_hook.predict_win_prob(
-        cfg, "EURUSD", trend_bars(), "BUY") is None
+        cfg, "EURUSD", trend_bars(), "BUY",
+        peer_bars=peer_bars_for(trend_bars())) is None
     out = capfd.readouterr().out
     assert "ai-setup" in out
     assert "Traceback" not in out
@@ -284,7 +303,8 @@ def test_stale_model_degrades_and_loader_not_called(tmp_path, monkeypatch):
 
     monkeypatch.setattr(live_hook, "load_model_fn", counting_load)
     assert live_hook.predict_win_prob(
-        cfg, "EURUSD", trend_bars(), "BUY") is None
+        cfg, "EURUSD", trend_bars(), "BUY",
+        peer_bars=peer_bars_for(trend_bars())) is None
     assert called["n"] == 0  # het han thi khong dong den weights
 
 
@@ -294,19 +314,42 @@ def test_not_enough_bars_returns_none(tmp_path, monkeypatch):
     # 60 bar < 81 bar can thiet (50 cua so + 32 chuoi - 1).
     assert live_hook.predict_win_prob(
         cfg, "EURUSD", trend_bars(n=60), "BUY",
-        h1_bars=htf_bars_for(trend_bars(n=60))) is None
+        h1_bars=htf_bars_for(trend_bars(n=60)),
+        peer_bars=peer_bars_for(trend_bars(n=60))) is None
 
 
 def test_no_h1_bars_means_no_ai_prediction(tmp_path, monkeypatch):
-    """Thieu bar H1 (boi canh feature v3) thi hook suy giam ve
+    """Thieu bar H1 (boi canh feature v4) thi hook suy giam ve
     khong AI — khong crash, khong dien boi canh gia."""
     cfg = cfg_with_models(tmp_path)
     install_fake_model(monkeypatch, tmp_path)
     assert live_hook.predict_win_prob(
-        cfg, "EURUSD", trend_bars(), "BUY") is None
+        cfg, "EURUSD", trend_bars(), "BUY",
+        peer_bars=peer_bars_for(trend_bars())) is None
     sig = {"action": "BUY", "reason": "x"}
     assert live_hook.attach_ai_prediction(
-        cfg, "EURUSD", trend_bars(), sig) is None
+        cfg, "EURUSD", trend_bars(), sig,
+        peer_bars=peer_bars_for(trend_bars())) is None
+    assert "ai_win_prob" not in sig
+
+
+def test_no_peer_bars_means_no_ai_prediction(tmp_path, monkeypatch):
+    """Thieu bar peer (macro feature v4) thi hook suy giam ve
+    khong AI — khong crash, khong dien peer gia. Thieu 1 trong 2
+    peer cung suy giam nhu vay."""
+    cfg = cfg_with_models(tmp_path)
+    install_fake_model(monkeypatch, tmp_path)
+    assert live_hook.predict_win_prob(
+        cfg, "EURUSD", trend_bars(), "BUY",
+        h1_bars=htf_bars_for(trend_bars())) is None
+    assert live_hook.predict_win_prob(
+        cfg, "EURUSD", trend_bars(), "BUY",
+        h1_bars=htf_bars_for(trend_bars()),
+        peer_bars={"XAUUSD": trend_bars(n=81, start=2400.0)}) is None
+    sig = {"action": "BUY", "reason": "x"}
+    assert live_hook.attach_ai_prediction(
+        cfg, "EURUSD", trend_bars(), sig,
+        h1_bars=htf_bars_for(trend_bars())) is None
     assert "ai_win_prob" not in sig
 
 
@@ -330,12 +373,13 @@ def test_fake_model_prediction_canonical_order(tmp_path, monkeypatch):
         classes=["tp_first", "sl_first", "timeout"])
     pred = live_hook.predict_win_prob(
         cfg, "EURUSD", trend_bars(), "BUY",
-        h1_bars=htf_bars_for(trend_bars()))
+        h1_bars=htf_bars_for(trend_bars()),
+        peer_bars=peer_bars_for(trend_bars()))
     assert pred is not None
     assert pred["ai_win_prob"] == pytest.approx(0.7)
     assert pred["ai_probs"] == pytest.approx([0.1, 0.2, 0.7])
     assert "202" in pred["ai_model_version"]  # trained_at
-    assert "feature v3" in pred["ai_model_version"]
+    assert "feature v4" in pred["ai_model_version"]
     assert "params v1" in pred["ai_model_version"]
 
 
@@ -356,7 +400,8 @@ def test_custom_focus_symbols_list(tmp_path, monkeypatch):
                        probs=(0.1, 0.2, 0.7))
     pred = live_hook.predict_win_prob(
         cfg, "BTCUSD", trend_bars(), "BUY",
-        h1_bars=htf_bars_for(trend_bars()))
+        h1_bars=htf_bars_for(trend_bars()),
+        peer_bars=peer_bars_for(trend_bars(), "BTCUSD"))
     assert pred is not None
     assert pred["ai_win_prob"] == pytest.approx(0.7)
     assert live_hook.predict_win_prob(
@@ -368,9 +413,11 @@ def test_model_load_cached_once_per_process(tmp_path, monkeypatch):
     cfg = cfg_with_models(tmp_path)
     _pt, _js, _sidecar, calls = install_fake_model(monkeypatch, tmp_path)
     live_hook.predict_win_prob(cfg, "EURUSD", trend_bars(), "BUY",
-                               h1_bars=htf_bars_for(trend_bars()))
+                               h1_bars=htf_bars_for(trend_bars()),
+                               peer_bars=peer_bars_for(trend_bars()))
     live_hook.predict_win_prob(cfg, "EURUSD", trend_bars(), "BUY",
-                               h1_bars=htf_bars_for(trend_bars()))
+                               h1_bars=htf_bars_for(trend_bars()),
+                               peer_bars=peer_bars_for(trend_bars()))
     assert calls["load"] == 1
 
 
@@ -415,13 +462,13 @@ def test_outcome_record_carries_ai_fields():
               "sl": 101.5, "tp": 106.0, "volume": 0.01,
               "ai_win_prob": 0.7, "ai_probs": [0.1, 0.2, 0.7],
               "ai_model_version": "2026-11-27T00:00:00+00:00 "
-                                  "(feature v3, params v1)"}
+                                  "(feature v4, params v1)"}
     sig = {"action": "BUY", "reason": "x", "levels": {"atr": 1.0},
            "params": {}}
     record = build_record(result, sig, {}, "forex", "EURUSD")
     assert record["context"]["ai_win_prob"] == pytest.approx(0.7)
     assert record["context"]["ai_probs"] == pytest.approx([0.1, 0.2, 0.7])
-    assert "feature v3" in record["context"]["ai_model_version"]
+    assert "feature v4" in record["context"]["ai_model_version"]
 
 
 def test_outcome_record_without_ai_is_unchanged():
@@ -457,19 +504,20 @@ def test_live_trades_with_ai_context_by_default(tmp_decisions, tmp_path,
     result = call_process_symbol(cfg, mt5, feed, positions=positions,
                                  tmp_path=tmp_path,
                                  bars=trend_bars(),
-                                 htf_bars=htf_bars_for(trend_bars()))
+                                 htf_bars=htf_bars_for(trend_bars()),
+                                 peer_bars=peer_bars_for(trend_bars()))
     assert result["status"] == "TRADED"
     assert result["action"] == "BUY"
     assert len(mt5.sent_orders) == 1  # hanh vi dat lenh khong doi
     assert result["ai_win_prob"] == pytest.approx(0.7)
     assert result["ai_probs"] == pytest.approx([0.1, 0.2, 0.7])
-    assert "feature v3" in result["ai_model_version"]
+    assert "feature v4" in result["ai_model_version"]
     records = load_outcomes(tmp_path / "outcomes.jsonl")
     assert len(records) == 1
     assert records[0]["context"]["ai_win_prob"] == pytest.approx(0.7)
     assert records[0]["context"]["ai_probs"] == pytest.approx(
         [0.1, 0.2, 0.7])
-    assert "feature v3" in records[0]["context"]["ai_model_version"]
+    assert "feature v4" in records[0]["context"]["ai_model_version"]
 
 
 def test_live_low_win_prob_still_trades_by_default(tmp_decisions, tmp_path,
@@ -480,7 +528,8 @@ def test_live_low_win_prob_still_trades_by_default(tmp_decisions, tmp_path,
     feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
     result = call_process_symbol(cfg, mt5, feed, tmp_path=tmp_path,
                                  bars=trend_bars(),
-                                 htf_bars=htf_bars_for(trend_bars()))
+                                 htf_bars=htf_bars_for(trend_bars()),
+                                 peer_bars=peer_bars_for(trend_bars()))
     assert result["status"] == "TRADED"
     assert result["ai_win_prob"] == pytest.approx(0.05)
     assert len(mt5.sent_orders) == 1
@@ -512,7 +561,8 @@ def test_live_opt_in_block_allows_high_win_prob(tmp_decisions, tmp_path,
     feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
     result = call_process_symbol(cfg, mt5, feed, tmp_path=tmp_path,
                                  bars=trend_bars(),
-                                 htf_bars=htf_bars_for(trend_bars()))
+                                 htf_bars=htf_bars_for(trend_bars()),
+                                 peer_bars=peer_bars_for(trend_bars()))
     assert result["status"] == "TRADED"
     assert len(mt5.sent_orders) == 1
 
@@ -569,6 +619,9 @@ def test_live_fetches_81_bars_when_model_present(tmp_decisions, tmp_path,
                                  htf_bars=htf_bars_for(trend_bars()))
     assert result["status"] == "TRADED"
     assert feed.bars_requested == [81]
+    # Live tu fetch bar peer (2 peer x 100 bar) khi co model.
+    assert feed.peer_bars_requested == [("XAUUSD", 100),
+                                        ("BTCUSD", 100)]
     assert result["ai_win_prob"] == pytest.approx(0.7)
 
 
@@ -580,6 +633,7 @@ def test_live_recommend_mode_carries_ai(tmp_decisions, tmp_path, monkeypatch):
     result = call_process_symbol(cfg, mt5, feed, tmp_path=tmp_path,
                                  bars=trend_bars(),
                                  htf_bars=htf_bars_for(trend_bars()),
+                                 peer_bars=peer_bars_for(trend_bars()),
                                  recommend_only=True)
     assert result["status"] == "RECOMMENDED"
     assert len(mt5.sent_orders) == 0
@@ -616,7 +670,8 @@ def test_real_tiny_model_end_to_end(tmp_decisions, tmp_path):
                models_dir / "EURUSD.pt", models_dir / "EURUSD.json")
     pred = live_hook.predict_win_prob(
         cfg, "EURUSD", trend_bars(), "BUY",
-        h1_bars=htf_bars_for(trend_bars()))
+        h1_bars=htf_bars_for(trend_bars()),
+        peer_bars=peer_bars_for(trend_bars()))
     assert pred is not None
     assert sum(pred["ai_probs"]) == pytest.approx(1.0)
     assert 0.0 <= pred["ai_win_prob"] <= 1.0
@@ -624,7 +679,8 @@ def test_real_tiny_model_end_to_end(tmp_decisions, tmp_path):
     feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
     result = call_process_symbol(cfg, mt5, feed, tmp_path=tmp_path,
                                  bars=trend_bars(),
-                                 htf_bars=htf_bars_for(trend_bars()))
+                                 htf_bars=htf_bars_for(trend_bars()),
+                                 peer_bars=peer_bars_for(trend_bars()))
     assert result["status"] == "TRADED"
     assert result["ai_win_prob"] == pytest.approx(pred["ai_win_prob"])
     assert len(mt5.sent_orders) == 1

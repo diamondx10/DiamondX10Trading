@@ -61,6 +61,12 @@ def make_bars(n=400, seed=7):
     return bars
 
 
+def _peer_bars(n=400):
+    """Dict {peer: [bar]} cho EURUSD (peer XAUUSD + BTCUSD)."""
+    return {"XAUUSD": make_bars(n, seed=11),
+            "BTCUSD": make_bars(n, seed=23)}
+
+
 def make_cfg():
     """Config toi thieu (doc lap config.yaml local): strategy mac
     dinh + symbols + learning."""
@@ -212,12 +218,14 @@ def test_event_sequences_dense_consecutive_bars():
     cfg = make_cfg()
     bars = make_bars(400)
     ds = build_tuning_dataset(cfg, "EURUSD", bars,
-                              include_outcomes=False)
+                              include_outcomes=False,
+                              peer_bars=_peer_bars())
     Xseq, yseq, mseq = event_sequences(
-        cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32)
+        cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32,
+        peer_bars=_peer_bars())
     assert len(Xseq) > 0
     assert all(len(seq) == 32 for seq in Xseq)
-    assert all(len(row) == 50 for seq in Xseq for row in seq)
+    assert all(len(row) == 61 for seq in Xseq for row in seq)
     assert [m["time"] for m in mseq] == sorted(
         m["time"] for m in mseq)
     # Hang cuoi cua chuoi phai bang hang feature cua chinh su kien.
@@ -229,8 +237,8 @@ def test_event_sequences_dense_consecutive_bars():
         # Cot direction_long (34) khop huong su kien o moi hang.
         want = 1.0 if m["direction"] == "BUY" else -1.0
         assert all(row[34] == want for row in seq)
-        # 13 cot tham so cuoi hang so trong chuoi.
-        assert all(row[40:] == seq[0][40:] for row in seq)
+        # 13 cot tham so cuoi hang so trong chuoi (bat dau cot 48).
+        assert all(row[48:] == seq[0][48:] for row in seq)
     # Nhan cua chuoi = nhan su kien.
     code_of = {"sl_first": 0, "timeout": 1, "tp_first": 2}
     assert yseq == [code_of[m["label_name"]] for m in mseq]
@@ -398,7 +406,8 @@ def test_train_end_to_end_tiny_fake_bars(tmp_path):
     cfg = make_cfg()
     bars = make_bars(400)
     report = train_mod.train(cfg, "EURUSD", bars, epochs=2,
-                             models_dir=tmp_path, promote=False)
+                             models_dir=tmp_path, promote=False,
+                             peer_bars=_peer_bars())
     assert report["symbol"] == "EURUSD"
     assert report["n_windows"] > 0
     assert report["oos"]["n"] > 0
@@ -508,9 +517,11 @@ def test_train_one_fold_min_epochs_guarantee(tmp_path, monkeypatch):
     cfg = make_cfg()
     bars = make_bars(400)
     ds = build_tuning_dataset(cfg, "EURUSD", bars,
-                              include_outcomes=False)
+                              include_outcomes=False,
+                              peer_bars=_peer_bars())
     Xseq, yseq, _m = event_sequences(
-        cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32)
+        cfg, "EURUSD", bars, ds["meta"], ds["y"], seq_len=32,
+        peer_bars=_peer_bars())
     mean, std = fit_scaler(Xseq[:70])
     _model, info = _train_one_fold(
         apply_scaler(Xseq[:70], mean, std), yseq[:70],
@@ -619,9 +630,11 @@ def test_train_fixed_seed_deterministic_predictions(tmp_path):
     cfg = make_cfg()
     bars = make_bars(400)
     r1 = train_mod.train(cfg, "EURUSD", bars, epochs=2, seed=123,
-                         models_dir=tmp_path / "m1", promote=True)
+                         models_dir=tmp_path / "m1", promote=True,
+                         peer_bars=_peer_bars())
     r2 = train_mod.train(cfg, "EURUSD", bars, epochs=2, seed=123,
-                         models_dir=tmp_path / "m2", promote=True)
+                         models_dir=tmp_path / "m2", promote=True,
+                         peer_bars=_peer_bars())
     assert r1["oos"]["accuracy"] == r2["oos"]["accuracy"]
     assert r1["epochs_run"] == r2["epochs_run"]
 
@@ -635,7 +648,8 @@ def test_train_worse_model_does_not_replace_live(tmp_path):
     _write_live_sidecar(tmp_path / "EURUSD.json", 0.99)
     (tmp_path / "EURUSD.pt").write_bytes(b"gia-tri-giu-cho")
     report = train_mod.train(cfg, "EURUSD", bars, epochs=2,
-                             models_dir=tmp_path, promote=True)
+                             models_dir=tmp_path, promote=True,
+                             peer_bars=_peer_bars())
     assert report["promotion"]["promoted"] is False
     assert report["model_path"] is None
     assert (tmp_path / "EURUSD.pt").read_bytes() == b"gia-tri-giu-cho"
