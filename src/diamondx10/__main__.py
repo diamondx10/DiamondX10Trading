@@ -2,8 +2,8 @@
 | sweep | import-bars | mt5-dry-run | mt5-trade | mt5-symbols
 | backfill | export-bars | live | telegram-listen | telegram-test
 | briefing | verdict | synthesize | publish-post | muse-setup | muse-send | muse-auto
-| evaluate-signals | live | ai-setup | ai-train | ai-tune | portfolio-risk
-| portfolio-optimize | backfill | validate-history.
+| evaluate-signals | live | ai-setup | ai-train | ai-tune | stacking-fit
+| portfolio-risk | portfolio-optimize | backfill | validate-history.
 
 Lenh mt5-* va live CHI dung voi tai khoan DEMO (Exness demo + MT5 terminal).
 Xem docs/mt5-demo.md va docs/live-loop.md truoc khi chay.
@@ -472,7 +472,8 @@ def _ai_symbols(cfg, symbol, all_symbols):
 
 
 def cmd_ai_train(cfg, symbol=None, all_symbols=False, days=90, epochs=50,
-                 source="history", no_promote=False, models_dir=None):
+                 source="history", no_promote=False, models_dir=None,
+                 model=None, seed=42):
     """Lenh CLI `ai-train`: train mo hinh outcome GRU cho 1 symbol
     hoac tat ca symbol (mo hinh hoc P(ket qua | context, params)
     de chinh tham so TA — xem docs/ai-ta-model.md).
@@ -495,7 +496,8 @@ def cmd_ai_train(cfg, symbol=None, all_symbols=False, days=90, epochs=50,
         try:
             report = train_model(cfg, sym, days=days, epochs=epochs,
                                  source=source, promote=not no_promote,
-                                 models_dir=models_dir)
+                                 models_dir=models_dir,
+                                 model_kind=model or "gru", seed=seed)
         except TorchNotAvailable as exc:
             tprint("term.cli.error", cfg, exc=exc)
             return 1
@@ -507,6 +509,56 @@ def cmd_ai_train(cfg, symbol=None, all_symbols=False, days=90, epochs=50,
     if failed:
         tprint("term.cli.ai_train_failed", cfg, failed=failed, total=len(symbols))
         return 1
+    return 0
+
+
+def cmd_stacking_fit(cfg, symbol=None, days=365, stride=2,
+                     seeds="42,1,2", epochs=50, source="history",
+                     models_dir=None, meta_l2=1.0, meta_features=None,
+                     save_probs=None):
+    """Lenh CLI `stacking-fit`: fit meta-model stacking cho 1
+    symbol — train base linear/MLP trong bo nho + fit meta tren
+    VAL + quet nguong tren TEST. Chi ghi bao cao JSON + sidecar
+    meta JSON; KHONG ghi file .pt (xem ai/stacking.py).
+
+    Tra 0 neu fit xong, 1 neu torch chua cai, seed sai, hoac
+    khong du du lieu. Mac dinh symbol XAUUSD (symbol duy nhat
+    stacking thang quy tac).
+    """
+    from .ai.model import TorchNotAvailable
+    from .ai.stacking import (
+        _parse_meta_features, fit_stacking, format_stacking_report)
+    sym = symbol or "XAUUSD"
+    try:
+        seed_list = tuple(int(s) for s in str(seeds).split(",")
+                          if str(s).strip())
+        if not seed_list:
+            raise ValueError("danh sach seed rong")
+    except ValueError:
+        print("Seed khong hop le (vd --seeds 42,1,2): %r" % (seeds,))
+        return 1
+    try:
+        meta_idx = _parse_meta_features(meta_features)
+        meta_l2_f = float(meta_l2)
+        if meta_l2_f <= 0:
+            raise ValueError("meta-l2 phai > 0")
+    except ValueError as exc:
+        print(f"Tham so meta khong hop le: {exc}")
+        return 1
+    try:
+        report = fit_stacking(cfg, sym, days=days, stride=stride,
+                              seeds=seed_list, epochs=epochs,
+                              source=source, models_dir=models_dir,
+                              meta_l2=meta_l2_f,
+                              meta_feature_idx=meta_idx,
+                              save_probs_dir=save_probs)
+    except TorchNotAvailable as exc:
+        tprint("term.cli.error", cfg, exc=exc)
+        return 1
+    except Exception as exc:  # noqa: BLE001 — lenh CLI khong traceback
+        tprint("term.cli.ai_symbol_error", cfg, sym=sym, exc=exc)
+        return 1
+    print(format_stacking_report(report))
     return 0
 
 
@@ -1391,6 +1443,14 @@ def main(argv=None):
     ai_t.add_argument("--epochs", type=int, default=50,
                       help="so epoch toi da (mac dinh 50, early "
                            "stopping patience 5)")
+    ai_t.add_argument("--model", default="gru",
+                      choices=["gru", "linear", "mlp"],
+                      help="loai mo hinh: gru (mac dinh) | linear "
+                           "(hoi quy logistic, phuong sai thap) | mlp "
+                           "(1 hidden layer)")
+    ai_t.add_argument("--seed", type=int, default=42,
+                      help="seed ngau nhien (mac dinh 42; doi seed de "
+                           "kiem tra do on dinh giua cac lan train)")
     ai_t.add_argument("--source", default="history",
                       choices=["history", "simulated"],
                       help="nguon bar: history (mac dinh — kho SQLite, "
@@ -1398,6 +1458,40 @@ def main(argv=None):
     ai_t.add_argument("--no-promote", action="store_true",
                       help="chi train, khong ghi file mo hinh du gate "
                            "thang")
+    st = sub.add_parser("stacking-fit",
+                        help="fit meta-model stacking (logistic 8 "
+                             "feature) tren lenh quy tac: train base "
+                             "linear/MLP + fit meta tren VAL + quet "
+                             "nguong tren TEST — xem "
+                             "docs/stacking-strategy.md")
+    st.add_argument("--symbol", default="XAUUSD",
+                    help="symbol (mac dinh XAUUSD)")
+    st.add_argument("--days", type=int, default=365,
+                    help="so ngay lich su gan nhat (mac dinh 365)")
+    st.add_argument("--stride", type=int, default=2,
+                    help="buoc lay mau cua so (mac dinh 2)")
+    st.add_argument("--seeds", default="42,1,2",
+                    help="seed base model, cach nhau boi dau phay "
+                         "(mac dinh 42,1,2)")
+    st.add_argument("--epochs", type=int, default=50,
+                    help="so epoch toi da moi base model (mac dinh 50)")
+    st.add_argument("--source", default="history",
+                    choices=["history", "simulated"],
+                    help="nguon bar: history (mac dinh) | simulated")
+    st.add_argument("--models-dir", default=None,
+                    help="thu muc ghi bao cao + sidecar (mac dinh "
+                         "ai.models_dir)")
+    st.add_argument("--meta-l2", type=float, default=1.0,
+                    help="he so L2 cua meta-model (mac dinh 1.0; "
+                         "tang de siet chat khi VAL-fit overfit)")
+    st.add_argument("--meta-features", default=None,
+                    help="cot feature cua meta, cach nhau boi dau "
+                         "phay: chi so 0-7 hoac ten cot "
+                         "(vd '0,1,2,4'); mac dinh ca 8 cot")
+    st.add_argument("--save-probs", default=None,
+                    help="thu muc ghi them file probs JSON (p_win, "
+                         "feature stacking, code lenh quy tac) de "
+                         "fit lai meta offline")
     ai_u = sub.add_parser("ai-tune",
                           help="xep hang bo tham so ung vien bang mo "
                                "hinh outcome -> kiem chung OOS "
@@ -1918,7 +2012,8 @@ def main(argv=None):
         return cmd_ai_train(cfg, symbol=args.symbol,
                             all_symbols=args.all, days=args.days,
                             epochs=args.epochs, source=args.source,
-                            no_promote=args.no_promote)
+                            no_promote=args.no_promote,
+                            model=args.model, seed=args.seed)
     elif args.cmd == "ai-tune":
         return cmd_ai_tune(cfg, symbol=args.symbol,
                            all_symbols=args.all, days=args.days,
@@ -1926,6 +2021,15 @@ def main(argv=None):
                            rank_bars=args.rank_bars,
                            min_trades=args.min_trades,
                            min_oos_n=args.min_oos_n)
+    elif args.cmd == "stacking-fit":
+        return cmd_stacking_fit(cfg, symbol=args.symbol,
+                                days=args.days, stride=args.stride,
+                                seeds=args.seeds, epochs=args.epochs,
+                                source=args.source,
+                                models_dir=args.models_dir,
+                                meta_l2=args.meta_l2,
+                                meta_features=args.meta_features,
+                                save_probs=args.save_probs)
     elif args.cmd == "verdict":
         return cmd_verdict(cfg, args.file)
     elif args.cmd == "synthesize":

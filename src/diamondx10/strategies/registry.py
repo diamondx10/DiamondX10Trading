@@ -64,7 +64,8 @@ STRATEGY_REGISTRY = {
 # ATR(14)/gia — chi co gia tri khi duoc dat rieng (Donchian mac
 # dinh 0.003 o lop cua no; chien luoc chung mac dinh tat).
 KNOWN_PARAMS = set(SHARED_DEFAULTS) | {"donchian_period", "min_atr_pct",
-                                        "adx_min"}
+                                        "adx_min", "trailing_enabled",
+                                        "max_hold_bars"}
 
 # Khoang hop ly cho tung tham so (so). Vuot khoang -> ValueError.
 # Day la gioi han ve sinh (tranh so vo nghia), khong phai khuyen nghi
@@ -83,6 +84,8 @@ PARAM_RANGES = {
     "atr_sl_mult": (0.5, 5.0),
     "tp_mult": (0.5, 5.0),
     "trail_mult": (0.5, 5.0),
+    "trailing_enabled": (0, 1),
+    "max_hold_bars": (0, 500),
     "donchian_period": (5, 100),
     "min_atr_pct": (0.0, 0.05),
     "adx_min": (0, 100),
@@ -90,7 +93,7 @@ PARAM_RANGES = {
 
 # Tham so phai la so nguyen (khong le).
 _INT_PARAMS = {"sma_fast", "sma_slow", "rsi_period", "atr_period",
-               "donchian_period"}
+               "donchian_period", "trailing_enabled", "max_hold_bars"}
 
 
 def list_strategies():

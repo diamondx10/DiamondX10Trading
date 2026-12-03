@@ -57,11 +57,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .dataset import (
+    DEFAULT_DIRECTION_THRESHOLD,
     FEATURE_WINDOW,
+    LABEL_NAMES_DIRECTION,
     LABEL_NAMES_TP_SL,
     _OUTCOME_TO_TP_SL,
     build_dataset,
     class_counts,
+    label_direction,
     label_tp_sl,
     levels_for,
 )
@@ -192,7 +195,9 @@ def load_peer_bars(cfg, symbol, days=None, source="history", store=None):
 
 def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
                            outcome_window=None, stride=1, h1_bars=None,
-                           peer_bars=None):
+                           peer_bars=None, label_mode="tp_sl",
+                           direction_threshold=DEFAULT_DIRECTION_THRESHOLD,
+                           horizon=None):
     """Mau counterfactual: quy tac chay voi tung bo tham so ung vien.
 
     bars: list bar sap theo time. candidates: list {name,
@@ -203,15 +208,29 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
     (None hoac thieu bar 1 peer thi raise ValueError ro ten peer);
     mau nao thieu bar peer tai thoi diem t thi bo qua (khong dien
     0 gia).
+    label_mode: "tp_sl" (mac dinh — nhan TP/SL-first tren cua so
+    outcome) hoac "direction" (nhan huong gia 24h: dau cua
+    close[t+horizon] - close[t], nguong direction_threshold; xem
+    dataset.label_direction). horizon mac dinh = outcome_window.
+    Nhãn khong anh huong diem kich hoat — cung 1 tap mau, chi y
+    khac nhau — nen 2 che do so sanh cong bang tren cung fold.
     Tra (X, y, meta,
     stats): X hang 61 cot (48 context + 13 tham so), y ma lop
-    tp_sl, meta {symbol, time, direction, entry, sl, tp, atr,
-    bars_held, label_name, source, candidate, param_key, params,
+    (tp_sl hoac direction tuy label_mode), meta {symbol, time,
+    direction, entry, sl, tp, atr, bars_held, label_name,
+    label_mode, source, candidate, param_key, params,
     feature_version}, stats {bars_scanned, fired, by_candidate,
     skipped_no_levels}.
     """
+    if label_mode not in ("tp_sl", "direction"):
+        raise ValueError("label_mode phai la 'tp_sl' hoac "
+                         "'direction', nhan %r" % (label_mode,))
     desk = _desk_for_symbol(cfg, symbol)
     window = _learning_window(cfg, outcome_window)
+    forward = window if label_mode == "tp_sl" else max(
+        1, int(horizon if horizon is not None else window))
+    label_names = (LABEL_NAMES_TP_SL if label_mode == "tp_sl"
+                   else LABEL_NAMES_DIRECTION)
     if candidates is None:
         candidates, _cstats = candidate_param_sets(cfg, desk, symbol)
     ordered = sorted(bars or [], key=lambda b: b.get("time", 0))
@@ -222,7 +241,7 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
     X, y, meta = [], [], []
     stats = {"bars_scanned": 0, "fired": 0, "by_candidate": {},
              "skipped_no_levels": 0}
-    last_t = n - window - 1
+    last_t = n - forward - 1
     for cand in candidates:
         strat, merged = strategy_with_params(
             cfg, desk, symbol, cand["overrides"])
@@ -245,9 +264,14 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
             if entry is None or sl is None or tp is None:
                 stats["skipped_no_levels"] += 1
                 continue
-            future = ordered[t + 1:t + 1 + window]
+            future = ordered[t + 1:t + 1 + forward]
             try:
-                code, held = label_tp_sl(action, entry, sl, tp, future)
+                if label_mode == "tp_sl":
+                    code, held = label_tp_sl(action, entry, sl, tp,
+                                             future)
+                else:
+                    code, held = label_direction(
+                        entry, future, forward, direction_threshold)
                 htf = htf_context_at(
                     h1, win60[-1].get("time"),
                     int(merged.get("sma_fast", 5)),
@@ -271,7 +295,8 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
                 "tp": float(tp),
                 "atr": (float(atr_val) if atr_val is not None else None),
                 "bars_held": int(held),
-                "label_name": LABEL_NAMES_TP_SL[code],
+                "label_name": label_names[code],
+                "label_mode": label_mode,
                 "source": "counterfactual",
                 "candidate": cand["name"],
                 "param_key": key,
@@ -286,7 +311,9 @@ def counterfactual_samples(cfg, symbol, bars, candidates=None, *,
 
 def log_samples(cfg, symbol, bars=None, *, store=None,
                 outcomes_records=None, outcomes_path=None,
-                h1_bars=None, peer_bars=None):
+                h1_bars=None, peer_bars=None, label_mode="tp_sl",
+                direction_threshold=DEFAULT_DIRECTION_THRESHOLD,
+                horizon=None, outcome_window=None):
     """Mau tu log outcome DA DANH GIA, voi tham so THAT luc phat
     tin hieu (record.context.resolved_params).
 
@@ -299,14 +326,28 @@ def log_samples(cfg, symbol, bars=None, *, store=None,
     (None hoac thieu bar 1 peer thi raise ValueError ro ten peer);
     ban ghi nao thieu bar peer tai thoi diem tin hieu thi dem vao
     skipped_bad.
+    label_mode: "tp_sl" (mac dinh — nhan lay thang tu evaluator,
+    khong cham lai) hoac "direction" (nhan huong gia cham LAI tu
+    bar sau tin hieu: close[idx+horizon] so voi close tai tin
+    hieu, nguong direction_threshold; horizon mac dinh =
+    outcome_window hoac config learning — ban ghi gan cuoi lich
+    su khong du bar tuong lai thi bo qua, dem skipped_no_bars).
     Ban ghi chua co outcome /
     khac symbol / thieu bar truoc thoi diem tin hieu thi bo qua,
     dem vao stats. Tra (X, y, meta, stats)."""
+    if label_mode not in ("tp_sl", "direction"):
+        raise ValueError("label_mode phai la 'tp_sl' hoac "
+                         "'direction', nhan %r" % (label_mode,))
     from ..evaluator import _signal_time
     from ..outcomes import DEFAULT_STORE as DEFAULT_OUTCOMES
     from ..outcomes import load as load_outcomes
     desk = _desk_for_symbol(cfg, symbol)
     current = current_params(cfg, desk, symbol)
+    window = _learning_window(cfg, outcome_window)
+    forward = window if label_mode == "tp_sl" else max(
+        1, int(horizon if horizon is not None else window))
+    label_names = (LABEL_NAMES_TP_SL if label_mode == "tp_sl"
+                   else LABEL_NAMES_DIRECTION)
     if outcomes_records is None:
         evaluated = REPO_ROOT / "decisions" / "signal-outcomes-evaluated.jsonl"
         records = load_outcomes(
@@ -368,7 +409,17 @@ def log_samples(cfg, symbol, bars=None, *, store=None,
         except ValueError:
             stats["skipped_bad"] += 1
             continue
-        code = _OUTCOME_TO_TP_SL[outcome]
+        if label_mode == "tp_sl":
+            code = _OUTCOME_TO_TP_SL[outcome]
+            bars_held = record.get("bars_held")
+        else:
+            future = ordered[idx + 1:idx + 1 + forward]
+            if not future:
+                stats["skipped_no_bars"] += 1
+                continue
+            code, bars_held = label_direction(
+                window[-1]["close"], future, forward,
+                direction_threshold)
         key = param_key({}) if params == current else param_key(params)
         X.append(list(row) + param_vector(params))
         y.append(code)
@@ -380,8 +431,9 @@ def log_samples(cfg, symbol, bars=None, *, store=None,
             "sl": record.get("sl"),
             "tp": record.get("tp"),
             "atr": (ctx.get("atr") if isinstance(ctx, dict) else None),
-            "bars_held": record.get("bars_held"),
-            "label_name": LABEL_NAMES_TP_SL[code],
+            "bars_held": bars_held,
+            "label_name": label_names[code],
+            "label_mode": label_mode,
             "source": "outcomes-log",
             "candidate": "logged",
             "param_key": key,
@@ -397,7 +449,10 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
                          outcome_window=None, stride=1,
                          include_outcomes=True, store=None,
                          outcomes_records=None, outcomes_path=None,
-                         min_samples=10, h1_bars=None, peer_bars=None):
+                         min_samples=10, h1_bars=None, peer_bars=None,
+                         label_mode="tp_sl",
+                         direction_threshold=DEFAULT_DIRECTION_THRESHOLD,
+                         horizon=None):
     """Dataset huan luyen mo hinh outcome cho 1 symbol.
 
     Gop mau counterfactual (nguon chinh — co bien doi tham so) +
@@ -407,26 +462,38 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
     param_feature_version, label_mode, label_names,
     outcome_window_bars, min_samples, n_samples, class_counts,
     current_params, X, y, meta, stats}.
+    label_mode: "tp_sl" (mac dinh) hoac "direction" (nhan huong
+    gia 24h — xem counterfactual_samples; horizon mac dinh =
+    outcome_window, nguong direction_threshold). Nhãn khong doi
+    diem kich hoat nen 2 che do co cung tap mau/meta, chi y
+    khac — so sanh cong bang tren cung fold.
     Raise InsufficientHistoryError khi lich su qua ngan (giong
     build_dataset); n_samples == 0 van tra dict (train() se
     fallback ve build_dataset hoac bao loi sach). peer_bars: dict
     {peer: [bar M15]} cho cot macro v4 — BAT BUOC (None hoac
     thieu bar 1 peer thi raise ValueError ro ten peer)."""
+    if label_mode not in ("tp_sl", "direction"):
+        raise ValueError("label_mode phai la 'tp_sl' hoac "
+                         "'direction', nhan %r" % (label_mode,))
     from .dataset import InsufficientHistoryError
     desk = _desk_for_symbol(cfg, symbol)
     window = _learning_window(cfg, outcome_window)
+    forward = window if label_mode == "tp_sl" else max(
+        1, int(horizon if horizon is not None else window))
+    label_names = (LABEL_NAMES_TP_SL if label_mode == "tp_sl"
+                   else LABEL_NAMES_DIRECTION)
     if bars is None:
         bars = load_history_bars(cfg, symbol, days=None,
                                  source="history", store=store)
     ordered = sorted(bars or [], key=lambda b: b.get("time", 0))
-    needed = FEATURE_WINDOW + window + max(1, int(min_samples)) - 1
+    needed = FEATURE_WINDOW + forward + max(1, int(min_samples)) - 1
     if len(ordered) < needed:
         raise InsufficientHistoryError(
             "Lich su M15 cho symbol %s qua ngan de xay dataset tune: "
             "can it nhat %d bar (cua so feature %d + cua so nhan %d + "
             "%d mau toi thieu - 1), hien chi co %d bar — chay "
             "`backfill` them roi thu lai."
-            % (symbol, needed, FEATURE_WINDOW, window,
+            % (symbol, needed, FEATURE_WINDOW, forward,
                max(1, int(min_samples)), len(ordered)))
     if candidates is None:
         candidates, cand_stats = candidate_param_sets(cfg, desk, symbol)
@@ -435,14 +502,18 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
                       "skipped_invalid": 0, "skipped_duplicate": 0}
     X, y, meta, cf_stats = counterfactual_samples(
         cfg, symbol, ordered, candidates, outcome_window=window,
-        stride=stride, h1_bars=h1_bars, peer_bars=peer_bars)
+        stride=stride, h1_bars=h1_bars, peer_bars=peer_bars,
+        label_mode=label_mode,
+        direction_threshold=direction_threshold, horizon=horizon)
     stats = {"candidates": cand_stats, "counterfactual": cf_stats,
              "outcomes": None, "deduped": 0}
     if include_outcomes:
         oX, oy, ometa, ostats = log_samples(
             cfg, symbol, ordered, outcomes_records=outcomes_records,
             outcomes_path=outcomes_path, h1_bars=h1_bars,
-            peer_bars=peer_bars)
+            peer_bars=peer_bars, label_mode=label_mode,
+            direction_threshold=direction_threshold, horizon=horizon,
+            outcome_window=window)
         stats["outcomes"] = ostats
         seen = {(m["symbol"], m.get("time"), m["direction"])
                 for m in meta}
@@ -460,12 +531,12 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
         "feature_names": list(FEATURE_NAMES),
         "param_feature_names": list(PARAM_FEATURE_NAMES),
         "param_feature_version": PARAM_FEATURE_VERSION,
-        "label_mode": "tp_sl",
-        "label_names": list(LABEL_NAMES_TP_SL),
+        "label_mode": label_mode,
+        "label_names": list(label_names),
         "outcome_window_bars": window,
         "min_samples": max(1, int(min_samples)),
         "n_samples": len(y),
-        "class_counts": class_counts(y, LABEL_NAMES_TP_SL),
+        "class_counts": class_counts(y, label_names),
         "current_params": dict(current_params(cfg, desk, symbol)),
         "X": X, "y": y, "meta": meta,
         "stats": stats,
@@ -473,7 +544,9 @@ def build_tuning_dataset(cfg, symbol, bars=None, *, candidates=None,
 
 
 def fallback_dataset(cfg, symbol, bars=None, *, outcome_window=None,
-                     h1_bars=None, peer_bars=None):
+                     h1_bars=None, peer_bars=None, label_mode="tp_sl",
+                     direction_threshold=DEFAULT_DIRECTION_THRESHOLD,
+                     horizon=None):
     """Dataset du phong khi counterfactual khong sinh duoc mau nao
     (vd quy tac khong kich hoat lan nao): dung build_dataset co
     san — moi bar deu sinh mau voi tham so HIEN TAI (vector tham
@@ -481,10 +554,14 @@ def fallback_dataset(cfg, symbol, bars=None, *, outcome_window=None,
     train duoc). Tra dict cung shape voi build_tuning_dataset
     (X 61 cot) + stats {fallback: True}. peer_bars: dict {peer:
     [bar M15]} cho cot macro v4 — BAT BUOC (xem
-    build_tuning_dataset)."""
+    build_tuning_dataset). label_mode/horizon/direction_threshold
+    chuyen thang sang build_dataset (mac dinh tp_sl)."""
     from .dataset import build_dataset as _build
     base = _build(cfg, symbol, bars=bars, outcome_window=outcome_window,
-                  h1_bars=h1_bars, peer_bars=peer_bars)
+                  h1_bars=h1_bars, peer_bars=peer_bars,
+                  label_mode=label_mode,
+                  direction_threshold=direction_threshold,
+                  horizon=horizon)
     pvec = param_vector(base["params"])
     X = [list(row) + list(pvec) for row in base["X"]]
     meta = []

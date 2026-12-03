@@ -14,6 +14,13 @@ vendor bat ky thu vien nao; chi tham chieu):
     Linear head -> 3 logits. Bat dau bang GRU don gian; LSTM-FCN
     (Karim et al. 2017, 2019) va InceptionTime (Fawaz et al. 2019)
     la duong nang cap da ghi nhan neu GRU underfit.
+  - Lua chon PHUONG SAI THAP (2026-12-02, vi GRU nhay 29,5–47,8%
+    OOS qua 6 lan train): "linear" — hoi quy logistic da thuc
+    tren 61 feature chuan hoa o buoc cuoi cua so; "mlp" — 1 hidden
+    layer (64, ReLU, dropout) tren cung vector. Cung input/output
+    nhu GRU (logits (batch, 3)) nen dung chung pipeline train /
+    sweep / gate; chon qua ModelConfig.model_kind / ai-train
+    --model. GRU van la mac dinh.
   - Dau vao: cua so 32 hang lien tiep (seq_len=32), moi hang =
     48 feature context thi truong (features.py, version 4) + 13
     feature tham so TA (ai/params.py, PARAM_FEATURE_NAMES) = 61 cot.
@@ -138,7 +145,15 @@ def install_torch(runner=None):
 
 @dataclass
 class ModelConfig:
-    """Hyperparams nho cua DirectionGRU (ghi vao sidecar JSON)."""
+    """Hyperparams nho cua mo hinh outcome (ghi vao sidecar JSON).
+
+    model_kind: "gru" (mac dinh, GRU 2 lop) | "linear" (hoi quy
+    logistic da thuc tren 61 feature chuan hoa o buoc cuoi) |
+    "mlp" (1 hidden layer tren cung vector). Linear/MLP la lua
+    chon phuong sai thap (2026-12-02) vi GRU nhay 29,5–47,8% OOS
+    qua 6 lan train; cung input/output (logits (batch, 3)) nen
+    dung chung pipeline train/sweep/gate.
+    """
     n_features: int = 35
     hidden: int = 64
     layers: int = 2
@@ -146,6 +161,7 @@ class ModelConfig:
     seq_len: int = DEFAULT_SEQ_LEN
     classes: tuple = field(default_factory=lambda: DEFAULT_CLASSES_TP_SL)
     label_mode: str = "tp_sl"
+    model_kind: str = "gru"
 
     def to_dict(self):
         """Dict JSON-hoa duoc (classes ve list)."""
@@ -155,7 +171,8 @@ class ModelConfig:
                 "dropout": float(self.dropout),
                 "seq_len": int(self.seq_len),
                 "classes": list(self.classes),
-                "label_mode": self.label_mode}
+                "label_mode": self.label_mode,
+                "model_kind": str(self.model_kind)}
 
     @classmethod
     def from_dict(cls, data):
@@ -168,11 +185,21 @@ class ModelConfig:
                    dropout=float(data.get("dropout", 0.2)),
                    seq_len=int(data.get("seq_len", DEFAULT_SEQ_LEN)),
                    classes=classes,
-                   label_mode=data.get("label_mode", "tp_sl"))
+                   label_mode=data.get("label_mode", "tp_sl"),
+                   model_kind=str(data.get("model_kind") or "gru"))
 
 
-def _define_model_class(torch):
-    """Lop DirectionGRU that — chi dinh nghia khi torch co san."""
+MODEL_KINDS = ("gru", "linear", "mlp")
+
+
+def _define_model_classes(torch):
+    """3 lop mo hinh that — chi dinh nghia khi torch co san.
+
+    Tat ca nhan x (batch, seq_len, n_features), tra logits
+    (batch, 3). GRU dung hidden state buoc cuoi; linear/MLP dung
+    vector feature CHUAN HOA o buoc cuoi cua so (x[:, -1, :]) —
+    buoc cuoi la bar vao lenh (co day du context H1/peer/session).
+    """
     class DirectionGRU(torch.nn.Module):
         """GRU 2 lop + Linear head -> 3 logits.
 
@@ -197,29 +224,78 @@ def _define_model_class(torch):
             last = hidden[-1]
             return self.head(last)
 
-    return DirectionGRU
+    class LinearOutcome(torch.nn.Module):
+        """Hoi quy logistic da thuc (1 Linear) -> 3 logits.
+
+        Phuong sai thap: khong co trang thai an, khong co
+        phi tuyen — cung 1 bo du lieu + seed, ket qua it nhay
+        hon GRU. Dung lam baseline vung chac truoc khi tin
+        bat ky mo hinh phuc tap nao.
+        """
+        def __init__(self, config=None, **overrides):
+            super().__init__()
+            cfg = config or ModelConfig(**overrides)
+            self.config = cfg
+            self.head = torch.nn.Linear(cfg.n_features,
+                                        len(cfg.classes))
+
+        def forward(self, x):
+            return self.head(x[:, -1, :])
+
+    class MLPOutcome(torch.nn.Module):
+        """MLP nho (1 hidden layer) -> 3 logits.
+
+        Giua linear va GRU: them 1 phi tuyen (ReLU) de bat
+        tuong tac don gian giua cac feature, van nhe (61x64 +
+        64x3 tham so) va train bang phut tren CPU.
+        """
+        def __init__(self, config=None, **overrides):
+            super().__init__()
+            cfg = config or ModelConfig(**overrides)
+            self.config = cfg
+            self.net = torch.nn.Sequential(
+                torch.nn.Linear(cfg.n_features, cfg.hidden),
+                torch.nn.ReLU(),
+                torch.nn.Dropout(cfg.dropout),
+                torch.nn.Linear(cfg.hidden, len(cfg.classes)))
+
+        def forward(self, x):
+            return self.net(x[:, -1, :])
+
+    return DirectionGRU, LinearOutcome, MLPOutcome
 
 
 if importlib.util.find_spec("torch") is not None:
     import torch as _torch_mod  # noqa: F401 — chi de dinh nghia lop
-    DirectionGRU = _define_model_class(_torch_mod)
+    DirectionGRU, LinearOutcome, MLPOutcome = _define_model_classes(
+        _torch_mod)
 else:
-    class DirectionGRU:  # type: ignore[no-redef]
-        """Cho giu khi chua cai torch: khoi tao bao loi sach.
-
-        Import module van duoc (de dx10 khong vo); chi khi that su
-        dung mo hinh moi raise TorchNotAvailable ten `ai-setup`.
-        """
+    class _TorchMissingStub:  # noqa: D101 — cho giu khi chua cai torch
+        """Cho giu: khoi tao bao loi sach ten `ai-setup`."""
         def __init__(self, *args, **kwargs):
             raise TorchNotAvailable(_torch_import_error())
 
+    DirectionGRU = _TorchMissingStub  # type: ignore[assignment]
+    LinearOutcome = _TorchMissingStub  # type: ignore[assignment]
+    MLPOutcome = _TorchMissingStub  # type: ignore[assignment]
+
 
 def build_model(config=None, **overrides):
-    """Dung DirectionGRU tu ModelConfig (raise TorchNotAvailable
-    neu chua cai torch)."""
+    """Dung mo hinh theo ModelConfig.model_kind ("gru" | "linear" |
+    "mlp"; mac dinh "gru"). Raise TorchNotAvailable neu chua cai
+    torch, ValueError neu model_kind khong biet."""
     require_torch()
     cfg = config or ModelConfig(**overrides)
-    return DirectionGRU(cfg)
+    kind = str(getattr(cfg, "model_kind", "gru") or "gru").lower()
+    if kind == "gru":
+        return DirectionGRU(cfg)
+    if kind == "linear":
+        return LinearOutcome(cfg)
+    if kind == "mlp":
+        return MLPOutcome(cfg)
+    raise ValueError(
+        f"model_kind khong biet: {kind!r} — dung 1 trong "
+        f"{', '.join(MODEL_KINDS)} (xem ai-train --model)")
 
 
 def _sidecar_defaults():
@@ -309,7 +385,9 @@ def load_model(pt_path, json_path=None):
             f"Mo hinh {pt_path} khong dung duoc nua: {exc}") from None
     torch = require_torch()
     config = ModelConfig.from_dict(sidecar)
-    model = DirectionGRU(config)
+    # Dung lai dung loai mo hinh ghi trong sidecar (model_kind;
+    # sidecar cu khong co khoa thi mac dinh "gru").
+    model = build_model(config)
     try:
         state = torch.load(pt_path, map_location="cpu",
                            weights_only=True)

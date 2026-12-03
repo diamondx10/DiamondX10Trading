@@ -172,8 +172,8 @@ File: `src/diamondx10/ai/live_hook.py`, moc trong
 (ke ca PTCB) ma `ai_win_prob < 0.50` thi bi chan thanh
 `BLOCKED-AI-LOW-WIN-PROB`, truoc khi dat lenh / tao khuyen nghi.
 Bang chung v32 (nhan 96-bar): sweep tang deu theo nguong,
-0.50 cho 52.8% (+0.58R/lenh) thang quy tac 41.9%, giu ~30%
-lenh quy tac. Chan nay nam sau moi gate cung nen no chi chan
+0.50 cho 52.8% (+0.32R/lenh) thang quy tac 41.9%, giu ~30%
+lenh quy tac. (Hieu chinh v34: ky vong/lenh XAUUSD tinh theo R:R that 1,5:1, khong phai 2:1.) Chan nay nam sau moi gate cung nen no chi chan
 them — khong bao gio mo duong cho lenh nao. Tat lai bang
 `block_on_low_win_prob: false` thi AI ve lam boi canh.
 Day la cau hinh YAML (theo quy tac "rule moi bang YAML" —
@@ -325,8 +325,8 @@ live (chi promote khi thang ca quy tac lan model live).
   voi v1.
 **(2026-12-01, v31) Baseline 96-bar that — model thua quy tac:**
 sau khi fix config len 96 bar (v29, Phu chay lai `ai-train`),
-XAUUSD OOS: model WR **40,3%** (+0,21R) so voi quy tac **41,8%**
-(+0,26R); bo loc AI phang o moi nguong (41,2–41,9%); accuracy
+XAUUSD OOS: model WR **40,3%** (+0,01R) so voi quy tac **41,8%**
+(+0,05R); bo loc AI phang o moi nguong (41,2–41,9%); accuracy
 49,3% thap hon ca baseline doan bua "luon SL" (58,7%); P(tp)
 cua model gan nhu khong xep hang duoc ket qua 24 gio. Ket luan:
 loi the cua model nam o chan troi ngan (5 gio) — qua 24 gio,

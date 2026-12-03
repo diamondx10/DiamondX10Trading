@@ -344,6 +344,13 @@ def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
             if exit_price is None and strategy.reversal_exit(
                     position["direction"], history):
                 exit_price, exit_reason = bar["close"], "reversal"
+            # 4. Thoat theo thoi gian (max_hold_bars > 0): dong o gia
+            # dong cua khi lenh da mo du N bar — chi khi chua thoat
+            # o SL/TP/dao chieu o bar nay. 0 = tat (hanh vi cu).
+            max_hold = strategy.params.get("max_hold_bars", 0) or 0
+            if exit_price is None and max_hold > 0 and \
+                    (i - position["entry_index"]) >= max_hold:
+                exit_price, exit_reason = bar["close"], "time_exit"
             if exit_price is not None:
                 trade = _close_position(position, exit_price, exit_reason,
                                         i, bar["time"], fee_pct, slippage_pct)
@@ -612,7 +619,7 @@ def run_backtest(desk, days=30, *, cfg=None, symbols=None,
                    "entry, SL); lots = units / contract size (tham khao); "
                    "lenh duoi 0,01 lot van mo trong backtest, danh dau "
                    "below_min_lot — khong dat duoc tren MT5 that"),
-        "exit_priority": "trong 1 bar: trailing SL -> SL truoc TP -> dao chieu",
+        "exit_priority": "trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars)",
         "forced_close": "vi the mo o bar cuoi dong ep o gia dong cua (end_of_data)",
     }
     return {

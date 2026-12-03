@@ -36,7 +36,9 @@ class DonchianBreakout(Strategy):
         # ATR toi thieu so voi gia (0,3%): duoi muc nay thi HOLD.
         self.params.setdefault("min_atr_pct", 0.003)
 
-    def signal(self, bars):
+    def signal(self, bars, apply_soft_rules=True):
+        """Nhu Strategy.signal: apply_soft_rules=False tra tin hieu
+        THO cho reversal_exit() (soft rule chi anh huong lenh MOI)."""
         # Reset truoc (xem Strategy.signal): HOLD dung som khong duoc
         # mang context cua lan tinh truoc.
         self.last_context = None
@@ -73,13 +75,15 @@ class DonchianBreakout(Strategy):
                       f"{period} ({don_high:.4f})")
             return self._apply_soft_rules(
                 "BUY", reason,
-                self.levels_for_entry("BUY", entry, atr_val), ctx)
+                self.levels_for_entry("BUY", entry, atr_val), ctx,
+                apply=apply_soft_rules)
         if entry <= don_low:
             reason = (f"gia dong cua ({entry:.4f}) pha duoi day Donchian "
                       f"{period} ({don_low:.4f})")
             return self._apply_soft_rules(
                 "SELL", reason,
-                self.levels_for_entry("SELL", entry, atr_val), ctx)
+                self.levels_for_entry("SELL", entry, atr_val), ctx,
+                apply=apply_soft_rules)
         return ("HOLD",
                 f"gia ({entry:.4f}) trong kenh Donchian {period} "
                 f"[{don_low:.4f}, {don_high:.4f}]",

@@ -30,11 +30,21 @@ Dieu kien v1 (chi nhung thu tinh duoc tu chi bao trong duong signal):
   atr_pct_max {value}           ATR(14)/gia <= value
   pattern    {name}             mau hinh `name` xuat hien trong bars
                                 (xem diamondx10.patterns.detect_patterns)
-KHONG co dieu kien cua so thoi gian / phien giao dich o v1: bar `time`
-o du lieu mo phong chi la chi so 0..N (khong phai epoch), con o MT5 la
-epoch UTC — khong co moc thoi gian dang tin cay chung de danh gia phien
-London/New York trong duong signal. Phien / earnings blackout van dung
-co che cung san co: no_trade_events (xem config.example.yaml).
+Dieu kien v2 (them 2026-12-03, cho C1-TIME72-SL3):
+  hour_window {hours}           gio UTC cua bar cuoi nam trong danh sach
+                                `hours` (vd [7, 8, 9, 10, 11, 17, 18, 19,
+                                20] = chi trade 7-11h + 17-20h UTC).
+                                Thuong dung voi effect `require` (gio
+                                ngoai danh sach -> khong mo lenh moi).
+                                Gio lay tu bar `time` epoch UTC (MT5 /
+                                history.db); du lieu mo phong co `time`
+                                la chi so 0..N thi gio KHONG biet ->
+                                condition = False (khong bao gio doan
+                                mo), nen rule `require` hour_window se
+                                chan mo lenh moi (fail closed). Phien /
+                                earnings blackout van dung co che cung
+                                san co: no_trade_events (xem
+                                config.example.yaml).
 
 Danh gia o 1 diem duy nhat: Strategy.signal() (strategies/base.py)
 qua Strategy._apply_soft_rules(); DonchianBreakout.signal() dung
@@ -43,8 +53,12 @@ deu di qua build_strategy/build_strategy_for_symbol nen deu thay
 quy tac mem. Size sau scale duoc mang trong levels["size_scale"]
 (1.0 = khong doi); live.py va backtest.py nhan size_scale do de
 nhan volume/units (lam tron xuong buoc 0.01 lot o live).
+Soft rule CHI anh huong lenh MOI: Strategy.reversal_exit() danh gia
+tin hieu THO, khong qua soft rule — cong phien hay bat ky rule mem
+nao cung khong duoc ngan dong lenh dang mo.
 """
 import copy
+from datetime import datetime, timezone
 
 # --- Quy tac cung -------------------------------------------------------
 # Ten khoa (o bat ky cap nao duoi strategy:) bi cam tuyet doi. Danh
@@ -115,7 +129,26 @@ KNOWN_SYMBOLS = ("EURUSD", "XAUUSD", "BTCUSD", "ETHUSD", "BNBUSD",
                  "AMD", "INTC", "NVDA")
 
 CONDITION_TYPES = ("rsi_range", "sma_cross", "adx_min", "adx_max",
-                   "atr_pct_min", "atr_pct_max", "pattern")
+                   "atr_pct_min", "atr_pct_max", "pattern", "hour_window")
+
+# Epoch giay nho nhat duoc coi la moc thoi gian that (2001-09-09 UTC).
+# Bar `time` nho hon muc nay la chi so 0..N cua du lieu mo phong,
+# khong phai epoch — gio UTC khong xac dinh duoc.
+EPOCH_SECONDS_MIN = 1_000_000_000
+
+
+def hour_utc_from_bar_time(value):
+    """Gio UTC (0-23) cua 1 gia tri bar `time`, hoac None neu khong
+    xac dinh duoc (None / khong phai so / nho hon moc epoch / ngoai
+    khoang datetime). Khong bao gio doan mo."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if value < EPOCH_SECONDS_MIN:
+        return None
+    try:
+        return datetime.fromtimestamp(value, tz=timezone.utc).hour
+    except (ValueError, OverflowError, OSError):
+        return None
 
 # Ten mau hinh detect_patterns() co the tra (diamondx10.patterns).
 KNOWN_PATTERN_NAMES = ("doji", "bullish_engulfing", "bearish_engulfing",
@@ -198,6 +231,24 @@ def validate_condition(condition, rule_name):
                 f"Soft rule {rule_name!r}: pattern khong biet: "
                 f"{condition.get('name')!r} "
                 f"(co: {', '.join(KNOWN_PATTERN_NAMES)})")
+    elif ctype == "hour_window":
+        allowed |= {"hours"}
+        hours = condition.get("hours")
+        if not isinstance(hours, list) or not hours:
+            raise ValueError(
+                f"Soft rule {rule_name!r}: hour_window 'hours' phai la "
+                f"list gio UTC duoc phep (vd [7, 8, 9, 10, 11, 17, 18, "
+                f"19, 20]), nhan {hours!r}")
+        for h in hours:
+            if isinstance(h, bool) or not isinstance(h, int) \
+                    or not 0 <= h <= 23:
+                raise ValueError(
+                    f"Soft rule {rule_name!r}: hour_window gio phai la "
+                    f"so nguyen 0-23, nhan {h!r}")
+        if len(set(hours)) != len(hours):
+            raise ValueError(
+                f"Soft rule {rule_name!r}: hour_window 'hours' trung gio: "
+                f"{hours!r}")
     extra = set(condition) - allowed
     if extra:
         raise ValueError(
@@ -360,11 +411,12 @@ def resolve_soft_rules(cfg, desk, symbol=None):
 def evaluate_condition(condition, ctx):
     """Danh gia 1 condition tren context chi bao (ctx). Tra True/False.
 
-    ctx: dict {rsi, sma_fast, sma_slow, adx, atr_pct, patterns}
+    ctx: dict {rsi, sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc}
     (gia tri None = khong tinh duoc -> condition ve chi bao do = False,
     khong bao gio doan mo). patterns: list dict tu detect_patterns()
     (hoac None — chi tinh khi condition pattern can, keo lazy o
-    Strategy._soft_context).
+    Strategy._soft_context). hour_utc: gio UTC (0-23) cua bar cuoi,
+    hoac None khi bar `time` khong phai epoch UTC.
     """
     ctype = condition["type"]
     if ctype == "rsi_range":
@@ -392,6 +444,9 @@ def evaluate_condition(condition, ctx):
     if ctype == "pattern":
         patterns = ctx.get("patterns") or []
         return any(p.get("name") == condition["name"] for p in patterns)
+    if ctype == "hour_window":
+        hour = ctx.get("hour_utc")
+        return hour is not None and hour in condition["hours"]
     raise ValueError(f"Loai condition khong biet: {ctype!r}")
 
 
@@ -440,6 +495,8 @@ __all__ = [
     "KNOWN_SYMBOLS",
     "CONDITION_TYPES",
     "KNOWN_PATTERN_NAMES",
+    "EPOCH_SECONDS_MIN",
+    "hour_utc_from_bar_time",
     "check_hard_rule_keys",
     "validate_condition",
     "validate_soft_rules",

@@ -210,6 +210,27 @@ def test_open_position_forced_closed_at_end_of_data():
     assert trade["exit_index"] == len(closes) - 1
 
 
+def test_max_hold_bars_time_exit():
+    # Mo BUY roi gia di ngang: khong cham SL/TP, khong dao chieu.
+    # max_hold_bars=5 -> dong o gia dong cua sau dung 5 bar; sau do
+    # tin hieu van BUY nen mo lai lenh moi (chay den cuoi du lieu).
+    closes = buy_rsi60_closes()
+    bars = bars_from_closes(closes + [closes[-1]] * 6)
+    strat = ForexTrend(params={"max_hold_bars": 5})
+    res = _seg(bars, strategy=strat)
+    assert len(res["trades"]) == 2
+    trade = res["trades"][0]
+    assert trade["exit_reason"] == "time_exit"
+    assert trade["exit_index"] == trade["entry_index"] + 5
+    assert trade["exit"] == pytest.approx(closes[-1])
+    assert res["trades"][1]["exit_reason"] == "end_of_data"
+    # Cung du lieu, khong co flag (mac dinh 0 = tat): chi 1 lenh,
+    # chay den cuoi du lieu moi dong ep.
+    res2 = _seg(bars)
+    assert len(res2["trades"]) == 1
+    assert res2["trades"][0]["exit_reason"] == "end_of_data"
+
+
 # --- Metrics: toan tren danh sach lenh co dinh ---
 
 def test_metrics_math_on_fixed_trades():

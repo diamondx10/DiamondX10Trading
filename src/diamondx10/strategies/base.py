@@ -20,7 +20,7 @@ cu giu nguyen; gia tri rieng theo symbol nam o strategy.per_symbol.
 """
 from ..models.quant import adx, atr, rsi, sma
 from .soft_rules import apply_soft_rules, evaluate_condition  # noqa: F401
-from .soft_rules import validate_soft_rules
+from .soft_rules import hour_utc_from_bar_time, validate_soft_rules
 
 # Gia tri mac dinh cung (fallback) khi khong co config nao truyen vao.
 # Thu tu uu tien khi khoi tao (desk thang shared, shared thang cung):
@@ -44,6 +44,9 @@ SHARED_DEFAULTS = {
     "atr_sl_mult": 1.5,
     "tp_mult": 2.0,
     "trail_mult": 1.5,
+    "trailing_enabled": 1,
+    # 0 = tat (giu nguyen hanh vi cu: khong gioi han thoi gian giu lenh).
+    "max_hold_bars": 0,
     "adx_min": 0,
 }
 
@@ -74,12 +77,14 @@ class Strategy:
 
     def _soft_context(self, bars, atr_val=None, entry=None):
         """Context chi bao cho soft rule + gate ADX/ATR%: dict {rsi,
-        sma_fast, sma_slow, adx, atr_pct, patterns}.
+        sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc}.
 
         patterns chi tinh khi co rule can condition pattern (lazy,
         tranh ton chi phi detect_patterns moi bar trong backtest).
         adx tinh theo chu ky 14 (chuan Wilder); gia tri None = chua
         du du lieu -> condition ve chi bao do = False.
+        hour_utc: gio UTC cua bar cuoi (tu bar `time` epoch); None
+        khi `time` khong phai epoch (du lieu mo phong dung chi so).
         """
         closes = [b["close"] for b in bars]
         highs = [b["high"] for b in bars]
@@ -96,6 +101,8 @@ class Strategy:
             "atr_pct": (atr_val / entry
                         if atr_val is not None and entry else None),
             "patterns": None,
+            "hour_utc": hour_utc_from_bar_time(
+                bars[-1].get("time") if bars else None),
         }
         if any(r["condition"]["type"] == "pattern"
                for r in self.soft_rules):
@@ -126,15 +133,21 @@ class Strategy:
                     f"{min_atr_pct} — bien dong qua thap, khong mo lenh moi")
         return None
 
-    def _apply_soft_rules(self, action, reason, levels, ctx):
+    def _apply_soft_rules(self, action, reason, levels, ctx,
+                          apply=True):
         """Diem danh gia soft rule DUY NHAT trong duong signal.
 
         Tra (action, reason, levels): block/require bien BUY/SELL
         thanh HOLD (ly do neu ten rule); scale thi gan
         levels["size_scale"] (<= 1.0) va ghi ten rule vao reason.
         HOLD truyen vao thi tra nguyen.
+        apply=False: bo qua soft rule, tra nguyen tin hieu tho —
+        dung cho reversal_exit(): soft rule chi anh huong lenh MOI,
+        khong bao gio chan dong lenh dang mo.
         """
         if action not in ("BUY", "SELL"):
+            return action, reason, levels
+        if not apply:
             return action, reason, levels
         new_action, size_scale, applied, block_reason = apply_soft_rules(
             self.soft_rules, action, ctx)
@@ -147,7 +160,13 @@ class Strategy:
                       f"scale x{size_scale:.2f}]")
         return new_action, reason, levels
 
-    def signal(self, bars):
+    def signal(self, bars, apply_soft_rules=True):
+        """Tra (action, reason, levels) cho bar cuoi.
+
+        apply_soft_rules=False: tra tin hieu THO, khong ap soft rule
+        (chi reversal_exit() dung — soft rule chi anh huong lenh MOI).
+        Mac dinh True: duong tin hieu binh thuong (live / backtest /
+        generate_signals)."""
         # Reset truoc: HOLD dung som (chua du du lieu / RSI cuc doan)
         # khong duoc mang context cua lan tinh truoc.
         self.last_context = None
@@ -198,7 +217,8 @@ class Strategy:
                       f"{self._p('rsi_buy_high')}")
             return self._apply_soft_rules(
                 "BUY", reason,
-                self.levels_for_entry("BUY", entry, atr_val), ctx)
+                self.levels_for_entry("BUY", entry, atr_val), ctx,
+                apply=apply_soft_rules)
         if fast < slow:
             if rsi_val >= self._p("rsi_sell_high"):
                 return ("HOLD",
@@ -217,7 +237,8 @@ class Strategy:
                       f"{self._p('rsi_sell_high')}")
             return self._apply_soft_rules(
                 "SELL", reason,
-                self.levels_for_entry("SELL", entry, atr_val), ctx)
+                self.levels_for_entry("SELL", entry, atr_val), ctx,
+                apply=apply_soft_rules)
         return "HOLD", f"SMA{sma_fast_p} == SMA{sma_slow_p}", None
 
     def levels_for_entry(self, action, entry, atr_value):
@@ -244,7 +265,12 @@ class Strategy:
         Khi gia chay co loi duoc 1 x khoang cach SL goc thi dời SL ve
         gia hoa von (entry); sau do trailing SL cach gia hien tai
         trail_mult x ATR. Khong bao gio dời SL nguoc lai chong lai
-        vi the. Tra SL moi (bang SL cu neu chua du dieu kien doi)."""
+        vi the. Tra SL moi (bang SL cu neu chua du dieu kien doi).
+        trailing_enabled = 0 (tham so so 0/1): TAT hoan toan — SL
+        giu nguyen gia tri ban dau, lenh chi thoat o SL/TP co dinh
+        (dung de test trailing-off trong backtest so sanh)."""
+        if not self.params.get("trailing_enabled", 1):
+            return sl
         if direction not in ("BUY", "SELL"):
             return sl
         if atr_value is None or atr_value <= 0:
@@ -266,9 +292,13 @@ class Strategy:
         """True neu nen hien tai cho tin hieu day du nguoc huong vi the
         dang mo (SMA cat nguoc + RSI xac nhan) -> dong lenh o gia thi
         truong. Vi du: dang BUY ma signal() ra SELL thi dong BUY.
-        HOLD hoac cung huong thi False."""
+        HOLD hoac cung huong thi False.
+        Danh gia tin hieu THO (khong qua soft rule): soft rule chi
+        anh huong lenh MOI — cong phien hay bat ky rule mem nao cung
+        khong duoc ngan dong lenh dang mo."""
         if open_direction not in ("BUY", "SELL"):
             return False
-        action, _reason, _levels = self.signal(bars)
+        action, _reason, _levels = self.signal(
+            bars, apply_soft_rules=False)
         opposite = "SELL" if open_direction == "BUY" else "BUY"
         return action == opposite

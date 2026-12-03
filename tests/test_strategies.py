@@ -223,6 +223,48 @@ def test_trailing_stop_sell_and_crypto():
     assert fx.trailing_stop(100.0, 90.0, "BUY", 120.0, None) == 90.0
 
 
+def test_trailing_stop_disabled():
+    # trailing_enabled = 0: SL giu nguyen du gia chay xa co loi
+    # (lenh chi thoat o SL/TP co dinh) — dung de test trailing-off.
+    fx = ForexTrend(params={"trailing_enabled": 0})
+    assert fx.trailing_stop(100.0, 90.0, "BUY", 120.0, 5.0) == 90.0
+    assert fx.trailing_stop(100.0, 110.0, "SELL", 80.0, 5.0) == 110.0
+    # Mac dinh (khong truyen) van trailing nhu cu.
+    fx_on = ForexTrend()
+    assert fx_on.trailing_stop(100.0, 90.0, "BUY", 120.0, 5.0) == pytest.approx(112.5)
+
+
+def test_trailing_enabled_param_validation():
+    from diamondx10.strategies.registry import resolve_strategy_params
+    cfg = {"strategy": {"per_symbol": {"XAUUSD": {"trailing_enabled": 0}}},
+           "data": {"symbols": {"xauusd": ["XAUUSD"]}}}
+    params = resolve_strategy_params(cfg, "xauusd", "XAUUSD")
+    assert params["trailing_enabled"] == 0
+    # Vuot khoang (0..1), khong nguyen, hoac bool deu bi tu choi.
+    for bad in (2, 0.5, True):
+        bad_cfg = {"strategy": {"per_symbol": {"XAUUSD": {"trailing_enabled": bad}}},
+                   "data": {"symbols": {"xauusd": ["XAUUSD"]}}}
+        with pytest.raises(ValueError):
+            resolve_strategy_params(bad_cfg, "xauusd", "XAUUSD")
+
+
+def test_max_hold_bars_param_validation():
+    from diamondx10.strategies.registry import resolve_strategy_params
+    cfg = {"strategy": {"per_symbol": {"XAUUSD": {"max_hold_bars": 48}}},
+           "data": {"symbols": {"xauusd": ["XAUUSD"]}}}
+    params = resolve_strategy_params(cfg, "xauusd", "XAUUSD")
+    assert params["max_hold_bars"] == 48
+    # Mac dinh tat (0); vuot khoang (0..500), khong nguyen, bool -> loi.
+    assert resolve_strategy_params(
+        {"strategy": {}, "data": {"symbols": {"xauusd": ["XAUUSD"]}}},
+        "xauusd", "XAUUSD")["max_hold_bars"] == 0
+    for bad in (501, -1, 1.5, True):
+        bad_cfg = {"strategy": {"per_symbol": {"XAUUSD": {"max_hold_bars": bad}}},
+                   "data": {"symbols": {"xauusd": ["XAUUSD"]}}}
+        with pytest.raises(ValueError):
+            resolve_strategy_params(bad_cfg, "xauusd", "XAUUSD")
+
+
 def test_reversal_exit():
     fx = ForexTrend()
     buy_bars = bars_from_closes(buy_rsi60_closes())

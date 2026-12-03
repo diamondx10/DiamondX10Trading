@@ -34,6 +34,7 @@ from pathlib import Path
 
 from .dataset import (
     FEATURE_VERSION,
+    LABEL_NAMES_DIRECTION,
     LABEL_NAMES_TP_SL,
     InsufficientHistoryError,
     build_dataset,
@@ -69,6 +70,12 @@ CLASSES = list(LABEL_NAMES_TP_SL)
 TP_INDEX = CLASSES.index("tp_first")
 SL_INDEX = CLASSES.index("sl_first")
 TIMEOUT_INDEX = CLASSES.index("timeout")
+# Lop nhan huong 24h (dataset.label_mode "direction"): 0 = down,
+# 1 = flat, 2 = up — dung cho mo hinh huong + bo loc huong.
+CLASSES_DIRECTION = list(LABEL_NAMES_DIRECTION)
+DOWN_INDEX = CLASSES_DIRECTION.index("down")
+FLAT_INDEX = CLASSES_DIRECTION.index("flat")
+UP_INDEX = CLASSES_DIRECTION.index("up")
 N_FEATURES = len(FEATURE_NAMES) + len(PARAM_FEATURE_NAMES)
 
 DEFAULT_EPOCHS = 50
@@ -312,11 +319,98 @@ def rule_baseline_oos(cfg, symbol, bars, all_meta, all_y, oos_meta,
             "n_windows": len(oos_meta)}
 
 
+def direction_filter_oos(cfg, symbol, bars, all_meta, all_y, oos_meta,
+                         direction_probs, min_conf=None):
+    """Baseline QUY TAC + LOC HUONG 24h tren cung fold OOS.
+
+    Giong rule_baseline_oos nhung bo loc bang mo hinh HUONG thay
+    vi P(tp): voi moi cua so OOS, chay chien luoc hien tai tren
+    60 bar ket thuc o t (nhu live) — BUY/SELL thi chi vao lenh
+    khi huong mo hinh TRUNG huong quy tac (BUY <-> up, SELL <->
+    down); HOLD thi khong vao lenh. Diem lenh bang nhan TP/SL-first
+    cua mau tham so HIEN TAI tai (t, huong do) trong TOAN BO
+    dataset (all_meta/all_y — phai la nhan tp_sl, khong phai
+    nhan huong), giong rule_baseline_oos.
+
+    direction_probs: list hang [p_down, p_flat, p_up] cung thu tu
+    oos_meta (xac suat da hieu chuan cua mo hinh huong).
+    min_conf: None = giu lenh khi argmax huong mo hinh trung
+    huong quy tac (flat -> bo); so thuc = giu lenh khi P(huong
+    trung) >= min_conf (vd 0.55 / 0.60).
+    Tra {n_trades, wins, losses, timeouts, win_rate, n_windows,
+    min_conf} — cung shape voi rule_baseline_oos de so sanh truc
+    tiep. Loi chien luoc o 1 cua so thi coi nhu HOLD.
+    """
+    from .params import strategy_with_params
+    from .tune import LIVE_WINDOW_BARS, _desk_for_symbol
+    if direction_probs is None:
+        raise ValueError("direction_filter_oos can direction_probs "
+                         "(list hang [p_down, p_flat, p_up])")
+    desk = _desk_for_symbol(cfg, symbol)
+    ordered = sorted(bars or [], key=lambda b: b.get("time", 0))
+    time_to_idx = {}
+    for i, b in enumerate(ordered):
+        time_to_idx.setdefault(b.get("time"), i)
+    # Nhan TP/SL cua mau tham so hien tai tai (time, direction).
+    lookup = {}
+    for m, code in zip(all_meta, all_y):
+        key = (m.get("time"), m.get("direction"))
+        if m.get("param_key") == ("current",) or key not in lookup:
+            lookup[key] = int(code)
+    try:
+        strat, _merged = strategy_with_params(cfg, desk, symbol, {})
+    except Exception:  # noqa: BLE001 — khong dung duoc chien luoc
+        return {"n_trades": 0, "wins": 0, "losses": 0, "timeouts": 0,
+                "win_rate": None, "n_windows": len(oos_meta),
+                "min_conf": min_conf,
+                "error": "khong dung duoc chien luoc hien tai"}
+    wins = losses = timeouts = trades = 0
+    for wi, m in enumerate(oos_meta):
+        t = m.get("time")
+        idx = time_to_idx.get(t)
+        if idx is None:
+            continue
+        win = ordered[max(0, idx - LIVE_WINDOW_BARS + 1):idx + 1]
+        try:
+            action, _reason, _levels = strat.signal(win)
+        except Exception:  # noqa: BLE001 — coi nhu HOLD
+            continue
+        if action not in ("BUY", "SELL"):
+            continue
+        try:
+            row = [float(v) for v in direction_probs[wi]]
+        except (TypeError, ValueError, IndexError):
+            continue
+        if len(row) < 3:
+            continue
+        agree = UP_INDEX if action == "BUY" else DOWN_INDEX
+        if min_conf is None:
+            if max(range(3), key=lambda c: row[c]) != agree:
+                continue
+        elif row[agree] < float(min_conf):
+            continue
+        code = lookup.get((t, action))
+        if code is None:
+            continue
+        trades += 1
+        if code == TP_INDEX:
+            wins += 1
+        elif code == SL_INDEX:
+            losses += 1
+        else:
+            timeouts += 1
+    closed = wins + losses
+    return {"n_trades": trades, "wins": wins, "losses": losses,
+            "timeouts": timeouts,
+            "win_rate": (wins / closed if closed else None),
+            "n_windows": len(oos_meta), "min_conf": min_conf}
+
+
 # --- Vong train torch -----------------------------------------------------
 
 def _train_one_fold(X_train, y_train, X_val, y_val, n_features,
                     classes, epochs, seed, class_weights,
-                    min_epochs=DEFAULT_MIN_EPOCHS):
+                    min_epochs=DEFAULT_MIN_EPOCHS, model_kind="gru"):
     """Train 1 fold bang torch; early stopping patience 5 tren
     val loss (v3: quay lai dong luc v1 — v2 train lau hon nhung
     OOS te hon ca 2 symbol; xem DEFAULT_PATIENCE). Chi duoc dung
@@ -330,7 +424,8 @@ def _train_one_fold(X_train, y_train, X_val, y_val, n_features,
         torch.set_num_threads(os.cpu_count() or 1)
     except Exception:  # noqa: BLE001 — set thread loi thi thoi
         pass
-    config = ModelConfig(n_features=n_features, classes=tuple(classes))
+    config = ModelConfig(n_features=n_features, classes=tuple(classes),
+                         model_kind=model_kind)
     model = build_model(config)
     weights = torch.tensor(class_weights, dtype=torch.float32)
     loss_fn = torch.nn.CrossEntropyLoss(
@@ -524,7 +619,7 @@ def train_walk_forward(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
                        folds=3, train_bars=60, test_bars=20,
                        step_bars=20, candidates=None, stride=1,
                        include_outcomes=True, days=90, source="history",
-                       peer_bars=None):
+                       peer_bars=None, model_kind="gru"):
     """Kiem dinh walk-forward cho mo hinh outcome (validation
     only — KHONG ghi file mo hinh, KHONG promote).
 
@@ -568,7 +663,7 @@ def train_walk_forward(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
         weights, _counts = _class_weights(ytr)
         model, info = _train_one_fold(
             Xtr, ytr, Xva, yva, N_FEATURES, CLASSES, epochs,
-            seed + fi, weights)
+            seed + fi, weights, model_kind=model_kind)
         pred = _predict(model, Xte)
         pooled_true.extend(yte)
         pooled_pred.extend(pred)
@@ -594,7 +689,7 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
           seq_len=DEFAULT_SEQ_LEN, models_dir=None, promote=True,
           seed=DEFAULT_SEED, folds=1, candidates=None, stride=1,
           include_outcomes=True, days=90, source="history",
-          peer_bars=None):
+          peer_bars=None, model_kind="gru"):
     """Train mo hinh outcome cho 1 symbol. Tra report dict.
 
     bars: list bar M15 (None thi doc kho lich su theo days/source).
@@ -619,7 +714,7 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
                 cfg, symbol, bars, epochs=epochs, seq_len=seq_len,
                 seed=seed, folds=folds, candidates=candidates,
                 stride=stride, include_outcomes=include_outcomes,
-                peer_bars=peer_bars)
+                peer_bars=peer_bars, model_kind=model_kind)
         except ValueError as exc:
             wf_metrics = {"error": str(exc), "n_folds": 0}
     try:
@@ -663,7 +758,8 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
     mte = [mseq[i] for i in te_idx]
     weights, train_counts = _class_weights(ytr)
     model, info = _train_one_fold(Xtr, ytr, Xva, yva, N_FEATURES,
-                                  CLASSES, epochs, seed, weights)
+                                  CLASSES, epochs, seed, weights,
+                                  model_kind=model_kind)
     temperature = _fit_temperature(model, Xva, yva)
     oos_probs = predict_proba(model, Xte, temperature=temperature)
     tp_probs = [row[TP_INDEX] for row in oos_probs]
@@ -701,9 +797,11 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
            "confusion": oos_metrics["confusion"],
            "trade_score": oos_trade, "baselines": baselines}
     config = ModelConfig(n_features=N_FEATURES, seq_len=seq_len,
-                         classes=tuple(CLASSES), label_mode="tp_sl")
+                         classes=tuple(CLASSES), label_mode="tp_sl",
+                         model_kind=model_kind)
     sidecar = {
         "symbol": symbol, "label_mode": "tp_sl",
+        "model_kind": model_kind,
         "classes": list(CLASSES),
         "feature_version": FEATURE_VERSION,
         "feature_names": list(FEATURE_NAMES),
@@ -723,6 +821,7 @@ def train(cfg, symbol, bars=None, *, epochs=DEFAULT_EPOCHS,
     pt_path, json_path = model_paths(symbol, models_base)
     report = {
         "symbol": symbol, "label_mode": "tp_sl",
+        "model_kind": model_kind,
         "classes": list(CLASSES), "seq_len": int(seq_len),
         "feature_version": FEATURE_VERSION,
         "n_features": N_FEATURES,
@@ -841,9 +940,11 @@ def format_report(report):
     return "\n".join(lines)
 
 
-__all__ = ["CLASSES", "N_FEATURES", "DEFAULT_EPOCHS",
+__all__ = ["CLASSES", "CLASSES_DIRECTION", "DOWN_INDEX",
+           "FLAT_INDEX", "UP_INDEX", "N_FEATURES", "DEFAULT_EPOCHS",
            "chronological_split",
            "walk_forward_folds", "fit_scaler", "apply_scaler",
            "classification_metrics", "trade_score", "naive_baselines",
-           "rule_baseline_oos", "train_walk_forward", "train",
+           "rule_baseline_oos", "direction_filter_oos",
+           "train_walk_forward", "train",
            "evaluate_model_promotion", "format_report"]

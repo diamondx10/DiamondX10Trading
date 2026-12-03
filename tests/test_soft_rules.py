@@ -5,6 +5,7 @@ Fixture: so gia / chat_id GIA (khong dung so that cua user).
 """
 import copy
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -25,6 +26,8 @@ from diamondx10.strategies import (
 from diamondx10.strategies.breakout import DonchianBreakout
 from diamondx10.strategies.soft_rules import (
     evaluate_condition,
+    hour_utc_from_bar_time,
+    validate_condition,
     validate_soft_rules,
 )
 
@@ -434,3 +437,155 @@ def test_no_soft_rules_behaves_as_before():
     assert "size_scale" not in sig["levels"]
     strat = build_strategy_for_symbol(cfg, "forex", "EURUSD")
     assert strat.soft_rules == []
+
+
+# --- Soft rules: hour_window (v2, cho C1-TIME72-SL3) ---------------------
+
+GOOD_HOURS = [7, 8, 9, 10, 11, 17, 18, 19, 20]
+SESSION_RULE = {"name": "xauusd-session-gate",
+                "scope": {"symbol": "XAUUSD"},
+                "condition": {"type": "hour_window",
+                              "hours": GOOD_HOURS},
+                "effect": "require"}
+
+
+def _epoch_utc(year, month, day, hour):
+    return int(datetime(year, month, day, hour,
+                        tzinfo=timezone.utc).timestamp())
+
+
+def bars_at_hour(closes, hour):
+    """Bars tu closes, bar cuoi co `time` epoch UTC o gio `hour`
+    (cac bar truoc giu `time` chi so — chi bar cuoi quyet dinh gio,
+    vi chi bao khong dung `time`)."""
+    bars = bars_from_closes(closes)
+    bars[-1]["time"] = _epoch_utc(2026, 9, 1, hour)
+    return bars
+
+
+def test_hour_utc_from_bar_time():
+    assert hour_utc_from_bar_time(_epoch_utc(2026, 9, 1, 9)) == 9
+    assert hour_utc_from_bar_time(_epoch_utc(2026, 9, 1, 0)) == 0
+    assert hour_utc_from_bar_time(_epoch_utc(2026, 9, 1, 23)) == 23
+    # Chi so mo phong / gia tri khong phai epoch -> None.
+    assert hour_utc_from_bar_time(20) is None
+    assert hour_utc_from_bar_time(0) is None
+    assert hour_utc_from_bar_time(None) is None
+    assert hour_utc_from_bar_time("1756717200") is None
+    assert hour_utc_from_bar_time(True) is None
+    assert hour_utc_from_bar_time(float("nan")) is None
+
+
+def test_hour_window_evaluate():
+    cond = {"type": "hour_window", "hours": GOOD_HOURS}
+    assert evaluate_condition(cond, {"hour_utc": 9}) is True
+    assert evaluate_condition(cond, {"hour_utc": 20}) is True
+    assert evaluate_condition(cond, {"hour_utc": 13}) is False
+    assert evaluate_condition(cond, {"hour_utc": 0}) is False
+    # Gio khong biet -> False (khong doan mo).
+    assert evaluate_condition(cond, {"hour_utc": None}) is False
+    assert evaluate_condition(cond, {}) is False
+
+
+@pytest.mark.parametrize("hours,match", [
+    (None, "list gio UTC"),
+    ([], "list gio UTC"),
+    ("7-11", "list gio UTC"),
+    ([24], "0-23"),
+    ([-1], "0-23"),
+    ([7.5], "0-23"),
+    (["7"], "0-23"),
+    ([True], "0-23"),
+    ([7, 7], "trung gio"),
+])
+def test_hour_window_validation_rejects(hours, match):
+    with pytest.raises(ValueError, match=match):
+        validate_condition(
+            {"type": "hour_window", "hours": hours}, "x")
+
+
+def test_hour_window_validation_rejects_extra_key():
+    with pytest.raises(ValueError, match="khoa khong biet"):
+        validate_condition(
+            {"type": "hour_window", "hours": [9],
+             "windows": [[7, 11]]}, "x")
+    # Hop le: validate_soft_rules chap nhan rule ung vien day du.
+    assert validate_soft_rules([SESSION_RULE])[0]["condition"]["type"] \
+        == "hour_window"
+
+
+def test_hour_window_require_blocks_entry_outside_good_hours():
+    # Rule ung vien C1-TIME72-SL3 (scope XAUUSD, effect require).
+    sig = generate_signals("xauusd", bars_at_hour(buy_rsi60_closes(), 9),
+                           symbol="XAUUSD", cfg=_soft_cfg([SESSION_RULE]))
+    assert sig["action"] == "BUY"
+    sig = generate_signals("xauusd", bars_at_hour(buy_rsi60_closes(), 13),
+                           symbol="XAUUSD", cfg=_soft_cfg([SESSION_RULE]))
+    assert sig["action"] == "HOLD"
+    assert "xauusd-session-gate" in sig["reason"]
+
+
+@pytest.mark.parametrize("hour,allowed", [
+    (7, True), (11, True), (17, True), (20, True),
+    (6, False), (12, False), (16, False), (21, False), (0, False),
+])
+def test_hour_window_boundary_hours(hour, allowed):
+    sig = generate_signals("xauusd", bars_at_hour(buy_rsi60_closes(), hour),
+                           symbol="XAUUSD", cfg=_soft_cfg([SESSION_RULE]))
+    assert (sig["action"] == "BUY") == allowed
+
+
+def test_hour_window_unknown_time_blocks_new_orders():
+    # Bar `time` chi so mo phong (khong phai epoch) -> gio khong biet
+    # -> require khong thoa -> HOLD (fail closed).
+    sig = generate_signals("xauusd", buy_bars(), symbol="XAUUSD",
+                           cfg=_soft_cfg([SESSION_RULE]))
+    assert sig["action"] == "HOLD"
+    assert "xauusd-session-gate" in sig["reason"]
+
+
+def test_hour_window_block_with_bad_hours():
+    # Cung condition, effect block: gio trong danh sach -> chan.
+    bad_hours = [h for h in range(24) if h not in GOOD_HOURS]
+    rules = [{"name": "no-night",
+              "condition": {"type": "hour_window", "hours": bad_hours},
+              "effect": "block"}]
+    sig = generate_signals("forex", bars_at_hour(buy_rsi60_closes(), 13),
+                           symbol="EURUSD", cfg=_soft_cfg(rules))
+    assert sig["action"] == "HOLD"
+    sig = generate_signals("forex", bars_at_hour(buy_rsi60_closes(), 9),
+                           symbol="EURUSD", cfg=_soft_cfg(rules))
+    assert sig["action"] == "BUY"
+
+
+def _reversal_closes():
+    # Nhu test_reversal_exit_closes_position: BUY roi dao thanh SELL.
+    start = buy_rsi60_closes()[-1]
+    sell_part = closes_from_changes(start, [-1] * 6 + [2 / 3, -0.75] * 6
+                                    + [-0.75, -0.75])[1:]
+    return buy_rsi60_closes() + sell_part
+
+
+def test_hour_window_does_not_block_reversal_exit():
+    # Lenh BUY dang mo, tin hieu dao chieu SELL xuat hien luc 13h UTC
+    # (ngoai gio tot): reversal van dong lenh — cong phien chi chan
+    # MO lenh moi, khong chan dong lenh.
+    strat = build_strategy("forex", cfg=_soft_cfg([{
+        "name": "session-gate",
+        "condition": {"type": "hour_window", "hours": GOOD_HOURS},
+        "effect": "require"}]))
+    bars = bars_at_hour(_reversal_closes(), 13)
+    assert strat.signal(bars)[0] == "HOLD"  # mo lenh moi bi chan
+    assert strat.reversal_exit("BUY", bars) is True
+
+
+def test_reversal_exit_ignores_soft_rules():
+    # Lam ro ngu nghia da chot: soft rule chi anh huong lenh MOI.
+    strat = build_strategy("forex", cfg=_soft_cfg([{
+        "name": "always-block",
+        "condition": {"type": "adx_max", "value": 100},
+        "effect": "block"}]))
+    bars = bars_at_hour(_reversal_closes(), 9)
+    assert strat.signal(bars)[0] == "HOLD"
+    assert strat.reversal_exit("BUY", bars) is True
+    assert strat.reversal_exit("SELL", bars) is False
