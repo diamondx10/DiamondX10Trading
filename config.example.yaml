@@ -352,6 +352,16 @@ telegram:
   #   so % nay thi listener tu choi dat lenh (mac dinh 1.0).
   pending_order_ttl_min: 15
   max_entry_deviation_pct: 1.0
+# Web UI (muc 82): dang nhap + tu khoi dong. Chi co tac dung khi mo
+# web UI qua quickstart.bat (server bind 127.0.0.1, chi local).
+webui:
+  # false = bo dang nhap OTP: mo web UI la vao thang tab Quan ly,
+  # khong can ma OTP. Chi an toan vi server chi bind 127.0.0.1
+  # (may nay, khong mo ra ngoai). Muon bat OTP lai: doi thanh true.
+  require_auth: false
+  # true = server tu khoi dong live + listener + verdict-watch
+  # (dung tap START ALL) ngay khi mo len.
+  auto_start: true
 # Trinh duyet Muse (xem docs/muse-browser.md).
 # dx10 dieu khien cua so Chromium (Playwright) de gui file briefing
 # cho Muse trong chat, tu dong hoa khau ban giao PTCB (muc 38).

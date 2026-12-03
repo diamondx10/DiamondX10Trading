@@ -340,3 +340,79 @@ def test_fresh_app_has_no_sessions(server):
         assert body == {"authenticated": False}
     finally:
         stop2()
+
+
+# --- Web UI khong OTP + auto START ALL (muc 82) ---
+
+def test_auth_off_endpoints_reachable_without_session(monkeypatch):
+    """require_auth: false — /api/* mo khong can cookie, va
+    /api/auth/status tra authenticated True (frontend vao thang
+    tab Quan ly, khong hien man hinh dang nhap)."""
+    monkeypatch.setattr(
+        webapi, "_load_cfg",
+        lambda: {"webui": {"require_auth": False, "auto_start": False}})
+    app = create_app()
+    base, stop = _run_server(app)
+    try:
+        status, body, _ = _get(base, "/api/auth/status")
+        assert status == 200
+        assert body == {"authenticated": True}
+        status, _, _ = _get(base, "/api/status")
+        assert status == 200
+    finally:
+        stop()
+
+
+def test_auth_on_still_requires_session(monkeypatch):
+    """require_auth: true (mac dinh) — khong cookie thi 401."""
+    monkeypatch.setattr(
+        webapi, "_load_cfg",
+        lambda: {"webui": {"require_auth": True, "auto_start": False}})
+    app = create_app()
+    base, stop = _run_server(app)
+    try:
+        status, _, _ = _get(base, "/api/status")
+        assert status == 401
+        status, body, _ = _get(base, "/api/auth/status")
+        assert body == {"authenticated": False}
+    finally:
+        stop()
+
+
+def test_webui_settings_defaults():
+    """Thieu muc webui / sai kieu thi ve mac dinh an toan."""
+    assert webapi._webui_settings({}) == (True, False)
+    assert webapi._webui_settings(None) == (True, False)
+    assert webapi._webui_settings(
+        {"webui": {"require_auth": False, "auto_start": True}}) == (
+            False, True)
+    assert webapi._webui_settings(
+        {"webui": {"require_auth": "no"}}) == (True, False)
+
+
+def test_maybe_auto_start_calls_start_all_when_flagged(monkeypatch):
+    calls = []
+
+    def _fake_start_all():
+        calls.append("start-all")
+        return {"live": {"ok": True, "reason": "fake"},
+                "listener": {"ok": True, "reason": "fake"},
+                "verdict-watch": {"ok": True, "reason": "fake"}}
+
+    monkeypatch.setattr(webapi, "_start_all", _fake_start_all)
+    monkeypatch.setattr(
+        webapi, "_load_cfg",
+        lambda: {"webui": {"require_auth": False, "auto_start": True}})
+    webapi._maybe_auto_start()
+    assert calls == ["start-all"]
+
+
+def test_maybe_auto_start_skips_when_not_flagged(monkeypatch):
+    calls = []
+    monkeypatch.setattr(webapi, "_start_all",
+                        lambda: calls.append("start-all"))
+    monkeypatch.setattr(
+        webapi, "_load_cfg",
+        lambda: {"webui": {"require_auth": False, "auto_start": False}})
+    webapi._maybe_auto_start()
+    assert calls == []

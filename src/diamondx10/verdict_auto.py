@@ -7,9 +7,9 @@ May Windows cua Phu chay 2 lenh moi:
   `decisions/fundamental-verdicts.json` qua dung duong luu cua
   `verdict --file` (`save_verdict`). Khong can MT5.
 - `verdict-watch`: lap vo han; truoc moi phien 30 phut (06:30 /
-  16:30 UTC) va moi 30 phut trong phien (07:00-10:30, 17:00-19:30
-  UTC) thi chay `verdict-pull`; ngoai phien thi ngu yen toi slot
-  ke tiep. Kho verdict tren GitHub do script `gen-verdict.py` tren
+  16:30 UTC), moi 30 phut trong phien (07:00-10:30, 17:00-19:30
+  UTC) va 30 phut sau moi phien (11:30 / 20:30 UTC) thi chay
+  `verdict-pull`; ngoai phien thi ngu yen toi slot ke tiep. Kho verdict tren GitHub do script `gen-verdict.py` tren
   VM cap nhat (xem docs/verdict-auto.md).
 
 Thu tu uu tien khi chon file (desk xauusd): `xauusd-latest.json`
@@ -35,13 +35,17 @@ GIT_PULL_TIMEOUT_SECONDS = 60
 _DATED_RE = re.compile(r"^(?P<desk>[a-z_]+)-(?P<stamp>\d{8}-\d{4})\.json$")
 
 # Slot keo verdict (UTC): truoc moi phien 30 phut + moi 30 phut trong
-# phien. Phien XAUUSD (soft rule xauusd-session-gate): 07:00-11:00 va
-# 17:00-20:00 UTC. 16 slot/ngay (2 truoc phien + 8 sang + 6 toi).
+# phien + 30 phut sau moi phien. Phien XAUUSD (soft rule
+# xauusd-session-gate): 07:00-11:00 va 17:00-20:00 UTC. 18 slot/ngay
+# (2 truoc phien + 8 sang + 1 sau phien sang + 1 truoc phien toi +
+# 6 toi + 1 sau phien toi).
 VERDICT_SLOTS = (
     [(6, 30)]
     + [(h, m) for h in range(7, 11) for m in (0, 30)]
+    + [(11, 30)]
     + [(16, 30)]
     + [(h, m) for h in range(17, 20) for m in (0, 30)]
+    + [(20, 30)]
 )
 
 

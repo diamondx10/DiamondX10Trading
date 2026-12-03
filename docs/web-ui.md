@@ -183,13 +183,21 @@ Khong lam duoc (va khong bao gio lam):
   o `data/muse-profile`); UI chi bam nut gui, khong hoi / khong luu
   mat khau Muse (xem `docs/muse-browser.md`).
 
-## 6. Bao mat — localhost-only + dang nhap OTP (quy tac 55)
+## 6. Bao mat — localhost-only + dang nhap OTP (quy tac 55, 82)
 
 - Server mac dinh chi bind `127.0.0.1` (localhost). Ai mo duoc port
   8000 tren may do thi van can dang nhap OTP moi dung duoc API —
   moi `/api/*` (tru 3 route auth) doi cookie phien `dx10_session`
   hop le, khong thi tra 401. Trang tinh (`/` va `/assets/*`) van
   mo duoc de hien man hinh dang nhap.
+- **Tu v43 (muc 82):** `webui.require_auth: false` (mac dinh trong
+  config.example.yaml) bo dang nhap OTP — mo web UI la vao thang
+  tab Quan ly, moi `/api/*` mo khong can cookie. Chi an toan vi
+  server chi bind 127.0.0.1; KHONG mo port ra ngoai. Muon bat OTP
+  lai: doi `webui.require_auth: true` trong config.yaml (khong can
+  restart server — config doc moi moi request) thi middleware lai
+  doi cookie + `/api/auth/status` lai tra theo phien that. Code
+  OTP giu nguyen sau co.
 - **Khong mo port ra ngoai, khong bind `0.0.0.0`**, khong mo
   firewall cho port nay, khong chay tren may dung chung ma khong
   khoa man hinh. Can xem tu xa thi dung remote desktop vao may
@@ -198,8 +206,10 @@ Khong lam duoc (va khong bao gio lam):
   khong ghi log, khong tra ve trong response API. Tat server la
   mat het phien (xem muc 9).
 - Khong co token, mat khau hay du lieu phien dang nhap trong doc
-  nay hay trong code frontend — token Telegram va mat khau MT5 van
-  chi qua bien moi truong luc chay nhu cu.
+  nay hay trong code frontend — token Telegram van chi qua bien
+  moi truong luc chay nhu cu; mat khau MT5 tren Windows duoc luu
+  ma hoa bang DPAPI (muc 81), khong qua bien moi truong nua neu
+  da luu.
 
 ## 7. Ngon ngu giao dien + tin doi trang chu (quy tac 52, 68)
 
@@ -424,9 +434,13 @@ MIT**). Chi lay y tuong bo cuc; **khong copy code, khong them
 dependency** — feed dx10 viet bang React + token thiet ke Apple-style
 san co cua dx10, khong dung Next.js/Tailwind cua Kinfolk.
 
-## 9. Dang nhap OTP + tab Quan ly + xem log terminal (quy tac 55–57)
+## 9. Dang nhap OTP + tab Quan ly + xem log terminal (quy tac 55–57, 82)
 
-**Dang nhap (quy tac 55).** Mo web UI len thi gap man hinh dang
+**Dang nhap (quy tac 55).** Mac dinh tu v43 (muc 82,
+`webui.require_auth: false`): mo web UI len thi vao thang tab
+Quan ly, khong co man hinh dang nhap, khong gui OTP. Muon bat
+dang nhap lai thi doi `webui.require_auth: true` trong
+config.yaml — luc do mo web UI len thi gap man hinh dang
 nhap truoc, khong vao thang giao dien. Bam "Gui ma OTP qua
 Telegram" — bot gui 1 ma 6 so ve chat Telegram da cau hinh
 (`telegram.chat_id`). Ma chi song **60 giay**, dung **1 lan**;
@@ -455,18 +469,21 @@ lenh), **Gui tin Telegram thu** (`POST /api/telegram-test`),
 **bat/tat kill switch**. Moi nut hien lai ly do (`reason`) tra ve
 tu backend.
 
-**Nut Khoi dong tat ca — START ALL (quy tac 57).** Dau tab Quan
+**Nut Khoi dong tat ca — START ALL (quy tac 57, 82).** Dau tab Quan
 ly, muc Dieu khien co nut **Khoi dong tat ca (Live + Listener)**
 (`POST /api/start-all`): 1 lan bam khoi dong ca vong Live (che do
 recommend, desk active dau tien trong `capital.active_desks` — hien
-xauusd, muc 77) va Telegram listener qua dung helper nhu
-nut rieng. Moi thanh phan khoi dong doc lap — 1 cai loi thi cai
-kia van duoc thu, ca hai ket qua deu tra ve dang
-`{"live": {"ok","reason"}, "listener": {"ok","reason"}}`; giao
-dien hien ca hai ly do (`Live: ... · Listener: ...`). Goi lai
+xauusd, muc 77), Telegram listener va verdict-watch (muc 80) qua
+dung helper nhu nut rieng. Tu v43 (muc 82,
+`webui.auto_start: true`): server tu chay dung tap nay ngay khi
+len, khong can bam nut. Moi thanh phan khoi dong doc lap — 1 cai
+loi thi cai kia van duoc thu, ca ba ket qua deu tra ve dang
+`{"live": {"ok","reason"}, "listener": {"ok","reason"},
+"verdict-watch": {"ok","reason"}}`; giao
+dien hien ca ba ly do (`Live: ... · Listener: ...`). Goi lai
 khi da chay la **idempotent**: thanh phan da chay tra `ok: true`
 (ly do "dang chay"), khong khoi dong lai, van tra 200. Nut tu
-vo hieu hoa khi ca hai deu dang chay.
+vo hieu hoa khi ca ba deu dang chay.
 
 **Ly do Manager dich theo ngon ngu (quy tac 57).** Moi ly do
 (`reason`) tra ve cho tab Quan ly — khoi dong / da chay / loi

@@ -76,14 +76,16 @@ trong thi moi lan chay lai tu quet. Neu duong dan da chon ma
 sang terminal mac dinh (co the nham broker khac) — xoa dong
 `terminal_path` trong `config.yaml` local hoac chay lai
 `quickstart.py` de quet lai. 3. Hoi server demo,
-so login demo va mat khau demo luc chay. Mat khau nhap an, **chi giu
-trong bo nho luc chay (bien `MT5_PASSWORD`), KHONG ghi vao file nao
-het** — tat quickstart la mat, lan chay sau phai nhap lai; muon khoi
-nhap thi dat san bien moi truong `MT5_PASSWORD` truoc khi chay
-quickstart (vd `setx MT5_PASSWORD "..."` roi mo cua so moi), luc do
-quickstart dung luon gia tri do, khong hoi lai. 4. Ghi `config.yaml`
-local. 5. Dang nhap MT5, kiem tra chac chan la tai khoan DEMO, kiem
-tra symbol. 6. Dry-run tin hieu cho ca 4 desk. 7. Cai dat Telegram
+so login demo va mat khau demo luc chay. Mat khau nhap an; tren
+Windows, lan dau hoi 1 lan roi **tu luu MA HOA bang DPAPI**
+(file `%APPDATA%\DiamondX10Trading\mt5_password.bin`, chi user
+Windows nay giai ma duoc, muc 81) — lan chay sau khong hoi nua;
+tren Linux van hoi moi lan chay, khong luu. Bien moi truong
+`MT5_PASSWORD` (neu co) van duoc uu tien hon mat khau da luu.
+Xoa mat khau da luu: `python -m diamondx10 forget-password`.
+KHONG dung setx cho mat khau (plaintext trong registry). 4. Ghi
+`config.yaml` local. 5. Dang nhap MT5, kiem tra chac chan la tai
+khoan DEMO, kiem tra symbol. 6. Dry-run tin hieu cho ca 4 desk. 7. Cai dat Telegram
 (hoi token bot + chat_id — **Enter de bo qua ca hai**, bo qua duoc;
 chat_id ghi `config.yaml` local, token nhap tay duoc luu vinh vien
 bang setx tren Windows) roi **chay bo kiem tra `test_run.py`** — co
@@ -197,15 +199,23 @@ mt5:
   timeframe: M15
 ```
 
-Mat khau demo — **khong ghi vao file, khong gui trong chat**:
+Mat khau demo — **khong ghi vao file dang plaintext, khong gui
+trong chat**: chay `quickstart.bat` 1 lan va go mat khau khi duoc
+hoi — quickstart tu luu MA HOA bang DPAPI (muc 81), lan sau khong
+hoi nua. Xoa mat khau da luu: `python -m diamondx10 forget-password`.
+
+Bien moi truong `MT5_PASSWORD` (neu co) van duoc uu tien hon mat
+khau da luu — dat tam trong 1 cua so PowerShell (khong luu vinh
+vien) khi can chay lenh tay:
 
 ```powershell
-setx MT5_PASSWORD "mat-khau-demo-cua-ban"
+$env:MT5_PASSWORD = "mat-khau-demo-cua-ban"
 ```
 
-(Dong terminal mo lai de bien moi truong co hieu luc.)
-Neu muon, co the them dong `password: ...` vao `config.yaml` local,
-nhung bien moi truong van la cach khuyen dung.
+KHONG dung `setx MT5_PASSWORD` — setx ghi mat khau dang plaintext
+vao registry. Tuyet doi khong ghi mat khau vao `config.yaml`
+(khong co code nao doc mat khau tu file config — chi bien moi
+truong `MT5_PASSWORD` hoac file DPAPI moi co tac dung).
 
 ## 4. Chay thu — dry-run truoc, dat lenh sau
 

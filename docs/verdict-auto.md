@@ -1,4 +1,4 @@
-# Verdict PTCB tự động qua GitHub (v41–v42, mục 80)
+# Verdict PTCB tự động qua GitHub (v41–v43, mục 80)
 
 Verdict FA cho desk vàng không nạp tay nữa: máy VM tạo verdict mới
 liên tục → push lên GitHub → máy Windows tự kéo về trước và trong
@@ -12,18 +12,21 @@ mỗi phiên. Live đọc verdict đã nạp như cũ (ma trận Yuling, mục 3
 | Kho `verdicts/` | GitHub `diamondx10/DiamondX10Trading`, branch `main` | `verdicts/xauusd-YYYYMMDD-HHMM.json` (giờ UTC) + `verdicts/xauusd-latest.json` (luôn mới nhất) |
 | `verdict-pull` / `verdict-watch` | Máy Windows (code trong repo) | `verdict-pull`: git pull + chọn file mới nhất + validate + nạp vào `decisions/fundamental-verdicts.json`. `verdict-watch`: lặp theo lịch dưới, khởi động cùng live/listener khi bấm START ALL |
 
-## Lịch chạy (16 lượt/ngày)
+## Lịch chạy (18 lượt/ngày)
 
 | Lượt | Giờ UTC | Giờ VN (+08) |
 |---|---|---|
 | Trước phiên sáng 30 phút | 06:30 | 14:30 |
 | Trong phiên sáng, mỗi 30 phút | 07:00–10:30 (8 lượt) | 15:00–18:30 |
+| Sau phiên sáng 30 phút | 11:30 | 19:30 |
 | Trước phiên tối 30 phút | 16:30 | 00:30 (rạng sáng hôm sau) |
 | Trong phiên tối, mỗi 30 phút | 17:00–19:30 (6 lượt) | 01:00–03:30 |
+| Sau phiên tối 30 phút | 20:30 | 04:30 (rạng sáng hôm sau) |
 
 Máy tạo (VM) chạy bằng cron theo lịch trên; máy Windows chạy
-`verdict-watch` liên tục (ngủ yên ngoài phiên, tự tính slot kế
-tiếp). Ngoài phiên không có lượt chạy nào.
+`verdict-watch` liên tục (ngủ yên ngoài slot, tự tính slot kế
+tiếp). Ngoài các slot trên không có lượt chạy nào. Hai slot sau
+phiên (11:30 / 20:30 UTC) thêm theo lệnh Phu 2026-12-03, v43.
 
 ## Kiểm tra
 
@@ -70,8 +73,8 @@ tự động lại.
 
 File dated giữ 7 ngày: generator tự xóa file `verdicts/xauusd-*.json`
 cũ hơn 7 ngày trên GitHub mỗi lượt chạy (không bao giờ xóa
-`xauusd-latest.json`). Ở trạng thái ổn định kho có ~112 file dated
-(16 lượt/ngày × 7 ngày) + 1 file latest, mỗi file ~1,7 KB.
+`xauusd-latest.json`). Ở trạng thái ổn định kho có ~126 file dated
+(18 lượt/ngày × 7 ngày) + 1 file latest, mỗi file ~1,7 KB.
 
 ## Giới hạn trung thực
 

@@ -411,6 +411,8 @@ STRINGS = {
         "term.cli.synth_errors": "Có {failed}/{total} symbol lỗi.",
         "term.cli.post_published": "Đã đăng bài phân tích: {post} — {desk}/{symbol} {action} (tin cậy {confidence})",
         "term.cli.post_notify_warn": "CẢNH BÁO: không gửi được tóm tắt bài phân tích qua Telegram ({exc}).",
+        "term.cli.password_forgotten": "Đã xóa mật khẩu demo MT5 đã lưu.",
+        "term.cli.password_forget_none": "Không có mật khẩu demo MT5 nào được lưu.",
 
         # --- Terminal: quickstart ---
         "term.quickstart.header": "DiamondX10 quickstart — MT5 DEMO (Exness), KHÔNG bao giờ lệnh thật",
@@ -499,8 +501,11 @@ STRINGS = {
         "term.quickstart.ask_login_missing": "  Chưa có số login demo trong config.yaml — cần số login để đăng nhập tài khoản demo.",
         "term.quickstart.ask_login_invalid": "  Số login đã lưu trong config.yaml không phải số — cần nhập lại số login demo.",
         "term.quickstart.ask_login": "Số login demo Exness",
-        "term.quickstart.ask_password": "Mật khẩu demo MT5 (nhập ẩn, không lưu vào file)",
+        "term.quickstart.ask_password": "Mật khẩu demo MT5 (nhập ẩn)",
         "term.quickstart.password_from_env": "  Dùng mật khẩu demo từ biến môi trường MT5_PASSWORD (không lưu vào file).",
+        "term.quickstart.password_from_saved": "  Dùng mật khẩu demo MT5 đã lưu (mã hóa DPAPI, chỉ tài khoản Windows này mở được).",
+        "term.quickstart.password_saved_dpapi": "  Đã lưu mật khẩu demo MT5 (mã hóa DPAPI) — lần sau không cần nhập lại. Xóa bằng: python -m diamondx10 forget-password",
+        "term.quickstart.password_save_failed": "  (không lưu được mật khẩu mã hóa — lần sau vẫn phải nhập lại)",
         "term.quickstart.ask_token_missing": "  Chưa có token bot Telegram — cần token để bot gửi khuyến nghị mua/bán.",
         "term.quickstart.ask_token": "Telegram bot token để nhận khuyến nghị mua/bán (Enter để bỏ qua; trên Windows token nhập tay sẽ được lưu vĩnh viễn bằng setx)",
         "term.quickstart.ask_chat_missing": "  Chưa có chat_id Telegram — cần chat_id để biết gửi khuyến nghị về đâu.",
@@ -1013,6 +1018,8 @@ STRINGS = {
         "term.cli.synth_errors": "{failed}/{total} symbol(s) failed.",
         "term.cli.post_published": "Analysis post published: {post} — {desk}/{symbol} {action} (confidence {confidence})",
         "term.cli.post_notify_warn": "WARNING: could not send the analysis post summary via Telegram ({exc}).",
+        "term.cli.password_forgotten": "Deleted the saved MT5 demo password.",
+        "term.cli.password_forget_none": "No saved MT5 demo password found.",
 
         # --- Terminal: quickstart ---
         "term.quickstart.header": "DiamondX10 quickstart — MT5 DEMO (Exness), NEVER a live order",
@@ -1101,8 +1108,11 @@ STRINGS = {
         "term.quickstart.ask_login_missing": "  No demo login number in config.yaml yet — a login number is needed to sign in to the demo account.",
         "term.quickstart.ask_login_invalid": "  The saved login in config.yaml is not a number — please enter the demo login number again.",
         "term.quickstart.ask_login": "Exness demo login number",
-        "term.quickstart.ask_password": "MT5 demo password (hidden input, never saved to a file)",
+        "term.quickstart.ask_password": "MT5 demo password (hidden input)",
         "term.quickstart.password_from_env": "  Using the demo password from the MT5_PASSWORD environment variable (not saved to any file).",
+        "term.quickstart.password_from_saved": "  Using the saved MT5 demo password (DPAPI-encrypted, only this Windows account can decrypt it).",
+        "term.quickstart.password_saved_dpapi": "  Saved the MT5 demo password (DPAPI-encrypted) — no need to type it next time. To forget it: python -m diamondx10 forget-password",
+        "term.quickstart.password_save_failed": "  (could not save the encrypted password — you will be asked again next time)",
         "term.quickstart.ask_token_missing": "  No Telegram bot token yet — a token is needed for the bot to send buy/sell recommendations.",
         "term.quickstart.ask_token": "Telegram bot token for buy/sell recommendations (Enter to skip; on Windows a typed token is saved permanently with setx)",
         "term.quickstart.ask_chat_missing": "  No Telegram chat_id yet — a chat_id is needed to know where to send recommendations.",

@@ -69,8 +69,8 @@ class _Result:
 
 # --- next_verdict_slot ---
 
-def test_next_slot_count_is_16():
-    assert len(va.VERDICT_SLOTS) == 16
+def test_next_slot_count_is_18():
+    assert len(va.VERDICT_SLOTS) == 18
 
 
 def test_next_slot_before_first_slot():
@@ -96,10 +96,22 @@ def test_next_slot_between_sessions():
 
 
 def test_next_slot_after_last_slot_is_tomorrow_first():
+    assert next_verdict_slot(_utc(2026, 12, 3, 20, 35)) == \
+        _utc(2026, 12, 4, 6, 30)
+    assert next_verdict_slot(_utc(2026, 12, 3, 20, 30)) == \
+        _utc(2026, 12, 4, 6, 30)
+
+
+def test_next_slot_post_session():
+    # 30 phut sau khi phien dong (11:00 / 20:00 UTC).
+    assert next_verdict_slot(_utc(2026, 12, 3, 11, 0)) == \
+        _utc(2026, 12, 3, 11, 30)
+    assert next_verdict_slot(_utc(2026, 12, 3, 11, 30)) == \
+        _utc(2026, 12, 3, 16, 30)
     assert next_verdict_slot(_utc(2026, 12, 3, 19, 50)) == \
-        _utc(2026, 12, 4, 6, 30)
+        _utc(2026, 12, 3, 20, 30)
     assert next_verdict_slot(_utc(2026, 12, 3, 19, 30)) == \
-        _utc(2026, 12, 4, 6, 30)
+        _utc(2026, 12, 3, 20, 30)
 
 
 def test_next_slot_evening_session():

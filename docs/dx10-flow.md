@@ -9,8 +9,10 @@ thi ghi ro o duoi.
 1. Mo MT5 terminal Exness, dang nhap tai khoan DEMO (giữ terminal mở).
 2. Nhap doi **`quickstart.bat`** (hoac `python quickstart.py`):
    quet terminal -> cai goi -> hoi dang nhap MT5 (server demo, so
-   login, mat khau nhap an — chi giu trong bo nho, KHONG ghi file;
-   xem `docs/mt5-demo.md` §0) -> kiem tra demo -> dry-run -> hoi
+   login, mat khau nhap an — lan dau hoi 1 lan roi tu luu MA HOA
+   bang DPAPI, lan sau khong hoi nua, muc 81; xoa mat khau da luu:
+   `python -m diamondx10 forget-password`; xem `docs/mt5-demo.md`
+   §0) -> kiem tra demo -> dry-run -> hoi
    Telegram (token bot + chat_id, Enter de bo qua) -> chay bo kiem
    tra `test_run.py` (buoc 7). Chi muon setup, khong mo web UI:
    `quickstart.bat --no-webui`.
@@ -22,10 +24,12 @@ thi ghi ro o duoi.
    server khac dang chay thi quickstart chi mo trinh duyet toi
    server do. (Muon mo UI don le ma khong chay lai quickstart:
    nhap doi `start-webui.bat` — xem `docs/web-ui.md` §1.)
-4. Dang nhap web UI bang **OTP** (bot Telegram gui ma 6 so, hieu
-   luc 60 giay; xem `docs/web-ui.md` §9), vao tab **Quan ly**,
-   bam **Khoi dong tat ca (START ALL)** — 1 lan bam khoi dong ca
-   vong live (che do recommend) va telegram-listen.
+4. Web UI mo thang tab **Quan ly** (khong can dang nhap OTP,
+   muc 82) va tu khoi dong ca live + listener + verdict-watch
+   (START ALL) ngay khi server len — khong can bam gi them.
+   Muon bat OTP lai: doi `webui.require_auth: true` trong
+   config.yaml (khong can restart server — config doc moi moi
+   request); muon tat tu khoi dong: `webui.auto_start: false`.
 5. Chi khi khong dung nut o tab Quan ly moi chay tay bang 2 cua
    so terminal:
    ```
@@ -61,8 +65,8 @@ thi ghi ro o duoi.
 server web UI chay — tat quickstart thi web UI cung tat),
 (3) vong live che do recommend, (4) telegram-listen,
 (5) verdict-watch (keo verdict PTCB tu kho GitHub, muc 80) —
-(3), (4) va (5) khoi dong tu tab Quan ly (START ALL), la tien
-trinh con cua web UI.
+(3), (4) va (5) tu khoi dong khi server len (muc 82) — hoac bam
+START ALL o tab Quan ly, la tien trinh con cua web UI.
 `test_run.py` chi chay 1 lan luc khoi dong (buoc 7), khong chay
 24/7.
 
@@ -128,7 +132,7 @@ them 1 desk. Voi `muse-auto` + Task Scheduler thi nhip nay chay tu
 dong (vd 06:30 ICT truoc phien A, 21:00 ICT mua dong / 20:00 ICT
 mua he truoc phien My — xem `docs/muse-browser.md` §8).
 
-## 2b. PTCB tu dong qua GitHub — verdict auto-pull (v41, muc 80)
+## 2b. PTCB tu dong qua GitHub — verdict auto-pull (v41–v43, muc 80)
 
 Duong thu 3, chay song song voi 2 duong tren: **may VM tao verdict
 tu dong -> push len GitHub -> may Windows tu keo ve**. Phu khong
@@ -147,15 +151,17 @@ can nap tay nua; verdict Muse nap tay van duoc (xem luu y cuoi muc).
    File dated giu 7 ngay (generator tu xoa file cu hon 7 ngay).
    Lich chay (gio UTC / gio VN +08): truoc phien 06:30 / 14:30 va
    16:30 / 00:30; trong phien moi 30 phut 07:00–10:30 / 15:00–18:30
-   va 17:00–19:30 / 01:00–03:30 — 16 luot/ngay. Chay bang cron tren
-   VM (xem `docs/verdict-auto.md`).
+   va 17:00–19:30 / 01:00–03:30; sau phien 30 phut 11:30 / 19:30
+   va 20:30 / 04:30 — 18 luot/ngay (them 2 slot sau phien theo
+   lenh Phu 2026-12-03, v43). Chay bang cron tren VM (xem
+   `docs/verdict-auto.md`).
 2. **May Windows keo (`verdict-pull` / `verdict-watch`):**
    `verdict-pull` git pull trong repo (loi thi dung file local +
    canh bao), chon file moi nhat (uu tien latest, roi file dated
    moi nhat hom nay, roi moi nhat noi chung), validate roi nap vao
    `decisions/fundamental-verdicts.json` qua dung duong luu cua
    `verdict --file`. `verdict-watch` lap vo han theo dung lich tren
-   (16 slot/ngay, ngoai phien ngu yen). Khoi dong cung live/listener
+   (18 slot/ngay, ngoai slot ngu yen). Khoi dong cung live/listener
    khi bam START ALL (tab Quan ly); chay tay:
    ```
    python -m diamondx10 verdict-pull

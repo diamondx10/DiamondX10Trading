@@ -18,13 +18,19 @@ Thu tu chay (co y): CHUAN BI XONG moi hoi thong tin dang nhap.
      chua mo thi dung ngay va huong dan cai/mo, chua hoi gi ve tai khoan.
   3. Hoi thong tin dang nhap luc chay — chi hoi phan con thieu:
      server demo va so login demo da luu trong config.yaml thi dung
-     lai khong hoi; mat khau demo (nhap an, khong hien len man hinh)
-     hoi lai moi lan chay, hoac lay tu bien moi truong MT5_PASSWORD
-     neu co. Mat khau khong bao gio ghi ra file.
+     lai khong hoi; mat khau demo (nhap an, khong hien len man hinh):
+     uu tien bien moi truong MT5_PASSWORD neu co, roi mat khau da
+     luu ma hoa bang DPAPI tren Windows
+     (%APPDATA%\\DiamondX10Trading\\mt5_password.bin — chi user
+     Windows nay giai ma duoc, muc 81), khong co thi hoi 1 lan roi
+     tu luu ma hoa. Tren Linux van hoi moi lan chay, khong luu.
   4. Ghi cau hinh vao config.yaml LOCAL (file nay da gitignore,
-     khong bao gio len GitHub). MAT KHAU KHONG GHI VAO FILE —
-     no chi nam trong bo nho cua tien trinh nay (bien MT5_PASSWORD)
-     de dang nhap MT5, tat script la mat.
+     khong bao gio len GitHub). MAT KHAU KHONG GHI VAO config.yaml —
+     tren Windows no duoc luu MA HOA bang DPAPI o file ngoai repo
+     (xem buoc 3); ban plaintext chi nam trong bo nho cua tien
+     trinh nay (bien MT5_PASSWORD) de dang nhap MT5, tat script
+     la mat. Xoa mat khau da luu: python -m diamondx10
+     forget-password.
   5. Dang nhap MT5, kiem tra chac chan la tai khoan DEMO (tu choi
      tai khoan that), kiem tra symbol.
   6. Dry-run tin hieu cho 4 desk (Forex / XAUUSD / Crypto /
@@ -95,6 +101,9 @@ sys.path.insert(0, str(ROOT / "src"))
 # o day) — xem src/diamondx10/data/mt5_feed.py.
 from diamondx10.data.mt5_feed import (  # noqa: E402
     find_mt5_terminal, resolve_mt5_terminal_path)
+from diamondx10.dpapi import (  # noqa: E402
+    load_password as _dpapi_load_password,
+    save_password as _dpapi_save_password)
 from diamondx10.i18n import ensure_utf8_output, get_language, t  # noqa: E402
 
 MIN_PYTHON = (3, 10)
@@ -304,9 +313,11 @@ def _ask_mt5_login_info(old_login, old_server, env=None, lang="en"):
     server + login da luu hop le trong config.yaml thi dung lai, chi
     in 1 dong thong bao (khong hoi lai). Thieu phan nao thi hoi phan
     do, noi ro vi sao can. Mat khau: lay tu bien moi truong
-    MT5_PASSWORD neu co, khong thi hoi an bang getpass moi lan chay.
-    MAT KHAU KHONG BAO GIO duoc ghi ra file/config/setx/log — chi
-    tra ve trong bo nho de main() dat vao os.environ.
+    MT5_PASSWORD neu co; khong thi tren Windows doc mat khau da luu
+    ma hoa bang DPAPI (muc 81), chua co thi hoi an bang getpass 1
+    lan roi tu luu ma hoa; tren Linux van hoi moi lan chay.
+    MAT KHAU KHONG BAO GIO duoc ghi vao config.yaml/setx/log —
+    chi tra ve trong bo nho de main() dat vao os.environ.
 
     Tra (server: str, login: int, password: str).
     """
@@ -335,7 +346,22 @@ def _ask_mt5_login_info(old_login, old_server, env=None, lang="en"):
     password = (env.get("MT5_PASSWORD") or "").strip()
     if password:
         print(t("term.quickstart.password_from_env", lang))
+    elif sys.platform == "win32":
+        # Windows: dung mat khau DPAPI da luu neu co; chua co thi
+        # hoi 1 lan roi tu luu ma hoa (muc 81).
+        password = _dpapi_load_password() or ""
+        if password:
+            print(t("term.quickstart.password_from_saved", lang))
+        else:
+            password = _ask_password(
+                t("term.quickstart.ask_password", lang), lang=lang)
+            if password:
+                if _dpapi_save_password(password):
+                    print(t("term.quickstart.password_saved_dpapi", lang))
+                else:
+                    print(t("term.quickstart.password_save_failed", lang))
     else:
+        # Linux/macOS: giu hanh vi cu — hoi moi lan chay, khong luu.
         password = _ask_password(t("term.quickstart.ask_password", lang),
                                  lang=lang)
     return server, login, password

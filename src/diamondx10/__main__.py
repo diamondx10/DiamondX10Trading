@@ -80,6 +80,7 @@ from .report import build_report, format_report
 from .signals import generate_signals
 from .strategies import STRATEGIES, build_strategies, build_strategy
 from .synthesis import cmd_synthesize, cmd_verdict
+from .dpapi import cmd_forget_password
 from .verdict_auto import cmd_verdict_pull, cmd_verdict_watch
 
 
@@ -1553,6 +1554,9 @@ def main(argv=None):
                     help="bo qua git pull, chi dung file verdict local")
     vw.add_argument("--once", action="store_true",
                     help="chi keo 1 lan roi thoat (khong lap)")
+    fp = sub.add_parser("forget-password",
+                        help="xoa mat khau demo MT5 da luu bang DPAPI "
+                             "(Windows, muc 81)")
     sy = sub.add_parser("synthesize",
                         help="tong hop Yuling: PTKT + PTCB moi nhat -> khuyen nghi")
     sy.add_argument("--desk", default="forex")
@@ -2072,6 +2076,8 @@ def main(argv=None):
     elif args.cmd == "verdict-watch":
         return cmd_verdict_watch(cfg, desk=args.desk, repo=args.repo,
                                  no_git=args.no_git, once=args.once)
+    elif args.cmd == "forget-password":
+        return cmd_forget_password(cfg)
     elif args.cmd == "synthesize":
         return cmd_synthesize(cfg, args.desk, args.symbol,
                               publish=args.publish,

@@ -8,6 +8,9 @@ BAO MAT — chi local + dang nhap OTP qua Telegram (xem webauth.py):
   - Moi /api/* (tru /api/auth/request-otp, /api/auth/verify-otp,
     /api/auth/status) doi cookie phien "dx10_session" hop le; OTP
     6 chu so gui qua Telegram, TTL 60 giay, dung 1 lan.
+  - webui.require_auth: false (muc 82) bo dang nhap OTP — chi an
+    toan vi server chi bind 127.0.0.1; doi true de bat OTP lai.
+    webui.auto_start: true tu chay START ALL khi server len.
   - Khong co token / mat khau trong code hay response; moi lenh dat
     deu qua dung chan nhu nut Telegram (kill switch, demo-only, ky
     quy, do lech entry — xem listener.place_pending_order).
@@ -134,6 +137,20 @@ def _load_cfg():
         return load_config(DEFAULT_CONFIG_PATH)
     except Exception:  # noqa: BLE001 — config hong thi dung mac dinh rong
         return {}
+
+
+def _webui_settings(cfg):
+    """Cai dat web UI (muc 82): require_auth (mac dinh True) va
+    auto_start (mac dinh False). Tra (require_auth, auto_start).
+    Config thieu / hong / sai kieu thi ve mac dinh an toan: OTP
+    bat, khong tu khoi dong."""
+    webui = (cfg or {}).get("webui") or {}
+    if not isinstance(webui, dict):
+        webui = {}
+    require_auth = webui.get("require_auth", True)
+    auto_start = webui.get("auto_start", False)
+    return (require_auth if isinstance(require_auth, bool) else True,
+            auto_start if isinstance(auto_start, bool) else False)
 
 
 def _default_live_desk():
@@ -888,6 +905,54 @@ def _empty_portfolio_risk_report(cfg):
 
 # --- App ---
 
+def _start_all():
+    """Khoi dong ca Live (che do recommend), Telegram listener va
+    verdict-watch (keo verdict PTCB tu kho GitHub, muc 80) — dung
+    tap START ALL cua tab Quan ly.
+
+    Moi thanh phan khoi dong doc lap qua cung helper _start_proc
+    nhu nut rieng: 1 cai loi thi cai kia van thu, ca ba ket qua
+    deu duoc tra ve. Thanh phan da chay thi ok:true (khong phai
+    loi) — ly do (reason) lay nguyen tu helper.
+    """
+    live_argv = [sys.executable, "-m", "diamondx10", "live",
+                 "--desk", _default_live_desk(), "--recommend-only"]
+    live_ok, live_reason = _start_proc("live", live_argv, "recommend")
+    if not live_ok and _proc_status("live")["running"]:
+        live_ok = True  # da chay: idempotent, khong phai loi
+    listener_argv = [sys.executable, "-m", "diamondx10",
+                     "telegram-listen"]
+    listener_ok, listener_reason = _start_proc(
+        "listener", listener_argv, "listen")
+    if not listener_ok and _proc_status("listener")["running"]:
+        listener_ok = True  # da chay: idempotent, khong phai loi
+    verdict_argv = [sys.executable, "-m", "diamondx10",
+                    "verdict-watch"]
+    verdict_ok, verdict_reason = _start_proc(
+        "verdict-watch", verdict_argv, "watch")
+    if not verdict_ok and _proc_status("verdict-watch")["running"]:
+        verdict_ok = True  # da chay: idempotent, khong phai loi
+    return {"live": {"ok": live_ok, "reason": live_reason},
+            "listener": {"ok": listener_ok,
+                         "reason": listener_reason},
+            "verdict-watch": {"ok": verdict_ok,
+                              "reason": verdict_reason}}
+
+
+def _maybe_auto_start():
+    """Tu khoi dong live + listener + verdict-watch khi
+    webui.auto_start: true (muc 82). Chi goi tu main() truoc khi
+    chay server — KHONG goi khi import (test import webapi)."""
+    _, auto_start = _webui_settings(_load_cfg())
+    if not auto_start:
+        return
+    result = _start_all()
+    print("Web UI auto-start (START ALL): "
+          f"live={result['live']['ok']} "
+          f"listener={result['listener']['ok']} "
+          f"verdict-watch={result['verdict-watch']['ok']}")
+
+
 def create_app(static_dir=None):
     """Tao app FastAPI. static_dir: thu muc build React (mac dinh
     src/diamondx10/static); truyen ro de test duoc ca 2 truong hop
@@ -926,12 +991,15 @@ def create_app(static_dir=None):
     async def _auth_middleware(request, call_next):
         path = request.url.path
         if path.startswith("/api/") and path not in _AUTH_EXEMPT:
-            token = request.cookies.get(SESSION_COOKIE_NAME)
-            if not token or not session_store.is_valid(token):
-                return JSONResponse(
-                    status_code=401,
-                    content={"detail": "chua dang nhap — can ma OTP "
-                                       "de dang nhap"})
+            # Muc 82: require_auth false thi bo qua kiem tra phien.
+            require_auth, _ = _webui_settings(_load_cfg())
+            if require_auth:
+                token = request.cookies.get(SESSION_COOKIE_NAME)
+                if not token or not session_store.is_valid(token):
+                    return JSONResponse(
+                        status_code=401,
+                        content={"detail": "chua dang nhap — can ma OTP "
+                                           "de dang nhap"})
         return await call_next(request)
 
     @app.post("/api/auth/request-otp")
@@ -1000,6 +1068,10 @@ def create_app(static_dir=None):
 
     @app.get("/api/auth/status")
     def api_auth_status(request: Request):
+        # Muc 82: tat auth thi frontend vao thang tab Quan ly.
+        require_auth, _ = _webui_settings(_load_cfg())
+        if not require_auth:
+            return {"authenticated": True}
         token = request.cookies.get(SESSION_COOKIE_NAME)
         return {"authenticated": bool(
             token and session_store.is_valid(token))}
@@ -1737,34 +1809,9 @@ def create_app(static_dir=None):
     def api_start_all():
         """Khoi dong ca Live (che do recommend), Telegram listener va
         verdict-watch (keo verdict PTCB tu kho GitHub, muc 80).
-
-        Moi thanh phan khoi dong doc lap qua cung helper _start_proc
-        nhu nut rieng: 1 cai loi thi cai kia van thu, ca ba ket qua
-        deu duoc tra ve. Thanh phan da chay thi ok:true (khong phai
-        loi) — ly do (reason) lay nguyen tu helper.
-        """
-        live_argv = [sys.executable, "-m", "diamondx10", "live",
-                     "--desk", _default_live_desk(), "--recommend-only"]
-        live_ok, live_reason = _start_proc("live", live_argv, "recommend")
-        if not live_ok and _proc_status("live")["running"]:
-            live_ok = True  # da chay: idempotent, khong phai loi
-        listener_argv = [sys.executable, "-m", "diamondx10",
-                         "telegram-listen"]
-        listener_ok, listener_reason = _start_proc(
-            "listener", listener_argv, "listen")
-        if not listener_ok and _proc_status("listener")["running"]:
-            listener_ok = True  # da chay: idempotent, khong phai loi
-        verdict_argv = [sys.executable, "-m", "diamondx10",
-                        "verdict-watch"]
-        verdict_ok, verdict_reason = _start_proc(
-            "verdict-watch", verdict_argv, "watch")
-        if not verdict_ok and _proc_status("verdict-watch")["running"]:
-            verdict_ok = True  # da chay: idempotent, khong phai loi
-        return {"live": {"ok": live_ok, "reason": live_reason},
-                "listener": {"ok": listener_ok,
-                             "reason": listener_reason},
-                "verdict-watch": {"ok": verdict_ok,
-                                  "reason": verdict_reason}}
+        Than ham o _start_all() (module-level) de _maybe_auto_start()
+        dung lai khi webui.auto_start: true (muc 82)."""
+        return _start_all()
 
     # --- Manager console: log tien trinh / diagnostics / telegram-test ---
 
@@ -1865,9 +1912,12 @@ def main(argv=None):
     except ImportError:
         print("LOI: uvicorn chua cai — chay: pip install fastapi uvicorn")
         return 1
+    require_auth, _ = _webui_settings(_load_cfg())
+    auth_note = ("dang nhap bang ma OTP qua Telegram" if require_auth
+                 else "khong can dang nhap OTP (webui.require_auth: false)")
     print(f"DiamondX10 WebAPI: http://{args.host}:{args.port}/ "
-          "(chi local, dang nhap bang ma OTP qua Telegram — "
-          "dung mo cong ra ngoai)")
+          f"(chi local, {auth_note} — dung mo cong ra ngoai)")
+    _maybe_auto_start()
     uvicorn.run(app, host=args.host, port=args.port)
     return 0
 
