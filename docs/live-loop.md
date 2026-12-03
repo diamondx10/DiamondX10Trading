@@ -15,10 +15,9 @@ run_live_cycle()
        (1) đối chiếu vị thế mở (MT5 deals → nến: SL/TP/trailing/đảo chiều)
        (2) chặn drawdown (quỹ 10% → BLOCKED-DRAWDOWN-FUND, desk 5% → BLOCKED-DRAWDOWN-DESK)
        (3) chặn cửa sổ cấm giao dịch (BLOCKED-NO-TRADE-WINDOW)
-       (4) chặn giới hạn 1 lệnh mới/symbol/ngày (BLOCKED-DAILY-LIMIT)
-       (5) tín hiệu SMA5/SMA20 + lọc RSI (HOLD thì dừng)
-       (6) SL/TP theo ATR + sizing (volume 0 thì dừng)
-       (7) place_demo_order — chặn demo-only + kiểm tra ký quỹ nằm trong này
+       (4) tín hiệu SMA5/SMA20 + lọc RSI (HOLD thì dừng)
+       (5) SL/TP theo ATR + sizing (volume 0 thì dừng)
+       (6) place_demo_order — chặn demo-only + kiểm tra ký quỹ nằm trong này
   └─ lưu state sau mỗi symbol, gửi cảnh báo Telegram, in tóm tắt chu kỳ
 ```
 
@@ -306,9 +305,10 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
   nối dữ liệu và không đặt lệnh được.
 - **Mỗi chu kỳ mở lại feed MT5 cho từng symbol** (đơn giản, bền khi
   terminal chập chờn) — không giữ kết nối xuyên suốt vòng lặp.
-- **Giới hạn 1 lệnh mới/symbol/ngày vẫn áp dụng:** chu kỳ chạy mỗi
-  15 phút nhưng sau khi đã đặt 1 lệnh cho symbol đó trong ngày thì các
-  chu kỳ sau chỉ báo `BLOCKED-DAILY-LIMIT` (có cảnh báo Telegram).
+- **Không còn giới hạn 1 lệnh mới/symbol/ngày (bỏ ở v40, mục 79):** chu kỳ chạy mỗi
+  15 phút; sau khi đã đặt 1 lệnh cho symbol đó trong ngày, các chu kỳ sau
+  vẫn có thể mở lệnh mới nếu tín hiệu + các cửa còn lại đều qua (giới hạn
+  số vị thế mở Phase F vẫn chặn khi đủ vị thế).
 - **Vòng lặp không đổi quy tắc:** không tự đổi tham số chiến lược, không
   gửi tin tức tự động, không dùng Donchian cho đường live (chỉ backtest),
   không dùng regime/macro để chặn tín hiệu, không giao dịch tiền thật.

@@ -261,11 +261,9 @@ def test_recommend_buy_via_config(tmp_decisions):
     assert pending["volume"] == 0.01
     assert pending["desk"] == "forex"
     assert pending["manager"] == "Yuling Pan"
-    # KHONG dat lenh that, KHONG mo vi the, KHONG dem vao gioi han ngay.
+    # KHONG dat lenh that, KHONG mo vi the.
     assert mt5.sent_orders == []
     assert positions == []
-    from diamondx10.decisions import count_trades_today
-    assert count_trades_today("EURUSD") == 0
     rows = _log_rows(log_path)
     recs = [r for r in rows if r["action"] == "RECOMMENDED"]
     assert len(recs) == 1

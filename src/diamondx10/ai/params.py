@@ -20,7 +20,7 @@ nay dinh nghia 2 thu (chi stdlib, khong can torch):
 
 Tham so KHONG duoc tune o day (hard rules — xem
 strategies/soft_rules.py HARD_RULE_KEYS): drawdown, kill switch,
-demo-only, margin, daily limit, no-trade windows, FA gate,
+demo-only, margin, no-trade windows, FA gate,
 bang risk, ... — candidate nao cham khoa cung thi
 validate_strategy_params / check_hard_rule_keys raise va bi loai.
 """

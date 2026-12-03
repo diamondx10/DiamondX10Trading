@@ -7,8 +7,7 @@ Luan chay:
   run_live_loop() — lap chu ky, ngu toi bien nen M15 tiep theo.
 
 Quy tac giu nguyen (khong doi): demo-only tuyet doi (moi duong dat lenh
-qua place_demo_order co chan demo-only + margin check), toi da 1 lenh
-moi/symbol/ngay, drawdown quy 10% + canh bao desk 5%, no-trade windows,
+qua place_demo_order co chan demo-only + margin check), drawdown quy 10% + canh bao desk 5%, no-trade windows,
 crypto cap USD, MT5 cho tat ca (khong Binance). Loi 1 symbol khong crash
 ca chu ky; loi lay feed thi ghi log + bo qua symbol/chu ky do.
 """
@@ -22,7 +21,6 @@ from . import telegram as telegram_mod
 from .ai import live_hook as ai_hook
 from .data.providers import build_feed
 from .decisions import (
-    count_trades_today,
     load_equity_state,
     log_decision,
     save_equity_state,
@@ -457,15 +455,15 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     (1) doi chieu vi the mo, (1b) thi truong dong (tick cu — muc 69:
     tra HELD lang le, khong log/khong Telegram), (2) chan drawdown,
     (2b) kill switch, (2c) gioi han quy Phase F (lo ngay + so vi the
-    mo), (3) chan no-trade window, (4) chan daily limit, (5) tin hieu
-    (HOLD thi dung), (5b) du doan AI outcome — CHI LA BOI CANH
+    mo), (3) chan no-trade window, (4) tin hieu
+    (HOLD thi dung), (4b) du doan AI outcome — CHI LA BOI CANH
     (muc 65: gan ai_win_prob/ai_probs/ai_model_version vao tin hieu;
-    khong co mo hinh thi bo qua), (6) tinh levels/SL/TP theo ATR +
-    sizing (volume 0 thi dung), (6b) hop nhat PTCB: nhan dinh co ban
+    khong co mo hinh thi bo qua), (5) tinh levels/SL/TP theo ATR +
+    sizing (volume 0 thi dung), (5b) hop nhat PTCB: nhan dinh co ban
     moi nhat cua desk tong hop voi PTKT (chan khi mau thuan manh —
-    BLOCKED-FA-CONFLICT), (6c) chan AI opt-in (chi khi
+    BLOCKED-FA-CONFLICT), (5c) chan AI opt-in (chi khi
     ai.block_on_low_win_prob bat — mac dinh TAT),
-    (7) place_demo_order (demo-only + margin check nam trong do) —
+    (6) place_demo_order (demo-only + margin check nam trong do) —
     TRU KHI che do khuyen nghi bat (config trading.require_confirmation
     hoac recommend_only=True): luc do KHONG dat lenh ma tao lenh cho
     xac nhan trong PendingOrderStore, ghi log RECOMMENDED roi tra
@@ -640,21 +638,12 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         tprint("term.live.blocked_window", cfg, event=event_name)
         return {"symbol": symbol, "action": "BLOCKED-NO-TRADE-WINDOW",
                 "status": "BLOCKED-NO-TRADE-WINDOW", "reason": reason}
-    # (4) Toi da 1 lenh moi / symbol / ngay (Q4).
-    if count_trades_today(symbol) >= 1:
-        reason = (f"Da dat 1 lenh moi cho {symbol} hom nay — "
-                  "gioi han 1 lenh/symbol/ngay")
-        log_decision(symbol, "BLOCKED-DAILY-LIMIT", reason,
-                     desk=desk, manager=manager)
-        tprint("term.live.blocked_daily", cfg, symbol=symbol)
-        return {"symbol": symbol, "action": "BLOCKED-DAILY-LIMIT",
-                "status": "BLOCKED-DAILY-LIMIT", "reason": reason}
-    # (5) Tin hieu.
+    # (4) Tin hieu.
     if sig["action"] == "HOLD":
         tprint("term.live.hold", cfg)
         return {"symbol": symbol, "action": "HOLD", "status": "HELD",
                 "reason": sig["reason"]}
-    # (6) SL/TP theo ATR, tinh lai tu gia vao live.
+    # (5) SL/TP theo ATR, tinh lai tu gia vao live.
     if not sig.get("levels"):
         tprint("term.live.no_levels", cfg)
         return {"symbol": symbol, "action": sig["action"],
@@ -701,7 +690,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                 "status": "BLOCKED-VOLUME-ZERO",
                 "reason": "volume tinh duoc = 0 (kiem tra risk/entry/SL)",
                 "price": entry, "sl": sl, "tp": tp}
-    # (6b) Hop nhat PTCB (Yuling): nhan dinh co ban moi nhat cua desk.
+    # (5b) Hop nhat PTCB (Yuling): nhan dinh co ban moi nhat cua desk.
     # Chan khi tong hop bao KHONG MUA (size 0); thieu/cu thi van chay
     # nhung ghi ro vao ket qua de log thay.
     synth, fa_note = _apply_fa_gate(cfg, desk, sig["action"],
@@ -715,10 +704,10 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                 "status": "BLOCKED-FA-CONFLICT", "reason": reason,
                 "price": entry, "sl": sl, "tp": tp, "volume": vol,
                 "fa_note": fa_note}
-    # (6c) Chan AI opt-in (muc 65) — CHI khi Phu bat tay
+    # (5c) Chan AI opt-in (muc 65) — CHI khi Phu bat tay
     # ai.block_on_low_win_prob (mac dinh TAT = khong chan). Dat SAU
     # moi gate cung (drawdown/kill switch/gioi han quy/no-trade/
-    # daily limit/PTCB) va TRUOC khi dat lenh, nen no chi chan them
+    # PTCB) va TRUOC khi dat lenh, nen no chi chan them
     # lenh sap dat — khong bao gio mo duong cho lenh nao, khong doi
     # size/risk, khong ghi de tong hop TA+FA. Khong co du doan AI
     # thi khong chan gi ca.
@@ -737,7 +726,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                    "fa_note": fa_note}
         blocked.update(_ai_fields(sig))
         return blocked
-    # (7) Dat lenh DEMO: chan demo-only + margin check nam TRONG
+    # (6) Dat lenh DEMO: chan demo-only + margin check nam TRONG
     # place_demo_order (sau chan demo-only, truoc order_send).
     # Che do khuyen nghi: moi gate tren da vuot qua giong het duong dat
     # lenh, nhung KHONG goi place_demo_order — tao lenh cho xac nhan.

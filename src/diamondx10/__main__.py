@@ -1131,7 +1131,7 @@ def stop_and_target(entry, action, sl_pct, tp_pct):
     return entry * (1 + sl_pct), entry * (1 - tp_pct)
 
 
-# --- Phase 4: risk enforcement (drawdown, margin, daily limit, no-trade) ---
+# --- Phase 4: risk enforcement (drawdown, margin, no-trade) ---
 # Cai dat that nam o live.py (de ca lenh mt5-trade va vong lap live dung
 # chung 1 duong xu ly); day chi la ten goi cu giu cho code cu.
 # split_desk_capital / risk_pct_for_symbol cung import tu live.py o tren.
@@ -2117,7 +2117,7 @@ def main(argv=None):
                     tprint("term.cli.mt5_capital", cfg, cap=f"{desk_cap:.0f}", n=len(symbols), per=f"{per_symbol_cap:.0f}")
                 if args.cmd == "mt5-trade":
                     # Duong dat lenh dung chung live.process_symbol:
-                    # doi chieu -> drawdown -> no-trade -> daily limit ->
+                    # doi chieu -> drawdown -> no-trade ->
                     # tin hieu -> levels ATR/size -> place_demo_order
                     # (demo-only + margin check trong do). State luu sau
                     # moi symbol (ca khi bi chan — vi the dong luc doi

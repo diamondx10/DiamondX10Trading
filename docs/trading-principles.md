@@ -66,13 +66,13 @@
    hiệu trong `src/diamondx10/strategies/base.py` (SMA + RSI), có test
    trong `tests/test_strategies.py`.
 6. **[ĐÃ CÓ — một phần, Phase 4] Lọc theo biến động / phiên / tin tức.**
-   Đã chốt: **tối đa 1 lệnh mới / symbol / ngày**; **mặc định không lọc
-   phiên**, chỉ lọc tin. **Phase 4:** giới hạn 1 lệnh mới/symbol/ngày đã
-   cài (`decisions.count_trades_today`, chặn thì log
-   `BLOCKED-DAILY-LIMIT`) và cơ chế lọc tin đã cài
+   **Mặc định không lọc phiên**, chỉ lọc tin. **BỎ ngày 2026-12-03
+   (mục 79):** giới hạn tối đa 1 lệnh mới / symbol / ngày đã bỏ theo
+   lệnh Phu — live không còn chặn `BLOCKED-DAILY-LIMIT`, hàm đếm
+   `decisions.count_trades_today` đã gỡ. **Phase 4:** cơ chế lọc tin đã cài
    (`risk.in_no_trade_window` với danh sách `no_trade_events` trong
    config, mặc định rỗng — Phu/Kathy bổ sung CPI/FOMC/NFP/lịch earnings
-   sau; chặn thì log `BLOCKED-NO-TRADE-WINDOW`), cả hai đều chạy trong
+   sau; chặn thì log `BLOCKED-NO-TRADE-WINDOW`), chạy trong
    luồng `mt5-trade` trước khi xem tín hiệu. ATR và volatility đã có sẵn
    trong `models/quant.py`; quy tắc "không giao dịch khi biến động quá
    thấp/quá cao" vẫn là mục theo dõi, chưa có ngưỡng cụ thể.
@@ -322,7 +322,7 @@
     `telegram.py`, lệnh `live`, xem `docs/live-loop.md`): mỗi chu kỳ 15
     phút chạy lần lượt mọi symbol của 1 desk, qua đúng trình tự gate như
     `mt5-trade` (đối chiếu vị thế mở → chặn drawdown → chặn no-trade
-    window → chặn 1 lệnh/symbol/ngày → tín hiệu → SL/TP ATR + sizing →
+    window → tín hiệu → SL/TP ATR + sizing →
     `place_demo_order` với chặn demo-only + margin check); `mt5-trade`
     và vòng lặp dùng **chung** `process_symbol()` nên kết quả giống nhau.
     `live --once` chạy 1 chu kỳ rồi thoát (Task Scheduler/cron mỗi 15
@@ -1090,6 +1090,8 @@
 
 78. **[ĐÃ CHỐT — 2026-12-03] Listener đọc lại pending store mỗi callback (fix lỗi "Order not found")** (v39): Phu bấm [Place order] cho lệnh thử 35fc61f7 ngày 2026-12-03 lúc 09:47 UTC thì Telegram báo "Order could not be processed: Order not found" dù lệnh còn trong TTL 15 phút. Nguyên nhân gốc: `PendingOrderStore` load file `decisions/pending-orders.json` MỘT LẦN vào bộ nhớ lúc khởi động, mà live và listener là 2 process riêng — lệnh live tạo sau khi listener đã chạy thì listener không thấy, `resolve()` trả "khong tim thay lenh". Lỗi này ảnh hưởng MỌI khuyến nghị (không riêng lệnh thử): bất kỳ lệnh nào live tạo sau khi listener khởi động đều bấm không được — đây là lý do vòng live đầy đủ chưa bao giờ chạy sạch end-to-end. Từ v39, `PendingOrderStore.reload()` đọc lại file trước mỗi thao tác đọc/sửa (`resolve()`, `get()`, `pending_test_order()`, `create()`, `mark_placed()`, `mark_cancelled()`, `prune_expired()`); ghi file vẫn atomic (tmp + os.replace), TTL 15 phút, single-use, mọi cửa an toàn của listener giữ nguyên. `mark_*`/`create` reload trước khi sửa + lưu nên không ghi đè mất lệnh process kia vừa tạo/đổi — nếu không, listener đánh dấu placed xong live tạo lệnh mới sẽ xóa mất trạng thái placed đó khỏi file và lệnh bị bấm lại lần nữa. Lưu ý còn lại: 2 process ghi cùng lúc vẫn có cửa sổ đua hẹp (reload → sửa → lưu); khóa file liên process chưa làm, không cần cho tần suất 1 lệnh/15 phút.
 
+79. **[ĐÃ CHỐT — 2026-12-03, Phu duyệt] Bỏ giới hạn 1 lệnh mới/symbol/ngày** (v40): Phu bị chặn đúng cửa này ngày 2026-12-03 lúc 18:19 +08 — live báo `ORDER BLOCKED (BLOCKED-DAILY-LIMIT)` cho XAUUSD vì 1 lệnh vàng đã được đặt hôm đó — Phu lệnh "hayz bỏ giới hạn 1 lệnh 1 ngày". Từ v40, cửa daily limit (bước 4 trong `live.process_symbol`) GỠ HOÀN TOÀN: không chặn, không log `BLOCKED-DAILY-LIMIT` nữa; hàm đếm `decisions.count_trades_today` đã gỡ (chỉ phục vụ cửa này); các khóa YAML liên quan (`max_daily_trades`, `daily_trade_limit`, `max_trades_per_day`, `max_trades_per_symbol_per_day`) gỡ khỏi `HARD_RULE_KEYS` trong `strategies/soft_rules.py`. Mọi cửa khác GIỮ NGUYÊN: kill switch, demo-only, margin, drawdown quỹ 10% / cảnh báo desk 5%, giới hạn quỹ Phase F (lỗ ngày 3%, tối đa 10 vị thế mở toàn quỹ / 2 mỗi desk), no-trade windows, market-closed gate, FA gate, AI block, cổng phiên — các cửa này vẫn chặn số lệnh khi cần (đặc biệt giới hạn số vị thế mở vẫn chặn mở lệnh mới khi đã đủ vị thế). Key i18n `term.live.blocked_daily` giữ nguyên trong `i18n.py` (không dùng nữa, tránh churn pin đếm term 441/531). Một symbol giờ có thể mở nhiều lệnh trong ngày nếu tín hiệu + các cửa còn lại đều qua.
+
 ## 8. Những điểm đang lệch giữa nghiên cứu và code
 
 | Điểm | Nghiên cứu viết | Code hiện tại |
@@ -1106,7 +1108,7 @@
 - [x] Trailing stop — chốt 2026-11-27 (mục 14); đã cài ở Phase 2.
 - [x] Quy tắc thoát khi tín hiệu đảo chiều; quản lý vị thế mở — chốt 2026-11-27 (mục 14); thoát khi đảo chiều đã cài ở Phase 2, quản lý vị thế mở ở Phase 4/5.
 - [x] Drawdown 10% — chốt 2026-11-27: tính theo toàn quỹ + cảnh báo desk 5% (mục 12); đã cài ở Phase 4.
-- [x] Giới hạn số lệnh mỗi ngày / mỗi desk; có lọc phiên, lọc tin không — chốt 2026-11-27: tối đa 1 lệnh mới/symbol/ngày, mặc định không lọc phiên, danh sách sự kiện lọc tin mặc định rỗng (mục 6); đã cài ở Phase 4.
+- [x] Giới hạn số lệnh mỗi ngày / mỗi desk; có lọc phiên, lọc tin không — chốt 2026-11-27: tối đa 1 lệnh mới/symbol/ngày, mặc định không lọc phiên, danh sách sự kiện lọc tin mặc định rỗng (mục 6); đã cài ở Phase 4. **Giới hạn 1 lệnh/symbol/ngày đã BỎ ngày 2026-12-03 (mục 79)** — chỉ còn giới hạn quỹ Phase F (lỗ ngày, số vị thế mở) chặn số lệnh.
 - [x] Chiến lược riêng theo từng desk, hay giữ một quy tắc chung — chốt 2026-11-27: giữ một quy tắc chung cho cả 4 desk (mục 4); tách sau chỉ khi backtest cho thấy cần.
 - [x] Registry chiến lược + tham số riêng theo symbol — Phase B, xong 2026-11-27: `default`/`donchian` trong `STRATEGY_REGISTRY` (donchian `backtest_only`), `strategy.per_symbol` resolve theo thứ tự mặc định < chung < desk < symbol, validate giá trị lạ (mục 4, 30); xem `docs/strategy-engine.md` §1–§2. Luồng live `mt5-*` đã nối per-symbol ở bước tích hợp sau Phase B.
 - [x] So sánh chiến lược + sweep tham số chống overfitting — Phase B, xong 2026-11-27: `compare_strategies` (bảng chỉ dùng OOS), `sweep_params` (chỉ xếp hạng theo OOS, báo cả train/test, lưới mặc định 9 tổ hợp, không tự áp tham số thắng vào config) (mục 24, 30); xem `docs/strategy-engine.md` §3–§5, `docs/backtest.md`.

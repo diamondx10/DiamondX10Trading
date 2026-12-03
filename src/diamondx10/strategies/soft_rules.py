@@ -67,8 +67,7 @@ from datetime import datetime, timezone
 #   desk_warning_pct / fund_daily_loss_pct / max_open_positions_* /
 #   default_stop_loss_pct / default_take_profit_pct (risk:)
 #   mt5.demo_only, kill switch (decisions/kill-switch.json, khong co
-#   khoa config — cam ca ten goi), gioi han 1 lenh/symbol/ngay
-#   (count_trades_today, cung trong code, khong co khoa config),
+#   khoa config — cam ca ten goi),
 #   no_trade_events, synthesis.require_fa / verdict_max_age_hours /
 #   fa_high_confidence, telegram.pending_order_ttl_min /
 #   max_entry_deviation_pct, trading.require_confirmation.
@@ -82,10 +81,8 @@ HARD_RULE_KEYS = {
     "fund_daily_loss_pct", "max_open_positions_fund",
     "max_open_positions_desk", "default_stop_loss_pct",
     "default_take_profit_pct",
-    # Kill switch / demo-only / gioi han lenh
+    # Kill switch / demo-only
     "kill_switch", "kill-switch", "demo_only", "demo-only",
-    "max_daily_trades", "daily_trade_limit", "max_trades_per_day",
-    "max_trades_per_symbol_per_day",
     # Cua so cam giao dich
     "no_trade_events",
     # PTCB / tong hop Yuling (synthesis:)

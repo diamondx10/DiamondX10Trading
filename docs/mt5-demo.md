@@ -326,8 +326,7 @@ tu dich.
   log `CLOSE` kèm P&L), rồi chặn lệnh mới khi drawdown chạm giới hạn quỹ
   10% / cảnh báo desk 5% (`BLOCKED-DRAWDOWN-FUND` / `BLOCKED-DRAWDOWN-DESK`),
   khi trong cửa sổ cấm giao dịch (`BLOCKED-NO-TRADE-WINDOW`, danh sách
-  `no_trade_events` trong config, mặc định rỗng), hoặc khi đã đặt 1 lệnh
-  cho symbol đó trong ngày (`BLOCKED-DAILY-LIMIT`). Trước khi gửi lệnh,
+  `no_trade_events` trong config, mặc định rỗng). Trước khi gửi lệnh,
   tool kiểm tra ký quỹ bằng `mt5.order_check` (`BLOCKED-MARGIN` khi
   không đủ; ở chế độ mô phỏng thì bỏ qua và ghi rõ). Vị thế mở và đường
   cong vốn lưu ở `decisions/equity-state.json` (file runtime, không commit).

@@ -42,24 +42,3 @@ def save_equity_state(state, path=None):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
     return path
-
-
-def count_trades_today(symbol, date=None, log_path=None):
-    """So lenh MOI da dat cho `symbol` trong ngay `date` (mac dinh hom nay),
-    dem theo decisions log. Chi dem action BUY/SELL that — dry-run
-    (DRY-RUN-BUY/...) va cac BLOCKED-*/CLOSE khong dem. Dung cho gioi han
-    Q4: toi da 1 lenh moi / symbol / ngay (Phase 4)."""
-    day = date
-    if day is None:
-        from datetime import date as _date_cls
-        day = _date_cls.today().isoformat()
-    path = Path(log_path) if log_path is not None else LOG
-    if not path.exists():
-        return 0
-    count = 0
-    with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            if (row.get("symbol") == symbol and row.get("date") == day
-                    and row.get("action") in ("BUY", "SELL")):
-                count += 1
-    return count

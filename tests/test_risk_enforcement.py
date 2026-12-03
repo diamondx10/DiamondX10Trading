@@ -1,9 +1,9 @@
 """Test Phase 4 — risk enforcement: drawdown guard, equity state,
-position reconciliation, margin check, daily limit, no-trade windows,
+position reconciliation, margin check, no-trade windows,
 va tich hop mt5-trade voi MT5 gia. Khong can MT5 that, khong co lenh that."""
 import csv
 import sys
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -12,7 +12,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from diamondx10 import decisions
-from diamondx10.decisions import count_trades_today, load_equity_state, save_equity_state
+from diamondx10.decisions import load_equity_state, save_equity_state
 from diamondx10.execution import check_margin, place_demo_order
 from diamondx10.positions import (
     new_position,
@@ -356,36 +356,6 @@ def test_place_demo_order_sends_when_margin_ok(monkeypatch):
     assert result["margin_check"] == "du ky quy"
 
 
-# ---------------- Daily limit ----------------
-
-def _write_log(path, rows):
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["date", "desk", "symbol", "action", "reason", "manager"])
-        w.writerows(rows)
-
-
-def test_count_trades_today(tmp_path):
-    path = tmp_path / "decisions-log.csv"
-    today = date.today().isoformat()
-    _write_log(path, [
-        [today, "forex", "EURUSD", "BUY", "lenh 1", "Yuling Pan"],
-        [today, "forex", "EURUSD", "DRY-RUN-BUY", "dry-run khong dem", "Yuling Pan"],
-        [today, "forex", "EURUSD", "CLOSE", "dong lenh khong dem", "Yuling Pan"],
-        [today, "forex", "EURUSD", "BLOCKED-DAILY-LIMIT", "chan khong dem", "Yuling Pan"],
-        ["2026-11-25", "forex", "EURUSD", "BUY", "hom truoc khong dem", "Yuling Pan"],
-        [today, "crypto", "BTCUSD", "SELL", "symbol khac khong dem", "Rich"],
-    ])
-    assert count_trades_today("EURUSD", log_path=path) == 1
-    assert count_trades_today("BTCUSD", log_path=path) == 1
-    assert count_trades_today("XAUUSD", log_path=path) == 0
-    assert count_trades_today("EURUSD", date="2026-11-25", log_path=path) == 1
-
-
-def test_count_trades_today_missing_log_is_zero(tmp_path):
-    assert count_trades_today("EURUSD", log_path=tmp_path / "khong-co.csv") == 0
-
-
 # ---------------- No-trade window ----------------
 
 EVENTS = [
@@ -460,7 +430,9 @@ def _run_main(monkeypatch, tmp_path, feed, mt5):
     return rc, rows, state, mt5
 
 
-def test_second_trade_same_day_blocked_by_daily_limit(monkeypatch, tmp_path):
+def test_second_trade_same_day_no_longer_blocked(monkeypatch, tmp_path):
+    # Gioi han 1 lenh/symbol/ngay da BO (muc 79, v40, Phu lenh 2026-12-03):
+    # lenh thu 2 cung ngay khong con bi chan BLOCKED-DAILY-LIMIT.
     mt5 = FakeMT5Trade(order_check_retcode=0)
     buy_bars = trend_bars([0.2, 0.2, -0.25], n=60, start=100.0)
     feed = FakeFeed(buy_bars, latest=103.0)
@@ -474,18 +446,17 @@ def test_second_trade_same_day_blocked_by_daily_limit(monkeypatch, tmp_path):
     assert pos["entry"] == pytest.approx(103.0)
     assert pos["sl"] == pytest.approx(101.5) and pos["tp"] == pytest.approx(106.0)
 
-    # Lan 2 cung ngay: nen di ngang quanh 103.2 (khong cham SL/TP),
-    # vi the van mo — chi gioi han ngay moi chan.
-    flat = [{"time": 1700000000 + i * 900, "open": 103.2, "high": 103.7,
-             "low": 102.7, "close": 103.2} for i in range(60)]
-    feed.bars_data = flat
-    feed._latest = 103.2
+    # Lan 2 cung ngay: nen tiep tuc tang, vuot TP 106 cua lenh 1 (dong vi
+    # the cu) va cho tin hieu BUY moi — lenh thu 2 duoc dat, khong con
+    # BLOCKED-DAILY-LIMIT nao trong log.
+    rising = trend_bars([0.2, 0.2, -0.25], n=60, start=103.2)
+    feed.bars_data = rising
+    feed._latest = rising[-1]["close"]
     rc, rows, state, _ = _run_main(monkeypatch, tmp_path, feed, mt5)
     assert rc in (None, 0)
-    assert len(mt5.sent_orders) == 1  # khong gui lenh moi
-    blocked = [r for r in rows if r["action"] == "BLOCKED-DAILY-LIMIT"]
-    assert len(blocked) == 1 and blocked[0]["symbol"] == "EURUSD"
-    assert len(state["positions"]) == 1  # vi the cu van mo
+    assert len(mt5.sent_orders) == 2  # lenh thu 2 cung ngay duoc dat
+    assert len([r for r in rows if r["action"] == "BUY"]) == 2
+    assert not [r for r in rows if r["action"] == "BLOCKED-DAILY-LIMIT"]
 
 
 def test_dry_run_reconciles_open_position(monkeypatch, tmp_path):
