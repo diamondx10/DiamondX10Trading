@@ -211,7 +211,7 @@ def test_per_symbol_priority_from_real_example_yaml():
     assert (xau["sma_fast"], xau["sma_slow"]) == (10, 30)
     assert (xau["rsi_buy_low"], xau["rsi_buy_high"]) == (55, 75)
     assert (xau["rsi_sell_low"], xau["rsi_sell_high"]) == (25, 45)
-    assert xau["tp_mult"] == 1.5 and xau["atr_sl_mult"] == 2.0
+    assert xau["tp_mult"] == 1.5 and xau["atr_sl_mult"] == 3.0  # v35: C1-TIME72-SL3
     assert xau["adx_min"] == 30 and xau["min_atr_pct"] == 0.0003
     # BTCUSD: symbol thang chung (SMA 9/21, RSI 55-75, ADX 25).
     btc = resolve_strategy_params(cfg, "crypto", "BTCUSD")
