@@ -69,42 +69,42 @@ class _Result:
 
 # --- next_verdict_slot ---
 
-def test_next_slot_count_is_30():
-    assert len(va.VERDICT_SLOTS) == 30
+def test_next_slot_count_is_16():
+    assert len(va.VERDICT_SLOTS) == 16
 
 
 def test_next_slot_before_first_slot():
     assert next_verdict_slot(_utc(2026, 12, 3, 6, 0)) == \
-        _utc(2026, 12, 3, 6, 45)
+        _utc(2026, 12, 3, 6, 30)
 
 
 def test_next_slot_in_session():
     assert next_verdict_slot(_utc(2026, 12, 3, 7, 7)) == \
-        _utc(2026, 12, 3, 7, 15)
+        _utc(2026, 12, 3, 7, 30)
 
 
 def test_next_slot_exactly_on_slot_moves_to_next():
-    assert next_verdict_slot(_utc(2026, 12, 3, 7, 15)) == \
-        _utc(2026, 12, 3, 7, 30)
-    assert next_verdict_slot(_utc(2026, 12, 3, 6, 45)) == \
+    assert next_verdict_slot(_utc(2026, 12, 3, 7, 30)) == \
+        _utc(2026, 12, 3, 8, 0)
+    assert next_verdict_slot(_utc(2026, 12, 3, 6, 30)) == \
         _utc(2026, 12, 3, 7, 0)
 
 
 def test_next_slot_between_sessions():
     assert next_verdict_slot(_utc(2026, 12, 3, 12, 0)) == \
-        _utc(2026, 12, 3, 16, 45)
+        _utc(2026, 12, 3, 16, 30)
 
 
 def test_next_slot_after_last_slot_is_tomorrow_first():
     assert next_verdict_slot(_utc(2026, 12, 3, 19, 50)) == \
-        _utc(2026, 12, 4, 6, 45)
-    assert next_verdict_slot(_utc(2026, 12, 3, 19, 45)) == \
-        _utc(2026, 12, 4, 6, 45)
+        _utc(2026, 12, 4, 6, 30)
+    assert next_verdict_slot(_utc(2026, 12, 3, 19, 30)) == \
+        _utc(2026, 12, 4, 6, 30)
 
 
 def test_next_slot_evening_session():
     assert next_verdict_slot(_utc(2026, 12, 3, 17, 2)) == \
-        _utc(2026, 12, 3, 17, 15)
+        _utc(2026, 12, 3, 17, 30)
     assert next_verdict_slot(_utc(2026, 12, 3, 16, 50)) == \
         _utc(2026, 12, 3, 17, 0)
 
@@ -259,7 +259,7 @@ class _BreakLoop(Exception):
 
 
 def test_watch_loop_sleeps_until_next_slot_then_pulls(monkeypatch):
-    """Vong lap: ngu toi slot ke tiep (06:45) roi keo, lap lai."""
+    """Vong lap: ngu toi slot ke tiep (07:00) roi keo, lap lai."""
     pulls = []
     waits = []
     times = iter([_utc(2026, 12, 3, 6, 30), _utc(2026, 12, 3, 6, 45)])
@@ -277,7 +277,7 @@ def test_watch_loop_sleeps_until_next_slot_then_pulls(monkeypatch):
     with pytest.raises(_BreakLoop):
         cmd_verdict_watch({}, sleep_fn=_fake_sleep,
                           now_fn=lambda: next(times))
-    assert waits[0] == pytest.approx(15 * 60)  # 06:30 -> 06:45
+    assert waits[0] == pytest.approx(30 * 60)  # 06:30 -> 07:00
     assert waits[1] == pytest.approx(15 * 60)  # 06:45 -> 07:00
     assert len(pulls) == 1
 

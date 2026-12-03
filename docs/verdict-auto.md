@@ -1,4 +1,4 @@
-# Verdict PTCB tự động qua GitHub (v41, mục 80)
+# Verdict PTCB tự động qua GitHub (v41–v42, mục 80)
 
 Verdict FA cho desk vàng không nạp tay nữa: máy VM tạo verdict mới
 liên tục → push lên GitHub → máy Windows tự kéo về trước và trong
@@ -12,14 +12,14 @@ mỗi phiên. Live đọc verdict đã nạp như cũ (ma trận Yuling, mục 3
 | Kho `verdicts/` | GitHub `diamondx10/DiamondX10Trading`, branch `main` | `verdicts/xauusd-YYYYMMDD-HHMM.json` (giờ UTC) + `verdicts/xauusd-latest.json` (luôn mới nhất) |
 | `verdict-pull` / `verdict-watch` | Máy Windows (code trong repo) | `verdict-pull`: git pull + chọn file mới nhất + validate + nạp vào `decisions/fundamental-verdicts.json`. `verdict-watch`: lặp theo lịch dưới, khởi động cùng live/listener khi bấm START ALL |
 
-## Lịch chạy (30 lượt/ngày)
+## Lịch chạy (16 lượt/ngày)
 
 | Lượt | Giờ UTC | Giờ VN (+08) |
 |---|---|---|
-| Trước phiên sáng 15 phút | 06:45 | 14:45 |
-| Trong phiên sáng, mỗi 15 phút | 07:00–10:45 (16 lượt) | 15:00–18:45 |
-| Trước phiên tối 15 phút | 16:45 | 00:45 (rạng sáng hôm sau) |
-| Trong phiên tối, mỗi 15 phút | 17:00–19:45 (12 lượt) | 01:00–03:45 |
+| Trước phiên sáng 30 phút | 06:30 | 14:30 |
+| Trong phiên sáng, mỗi 30 phút | 07:00–10:30 (8 lượt) | 15:00–18:30 |
+| Trước phiên tối 30 phút | 16:30 | 00:30 (rạng sáng hôm sau) |
+| Trong phiên tối, mỗi 30 phút | 17:00–19:30 (6 lượt) | 01:00–03:30 |
 
 Máy tạo (VM) chạy bằng cron theo lịch trên; máy Windows chạy
 `verdict-watch` liên tục (ngủ yên ngoài phiên, tự tính slot kế
@@ -61,7 +61,7 @@ python -m diamondx10 verdict-pull --no-git   # bỏ qua git pull, chỉ dùng fi
 ## Verdict Muse nạp tay
 
 Verdict Muse nạp tay (`verdict --file`) vẫn có hiệu lực, nhưng sẽ bị
-verdict tự động mới hơn ghi đè sau tối đa 15 phút trong phiên (kho chỉ
+verdict tự động mới hơn ghi đè sau tối đa 30 phút trong phiên (kho chỉ
 giữ bản mới nhất theo `created_utc`). Muốn giữ verdict Muse thì dừng
 verdict-watch (`POST /api/verdict-watch/stop`) cho tới khi muốn chạy
 tự động lại.
@@ -70,8 +70,8 @@ tự động lại.
 
 File dated giữ 7 ngày: generator tự xóa file `verdicts/xauusd-*.json`
 cũ hơn 7 ngày trên GitHub mỗi lượt chạy (không bao giờ xóa
-`xauusd-latest.json`). Ở trạng thái ổn định kho có ~210 file dated
-(30 lượt/ngày × 7 ngày) + 1 file latest, mỗi file ~1,7 KB.
+`xauusd-latest.json`). Ở trạng thái ổn định kho có ~112 file dated
+(16 lượt/ngày × 7 ngày) + 1 file latest, mỗi file ~1,7 KB.
 
 ## Giới hạn trung thực
 

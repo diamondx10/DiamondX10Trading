@@ -145,9 +145,9 @@ can nap tay nua; verdict Muse nap tay van duoc (xem luu y cuoi muc).
    file len GitHub (1 commit/luot): `verdicts/xauusd-YYYYMMDD-HHMM.json`
    (gio UTC) + `verdicts/xauusd-latest.json` (luon la ban moi nhat).
    File dated giu 7 ngay (generator tu xoa file cu hon 7 ngay).
-   Lich chay (gio UTC / gio VN +08): truoc phien 06:45 / 14:45 va
-   16:45 / 00:45; trong phien moi 15 phut 07:00–10:45 / 15:00–18:45
-   va 17:00–19:45 / 01:00–03:45 — 30 luot/ngay. Chay bang cron tren
+   Lich chay (gio UTC / gio VN +08): truoc phien 06:30 / 14:30 va
+   16:30 / 00:30; trong phien moi 30 phut 07:00–10:30 / 15:00–18:30
+   va 17:00–19:30 / 01:00–03:30 — 16 luot/ngay. Chay bang cron tren
    VM (xem `docs/verdict-auto.md`).
 2. **May Windows keo (`verdict-pull` / `verdict-watch`):**
    `verdict-pull` git pull trong repo (loi thi dung file local +
@@ -155,7 +155,7 @@ can nap tay nua; verdict Muse nap tay van duoc (xem luu y cuoi muc).
    moi nhat hom nay, roi moi nhat noi chung), validate roi nap vao
    `decisions/fundamental-verdicts.json` qua dung duong luu cua
    `verdict --file`. `verdict-watch` lap vo han theo dung lich tren
-   (30 slot/ngay, ngoai phien ngu yen). Khoi dong cung live/listener
+   (16 slot/ngay, ngoai phien ngu yen). Khoi dong cung live/listener
    khi bam START ALL (tab Quan ly); chay tay:
    ```
    python -m diamondx10 verdict-pull
@@ -169,7 +169,7 @@ can nap tay nua; verdict Muse nap tay van duoc (xem luu y cuoi muc).
 4. **Luu y trung thuc:** verdict tu dong la bo cham tu khoa xac
    dinh, KHONG phai phan tich cua Muse — verdict Muse nap tay van
    co hieu luc, nhung se bi verdict tu dong moi hon ghi de sau toi
-   da 15 phut trong phien (kho chi giu ban moi nhat theo
+   da 30 phut trong phien (kho chi giu ban moi nhat theo
    `created_utc`); muon giu verdict Muse thi dung verdict-watch
    (`POST /api/verdict-watch/stop` hoac nut Stop neu co).
 

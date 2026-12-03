@@ -6,8 +6,8 @@ May Windows cua Phu chay 2 lenh moi:
   bang `validate_verdict` roi nap vao kho
   `decisions/fundamental-verdicts.json` qua dung duong luu cua
   `verdict --file` (`save_verdict`). Khong can MT5.
-- `verdict-watch`: lap vo han; truoc moi phien 15 phut (06:45 /
-  16:45 UTC) va moi 15 phut trong phien (07:00-10:45, 17:00-19:45
+- `verdict-watch`: lap vo han; truoc moi phien 30 phut (06:30 /
+  16:30 UTC) va moi 30 phut trong phien (07:00-10:30, 17:00-19:30
   UTC) thi chay `verdict-pull`; ngoai phien thi ngu yen toi slot
   ke tiep. Kho verdict tren GitHub do script `gen-verdict.py` tren
   VM cap nhat (xem docs/verdict-auto.md).
@@ -34,14 +34,14 @@ GIT_PULL_TIMEOUT_SECONDS = 60
 
 _DATED_RE = re.compile(r"^(?P<desk>[a-z_]+)-(?P<stamp>\d{8}-\d{4})\.json$")
 
-# Slot keo verdict (UTC): truoc moi phien 15 phut + moi 15 phut trong
+# Slot keo verdict (UTC): truoc moi phien 30 phut + moi 30 phut trong
 # phien. Phien XAUUSD (soft rule xauusd-session-gate): 07:00-11:00 va
-# 17:00-20:00 UTC. 30 slot/ngay (2 truoc phien + 16 sang + 12 toi).
+# 17:00-20:00 UTC. 16 slot/ngay (2 truoc phien + 8 sang + 6 toi).
 VERDICT_SLOTS = (
-    [(6, 45)]
-    + [(h, m) for h in range(7, 11) for m in (0, 15, 30, 45)]
-    + [(16, 45)]
-    + [(h, m) for h in range(17, 20) for m in (0, 15, 30, 45)]
+    [(6, 30)]
+    + [(h, m) for h in range(7, 11) for m in (0, 30)]
+    + [(16, 30)]
+    + [(h, m) for h in range(17, 20) for m in (0, 30)]
 )
 
 
@@ -100,7 +100,7 @@ def next_verdict_slot(now):
                                 tzinfo=timezone.utc)
         if slot > now:
             return slot
-    return datetime.combine(today + timedelta(days=1), dtime(6, 45),
+    return datetime.combine(today + timedelta(days=1), dtime(6, 30),
                             tzinfo=timezone.utc)
 
 
