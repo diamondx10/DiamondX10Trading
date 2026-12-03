@@ -1051,6 +1051,8 @@ def create_app(static_dir=None):
             "telegram_ready": tg_ready,
             "live_running": _proc_status("live")["running"],
             "listener_running": _proc_status("listener")["running"],
+            "verdict_watch_running": _proc_status(
+                "verdict-watch")["running"],
             "desks": fund["desks"],
         }
 
@@ -1715,12 +1717,29 @@ def create_app(static_dir=None):
         _stop_proc("listener")
         return {"ok": True}
 
+    @app.get("/api/verdict-watch")
+    def api_verdict_watch():
+        status = _proc_status("verdict-watch")
+        return {"running": status["running"]}
+
+    @app.post("/api/verdict-watch/start")
+    def api_verdict_watch_start():
+        argv = [sys.executable, "-m", "diamondx10", "verdict-watch"]
+        ok, reason = _start_proc("verdict-watch", argv, "watch")
+        return {"ok": ok, "reason": reason}
+
+    @app.post("/api/verdict-watch/stop")
+    def api_verdict_watch_stop():
+        _stop_proc("verdict-watch")
+        return {"ok": True}
+
     @app.post("/api/start-all")
     def api_start_all():
-        """Khoi dong ca Live (che do recommend) va Telegram listener.
+        """Khoi dong ca Live (che do recommend), Telegram listener va
+        verdict-watch (keo verdict PTCB tu kho GitHub, muc 80).
 
         Moi thanh phan khoi dong doc lap qua cung helper _start_proc
-        nhu nut rieng: 1 cai loi thi cai kia van thu, ca hai ket qua
+        nhu nut rieng: 1 cai loi thi cai kia van thu, ca ba ket qua
         deu duoc tra ve. Thanh phan da chay thi ok:true (khong phai
         loi) — ly do (reason) lay nguyen tu helper.
         """
@@ -1735,9 +1754,17 @@ def create_app(static_dir=None):
             "listener", listener_argv, "listen")
         if not listener_ok and _proc_status("listener")["running"]:
             listener_ok = True  # da chay: idempotent, khong phai loi
+        verdict_argv = [sys.executable, "-m", "diamondx10",
+                        "verdict-watch"]
+        verdict_ok, verdict_reason = _start_proc(
+            "verdict-watch", verdict_argv, "watch")
+        if not verdict_ok and _proc_status("verdict-watch")["running"]:
+            verdict_ok = True  # da chay: idempotent, khong phai loi
         return {"live": {"ok": live_ok, "reason": live_reason},
                 "listener": {"ok": listener_ok,
-                             "reason": listener_reason}}
+                             "reason": listener_reason},
+                "verdict-watch": {"ok": verdict_ok,
+                                  "reason": verdict_reason}}
 
     # --- Manager console: log tien trinh / diagnostics / telegram-test ---
 

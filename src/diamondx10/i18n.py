@@ -94,6 +94,7 @@ STRINGS = {
         # Ten hien thi cua tien trinh (khong de lo ten noi bo).
         "mgr.proc_live": "Live",
         "mgr.proc_listener": "Telegram listener",
+        "mgr.proc_verdict_watch": "Verdict watch",
         "mgr.proc_diagnostics": "Kiểm tra hệ thống",
         "mgr.proc_running": "{proc} đang chạy",
         "mgr.proc_start_failed": "Không khởi động được {proc}: {detail}",
@@ -391,6 +392,14 @@ STRINGS = {
         "term.cli.verdict_invalid": "LỖI: nhận định không hợp lệ — {exc}",
         "term.cli.verdict_saved": "Đã lưu nhận định: desk {desk} — analyst {analyst} — direction {direction} (tin cậy {confidence})",
         "term.cli.verdict_store": "Kho nhận định: {store}",
+        "term.cli.verdict_pull_ok": "Đã kéo verdict: desk {desk} — direction {direction} (tin cậy {confidence}) — từ {source}",
+        "term.cli.verdict_pull_none": "Không tìm thấy verdict nào cho desk {desk} trong {dir}",
+        "term.cli.verdict_pull_invalid": "LỖI: verdict trong {source} không hợp lệ — {exc}",
+        "term.cli.verdict_pull_git_failed": "CẢNH BÁO: git pull thất bại ({detail}) — dùng file verdict local",
+        "term.cli.verdict_pull_kept_newer": "Đã có verdict mới hơn trong kho ({stored}) — giữ nguyên, không ghi đè bằng {source}",
+        "term.cli.verdict_watch_start": "Verdict-watch đang chạy — kéo verdict trước mỗi phiên 15 phút và mỗi 15 phút trong phiên (UTC)",
+        "term.cli.verdict_watch_slot": "Verdict-watch: lần kéo tiếp theo lúc {slot} UTC",
+        "term.cli.verdict_watch_stopped": "Verdict-watch đã dừng",
         "term.cli.synth_bad_desk": "LỖI: desk không hợp lệ: {desk} (chọn trong {desks})",
         "term.cli.synth_no_symbols": "LỖI: chưa cấu hình symbol cho desk {desk} trong config.yaml",
         "term.cli.synth_line": "{sym}: PTKT {ta} -> {rec} (size {size}) — {rationale}",
@@ -682,6 +691,7 @@ STRINGS = {
         # Display names for managed processes (internal names never leak).
         "mgr.proc_live": "Live",
         "mgr.proc_listener": "Telegram listener",
+        "mgr.proc_verdict_watch": "Verdict watch",
         "mgr.proc_diagnostics": "System check",
         "mgr.proc_running": "{proc} is already running",
         "mgr.proc_start_failed": "Could not start {proc}: {detail}",
@@ -984,6 +994,14 @@ STRINGS = {
         "term.cli.verdict_invalid": "ERROR: invalid verdict — {exc}",
         "term.cli.verdict_saved": "Verdict saved: desk {desk} — analyst {analyst} — direction {direction} (confidence {confidence})",
         "term.cli.verdict_store": "Verdict store: {store}",
+        "term.cli.verdict_pull_ok": "Verdict pulled: desk {desk} — direction {direction} (confidence {confidence}) — from {source}",
+        "term.cli.verdict_pull_none": "No verdict found for desk {desk} in {dir}",
+        "term.cli.verdict_pull_invalid": "ERROR: verdict in {source} is invalid — {exc}",
+        "term.cli.verdict_pull_git_failed": "WARNING: git pull failed ({detail}) — using local verdict files",
+        "term.cli.verdict_pull_kept_newer": "A newer verdict is already stored ({stored}) — kept, not overwritten by {source}",
+        "term.cli.verdict_watch_start": "Verdict-watch running — pulling a verdict 15 minutes before each session and every 15 minutes in-session (UTC)",
+        "term.cli.verdict_watch_slot": "Verdict-watch: next pull at {slot} UTC",
+        "term.cli.verdict_watch_stopped": "Verdict-watch stopped",
         "term.cli.synth_bad_desk": "ERROR: invalid desk: {desk} (choose from {desks})",
         "term.cli.synth_no_symbols": "ERROR: no symbols configured for desk {desk} in config.yaml",
         "term.cli.synth_line": "{sym}: PTKT {ta} -> {rec} (size {size}) — {rationale}",
@@ -1257,6 +1275,7 @@ def t(key, lang="en", **kwargs):
 PROC_DISPLAY_KEYS = {
     "live": "mgr.proc_live",
     "listener": "mgr.proc_listener",
+    "verdict-watch": "mgr.proc_verdict_watch",
     "diagnostics": "mgr.proc_diagnostics",
 }
 

@@ -80,6 +80,7 @@ from .report import build_report, format_report
 from .signals import generate_signals
 from .strategies import STRATEGIES, build_strategies, build_strategy
 from .synthesis import cmd_synthesize, cmd_verdict
+from .verdict_auto import cmd_verdict_pull, cmd_verdict_watch
 
 
 def _mt5_context(cfg, desk, symbol=None, mt5_module=None):
@@ -1532,6 +1533,26 @@ def main(argv=None):
     vd.add_argument("--file", required=True,
                     help="duong dan file JSON chua 1 nhan dinh hoac "
                          '{"verdicts": [...]}')
+    vp = sub.add_parser("verdict-pull",
+                        help="keo verdict PTCB moi nhat tu kho GitHub "
+                             "(verdicts/) ve kho local")
+    vp.add_argument("--desk", default="xauusd",
+                    help="desk can keo verdict (mac dinh xauusd)")
+    vp.add_argument("--repo", default=None,
+                    help="thu muc repo (mac dinh thu muc repo cua tool)")
+    vp.add_argument("--no-git", action="store_true",
+                    help="bo qua git pull, chi dung file verdict local")
+    vw = sub.add_parser("verdict-watch",
+                        help="lap vo han: keo verdict truoc moi phien "
+                             "15 phut va moi 15 phut trong phien (UTC)")
+    vw.add_argument("--desk", default="xauusd",
+                    help="desk can keo verdict (mac dinh xauusd)")
+    vw.add_argument("--repo", default=None,
+                    help="thu muc repo (mac dinh thu muc repo cua tool)")
+    vw.add_argument("--no-git", action="store_true",
+                    help="bo qua git pull, chi dung file verdict local")
+    vw.add_argument("--once", action="store_true",
+                    help="chi keo 1 lan roi thoat (khong lap)")
     sy = sub.add_parser("synthesize",
                         help="tong hop Yuling: PTKT + PTCB moi nhat -> khuyen nghi")
     sy.add_argument("--desk", default="forex")
@@ -2045,6 +2066,12 @@ def main(argv=None):
                                 save_probs=args.save_probs)
     elif args.cmd == "verdict":
         return cmd_verdict(cfg, args.file)
+    elif args.cmd == "verdict-pull":
+        return cmd_verdict_pull(cfg, desk=args.desk, repo=args.repo,
+                                no_git=args.no_git)
+    elif args.cmd == "verdict-watch":
+        return cmd_verdict_watch(cfg, desk=args.desk, repo=args.repo,
+                                 no_git=args.no_git, once=args.once)
     elif args.cmd == "synthesize":
         return cmd_synthesize(cfg, args.desk, args.symbol,
                               publish=args.publish,

@@ -313,7 +313,7 @@ def test_status_shape(base):
     assert status == 200
     for key in ("equity", "capital", "drawdown_pct", "kill_switch_on",
                 "mt5_ok", "telegram_ready", "live_running",
-                "listener_running", "desks"):
+                "listener_running", "verdict_watch_running", "desks"):
         assert key in body, f"thieu key {key}"
     assert body["mt5_ok"] is False  # Linux: khong co MT5
     assert isinstance(body["kill_switch_on"], bool)
@@ -656,10 +656,11 @@ def test_listener_start_stop_fake_proc(base, monkeypatch):
 def _stop_all(base):
     _post(base, "/api/live/stop")
     _post(base, "/api/listener/stop")
+    _post(base, "/api/verdict-watch/stop")
 
 
 def test_start_all_both_stopped(base, monkeypatch):
-    """Ca hai deu dung -> start-all khoi dong ca hai, ok=true."""
+    """Ca ba deu dung -> start-all khoi dong ca ba, ok=true."""
     spawned = []
 
     def _fake_spawn(argv):
@@ -671,16 +672,21 @@ def test_start_all_both_stopped(base, monkeypatch):
     try:
         status, body = _post(base, "/api/start-all")
         assert status == 200
-        assert set(body) == {"live", "listener"}
+        assert set(body) == {"live", "listener", "verdict-watch"}
         assert body["live"]["ok"] is True
         assert body["listener"]["ok"] is True
-        assert body["live"]["reason"] and body["listener"]["reason"]
-        assert len(spawned) == 2
+        assert body["verdict-watch"]["ok"] is True
+        assert body["live"]["reason"] and body["listener"]["reason"] \
+            and body["verdict-watch"]["reason"]
+        assert len(spawned) == 3
         assert any("--recommend-only" in a for a in spawned)
         assert any("telegram-listen" in a for a in spawned)
+        assert any("verdict-watch" in a for a in spawned)
         status, body = _get(base, "/api/live")
         assert body["running"] is True
         status, body = _get(base, "/api/listener")
+        assert body["running"] is True
+        status, body = _get(base, "/api/verdict-watch")
         assert body["running"] is True
     finally:
         _stop_all(base)
@@ -737,9 +743,12 @@ def test_start_all_one_already_running(base, monkeypatch):
         assert status == 200
         assert body["live"]["ok"] is True  # da chay: idempotent
         assert body["listener"]["ok"] is True
-        assert body["live"]["reason"] and body["listener"]["reason"]
-        assert len(spawned) == 1
+        assert body["verdict-watch"]["ok"] is True
+        assert body["live"]["reason"] and body["listener"]["reason"] \
+            and body["verdict-watch"]["reason"]
+        assert len(spawned) == 2
         assert "telegram-listen" in spawned[0]
+        assert "verdict-watch" in spawned[1]
     finally:
         _stop_all(base)
 
@@ -763,8 +772,10 @@ def test_start_all_one_fails_other_still_attempted(base, monkeypatch):
         assert body["live"]["ok"] is True
         assert body["listener"]["ok"] is False
         assert body["listener"]["reason"]
+        assert body["verdict-watch"]["ok"] is True
         assert any("live" in a for a in spawned)
         assert any("telegram-listen" in a for a in spawned)
+        assert any("verdict-watch" in a for a in spawned)
     finally:
         _stop_all(base)
 
@@ -796,8 +807,10 @@ def test_start_all_reasons_translated_both_languages(base, monkeypatch):
         assert body["live"] == {"ok": True, "reason": "Live started"}
         assert body["listener"] == {
             "ok": True, "reason": "Telegram listener started"}
-        assert len(spawned) == 2
-        # Goilai khi ca hai da chay: idempotent, ok:true, ly do VI co dau.
+        assert body["verdict-watch"] == {
+            "ok": True, "reason": "Verdict watch started"}
+        assert len(spawned) == 3
+        # Goilai khi ca ba da chay: idempotent, ok:true, ly do VI co dau.
         monkeypatch.setattr(webapi, "_load_cfg", lambda: {
             "language": "vi",
             "telegram": {"enabled": True, "chat_id": "1234567890"},
@@ -807,7 +820,9 @@ def test_start_all_reasons_translated_both_languages(base, monkeypatch):
         assert body["live"] == {"ok": True, "reason": "Live đang chạy"}
         assert body["listener"] == {
             "ok": True, "reason": "Telegram listener đang chạy"}
-        assert len(spawned) == 2  # khong spawn lai tien trinh nao
+        assert body["verdict-watch"] == {
+            "ok": True, "reason": "Verdict watch đang chạy"}
+        assert len(spawned) == 3  # khong spawn lai tien trinh nao
     finally:
         _stop_all(base)
 

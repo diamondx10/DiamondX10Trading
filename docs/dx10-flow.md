@@ -59,8 +59,10 @@ thi ghi ro o duoi.
 **Cac tien trinh chay song song tren CUNG 1 may Windows:**
 (1) MT5 terminal Exness (demo), (2) quickstart (o tien canh, giu
 server web UI chay — tat quickstart thi web UI cung tat),
-(3) vong live che do recommend, (4) telegram-listen — (3) va (4)
-khoi dong tu tab Quan ly, la tien trinh con cua web UI.
+(3) vong live che do recommend, (4) telegram-listen,
+(5) verdict-watch (keo verdict PTCB tu kho GitHub, muc 80) —
+(3), (4) va (5) khoi dong tu tab Quan ly (START ALL), la tien
+trinh con cua web UI.
 `test_run.py` chi chay 1 lan luc khoi dong (buoc 7), khong chay
 24/7.
 
@@ -125,6 +127,51 @@ phien My / dau phien A), hoac moi 24h; co tin dot xuat thi briefing
 them 1 desk. Voi `muse-auto` + Task Scheduler thi nhip nay chay tu
 dong (vd 06:30 ICT truoc phien A, 21:00 ICT mua dong / 20:00 ICT
 mua he truoc phien My — xem `docs/muse-browser.md` §8).
+
+## 2b. PTCB tu dong qua GitHub — verdict auto-pull (v41, muc 80)
+
+Duong thu 3, chay song song voi 2 duong tren: **may VM tao verdict
+tu dong -> push len GitHub -> may Windows tu keo ve**. Phu khong
+can nap tay nua; verdict Muse nap tay van duoc (xem luu y cuoi muc).
+
+1. **May tao (VM, `gen-verdict.py`):** moi luot chay lay tin vang
+   moi bang module tin cua dx10 (`run_news`, desk xauusd, 2 ngay
+   gan nhat) + gia spot vang live tu API cong khai (gold-api.com;
+   hong thi ra verdict theo tin, khong bao gio hong luot chay vi
+   gia). Bo cham diem xac dinh (tier 1 ×2, tier 2 ×1, tier 3 ×0,5;
+   tu khoa dieu hau/bo cau; dai trung lap o giua; do tin cay theo
+   |diem|, toi da 0,9) cho ra verdict JSON (direction, confidence,
+   drivers, risks) — kiem tra bang `validate_verdict` roi push 2
+   file len GitHub (1 commit/luot): `verdicts/xauusd-YYYYMMDD-HHMM.json`
+   (gio UTC) + `verdicts/xauusd-latest.json` (luon la ban moi nhat).
+   File dated giu 7 ngay (generator tu xoa file cu hon 7 ngay).
+   Lich chay (gio UTC / gio VN +08): truoc phien 06:45 / 14:45 va
+   16:45 / 00:45; trong phien moi 15 phut 07:00–10:45 / 15:00–18:45
+   va 17:00–19:45 / 01:00–03:45 — 30 luot/ngay. Chay bang cron tren
+   VM (xem `docs/verdict-auto.md`).
+2. **May Windows keo (`verdict-pull` / `verdict-watch`):**
+   `verdict-pull` git pull trong repo (loi thi dung file local +
+   canh bao), chon file moi nhat (uu tien latest, roi file dated
+   moi nhat hom nay, roi moi nhat noi chung), validate roi nap vao
+   `decisions/fundamental-verdicts.json` qua dung duong luu cua
+   `verdict --file`. `verdict-watch` lap vo han theo dung lich tren
+   (30 slot/ngay, ngoai phien ngu yen). Khoi dong cung live/listener
+   khi bam START ALL (tab Quan ly); chay tay:
+   ```
+   python -m diamondx10 verdict-pull
+   python -m diamondx10 verdict-watch --once
+   ```
+   (PowerShell: `$env:PYTHONPATH = "src"` truoc.) Khong can MT5.
+3. **Fallback:** khong keo duoc verdict moi thi live van dung
+   verdict cu trong han 24h; qua han thi vao nua size + canh bao
+   (muc 39/40) — khong bao gio chan vi thieu verdict. Verdict keo
+   ve cu hon ban da luu trong kho thi khong ghi de.
+4. **Luu y trung thuc:** verdict tu dong la bo cham tu khoa xac
+   dinh, KHONG phai phan tich cua Muse — verdict Muse nap tay van
+   co hieu luc, nhung se bi verdict tu dong moi hon ghi de sau toi
+   da 15 phut trong phien (kho chi giu ban moi nhat theo
+   `created_utc`); muon giu verdict Muse thi dung verdict-watch
+   (`POST /api/verdict-watch/stop` hoac nut Stop neu co).
 
 ## 3. Tong hop — Muse + tool, moi ben 1 nua (can sua mo ta cu)
 

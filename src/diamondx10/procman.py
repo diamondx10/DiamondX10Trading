@@ -17,7 +17,7 @@ from .i18n import normalize_language, proc_display_name, t
 
 MAX_LINES = 500
 
-MANAGED_PROCESSES = ("live", "listener", "diagnostics")
+MANAGED_PROCESSES = ("live", "listener", "diagnostics", "verdict-watch")
 
 
 class ManagedProcess:
