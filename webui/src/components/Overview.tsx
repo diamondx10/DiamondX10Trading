@@ -130,8 +130,8 @@ export default function Overview() {
       <div className="card">
         <h2>{t('ov.liveListener')}</h2>
         <div className="btn-row">
-          <button className="btn" disabled={busy !== ''} onClick={() => act(t('ov.startLiveRec'), async () => { const r = await apiPost<{ ok: boolean; reason: string }>('/api/live/start', { mode: 'recommend', desk: 'forex' }); if (!r.ok) throw new Error(r.reason) })}>{t('ov.startLiveRec')}</button>
-          <button className="btn secondary" disabled={busy !== ''} onClick={() => act(t('ov.startLiveAuto'), async () => { const r = await apiPost<{ ok: boolean; reason: string }>('/api/live/start', { mode: 'auto', desk: 'forex' }); if (!r.ok) throw new Error(r.reason) })}>{t('ov.startLiveAuto')}</button>
+          <button className="btn" disabled={busy !== ''} onClick={() => act(t('ov.startLiveRec'), async () => { const r = await apiPost<{ ok: boolean; reason: string }>('/api/live/start', { mode: 'recommend', desk: 'xauusd' }); if (!r.ok) throw new Error(r.reason) })}>{t('ov.startLiveRec')}</button>
+          <button className="btn secondary" disabled={busy !== ''} onClick={() => act(t('ov.startLiveAuto'), async () => { const r = await apiPost<{ ok: boolean; reason: string }>('/api/live/start', { mode: 'auto', desk: 'xauusd' }); if (!r.ok) throw new Error(r.reason) })}>{t('ov.startLiveAuto')}</button>
           <button className="btn secondary" disabled={busy !== ''} onClick={() => act(t('ov.stopLive'), async () => { await apiPost('/api/live/stop') })}>{t('ov.stopLive')}</button>
           <button className="btn secondary" disabled={busy !== ''} onClick={() => act(t('ov.startListener'), async () => { await apiPost('/api/listener/start') })}>{t('ov.startListener')}</button>
           <button className="btn secondary" disabled={busy !== ''} onClick={() => act(t('ov.stopListener'), async () => { await apiPost('/api/listener/stop') })}>{t('ov.stopListener')}</button>

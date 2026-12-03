@@ -29,7 +29,7 @@ thi ghi ro o duoi.
 5. Chi khi khong dung nut o tab Quan ly moi chay tay bang 2 cua
    so terminal:
    ```
-   python -m diamondx10 live --recommend-only --desk forex
+   python -m diamondx10 live --recommend-only --desk xauusd
    set PYTHONPATH=src
    python -m diamondx10 telegram-listen
    ```

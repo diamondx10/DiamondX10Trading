@@ -107,7 +107,7 @@ export default function Manager() {
         </div>
         <div className="btn-row">
           <button className="btn" disabled={busy !== '' || s.live_running} onClick={() => act(t('mgr.startLive'), async () => {
-            const r = await startLive('recommend', 'forex')
+            const r = await startLive('recommend', 'xauusd')
             if (!r.ok) throw new Error(r.reason)
             return r
           })}>{t('mgr.startLive')}</button>

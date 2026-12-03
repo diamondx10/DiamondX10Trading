@@ -82,6 +82,7 @@ from .data.news import DEFAULT_STORE_PATH as NEWS_STORE_PATH
 from .data.news import run_news
 from .data.providers import build_feed
 from .listener import place_pending_order
+from .live import active_live_desks
 from .models.quant import atr as _atr
 from .models.quant import rsi as _rsi
 from .pending import PendingOrderStore
@@ -133,6 +134,21 @@ def _load_cfg():
         return load_config(DEFAULT_CONFIG_PATH)
     except Exception:  # noqa: BLE001 — config hong thi dung mac dinh rong
         return {}
+
+
+def _default_live_desk():
+    """Desk mac dinh khi khoi dong live (muc 77).
+
+    Lay desk active DAU TIEN tu `capital.active_desks` (hien chi
+    ["xauusd"]) — khong hardcode "forex" hay "xauusd" o day; sau
+    nay Phu bat them desk thi chi sua config. Config cu / khong
+    doc duoc / khong co desk nao thi ve "forex" (hanh vi cu).
+    """
+    try:
+        desks = active_live_desks(_load_cfg())
+    except Exception:  # noqa: BLE001 — config hong thi ve mac dinh cu
+        return "forex"
+    return desks[0] if desks else "forex"
 
 
 def _resolve_language(cfg):
@@ -1666,7 +1682,7 @@ def create_app(static_dir=None):
     @app.post("/api/live/start")
     def api_live_start(payload: dict):
         mode = payload.get("mode") or "recommend"
-        desk = payload.get("desk") or "forex"
+        desk = payload.get("desk") or _default_live_desk()
         lang = _resolve_language(_load_cfg())
         if mode not in ("recommend", "auto"):
             return {"ok": False,
@@ -1709,7 +1725,7 @@ def create_app(static_dir=None):
         loi) — ly do (reason) lay nguyen tu helper.
         """
         live_argv = [sys.executable, "-m", "diamondx10", "live",
-                     "--desk", "forex", "--recommend-only"]
+                     "--desk", _default_live_desk(), "--recommend-only"]
         live_ok, live_reason = _start_proc("live", live_argv, "recommend")
         if not live_ok and _proc_status("live")["running"]:
             live_ok = True  # da chay: idempotent, khong phai loi

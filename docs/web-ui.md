@@ -458,7 +458,8 @@ tu backend.
 **Nut Khoi dong tat ca — START ALL (quy tac 57).** Dau tab Quan
 ly, muc Dieu khien co nut **Khoi dong tat ca (Live + Listener)**
 (`POST /api/start-all`): 1 lan bam khoi dong ca vong Live (che do
-recommend, desk forex) va Telegram listener qua dung helper nhu
+recommend, desk active dau tien trong `capital.active_desks` — hien
+xauusd, muc 77) va Telegram listener qua dung helper nhu
 nut rieng. Moi thanh phan khoi dong doc lap — 1 cai loi thi cai
 kia van duoc thu, ca hai ket qua deu tra ve dang
 `{"live": {"ok","reason"}, "listener": {"ok","reason"}}`; giao

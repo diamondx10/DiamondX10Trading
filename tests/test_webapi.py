@@ -557,6 +557,80 @@ def test_live_start_stop_fake_proc(base, monkeypatch):
     assert body["running"] is False
 
 
+def test_live_start_default_desk_is_first_active_desk(base, monkeypatch):
+    """Khong truyen desk -> dung desk active dau tien (muc 77).
+
+    Config test co capital.active_desks = ["xauusd"] nen live
+    phai khoi dong voi --desk xauusd, khong phai forex (mac dinh cu).
+    """
+    spawned = []
+
+    def _fake_spawn(argv):
+        spawned.append(argv)
+        return FakeProc()
+
+    monkeypatch.setattr(webapi, "_spawn_proc", _fake_spawn)
+    monkeypatch.setattr(webapi, "_load_cfg", lambda: {
+        "language": "en",
+        "capital": {"active_desks": ["xauusd"]},
+        "telegram": {"enabled": True, "chat_id": "1234567890"},
+        "mt5": {"demo_only": True}})
+    _stop_all(base)
+    try:
+        status, body = _post(base, "/api/live/start",
+                             {"mode": "recommend"})
+        assert status == 200 and body["ok"] is True
+        assert "--desk" in spawned[0] and "xauusd" in spawned[0]
+        assert "forex" not in spawned[0]
+    finally:
+        _stop_all(base)
+
+
+def test_live_start_explicit_desk_honored(base, monkeypatch):
+    """Truyen desk tuong minh thi van ton trong desk do (muc 77)."""
+    spawned = []
+
+    def _fake_spawn(argv):
+        spawned.append(argv)
+        return FakeProc()
+
+    monkeypatch.setattr(webapi, "_spawn_proc", _fake_spawn)
+    monkeypatch.setattr(webapi, "_load_cfg", lambda: {
+        "language": "en",
+        "capital": {"active_desks": ["xauusd"]},
+        "telegram": {"enabled": True, "chat_id": "1234567890"},
+        "mt5": {"demo_only": True}})
+    _stop_all(base)
+    try:
+        status, body = _post(base, "/api/live/start",
+                             {"mode": "recommend", "desk": "forex"})
+        assert status == 200 and body["ok"] is True
+        assert "--desk" in spawned[0] and "forex" in spawned[0]
+    finally:
+        _stop_all(base)
+
+
+def test_default_live_desk_falls_back_to_forex(base, monkeypatch):
+    """Config khong co active_desks / khong doc duoc -> ve forex
+    (hanh vi cu, khong crash)."""
+    spawned = []
+
+    def _fake_spawn(argv):
+        spawned.append(argv)
+        return FakeProc()
+
+    monkeypatch.setattr(webapi, "_spawn_proc", _fake_spawn)
+    monkeypatch.setattr(webapi, "_load_cfg", lambda: {})
+    _stop_all(base)
+    try:
+        status, body = _post(base, "/api/live/start",
+                             {"mode": "recommend"})
+        assert status == 200 and body["ok"] is True
+        assert "--desk" in spawned[0] and "forex" in spawned[0]
+    finally:
+        _stop_all(base)
+
+
 def test_listener_start_stop_fake_proc(base, monkeypatch):
     spawned = []
 
@@ -608,6 +682,37 @@ def test_start_all_both_stopped(base, monkeypatch):
         assert body["running"] is True
         status, body = _get(base, "/api/listener")
         assert body["running"] is True
+    finally:
+        _stop_all(base)
+
+
+def test_start_all_uses_first_active_desk(base, monkeypatch):
+    """START ALL khoi dong live voi desk active dau tien (muc 77).
+
+    Config test co capital.active_desks = ["xauusd"] nen argv cua
+    live phai chua --desk xauusd (truoc day ghi cung forex).
+    """
+    spawned = []
+
+    def _fake_spawn(argv):
+        spawned.append(argv)
+        return FakeProc()
+
+    monkeypatch.setattr(webapi, "_spawn_proc", _fake_spawn)
+    monkeypatch.setattr(webapi, "_load_cfg", lambda: {
+        "language": "en",
+        "capital": {"active_desks": ["xauusd"]},
+        "telegram": {"enabled": True, "chat_id": "1234567890"},
+        "mt5": {"demo_only": True}})
+    _stop_all(base)
+    try:
+        status, body = _post(base, "/api/start-all")
+        assert status == 200
+        assert body["live"]["ok"] is True
+        assert body["listener"]["ok"] is True
+        live_argv = next(a for a in spawned if "telegram-listen" not in a)
+        assert "--desk" in live_argv and "xauusd" in live_argv
+        assert "forex" not in live_argv
     finally:
         _stop_all(base)
 

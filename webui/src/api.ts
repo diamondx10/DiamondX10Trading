@@ -226,7 +226,7 @@ export async function signOut(): Promise<void> {
   await apiPost('/api/auth/sign-out')
 }
 
-export async function startLive(mode: 'recommend' | 'auto', desk = 'forex'): Promise<ActionResult> {
+export async function startLive(mode: 'recommend' | 'auto', desk = 'xauusd'): Promise<ActionResult> {
   return apiPost<ActionResult>('/api/live/start', { mode, desk })
 }
 export async function stopLive(): Promise<ActionResult> {
