@@ -184,3 +184,74 @@ def test_unique_ids(tmp_path):
     store = PendingOrderStore(path=tmp_path / "pending-orders.json")
     ids = {store.create(_order()) for _ in range(50)}
     assert len(ids) == 50
+
+
+# --- Rule 78: listener phai thay lenh live tao SAU khi listener khoi dong.
+# Live va listener la 2 process rieng, chung 1 file JSON. Store nao
+# cung phai doc lai file truoc moi lan doc/sua, khong thi snapshot
+# trong bo nho se cu va lenh moi bi "khong tim thay" / bi ghi de mat.
+
+def test_cross_process_resolve_finds_order_created_after_load(tmp_path):
+    """Store A load truoc, store B (live) create sau -> A.resolve() thay."""
+    path = tmp_path / "pending-orders.json"
+    listener_store = PendingOrderStore(path=path)
+    live_store = PendingOrderStore(path=path)
+    order_id = live_store.create(_order(symbol="XAUUSD", test=True))
+    # Khong tao store moi: dung dung store A da load tu truoc
+    order, err = listener_store.resolve(order_id)
+    assert err is None, err
+    assert order["id"] == order_id
+    assert order["symbol"] == "XAUUSD"
+    assert listener_store.get(order_id) is not None
+
+
+def test_cross_process_mark_placed_keeps_other_process_order(tmp_path):
+    """A.mark_placed() khong xoa lenh B vua tao (ghi de file cu)."""
+    path = tmp_path / "pending-orders.json"
+    listener_store = PendingOrderStore(path=path)
+    live_store = PendingOrderStore(path=path)
+    first_id = live_store.create(_order())
+    assert listener_store.mark_placed(first_id, 111) is True
+    # Live tao lenh thu 2 SAU khi listener da mark_placed lenh 1
+    second_id = live_store.create(_order(symbol="XAUUSD"))
+    # Listener xu ly lenh 2 (vd mark_cancelled) — lenh 1 phai con
+    assert listener_store.mark_cancelled(second_id) is True
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    assert raw[first_id]["status"] == "placed"
+    assert raw[first_id]["ticket"] == 111
+    assert raw[second_id]["status"] == "cancelled"
+
+
+def test_cross_process_create_keeps_other_process_placed(tmp_path):
+    """B.create() khong xoa trang thai placed ma A vua ghi."""
+    path = tmp_path / "pending-orders.json"
+    listener_store = PendingOrderStore(path=path)
+    live_store = PendingOrderStore(path=path)
+    first_id = live_store.create(_order())
+    assert listener_store.mark_placed(first_id, 222) is True
+    second_id = live_store.create(_order(symbol="XAUUSD"))
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    assert raw[first_id]["status"] == "placed"
+    assert raw[first_id]["ticket"] == 222
+    assert raw[second_id]["status"] == "pending"
+    # Single-use: lenh 1 da placed thi resolve lai phai bi chan
+    order, err = listener_store.resolve(first_id)
+    assert order is None
+    assert err == "lenh da duoc xu ly"
+
+
+def test_cross_process_expired_and_processed_errors(tmp_path):
+    """Lenh het han / da xu ly o process khac van tra dung loi."""
+    path = tmp_path / "pending-orders.json"
+    listener_store = PendingOrderStore(path=path)
+    live_store = PendingOrderStore(path=path)
+    expired_id = live_store.create(_order(), ttl_min=0)
+    placed_id = live_store.create(_order(symbol="XAUUSD"))
+    listener_store.mark_placed(placed_id, 333)
+    future = datetime.now(timezone.utc) + timedelta(minutes=1)
+    order, err = listener_store.resolve(expired_id, now=future)
+    assert order is None
+    assert err == "lenh da het han"
+    order, err = listener_store.resolve(placed_id)
+    assert order is None
+    assert err == "lenh da duoc xu ly"

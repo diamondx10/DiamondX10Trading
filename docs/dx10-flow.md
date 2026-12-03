@@ -149,9 +149,13 @@ Telegram (tin chi la thong bao, khong co nut).
 ## 5. Vao lenh — bam nut, dx10 vao lenh tren MT5 demo
 
 1. Phu bam **Place order** tren Telegram.
-2. `telegram-listen` (dang chay) nhan callback, kiem tra lai: kill
-   switch TAT, tai khoan DEMO, du margin, gia thi truong lech khoi
-   gia khuyen nghi <= 1%.
+2. `telegram-listen` (dang chay) nhan callback, doc lai lenh cho tu
+   file `decisions/pending-orders.json` ngay tai callback (muc 78:
+   live va listener la 2 process rieng chung 1 file, store doc lai
+   truoc moi lan xu ly — truoc v39, listener chi load file 1 lan
+   luc khoi dong nen lenh live tao sau do bi bao "Order not found"),
+   roi kiem tra lai: kill switch TAT, tai khoan DEMO, du margin,
+   gia thi truong lech khoi gia khuyen nghi <= 1%.
 3. Dat duoc thi dx10 vao lenh tren MT5 demo **theo gia thi truong
    luc bam** (khong phai dung gia entry da bao — co chan lech 1%),
    ghi log `ORDER-PLACED-VIA-TELEGRAM`, sua tin thanh

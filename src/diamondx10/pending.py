@@ -9,6 +9,11 @@ han thi lenh khong dat duoc nua.
 File: decisions/pending-orders.json — JSON object {id: order_dict}.
 Ghi kieu atomic-ish (ghi file tam cung thu muc roi os.replace).
 File hong / thieu: coi nhu store rong, KHONG raise.
+
+Rule 78: live va listener la 2 process rieng chung 1 file. Moi thao
+tac doc/sua deu doc lai file truoc (reload) — khong giu snapshot
+trong bo nho qua nhieu lan goi, neu khong lenh process kia vua tao
+se bi "khong tim thay" hoac bi ghi de mat khi save.
 """
 import json
 import os
@@ -67,6 +72,17 @@ class PendingOrderStore:
             return {}
         return data if isinstance(data, dict) else {}
 
+    def reload(self):
+        """Doc lai file vao bo nho (rule 78).
+
+        Live va listener la 2 process rieng chung 1 file: lenh process
+        kia vua tao/doi chi co tren dia. Moi thao tac doc/sua goi
+        reload() truoc de khong dung snapshot cu. File hong/thieu
+        thi ve {} nhu _load().
+        """
+        self._orders = self._load()
+        return self._orders
+
     def _save(self):
         """Ghi file: ghi tam cung thu muc roi os.replace (atomic-ish)."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -81,8 +97,10 @@ class PendingOrderStore:
 
         order: dict co desk/manager/symbol/action/entry/sl/tp/volume/
         risk_usd. Gan created_utc/expires_utc (UTC ISO), status
-        "pending", ticket None. Id trung thi tao lai.
+        "pending", ticket None. Id trung thi tao lai. Doc lai file
+        truoc (rule 78) de khong ghi de lenh process khac vua doi.
         """
+        self.reload()
         order_id = secrets.token_hex(4)
         while order_id in self._orders:
             order_id = secrets.token_hex(4)
@@ -106,6 +124,7 @@ class PendingOrderStore:
         het han thi prune_expired() danh dau truoc khi kiem tra o day.
         Tra ban copy cua record, hoac None.
         """
+        self.reload()
         self.prune_expired(now)
         for record in self._orders.values():
             if record.get("status") == "pending" and record.get("test"):
@@ -114,11 +133,13 @@ class PendingOrderStore:
 
     def get(self, order_id):
         """Tra dict lenh (ban copy) hoac None neu khong co."""
+        self.reload()
         record = self._orders.get(order_id)
         return dict(record) if record is not None else None
 
     def mark_placed(self, order_id, ticket):
         """Danh dau lenh da dat (status "placed", luu ticket)."""
+        self.reload()
         record = self._orders.get(order_id)
         if record is None:
             return False
@@ -129,6 +150,7 @@ class PendingOrderStore:
 
     def mark_cancelled(self, order_id):
         """Danh dau lenh da huy (status "cancelled")."""
+        self.reload()
         record = self._orders.get(order_id)
         if record is None:
             return False
@@ -140,7 +162,10 @@ class PendingOrderStore:
         """Danh dau "expired" cho moi lenh pending da qua han.
 
         Chi ghi file khi co lenh thay doi. Tra so lenh bi danh dau.
+        Doc lai file truoc (rule 78) de khong ghi de lenh process
+        khac vua doi.
         """
+        self.reload()
         moment = _as_utc(now)
         changed = 0
         for record in self._orders.values():
@@ -160,8 +185,11 @@ class PendingOrderStore:
         Tra (order, None) khi hop le; (None, "khong tim thay lenh")
         khi khong co; (None, "lenh da het han") khi pending nhung qua
         han (va danh dau expired); (None, "lenh da duoc xu ly") khi
-        status la placed/cancelled/expired.
+        status la placed/cancelled/expired. Doc lai file truoc
+        (rule 78): listener khoi dong tu truoc van thay lenh live
+        vua tao.
         """
+        self.reload()
         record = self._orders.get(order_id)
         if record is None:
             return None, ERR_NOT_FOUND
