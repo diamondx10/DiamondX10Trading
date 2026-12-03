@@ -11,10 +11,16 @@ REM hoi thong tin dang nhap.
 REM
 REM Cach dung: nhap doi vao file nay, hoac tu cmd/PowerShell:
 REM   quickstart.bat
+REM   quickstart.bat test
 REM   quickstart.bat --check-only
 REM   quickstart.bat --live-once
 REM   quickstart.bat --live
 REM   quickstart.bat --trade
+REM
+REM   quickstart.bat test: CHE DO TEST (muc 76) - live gui ngay 1
+REM   khuyen nghi THU cho XAUUSD (0,01 lot) du khong co tin hieu
+REM   dat chuan; van qua day du cua an toan (demo-only, kill switch,
+REM   margin, Algo Trading, TTL 15 phut, chi chat_id uy quyen).
 REM ==========================================================================
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"

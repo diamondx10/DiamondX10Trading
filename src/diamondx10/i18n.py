@@ -41,6 +41,7 @@ STRINGS = {
         "tg.ticket": " Ticket: {ticket}.",
         "tg.time_utc": "Thời gian (UTC): {value}",
         "tg.reason": "Lý do: {value}",
+        "tg.test_order": "🧪 TEST ORDER — Lệnh thử (không qua tiêu chuẩn tín hiệu — bấm Đặt lệnh để đặt thử 0,01 lot)",
         # --- Telegram: lenh bi chan / tin thu / nut bam ---
         "tg.blocked_header": "DiamondX10 [{desk}] {symbol}: "
                              "LỆNH BỊ CHẶN ({status})",
@@ -198,6 +199,12 @@ STRINGS = {
         "term.live.wait_next": "Chờ {wait}s tới biên nến {timeframe} tiếp theo...",
         "term.live.unknown_reason": "(không ghi lý do)",
         "term.live.unknown_by": "(không rõ)",
+        "term.live.demo_balance": "Vốn live theo số dư demo MT5: {balance} USD — {desk_cap} USD/desk ({n} desk).",
+        "term.live.demo_balance_unreadable": "CẢNH BÁO ({symbol}): không đọc được số dư tài khoản MT5 — GIỮ, không phát khuyến nghị (thử lại chu kỳ sau; không tự dùng vốn mô phỏng).",
+        "term.live.demo_balance_reanchored": "Vốn guard đổi cơ sở ({old} -> {new} USD) — xây lại guard từ số dư hiện tại.",
+        "term.live.test_sent": "TEST MODE: đã gửi khuyến nghị THỬ {action} {symbol} {vol} lot @ {entry} (pending {pending_id}) — chờ bấm Đặt lệnh.",
+        "term.live.test_skipped_existing": "TEST MODE: đã có lệnh thử đang chờ ({pending_id}) — không gửi thêm.",
+        "term.live.test_blocked": "TEST MODE: không gửi được lệnh thử ({symbol}): {reason}.",
         # --- Terminal: listener ---
         "term.listener.answer_error": "LỖI listener answer_callback_query: {exc}",
         "term.listener.edit_text_error": "LỖI listener edit_message_text: {exc}",
@@ -368,6 +375,7 @@ STRINGS = {
         "term.cli.export_failed": "Có {failed}/{total} symbol lỗi.",
         "term.cli.live_header": "DiamondX10 LIVE [{desk}] — {timeframe}, symbols {symbols}",
         "term.cli.live_demo_only": "CHỈ TÀI KHOẢN DEMO. Không bao giờ đặt lệnh thật.",
+        "term.cli.test_mode": "TEST MODE: live gửi 1 khuyến nghị THỬ cho XAUUSD (0,01 lot) dù không có tín hiệu đạt chuẩn — vẫn qua đầy đủ cửa an toàn.",
         "term.cli.live_cycle_failed": "LỖI: không chạy được chu kỳ live (xem lỗi trên).",
         "term.cli.live_loop_done": "Xong vòng lặp live: {n} chu kỳ.",
         "term.cli.live_interrupted": "\nDừng vòng lặp live (Ctrl+C) — không đặt lệnh mới nữa.",
@@ -397,6 +405,7 @@ STRINGS = {
 
         # --- Terminal: quickstart ---
         "term.quickstart.header": "DiamondX10 quickstart — MT5 DEMO (Exness), KHÔNG bao giờ lệnh thật",
+        "term.quickstart.test_mode": "TEST MODE: quickstart chạy ở chế độ thử — live sẽ gửi 1 khuyến nghị THỬ cho XAUUSD (0,01 lot) dù không có tín hiệu đạt chuẩn.",
         "term.quickstart.step0": "[0/8] Kiểm tra Python",
         "term.quickstart.python_too_old": "  ! Cần Python >= 3.10, máy này đang chạy {major}.{minor}.",
         "term.quickstart.python_download": "    Tải Python 3.10+ tại python.org rồi chạy lại script.",
@@ -620,6 +629,7 @@ STRINGS = {
         "tg.ticket": " Ticket: {ticket}.",
         "tg.time_utc": "Time (UTC): {value}",
         "tg.reason": "Reason: {value}",
+        "tg.test_order": "🧪 TEST ORDER — Test order (bypasses signal gates — tap Place order to place a 0.01 lot test order)",
         # --- Telegram: blocked / test message / buttons ---
         "tg.blocked_header": "DiamondX10 [{desk}] {symbol}: "
                              "ORDER BLOCKED ({status})",
@@ -782,6 +792,12 @@ STRINGS = {
         "term.live.wait_next": "Waiting {wait}s until the next {timeframe} bar boundary...",
         "term.live.unknown_reason": "(no reason recorded)",
         "term.live.unknown_by": "(unknown)",
+        "term.live.demo_balance": "Live capital from MT5 demo balance: {balance} USD — {desk_cap} USD/desk ({n} desks).",
+        "term.live.demo_balance_unreadable": "WARNING ({symbol}): could not read the MT5 account balance — HOLDING, no recommendation (retry next cycle; never silently falls back to simulation capital).",
+        "term.live.demo_balance_reanchored": "Guard capital basis changed ({old} -> {new} USD) — rebuilding the guard from the current balance.",
+        "term.live.test_sent": "TEST MODE: sent test recommendation {action} {symbol} {vol} lot @ {entry} (pending {pending_id}) — awaiting Place order.",
+        "term.live.test_skipped_existing": "TEST MODE: a test order is already pending ({pending_id}) — not sending another.",
+        "term.live.test_blocked": "TEST MODE: could not send the test order ({symbol}): {reason}.",
         # --- Terminal: listener ---
         "term.listener.answer_error": "ERROR listener answer_callback_query: {exc}",
         "term.listener.edit_text_error": "ERROR listener edit_message_text: {exc}",
@@ -952,6 +968,7 @@ STRINGS = {
         "term.cli.export_failed": "{failed}/{total} symbol(s) failed.",
         "term.cli.live_header": "DiamondX10 LIVE [{desk}] — {timeframe}, symbols {symbols}",
         "term.cli.live_demo_only": "DEMO ACCOUNTS ONLY. Never places real orders.",
+        "term.cli.test_mode": "TEST MODE: live sends 1 test recommendation for XAUUSD (0.01 lot) even with no qualifying signal — all safety gates still apply.",
         "term.cli.live_cycle_failed": "ERROR: could not run the live cycle (see the errors above).",
         "term.cli.live_loop_done": "Live loop finished: {n} cycle(s).",
         "term.cli.live_interrupted": "\nLive loop stopped (Ctrl+C) — no more new orders.",
@@ -981,6 +998,7 @@ STRINGS = {
 
         # --- Terminal: quickstart ---
         "term.quickstart.header": "DiamondX10 quickstart — MT5 DEMO (Exness), NEVER a live order",
+        "term.quickstart.test_mode": "TEST MODE: quickstart is running in test mode — live will send 1 test recommendation for XAUUSD (0.01 lot) even with no qualifying signal.",
         "term.quickstart.step0": "[0/8] Checking Python",
         "term.quickstart.python_too_old": "  ! Python >= 3.10 is required, this machine runs {major}.{minor}.",
         "term.quickstart.python_download": "    Download Python 3.10+ from python.org and run the script again.",

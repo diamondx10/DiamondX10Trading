@@ -135,8 +135,12 @@ class FakeMT5Live:
         return SimpleNamespace(bid=103.0, ask=103.1)
 
     def account_info(self):
+        # So du demo 10.000 USD (muc 75: live giai von tu balance —
+        # 10.000/4 desk = 2.500/desk, giu nguyen cac ky vong size/risk
+        # cu cua test; test von demo 2.000 nam o test_demo_balance.py).
         return SimpleNamespace(trade_mode=self._trade_mode,
-                               server=self._server, demo=True)
+                               server=self._server, demo=True,
+                               balance=10000.0)
 
     def history_deals_get(self, *args, **kwargs):
         return []
@@ -571,7 +575,7 @@ def test_dry_run_creates_no_pending(monkeypatch, tmp_decisions):
     mt5 = FakeMT5Live()
     feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
     account = SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7",
-                              demo=True)
+                              demo=True, balance=10000.0)
     store = FakePendingStore()
     module = types.ModuleType("diamondx10.pending")
 

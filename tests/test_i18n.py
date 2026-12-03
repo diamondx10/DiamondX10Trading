@@ -731,7 +731,11 @@ class _FlatFeed:
         return 103.2
 
     def account_info(self):
-        return None
+        # So du demo 10.000 USD (muc 75: live giai von tu balance —
+        # 10.000/4 desk = 2.500/desk, giu nguyen ky vong HOLD/khong
+        # lenh cua test nay).
+        return SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7",
+                               demo=True, balance=10000.0)
 
     def close(self):
         return True

@@ -276,7 +276,7 @@ def _risk_reward(entry, sl, tp):
 
 
 def format_signal_alert(result, desk, manager=None, recommended=False,
-                        pending_id=None, lang=None, cfg=None):
+                        pending_id=None, lang=None, cfg=None, test=False):
     """Tin KHUYEN NGHI mua/ban khi co tin hieu BUY/SELL dat chuan.
 
     result: dict ket qua cua process_symbol (co symbol/action/price/
@@ -288,6 +288,9 @@ def format_signal_alert(result, desk, manager=None, recommended=False,
     dung phai bam nut tren Telegram de dat. Them dong "Not placed yet"
     va ma lenh cho (pending_id) de tra theo store.
 
+    test=True: lenh THU (che do test) — them dong "TEST ORDER" ro rang
+    de nguoi dung biet day la lenh thu, khong phai tin hieu dat chuan.
+
     lang: "vi" | "en" (uu tien); khong truyen thi doc config qua
     get_language (mac dinh "en"). Ban tieng Anh giu NGUYEN nhu cu.
     """
@@ -295,6 +298,8 @@ def format_signal_alert(result, desk, manager=None, recommended=False,
     symbol = result.get("symbol", "?")
     action = result.get("action", "?")
     lines = [t("tg.signal_header", lang, action=action)]
+    if test or result.get("test"):
+        lines.append(t("tg.test_order", lang))
     desk_line = f"Desk: {desk}"
     if manager:
         desk_line += f" — {manager}"

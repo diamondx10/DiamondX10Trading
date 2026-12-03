@@ -12,6 +12,15 @@ DEFAULT = {
                        "us_securities": {"manager": "Kathy", "capital_usd": 2500},
                        "xauusd": {"manager": "Yumi", "capital_usd": 2500},
                        "crypto": {"manager": "Rich", "capital_usd": 2500}}},
+    # Von LIVE (muc 75): true thi live tinh size theo SO DU DEMO MT5
+    # that (account_info().balance) chia deu cho cac desk DANG CHAY
+    # LIVE (active_desks) — khong dung von mo phong trong fund.desks.
+    # Hien chi co desk xauusd chay live (dinh chinh cua Phu 2026-12-03)
+    # nen von desk vang = toan bo so du demo (2.000 USD -> XAUUSD risk
+    # 10% = 200 USD/lenh). Bat them desk thi them ten vao danh sach,
+    # so du tu chia lai. Backtest/optimizer KHONG doc khoa nay, van
+    # dung von mo phong 10.000 USD (2.500/desk).
+    "capital": {"use_demo_balance": True, "active_desks": ["xauusd"]},
     "risk": {"max_risk_per_trade_pct": 1.0, "max_drawdown_pct": 10.0,
              "desk_warning_pct": 5.0,
              "default_stop_loss_pct": 5.0, "default_take_profit_pct": 5.0,

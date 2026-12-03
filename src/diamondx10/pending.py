@@ -20,7 +20,7 @@ DEFAULT_PATH = (Path(__file__).resolve().parents[2] / "decisions"
                 / "pending-orders.json")
 
 FIELDS = ("desk", "manager", "symbol", "action", "entry", "sl", "tp",
-          "volume", "risk_usd")
+          "volume", "risk_usd", "test")
 
 ERR_NOT_FOUND = "khong tim thay lenh"
 ERR_EXPIRED = "lenh da het han"
@@ -98,6 +98,19 @@ class PendingOrderStore:
         self._orders[order_id] = record
         self._save()
         return order_id
+
+    def pending_test_order(self, now=None):
+        """Lenh thu (test=True) dang cho neu co, khong thi None.
+
+        Dung de che do TEST chi gui toi da 1 lenh thu dang cho: lenh
+        het han thi prune_expired() danh dau truoc khi kiem tra o day.
+        Tra ban copy cua record, hoac None.
+        """
+        self.prune_expired(now)
+        for record in self._orders.values():
+            if record.get("status") == "pending" and record.get("test"):
+                return dict(record)
+        return None
 
     def get(self, order_id):
         """Tra dict lenh (ban copy) hoac None neu khong co."""

@@ -91,7 +91,11 @@ class _FlatFeed:
         return 103.2
 
     def account_info(self):
-        return None
+        # So du demo 10.000 USD (muc 75: live giai von tu balance —
+        # config cu khong co capital.active_desks nen chia 4 desk =
+        # 2.500/desk, giu nguyen ky vong HOLD cua test nay).
+        return SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7",
+                               demo=True, balance=10000.0)
 
     def close(self):
         return True
@@ -513,11 +517,11 @@ def test_testrun_markers_identical_both_languages(tmp_path, capsys):
 # Tong term.* = 420 / ngon ngu; tong khoa = 509 / ngon ngu.
 
 EXPECTED_TERM_COUNTS = {
-    "live": 38,
-    "cli": 120,
+    "live": 44,
+    "cli": 121,
     "listener": 20,
     "muse": 53,
-    "quickstart": 98,
+    "quickstart": 99,
     "testrun": 69,
     "report": 35,
 }
@@ -528,11 +532,11 @@ def test_term_key_counts_per_prefix():
     for lang in ("vi", "en"):
         term_keys = [k for k in STRINGS[lang]
                      if k.startswith("term.")]
-        assert len(term_keys) == 433, (
-            f"{lang}: term.* = {len(term_keys)}, khong phai 433")
-        assert len(STRINGS[lang]) == 522, (
+        assert len(term_keys) == 441, (
+            f"{lang}: term.* = {len(term_keys)}, khong phai 441")
+        assert len(STRINGS[lang]) == 531, (
             f"{lang}: tong khoa = {len(STRINGS[lang])}, "
-            "khong phai 522")
+            "khong phai 531")
         for prefix, expected in EXPECTED_TERM_COUNTS.items():
             got = len([k for k in term_keys
                        if k.startswith(f"term.{prefix}.")])

@@ -40,6 +40,22 @@ thi ghi ro o duoi.
    Muon 24/7 that thi may phai luon bat; dung Task Scheduler de tu
    chay lai khi khoi dong may (xem cong thuc trong `docs/mt5-demo.md`).
 
+   **Che do TEST (muc 76):** `quickstart.bat test` chay he thong o che
+   do thu — live gui ngay 1 khuyen nghi THU cho XAUUSD (0,01 lot) du
+   khong co tin hieu dat chuan, van qua day du cua an toan (demo-only,
+   kill switch, margin, Algo Trading, TTL 15 phut, chi chat_id uy
+   quyen); Phu bam [Place order] tren Telegram thi listener moi dat.
+   `quickstart.bat` thuong (khong `test`): chi tin hieu vuot qua moi
+   cua moi co khuyen nghi.
+
+   **Von live (muc 75):** live tinh size theo SO DU DEMO MT5 that
+   (`account_info().balance`) chia deu cho cac desk DANG CHAY LIVE
+   (`capital.active_desks`) — hien chi desk xauusd nen von desk vang =
+   TOAN BO so du demo (2.000 USD, XAUUSD risk 10% = 200 USD/lenh),
+   thay cho von mo phong 2.500/desk trong config. Bat them desk thi
+   so du tu chia lai. Backtest/optimizer van dung von mo phong
+   10.000 USD. Khong doc duoc so du -> live GIU, khong phat khuyen nghi.
+
 **Cac tien trinh chay song song tren CUNG 1 may Windows:**
 (1) MT5 terminal Exness (demo), (2) quickstart (o tien canh, giu
 server web UI chay — tat quickstart thi web UI cung tat),

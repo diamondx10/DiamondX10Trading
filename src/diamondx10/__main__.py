@@ -65,11 +65,14 @@ from .live import (
     load_guard_and_positions,
     process_symbol,
     reconcile_symbol_positions,
+    resolve_live_capital,
     risk_pct_for_symbol,
     run_live_cycle,
     run_live_loop,
     save_guard_and_positions,
     split_desk_capital,
+    test_mode_enabled,
+    use_demo_balance,
 )
 from .portfolio import Portfolio
 from .posts import cmd_publish_post
@@ -1134,9 +1137,10 @@ def stop_and_target(entry, action, sl_pct, tp_pct):
 # split_desk_capital / risk_pct_for_symbol cung import tu live.py o tren.
 
 
-def _load_guard_and_positions(cfg):
+def _load_guard_and_positions(cfg, fund_total=None, desk_capitals=None):
     """Doc trang thai von/vi the (xem live.load_guard_and_positions)."""
-    return load_guard_and_positions(cfg)
+    return load_guard_and_positions(cfg, fund_total=fund_total,
+                                    desk_capitals=desk_capitals)
 
 
 def _save_guard_and_positions(guard, positions):
@@ -1360,6 +1364,10 @@ def main(argv=None):
     v.add_argument("--recommend-only", action="store_true",
                    help="chi gui khuyen nghi Telegram kem nut Dat lenh, "
                         "KHONG tu dat lenh (xem docs/live-loop.md §6)")
+    v.add_argument("--test-mode", action="store_true",
+                   help="che do TEST (muc 76): gui ngay 1 khuyen nghi THU "
+                        "cho XAUUSD (0,01 lot) du khong co tin hieu dat "
+                        "chuan — van qua day du cua an toan")
     tt = sub.add_parser("telegram-test",
                         help="Gui 1 tin nhan thu qua Telegram de kiem tra "
                              "ket noi bot (xem docs/live-loop.md §4)")
@@ -1960,11 +1968,15 @@ def main(argv=None):
             return 1
         tprint("term.cli.live_header", cfg, desk=args.desk, timeframe=timeframe, symbols=', '.join(symbols))
         tprint("term.cli.live_demo_only", cfg)
+        test_mode = test_mode_enabled(args.test_mode)
+        if test_mode:
+            tprint("term.cli.test_mode", cfg)
         try:
             if args.once:
                 summary = run_live_cycle(cfg, args.desk, symbols=symbols,
                                          timeframe=timeframe,
-                                         recommend_only=args.recommend_only)
+                                         recommend_only=args.recommend_only,
+                                         test_mode=test_mode)
                 if summary["errors"] and not summary["results"]:
                     tprint("term.cli.live_cycle_failed", cfg)
                     return 1
@@ -1972,7 +1984,8 @@ def main(argv=None):
             summaries = run_live_loop(
                 cfg, args.desk, symbols=symbols, timeframe=timeframe,
                 interval_min=interval_min, max_cycles=args.max_cycles,
-                recommend_only=args.recommend_only)
+                recommend_only=args.recommend_only,
+                test_mode=test_mode)
             tprint("term.cli.live_loop_done", cfg, n=len(summaries))
             return 0
         except KeyboardInterrupt:
@@ -2046,10 +2059,23 @@ def main(argv=None):
         symbols = _desk_symbols(cfg, args.desk, args.symbol)
         tprint("term.cli.mt5_header", cfg, mode=mode, desk=args.desk, symbols=', '.join(symbols))
         tprint("term.cli.live_demo_only", cfg)
-        pf = Portfolio.from_config(cfg)
-        desk_cap = pf.desks[args.desk].capital_usd
-        per_symbol_cap = split_desk_capital(desk_cap, len(symbols))
-        tprint("term.cli.mt5_capital", cfg, cap=f"{desk_cap:.0f}", n=len(symbols), per=f"{per_symbol_cap:.0f}")
+        # Von (muc 75): muc capital.use_demo_balance TAT thi dung von mo
+        # phong trong config (hanh vi cu); BAT thi giai von tu so du
+        # demo o lan mo feed dau tien (can account moi co balance).
+        desk_cap = per_symbol_cap = None
+        resolved_total = resolved_caps = None
+        capital_resolved = False
+        if not use_demo_balance(cfg):
+            pf = Portfolio.from_config(cfg)
+            desk_cap = pf.desks[args.desk].capital_usd
+            per_symbol_cap = split_desk_capital(desk_cap, len(symbols))
+            resolved_total = float(
+                (cfg.get("fund") or {}).get("total_capital_usd", 10000))
+            desks_cfg = (cfg.get("fund") or {}).get("desks") or {}
+            resolved_caps = {d: float(v.get("capital_usd", 0))
+                             for d, v in desks_cfg.items()}
+            capital_resolved = True
+            tprint("term.cli.mt5_capital", cfg, cap=f"{desk_cap:.0f}", n=len(symbols), per=f"{per_symbol_cap:.0f}")
         # Chien luoc lay tham so tu config (muc "strategy"); mac dinh
         # dung gia tri da chot Phase 2 neu config khong co muc do.
         # Tham so RIENG theo symbol (Phase B) duoc build trong vong lap
@@ -2072,6 +2098,23 @@ def main(argv=None):
                         f"(server={server!r}). Chi chay demo."
                     )
                 manager = cfg["fund"]["desks"][args.desk]["manager"]
+                # Von live (muc 75): giai von tu so du demo o lan mo
+                # feed dau tien; khong doc duoc thi GIU symbol nay.
+                if not capital_resolved:
+                    resolved_total, resolved_caps = resolve_live_capital(
+                        cfg, account)
+                    if resolved_total is None:
+                        tprint("term.live.demo_balance_unreadable", cfg,
+                               symbol=symbol)
+                        failed += 1
+                        continue
+                    desk_cap = resolved_caps.get(
+                        args.desk,
+                        resolved_total / max(1, len(resolved_caps)))
+                    per_symbol_cap = split_desk_capital(desk_cap,
+                                                        len(symbols))
+                    capital_resolved = True
+                    tprint("term.cli.mt5_capital", cfg, cap=f"{desk_cap:.0f}", n=len(symbols), per=f"{per_symbol_cap:.0f}")
                 if args.cmd == "mt5-trade":
                     # Duong dat lenh dung chung live.process_symbol:
                     # doi chieu -> drawdown -> no-trade -> daily limit ->
@@ -2079,7 +2122,9 @@ def main(argv=None):
                     # (demo-only + margin check trong do). State luu sau
                     # moi symbol (ca khi bi chan — vi the dong luc doi
                     # chieu cung phai luu).
-                    guard, positions = _load_guard_and_positions(cfg)
+                    guard, positions = _load_guard_and_positions(
+                        cfg, fund_total=resolved_total,
+                        desk_capitals=resolved_caps)
                     result = process_symbol(
                         cfg, args.desk, symbol, feed=feed, mt5=mt5,
                         account=account, server=server, manager=manager,
@@ -2109,7 +2154,9 @@ def main(argv=None):
                 # moi. State loi thi bo qua symbol nay thay vi giao dich
                 # mu — khong bao gio crash ca lenh.
                 try:
-                    guard, positions = _load_guard_and_positions(cfg)
+                    guard, positions = _load_guard_and_positions(
+                        cfg, fund_total=resolved_total,
+                        desk_capitals=resolved_caps)
                     _reconcile_for_symbol(cfg, args.desk, symbol, bars, strat,
                                           guard, positions, mt5, manager)
                     _save_guard_and_positions(guard, positions)

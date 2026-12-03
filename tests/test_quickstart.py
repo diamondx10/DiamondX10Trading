@@ -2,6 +2,7 @@
 lenh tuong tac hay pip install that."""
 
 import importlib.util
+import os
 import shutil
 from pathlib import Path
 
@@ -902,3 +903,44 @@ def test_no_webui_flag_in_help(capsys):
         qs.main(["--help"])
     out = capsys.readouterr().out
     assert "--no-webui" in out
+
+
+# --- che do TEST (muc 76): `quickstart.bat test` -------------------------
+def _stub_check_only(monkeypatch):
+    """main() --check-only --skip-install chi can buoc 0-2: stub
+    check_terminal (Linux khong co MetaTrader5) de toi duoc return 0."""
+    monkeypatch.setattr(qs, "check_terminal",
+                        lambda path=None, lang="en": (True, "ok"))
+    monkeypatch.setattr(qs, "resolve_mt5_terminal_path",
+                        lambda cfg=None: None)
+
+
+def test_main_test_mode_sets_env_and_prints(monkeypatch, capsys):
+    """`quickstart.py test --check-only` dat DIAMONDX10_TEST_MODE=1
+    va in TEST MODE (bien nay ke thua xuong live qua web UI)."""
+    monkeypatch.delenv("DIAMONDX10_TEST_MODE", raising=False)
+    _stub_check_only(monkeypatch)
+    rc = qs.main(["test", "--check-only", "--skip-install"])
+    assert rc == 0
+    assert os.environ.get("DIAMONDX10_TEST_MODE") == "1"
+    assert "TEST MODE" in capsys.readouterr().out
+
+
+def test_main_test_mode_case_insensitive(monkeypatch, capsys):
+    """Arg mode 'Test' / khoang trang van bat che do TEST."""
+    monkeypatch.delenv("DIAMONDX10_TEST_MODE", raising=False)
+    _stub_check_only(monkeypatch)
+    rc = qs.main(["  Test ", "--check-only", "--skip-install"])
+    assert rc == 0
+    assert os.environ.get("DIAMONDX10_TEST_MODE") == "1"
+
+
+def test_main_normal_mode_does_not_set_test_env(monkeypatch, capsys):
+    """`quickstart.py` thuong (khong `test`): khong dat bien moi
+    truong, live chi gui khuyen nghi khi tin hieu dat chuan."""
+    monkeypatch.delenv("DIAMONDX10_TEST_MODE", raising=False)
+    _stub_check_only(monkeypatch)
+    rc = qs.main(["--check-only", "--skip-install"])
+    assert rc == 0
+    assert "DIAMONDX10_TEST_MODE" not in os.environ
+    assert "TEST MODE" not in capsys.readouterr().out

@@ -445,7 +445,7 @@ def _run_main(monkeypatch, tmp_path, feed, mt5):
     state_path = tmp_path / "equity-state.json"
     monkeypatch.setattr(decisions, "LOG", log_path)
     monkeypatch.setattr(decisions, "EQUITY_STATE", state_path)
-    account = SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7", demo=True)
+    account = SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7", demo=True, balance=10000.0)
     monkeypatch.setattr("diamondx10.__main__._mt5_context",
                         lambda cfg, desk, symbol=None, mt5_module=None:
                         (feed, mt5, account, "Exness-MT5Trial7"))
@@ -502,7 +502,7 @@ def test_dry_run_reconciles_open_position(monkeypatch, tmp_path):
                for i in range(5)]
     feed = FakeFeed(tp_bars, latest=104.0)
     mt5 = FakeMT5Trade(order_check_retcode=0)
-    account = SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7", demo=True)
+    account = SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7", demo=True, balance=10000.0)
     monkeypatch.setattr("diamondx10.__main__._mt5_context",
                         lambda cfg, desk, symbol=None, mt5_module=None:
                         (feed, mt5, account, "Exness-MT5Trial7"))
@@ -538,7 +538,7 @@ def test_trade_blocked_when_fund_drawdown_breached(monkeypatch, tmp_path):
     buy_bars = trend_bars([0.2, 0.2, -0.25], n=60, start=100.0)
     feed = FakeFeed(buy_bars, latest=103.0)
     mt5 = FakeMT5Trade(order_check_retcode=0)
-    account = SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7", demo=True)
+    account = SimpleNamespace(trade_mode=0, server="Exness-MT5Trial7", demo=True, balance=10000.0)
     monkeypatch.setattr("diamondx10.__main__._mt5_context",
                         lambda cfg, desk, symbol=None, mt5_module=None:
                         (feed, mt5, account, "Exness-MT5Trial7"))

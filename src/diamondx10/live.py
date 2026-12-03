@@ -147,6 +147,98 @@ def risk_pct_for_symbol(cfg, symbol):
     return float(risk_cfg.get("max_risk_per_trade_pct", 1.0))
 
 
+# --- Von live theo so du demo (muc 75 — Phu chot phuong an A 2026-12-03,
+# dinh chinh 2026-12-03: chi co 1 desk xauusd chay live) ---
+# Live tinh size theo SO DU DEMO MT5 that (account_info().balance)
+# chia deu cho cac desk DANG CHAY LIVE (capital.active_desks), thay cho
+# von mo phong 10.000 USD (2.500/desk) trong fund.desks. Hien chi co
+# desk xauusd chay live -> von desk vang = TOAN BO so du demo (2.000 USD).
+# Sau nay Phu bat them desk thi tu chia lai — khong hardcode so desk.
+# Backtest/optimizer KHONG dung cac ham nay.
+TEST_MODE_ENV = "DIAMONDX10_TEST_MODE"
+
+
+def active_live_desks(cfg):
+    """Danh sach desk dang chay live (muc 75).
+
+    Doc `capital.active_desks` (vd ["xauusd"]); neu config cu chua co
+    khoa nay hoac de rong thi dung tat ca desk trong fund.desks
+    (hanh vi cu — chia deu cho 4 desk). Khong bao gio hardcode so
+    desk: them/bot desk chi can sua config, khong sua code.
+    """
+    capital_cfg = (cfg or {}).get("capital") or {}
+    active = capital_cfg.get("active_desks")
+    if active:
+        return [str(d) for d in active]
+    desks_cfg = (cfg.get("fund") or {}).get("desks") or {}
+    return list(desks_cfg)
+
+
+def use_demo_balance(cfg):
+    """True neu live tinh von theo so du demo (muc capital.use_demo_balance).
+
+    Mac dinh True (theo quyet dinh cua Phu) — ca khi config cu chua
+    co muc capital. Tat bang `capital: {use_demo_balance: false}`
+    thi live dung lai von mo phong trong fund.desks.
+    """
+    capital_cfg = (cfg or {}).get("capital") or {}
+    return bool(capital_cfg.get("use_demo_balance", True))
+
+
+def _account_balance(account):
+    """So du tu account_info (MT5 AccountInfo.balance); None neu
+    khong doc duoc (account None, khong co balance, khong phai so,
+    hoac <= 0). Best-effort, khong bao gio raise."""
+    if account is None:
+        return None
+    raw = getattr(account, "balance", None)
+    if raw is None and isinstance(account, dict):
+        raw = account.get("balance")
+    try:
+        value = float(raw) if raw is not None else None
+    except (TypeError, ValueError):
+        return None
+    if value is None or value <= 0:
+        return None
+    return value
+
+
+def resolve_live_capital(cfg, account=None):
+    """(fund_total, desk_caps) dung cho live, hoac (None, None).
+
+    - capital.use_demo_balance bat: doc balance tu account; khong doc
+      duoc thi tra (None, None) — nguoi goi phai GIU (hold), KHONG
+      duoc tu roi ve von mo phong.
+    - Tat: dung von mo phong trong fund.desks (hanh vi cu).
+    desk_caps: balance chia deu cho cac desk DANG CHAY LIVE
+    (capital.active_desks — hien chi ["xauusd"] nen desk vang nhan
+    toan bo balance; them desk thi tu chia lai).
+    """
+    fund_cfg = (cfg or {}).get("fund") or {}
+    desks_cfg = fund_cfg.get("desks") or {}
+    if not use_demo_balance(cfg):
+        total = float(fund_cfg.get("total_capital_usd", 10000))
+        desk_caps = {d: float(v.get("capital_usd", 0))
+                     for d, v in desks_cfg.items()}
+        return total, desk_caps
+    balance = _account_balance(account)
+    if balance is None:
+        return None, None
+    active = active_live_desks(cfg)
+    per_desk = balance / max(1, len(active))
+    return balance, {d: per_desk for d in active}
+
+
+def test_mode_enabled(test_mode=False):
+    """True khi che do TEST dang bat: flag --test-mode / tham so
+    test_mode=True, HOAC bien moi truong DIAMONDX10_TEST_MODE=1
+    (quickstart.bat test dat cho ca cay tien trinh con)."""
+    if test_mode:
+        return True
+    import os
+    return os.environ.get(TEST_MODE_ENV) == "1"
+
+
 def _live_cfg(cfg):
     """Muc `live:` trong config, gop voi mac dinh Phase D."""
     merged = dict(DEFAULT_LIVE)
@@ -226,26 +318,45 @@ def _desk_symbols(cfg, desk, symbol=None):
     return list(symbols)
 
 
-def load_guard_and_positions(cfg):
+def load_guard_and_positions(cfg, fund_total=None, desk_capitals=None):
     """Doc trang thai von/vi the tu decisions/equity-state.json; neu chua
     co thi tao guard moi tu von trong config. Gioi han drawdown luon lay
-    theo config hien tai (nguon that)."""
+    theo config hien tai (nguon that).
+
+    fund_total/desk_capitals: von co so de xay guard (muc 75 — live
+    truyen von giai tu so du demo; None thi dung von mo phong trong
+    fund.desks nhu cu). State cu neo tren co so von khac qua nhieu
+    (> 5% — vd 10.000 mo phong -> 2.000 demo) thi XAY LAI guard moi
+    tu von hien tai, khong dung duong cong cu (neo sai co so lam
+    gioi han drawdown vo nghia); lech nho (loi/loi nhuan thuc hien)
+    thi giu state cu.
+    """
     state = load_equity_state()
     fund_cfg = cfg.get("fund") or {}
-    total = float(fund_cfg.get("total_capital_usd", 10000))
-    desks_cfg = fund_cfg.get("desks") or {}
-    desk_caps = {d: float(v.get("capital_usd", 0))
-                 for d, v in desks_cfg.items()}
+    if fund_total is None:
+        fund_total = float(fund_cfg.get("total_capital_usd", 10000))
+    if desk_capitals is None:
+        desks_cfg = fund_cfg.get("desks") or {}
+        desk_capitals = {d: float(v.get("capital_usd", 0))
+                         for d, v in desks_cfg.items()}
     risk_cfg = cfg.get("risk") or {}
     max_dd = float(risk_cfg.get("max_drawdown_pct", 10.0))
     warn = float(risk_cfg.get("desk_warning_pct", 5.0))
     if state and state.get("guard"):
-        guard = DrawdownGuard.from_state(state["guard"])
-        guard.max_drawdown_pct = max_dd
-        guard.desk_warning_pct = warn
-        positions = list(state.get("positions") or [])
+        stored_total = float(
+            (state["guard"] or {}).get("fund_capital") or 0)
+        if stored_total and abs(stored_total - fund_total) > 0.05 * fund_total:
+            tprint("term.live.demo_balance_reanchored", cfg,
+                   old=f"{stored_total:.0f}", new=f"{fund_total:.0f}")
+            guard = DrawdownGuard(fund_total, desk_capitals, max_dd, warn)
+            positions = []
+        else:
+            guard = DrawdownGuard.from_state(state["guard"])
+            guard.max_drawdown_pct = max_dd
+            guard.desk_warning_pct = warn
+            positions = list(state.get("positions") or [])
     else:
-        guard = DrawdownGuard(total, desk_caps, max_dd, warn)
+        guard = DrawdownGuard(fund_total, desk_capitals, max_dd, warn)
         positions = []
     return guard, positions
 
@@ -558,8 +669,20 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                 "reason": "khong tinh duoc SL/TP theo ATR"}
     sl, tp = levels["sl"], levels["tp"]
     if per_symbol_cap is None:
-        # Nguoi goi khong chia von: dung ca von desk (truong hop 1 symbol).
-        per_symbol_cap = Portfolio.from_config(cfg).desks[desk].capital_usd
+        # Nguoi goi khong chia von: giai von desk tu so du demo neu
+        # muc 75 bat; khong doc duoc so du thi GIU (BLOCKED-NO-BALANCE)
+        # — khong bao gio am tham dung von mo phong 2.500/desk.
+        # Tat muc 75 thi dung ca von desk trong config (hanh vi cu).
+        resolved_total, resolved_caps = resolve_live_capital(cfg, account)
+        if resolved_total is None:
+            tprint("term.live.demo_balance_unreadable", cfg, symbol=symbol)
+            return {"symbol": symbol, "action": sig["action"],
+                    "status": "BLOCKED-NO-BALANCE",
+                    "reason": ("Khong doc duoc so du tai khoan MT5 — giu, "
+                               "khong phat khuyen nghi (thu lai chu ky sau)"),
+                    "price": entry, "sl": sl, "tp": tp}
+        per_symbol_cap = resolved_caps.get(
+            desk, resolved_total / max(1, len(resolved_caps)))
     contract = CONTRACT_SIZES.get(desk, 100000)
     risk_pct = risk_pct_for_symbol(cfg, symbol)
     vol = volume or position_size_lots(
@@ -767,7 +890,8 @@ def _maybe_send_alert(cfg, desk, result, telegram):
         pending_id = result.get("pending_id")
         text = telegram_mod.format_signal_alert(
             result, desk, manager=manager, recommended=True,
-            pending_id=pending_id, lang=lang)
+            pending_id=pending_id, lang=lang,
+            test=bool(result.get("test")))
         keyboard = telegram_mod.order_keyboard(
             pending_id, result.get("action"), result.get("symbol"),
             result.get("volume"), lang=lang)
@@ -799,10 +923,165 @@ def _maybe_send_alert(cfg, desk, result, telegram):
     return telegram_mod.send_message(text, cfg=cfg)
 
 
+# --- Che do TEST (muc 76): quickstart.bat test ---
+# Live gui NGAY 1 khuyen nghi THU cho XAUUSD (0,01 lot) du khong co
+# tin hieu nao vuot qua cac cua tieu chuan. Chi bypass cua TIN HIEU.
+TEST_DESK = "xauusd"
+TEST_SYMBOL = "XAUUSD"
+TEST_VOLUME = 0.01  # lot co dinh cho lenh thu
+
+
+def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
+                             pending_store=None, telegram=None, now=None):
+    """Gui 1 khuyen nghi THU cho XAUUSD (che do test — quickstart.bat test).
+
+    Bypass cac CUA TIN HIEU (TA + FA synthesis + AI block + cong
+    phien): huong theo tin hieu TA hien tai neu tinh duoc, khong thi
+    BUY; SL/TP theo ATR nhu lenh thuong; volume co dinh 0,01 lot.
+    KHONG bypass cac cua an toan: kill switch, demo-only, margin —
+    listener van re-validate day du luc Phu bam Dat lenh (kill switch,
+    demo, gia, ky quy, do lech entry <= 1%, TTL 15 phut, single-use,
+    chi chat_id duoc uy quyen).
+
+    Len thu van di qua Telegram: pending order luu co test=True, tin
+    Telegram ghi ro "TEST ORDER", Phu bam [Place order] thi listener
+    moi dat — KHONG dat lenh thang. Chi gui toi da 1 lenh thu dang
+    cho (da co lenh thu pending thi bo qua). Khong ghi outcome log
+    (lenh thu khong qua cua tin hieu, khong dua vao vong hoc TA).
+
+    Tra dict ket qua RECOMMENDED (co test=True, pending_id) hoac None
+    neu khong gui duoc (ghi log ly do). Khong bao gio raise.
+    """
+    symbol = TEST_SYMBOL
+    desk = TEST_DESK
+    try:
+        if is_engaged():
+            tprint("term.live.test_blocked", cfg, symbol=symbol,
+                   reason="kill switch dang bat")
+            return None
+        store = _pending_store(pending_store)
+        existing = store.pending_test_order()
+        if existing is not None:
+            tprint("term.live.test_skipped_existing", cfg,
+                   pending_id=existing.get("id"))
+            return None
+        try:
+            feed, mt5, account, server = _open_mt5_feed(
+                cfg, desk, symbol, "M15", mt5_module, feed_factory)
+        except (ImportError, ConnectionError, ValueError) as exc:
+            tprint("term.live.test_blocked", cfg, symbol=symbol,
+                   reason=str(exc))
+            return None
+        try:
+            if account is not None and not account_is_demo(mt5, account,
+                                                            server):
+                tprint("term.live.test_blocked", cfg, symbol=symbol,
+                       reason="tai khoan MT5 khong phai demo")
+                return None
+            try:
+                bars = feed.bars(DEFAULT_BARS)
+            except (ConnectionError, ValueError) as exc:
+                tprint("term.live.test_blocked", cfg, symbol=symbol,
+                       reason=str(exc))
+                return None
+            try:
+                entry = feed.latest_price(symbol)
+            except Exception as exc:  # noqa: BLE001
+                tprint("term.live.test_blocked", cfg, symbol=symbol,
+                       reason=str(exc))
+                return None
+            if not bars or entry is None:
+                tprint("term.live.test_blocked", cfg, symbol=symbol,
+                       reason="khong lay duoc nen/gia XAUUSD")
+                return None
+            strat = build_strategy(desk, symbol=symbol, cfg=cfg)
+            try:
+                sig_action, _sig_reason, levels = strat.signal(bars)
+            except Exception as exc:  # noqa: BLE001 — tin hieu loi thi BUY
+                sig_action, levels = "HOLD", None
+            action = sig_action if sig_action in ("BUY", "SELL") else "BUY"
+            if not levels:
+                atr_val = (getattr(strat, "last_context", None)
+                           or {}).get("atr")
+                if atr_val is None:
+                    # HOLD som (vd RSI cuc doan o thi truong di ngang):
+                    # signal() tra ve truoc khi tinh context nen
+                    # last_context khong co ATR — tinh ATR truc tiep
+                    # tu nen de lenh THU van co SL/TP. Chi anh huong
+                    # lenh thu; tin hieu thuong khong dung duong nay.
+                    try:
+                        from .models.quant import atr as _atr_fn
+                        atr_val = _atr_fn(
+                            [b["high"] for b in bars],
+                            [b["low"] for b in bars],
+                            [b["close"] for b in bars],
+                            int(strat.params.get("atr_period", 14)))
+                    except Exception:  # noqa: BLE001 — khong tinh duoc thi chan
+                        atr_val = None
+                levels = (strat.levels_for_entry(action, entry, atr_val)
+                          if atr_val else None)
+            if not levels:
+                tprint("term.live.test_blocked", cfg, symbol=symbol,
+                       reason="khong tinh duoc SL/TP theo ATR")
+                return None
+            sl, tp = levels["sl"], levels["tp"]
+            broker_symbol = symbol
+            _broker_fn = getattr(feed, "broker_symbol", None)
+            if callable(_broker_fn):
+                try:
+                    _resolved = _broker_fn(symbol)
+                except Exception:  # noqa: BLE001 — roi xuong ten chuan
+                    _resolved = None
+                if _resolved:
+                    broker_symbol = _resolved
+            margin_ok, margin_msg = check_margin(
+                mt5, symbol, TEST_VOLUME, entry, account,
+                broker_symbol=broker_symbol)
+            if not margin_ok:
+                tprint("term.live.test_blocked", cfg, symbol=symbol,
+                       reason=f"khong du ky quy: {margin_msg}")
+                return None
+            contract = CONTRACT_SIZES.get(desk, 100)
+            risk_usd = round(TEST_VOLUME * contract * abs(entry - sl), 2)
+            manager = ((cfg.get("fund") or {}).get("desks", {})
+                       .get(desk, {}).get("manager", ""))
+            when = now or datetime.now(timezone.utc)
+            pending_id = store.create(
+                {"desk": desk, "manager": manager, "symbol": symbol,
+                 "action": action, "entry": entry, "sl": sl, "tp": tp,
+                 "volume": TEST_VOLUME, "risk_usd": risk_usd, "test": True},
+                ttl_min=_pending_ttl_min(cfg))
+            log_decision(
+                symbol, "RECOMMENDED",
+                f"[TEST] RECOMMENDED {action} {symbol} {TEST_VOLUME} lot "
+                f"@ {entry} (SL {sl}, TP {tp}) [lenh thu, cho xac nhan, "
+                f"pending {pending_id}]",
+                desk=desk, manager=manager)
+            tprint("term.live.test_sent", cfg, action=action, symbol=symbol,
+                   vol=TEST_VOLUME, entry=entry, pending_id=pending_id)
+            result = {"symbol": symbol, "action": action,
+                      "status": "RECOMMENDED",
+                      "reason": ("TEST MODE — khuyen nghi thu, bo qua "
+                                 "cac cua tin hieu"),
+                      "volume": TEST_VOLUME, "price": entry, "sl": sl,
+                      "tp": tp, "risk_usd": risk_usd, "manager": manager,
+                      "time": when.isoformat(), "fa_note": "TEST MODE",
+                      "size_scale": 1.0, "pending_id": pending_id,
+                      "test": True}
+            _maybe_send_alert(cfg, desk, result, telegram)
+            return result
+        finally:
+            _close_feed(feed)
+    except Exception as exc:  # noqa: BLE001 — lenh thu loi khong crash live
+        tprint("term.live.test_blocked", cfg, symbol=symbol, reason=str(exc))
+        return None
+
+
 def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                    mt5_module=None, telegram=None, feed_factory=None,
                    volume=None, now=None, verdict_store=None,
-                   recommend_only=False, pending_store=None):
+                   recommend_only=False, pending_store=None,
+                   test_mode=False):
     """Chay 1 chu ky live: moi symbol cua desk, 60 nen M15.
 
     Tra tong ket {desk, timeframe, started_at, results[], n_traded,
@@ -813,6 +1092,13 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     recommend_only: True thi ep che do khuyen nghi cho ca chu ky (co
     `live --recommend-only`); pending_store: PendingOrderStore truyen
     vao (de test).
+    Von live (muc 75): khi capital.use_demo_balance bat, von desk
+    giai tu SO DU DEMO doc duoc o lan mo feed dau tien — khong doc
+    duoc thi GIU ca chu ky (khong phat khuyen nghi, ghi loi tung
+    symbol, thu lai chu ky sau), KHONG roi ve von mo phong.
+    test_mode: True thi gui 1 khuyen nghi THU cho XAUUSD o dau chu ky
+    (xem send_test_recommendation); ket qua o khoa "test_recommendation"
+    cua tong ket (None neu khong gui duoc).
     """
     timeframe = timeframe or _live_cfg(cfg).get("timeframe", "M15")
     if timeframe not in SUPPORTED_TIMEFRAMES:
@@ -823,9 +1109,25 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     if not symbols:
         raise ValueError(f"Chua cau hinh symbol cho desk {desk!r} trong config.yaml")
     started_at = datetime.now(timezone.utc).isoformat()
-    guard, positions = load_guard_and_positions(cfg)
-    desk_cap = Portfolio.from_config(cfg).desks[desk].capital_usd
-    per_symbol_cap = split_desk_capital(desk_cap, len(symbols))
+    # Che do TEST (muc 76): gui khuyen nghi thu TRUOC khi chay chu ky —
+    # doc lap voi von desk (volume co dinh 0,01 lot) va voi ket qua
+    # cua tung symbol.
+    test_result = None
+    if test_mode_enabled(test_mode):
+        test_result = send_test_recommendation(
+            cfg, feed_factory=feed_factory, mt5_module=mt5_module,
+            pending_store=pending_store, telegram=telegram, now=now)
+    # Von live (muc 75): muc capital.use_demo_balance TAT thi giai von
+    # tu config ngay (hanh vi cu); BAT thi giai von tu so du demo o lan
+    # mo feed dau tien trong vong lap (can account moi co balance).
+    guard = positions = None
+    per_symbol_cap = None
+    capital_resolved = False
+    if not use_demo_balance(cfg):
+        guard, positions = load_guard_and_positions(cfg)
+        desk_cap = Portfolio.from_config(cfg).desks[desk].capital_usd
+        per_symbol_cap = split_desk_capital(desk_cap, len(symbols))
+        capital_resolved = True
     strategies = build_strategies(cfg.get("strategy"))
     manager = cfg["fund"]["desks"][desk]["manager"]
     # Kill switch (Phase F): kiem tra DAU chu ky. Neu bat thi chu ky van
@@ -864,6 +1166,30 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                 tprint("term.live.symbol_error", cfg, symbol=symbol, exc=reason)
                 errors.append({"symbol": symbol, "error": reason})
                 continue
+            # Von live (muc 75): giai von tu so du demo o lan mo feed
+            # dau tien; khong doc duoc thi GIU symbol nay (khong phat
+            # khuyen nghi), thu lai o symbol/chu ky sau.
+            if not capital_resolved:
+                resolved_total, resolved_caps = resolve_live_capital(
+                    cfg, account)
+                if resolved_total is None:
+                    tprint("term.live.demo_balance_unreadable", cfg,
+                           symbol=symbol)
+                    errors.append({
+                        "symbol": symbol,
+                        "error": ("khong doc duoc so du tai khoan MT5 — "
+                                  "giu, khong phat khuyen nghi")})
+                    continue
+                guard, positions = load_guard_and_positions(
+                    cfg, fund_total=resolved_total,
+                    desk_capitals=resolved_caps)
+                desk_cap = resolved_caps.get(
+                    desk, resolved_total / max(1, len(resolved_caps)))
+                per_symbol_cap = split_desk_capital(desk_cap, len(symbols))
+                capital_resolved = True
+                tprint("term.live.demo_balance", cfg,
+                       balance=f"{resolved_total:.0f}",
+                       desk_cap=f"{desk_cap:.0f}", n=len(resolved_caps))
             result = process_symbol(
                 cfg, desk, symbol, feed=feed, mt5=mt5, account=account,
                 server=server, manager=manager, guard=guard,
@@ -905,7 +1231,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                "started_at": started_at, "results": results,
                "n_traded": n_traded, "n_recommended": n_recommended,
                "n_blocked": n_blocked,
-               "errors": errors, "kill_switch_engaged": ks_engaged}
+               "errors": errors, "kill_switch_engaged": ks_engaged,
+               "test_recommendation": test_result}
     tprint("term.live.cycle_summary", cfg, desk=desk, timeframe=timeframe, traded=n_traded, recommended=n_recommended, blocked=n_blocked, errors=len(errors))
     return summary
 
@@ -925,7 +1252,8 @@ def _seconds_until_next_boundary(interval_min, now=None):
 def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                   interval_min=15, max_cycles=None, mt5_module=None,
                   telegram=None, feed_factory=None, volume=None,
-                  sleep_fn=None, recommend_only=False, pending_store=None):
+                  sleep_fn=None, recommend_only=False, pending_store=None,
+                  test_mode=False):
     """Lap chu ky live toi bien nen tiep theo, cho toi khi dung.
 
     interval_min: so phut giua 2 chu ky (mac dinh 15 — bien nen M15).
@@ -934,6 +1262,9 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
     Loi lay feed o 1 chu ky thi bo chu ky do, khong crash vong lap.
     recommend_only / pending_store: chuyen thang xuong run_live_cycle
     (xem docstring o do).
+    test_mode: True thi gui 1 khuyen nghi THU cho XAUUSD DUY NHAT 1
+    lan luc khoi dong vong lap (xem send_test_recommendation) — cac
+    chu ky sau chay binh thuong; ket qua gan vao tong ket chu ky dau.
     Tra list tong ket cac chu ky da chay.
     """
     if interval_min is None:
@@ -944,6 +1275,13 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
     if max_cycles is not None and int(max_cycles) <= 0:
         raise ValueError(f"--max-cycles phai > 0 (nhan {max_cycles!r})")
     sleep = sleep_fn or time.sleep
+    # Che do TEST (muc 76): gui khuyen nghi thu 1 lan duy nhat luc
+    # khoi dong vong lap — khong gui lai moi chu ky.
+    test_result = None
+    if test_mode_enabled(test_mode):
+        test_result = send_test_recommendation(
+            cfg, feed_factory=feed_factory, mt5_module=mt5_module,
+            pending_store=pending_store, telegram=telegram)
     summaries = []
     cycle_no = 0
     while max_cycles is None or cycle_no < int(max_cycles):
@@ -962,7 +1300,10 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                        "started_at": datetime.now(timezone.utc).isoformat(),
                        "results": [], "n_traded": 0, "n_recommended": 0,
                        "n_blocked": 0,
-                       "errors": [{"symbol": None, "error": str(exc)}]}
+                       "errors": [{"symbol": None, "error": str(exc)}],
+                       "test_recommendation": None}
+        if cycle_no == 1:
+            summary["test_recommendation"] = test_result
         summaries.append(summary)
         if max_cycles is not None and cycle_no >= int(max_cycles):
             break

@@ -105,8 +105,12 @@ class FakeMT5Live:
         return SimpleNamespace(bid=103.0, ask=103.1)
 
     def account_info(self):
+        # So du demo 10.000 USD (muc 75: live giai von tu balance —
+        # 10.000/4 desk = 2.500/desk, giu nguyen cac ky vong size/risk
+        # cu cua test; test von demo 2.000 nam o test_demo_balance.py).
         return SimpleNamespace(trade_mode=self._trade_mode,
-                               server=self._server, demo=True)
+                               server=self._server, demo=True,
+                               balance=10000.0)
 
     def history_deals_get(self, *args, **kwargs):
         return []

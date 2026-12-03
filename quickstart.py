@@ -64,6 +64,13 @@ Chay:  python quickstart.py
        python quickstart.py --live-once      (them 1 chu ky live 4 desk)
        python quickstart.py --live           (them vong lap live 1 desk)
        python quickstart.py --no-webui        (chi cai dat, khong tu mo web UI sau khi xong)
+       python quickstart.py test             (CHE DO TEST — muc 76: dat bien
+                                              DIAMONDX10_TEST_MODE=1 cho ca
+                                              cay tien trinh con; live se gui
+                                              ngay 1 khuyen nghi THU cho
+                                              XAUUSD (0,01 lot) du khong co
+                                              tin hieu dat chuan — van qua
+                                              day du cua an toan)
 
        Tren Windows khong can Python san: nhap doi vao quickstart.bat —
        file .bat tu tim/cai Python 3.12 roi chay quickstart.py o tren.
@@ -738,6 +745,11 @@ def main(argv=None):
     # i18n.ensure_utf8_output (loi 2026-11-29: buoc [7] report crash).
     ensure_utf8_output()
     p = argparse.ArgumentParser(description="DiamondX10 quickstart (MT5 DEMO)")
+    p.add_argument("mode", nargs="?", default="",
+                   help="che do chay: 'test' = che do TEST (muc 76) — live "
+                        "gui ngay 1 khuyen nghi THU cho XAUUSD; de trong "
+                        "= chay thuong (chi tin hieu dat chuan moi co "
+                        "khuyen nghi)")
     p.add_argument("--skip-install", action="store_true",
                    help="bo qua buoc cai goi pip")
     p.add_argument("--check-only", action="store_true",
@@ -780,6 +792,16 @@ def main(argv=None):
 
     print(T("term.quickstart.header"))
     print("=" * 68)
+
+    # Che do TEST (muc 76): dat bien moi truong cho CA TIEN TRINH NAY
+    # (ke thua xuong web UI qua _child_env, roi xuong live/listener
+    # qua webapi._spawn_proc) — live doc bien nay de gui 1 khuyen
+    # nghi THU cho XAUUSD. Dat ngay tu dau de ca --check-only cung
+    # thay duoc che do (test chi kiem tra arg, khong chay live).
+    test_mode = (args.mode or "").strip().lower() == "test"
+    if test_mode:
+        os.environ["DIAMONDX10_TEST_MODE"] = "1"
+        print(T("term.quickstart.test_mode"))
 
     # --- 0. Python ---------------------------------------------------
     print(T("term.quickstart.step0"))
