@@ -1,19 +1,19 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-04T13:45:00.134265+00:00",
-  "cycle_time_utc": "2026-12-04T13:45:00.108746+00:00",
-  "stamp": "20261204-1345",
+  "updated_utc": "2026-12-04T14:00:00.295817+00:00",
+  "cycle_time_utc": "2026-12-04T14:00:00.229851+00:00",
+  "stamp": "20261204-1400",
   "indicators": {
-    "sma10": 3654.1904000000004,
-    "sma30": 3645.7904,
-    "rsi": 78.24671399904923,
-    "adx": 34.84260809307399,
-    "atr_pct": 0.003318645616947039,
+    "sma10": 3659.7442,
+    "sma30": 3647.9058999999997,
+    "rsi": 76.73408488063669,
+    "adx": 35.56150607695166,
+    "atr_pct": 0.0035188813656072166,
     "h1_trend": "down"
   },
   "ta_signal": "HOLD",
-  "ta_reason": "SMA10 (3654.19) > SMA30 (3645.79) but RSI (78.2) >= 75 — overbought, no BUY",
+  "ta_reason": "SMA10 (3659.74) > SMA30 (3647.91) but RSI (76.7) >= 75 — overbought, no BUY",
   "fa": null,
   "ai": null,
   "gates": {
@@ -24,7 +24,7 @@
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "SMA10 (3654.19) > SMA30 (3645.79) but RSI (78.2) >= 75 — overbought, no BUY",
+  "reason": "SMA10 (3659.74) > SMA30 (3647.91) but RSI (76.7) >= 75 — overbought, no BUY",
   "price": null,
   "sl": null,
   "tp": null,
