@@ -196,37 +196,37 @@ def test_htf_filter_none_and_hold():
 def test_htf_filter_unknown_and_weak_adx_pass_with_note():
     assert htf_filter("BUY", _trend("unknown", adx=None,
                                      trusted=False)) == (
-        True, "[HTF H1: thieu du lieu — khong ap dung loc]")
+        True, "[HTF H1: no data — filter not applied]")
     assert htf_filter("SELL", _trend("up", adx=12.3,
                                      trusted=False)) == (
-        True, "[HTF H1: ADX thap (12.3 < 20) — khong ap dung loc]")
+        True, "[HTF H1: ADX low (12.3 < 20) — filter not applied]")
 
 
 def test_htf_filter_up_blocks_sell_allows_buy():
     assert htf_filter("BUY", _trend("up")) == (
-        True, "[HTF H1: trend UP, ADX 28.5 — dong thuan]")
+        True, "[HTF H1: trend UP, ADX 28.5 — in agreement]")
     assert htf_filter("SELL", _trend("up")) == (
-        False, "[HTF H1: trend UP — khong SELL]")
+        False, "[HTF H1: trend UP — SELL blocked]")
 
 
 def test_htf_filter_down_blocks_buy_allows_sell():
     assert htf_filter("SELL", _trend("down")) == (
-        True, "[HTF H1: trend DOWN, ADX 28.5 — dong thuan]")
+        True, "[HTF H1: trend DOWN, ADX 28.5 — in agreement]")
     assert htf_filter("BUY", _trend("down")) == (
-        False, "[HTF H1: trend DOWN — khong BUY]")
+        False, "[HTF H1: trend DOWN — BUY blocked]")
 
 
 def test_htf_filter_neutral_allows_with_note():
     assert htf_filter("BUY", _trend("neutral")) == (
-        True, "[HTF H1: trend trung lap — cho phep]")
+        True, "[HTF H1: trend neutral — allowed]")
     assert htf_filter("SELL", _trend("neutral")) == (
-        True, "[HTF H1: trend trung lap — cho phep]")
+        True, "[HTF H1: trend neutral — allowed]")
 
 
 def test_htf_filter_adx_none_prints_question_mark():
     allowed, note = htf_filter("BUY", _trend("up", adx=None))
     assert allowed is True
-    assert note == "[HTF H1: trend UP, ADX ? — dong thuan]"
+    assert note == "[HTF H1: trend UP, ADX ? — in agreement]"
 
 
 # ---------------- generate_signals ----------------
@@ -245,7 +245,7 @@ def test_generate_signals_blocks_counter_trend_buy():
     sig = generate_signals("forex", _m15_buy_bars(), htf_trend=trend)
     assert sig["action"] == "HOLD"
     assert sig["levels"] is None
-    assert "[HTF H1: trend DOWN — khong BUY]" in sig["reason"]
+    assert "[HTF H1: trend DOWN — BUY blocked]" in sig["reason"]
     assert sig["htf_trend"] == trend
 
 
@@ -256,7 +256,7 @@ def test_generate_signals_allows_aligned_buy():
     assert sig["action"] == "BUY"
     assert sig["levels"] is not None
     assert "[HTF H1: trend UP, ADX" in sig["reason"]
-    assert "dong thuan" in sig["reason"]
+    assert "in agreement" in sig["reason"]
     assert sig["htf_trend"] == trend
 
 
@@ -270,7 +270,7 @@ def test_generate_signals_no_trend_is_unchanged():
     weak = compute_htf_trend(_bars(_osc_closes()))
     sig = generate_signals("forex", _m15_buy_bars(), htf_trend=weak)
     assert sig["action"] == "BUY"
-    assert "khong ap dung loc" in sig["reason"]
+    assert "filter not applied" in sig["reason"]
 
 
 def test_generate_signals_hold_unaffected_by_trend():

@@ -282,3 +282,36 @@ def test_listener_skip_answer_english_under_vi_config(
     assert tg.answers == [("cb-1", "Ignored")]
     assert len(tg.edits) == 1
     _assert_english(tg.edits[0][2])
+
+
+# --- (d) HTF filter notes (rule 85 follow-up, v48) ----------------------
+
+def test_htf_filter_notes_english():
+    # The TA reason in the 2026-12-04 09:07 UTC TA sync file still said
+    # "dong thuan" — htf_filter notes were missed by v47.
+    from diamondx10.multitimeframe import htf_filter
+
+    def _trend(direction, adx=28.5, trusted=True):
+        return {"timeframe": "H1", "direction": direction, "adx": adx,
+                "trusted": trusted, "htf_adx_min": 20}
+
+    notes = [
+        htf_filter("BUY", _trend("unknown", adx=None, trusted=False))[1],
+        htf_filter("SELL", _trend("up", adx=12.3, trusted=False))[1],
+        htf_filter("BUY", _trend("up"))[1],
+        htf_filter("SELL", _trend("up"))[1],
+        htf_filter("SELL", _trend("down"))[1],
+        htf_filter("BUY", _trend("down"))[1],
+        htf_filter("BUY", _trend("neutral"))[1],
+    ]
+    assert notes == [
+        "[HTF H1: no data — filter not applied]",
+        "[HTF H1: ADX low (12.3 < 20) — filter not applied]",
+        "[HTF H1: trend UP, ADX 28.5 — in agreement]",
+        "[HTF H1: trend UP — SELL blocked]",
+        "[HTF H1: trend DOWN, ADX 28.5 — in agreement]",
+        "[HTF H1: trend DOWN — BUY blocked]",
+        "[HTF H1: trend neutral — allowed]",
+    ]
+    for note in notes:
+        _assert_english(note)

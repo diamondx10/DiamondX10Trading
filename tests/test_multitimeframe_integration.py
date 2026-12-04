@@ -137,7 +137,7 @@ def test_htf_filter_unknown_passes_with_missing_note():
     trend = compute_htf_trend(bars_from_closes([100.0] * 5))
     allowed, note = htf_filter("BUY", trend)
     assert allowed is True
-    assert note == "[HTF H1: thieu du lieu — khong ap dung loc]"
+    assert note == "[HTF H1: no data — filter not applied]"
 
 
 def test_htf_filter_untrusted_passes_with_low_adx_note():
@@ -146,8 +146,8 @@ def test_htf_filter_untrusted_passes_with_low_adx_note():
              "bars": 60, "reason": "", "htf_adx_min": 20}
     allowed, note = htf_filter("BUY", trend)
     assert allowed is True
-    assert "[HTF H1: ADX thap (12.5 <" in note
-    assert "khong ap dung loc]" in note
+    assert "[HTF H1: ADX low (12.5 <" in note
+    assert "filter not applied]" in note
 
 
 def test_htf_filter_up_allows_buy_blocks_sell():
@@ -155,10 +155,10 @@ def test_htf_filter_up_allows_buy_blocks_sell():
     allowed, note = htf_filter("BUY", trend)
     assert allowed is True
     assert "[HTF H1: trend UP, ADX " in note
-    assert "dong thuan]" in note
+    assert "in agreement]" in note
     allowed, note = htf_filter("SELL", trend)
     assert allowed is False
-    assert note == "[HTF H1: trend UP — khong SELL]"
+    assert note == "[HTF H1: trend UP — SELL blocked]"
 
 
 def test_htf_filter_down_allows_sell_blocks_buy():
@@ -166,10 +166,10 @@ def test_htf_filter_down_allows_sell_blocks_buy():
     allowed, note = htf_filter("SELL", trend)
     assert allowed is True
     assert "[HTF H1: trend DOWN, ADX " in note
-    assert "dong thuan]" in note
+    assert "in agreement]" in note
     allowed, note = htf_filter("BUY", trend)
     assert allowed is False
-    assert note == "[HTF H1: trend DOWN — khong BUY]"
+    assert note == "[HTF H1: trend DOWN — BUY blocked]"
 
 
 def test_htf_filter_neutral_allows_both():
@@ -178,7 +178,7 @@ def test_htf_filter_neutral_allows_both():
              "bars": 60, "reason": "", "htf_adx_min": 20}
     allowed, note = htf_filter("BUY", trend)
     assert allowed is True
-    assert note == "[HTF H1: trend trung lap — cho phep]"
+    assert note == "[HTF H1: trend neutral — allowed]"
     assert htf_filter("SELL", trend)[0] is True
 
 
@@ -195,7 +195,7 @@ def test_e2e_htf_up_m15_buy_stays_buy():
     assert sig["action"] == "BUY"
     assert sig["levels"] is not None
     assert "[HTF H1: trend UP, ADX " in sig["reason"]
-    assert "dong thuan]" in sig["reason"]
+    assert "in agreement]" in sig["reason"]
     assert sig["htf_trend"]["direction"] == "up"
     assert sig["htf_trend"]["trusted"] is True
 
@@ -207,7 +207,7 @@ def test_e2e_htf_down_m15_buy_becomes_hold():
     sig = generate_signals("forex", buy_bars(), htf_trend=trend)
     assert sig["action"] == "HOLD"
     assert sig["levels"] is None
-    assert "[HTF H1: trend DOWN — khong BUY]" in sig["reason"]
+    assert "[HTF H1: trend DOWN — BUY blocked]" in sig["reason"]
     assert sig["htf_trend"]["direction"] == "down"
 
 
@@ -234,7 +234,7 @@ def test_e2e_missing_h1_degrades_to_m15_only():
     sig = generate_signals("forex", fetched["bars"]["M15"],
                            htf_trend=trend)
     assert sig["action"] == "BUY"
-    assert "[HTF H1: thieu du lieu — khong ap dung loc]" in sig["reason"]
+    assert "[HTF H1: no data — filter not applied]" in sig["reason"]
 
 
 def test_fetch_counts_raising_timeframe_as_missing():

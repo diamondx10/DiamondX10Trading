@@ -465,24 +465,24 @@ def htf_filter(action, trend):
     htf_adx_min = trend.get("htf_adx_min", 20)
     adx_txt = f"{adx_val:.1f}" if adx_val is not None else "?"
     if direction not in ("up", "down", "neutral"):
-        return True, (f"[HTF {tf}: thieu du lieu — khong ap dung loc]")
+        return True, (f"[HTF {tf}: no data — filter not applied]")
     if not trend.get("trusted"):
-        return True, (f"[HTF {tf}: ADX thap ({adx_txt} < {htf_adx_min}) "
-                      "— khong ap dung loc]")
+        return True, (f"[HTF {tf}: ADX low ({adx_txt} < {htf_adx_min}) "
+                      "— filter not applied]")
     if direction == "up":
         if action == "BUY":
             return True, (f"[HTF {tf}: trend UP, ADX {adx_txt} "
-                          "— dong thuan]")
+                          "— in agreement]")
         if action == "SELL":
-            return False, f"[HTF {tf}: trend UP — khong SELL]"
+            return False, f"[HTF {tf}: trend UP — SELL blocked]"
     if direction == "down":
         if action == "SELL":
             return True, (f"[HTF {tf}: trend DOWN, ADX {adx_txt} "
-                          "— dong thuan]")
+                          "— in agreement]")
         if action == "BUY":
-            return False, f"[HTF {tf}: trend DOWN — khong BUY]"
+            return False, f"[HTF {tf}: trend DOWN — BUY blocked]"
     # direction == "neutral"
-    return True, f"[HTF {tf}: trend trung lap — cho phep]"
+    return True, f"[HTF {tf}: trend neutral — allowed]"
 
 
 __all__ = ["ALLOWED_TIMEFRAMES", "resolve_timeframes",

@@ -124,7 +124,7 @@ def test_process_symbol_htf_agree_trades(tmp_decisions, tmp_path):
     result = _call_process_symbol(cfg, mt5, feed, outcome_path, tmp_path,
                                   htf_bars=_htf_up())
     assert result["status"] == "TRADED"
-    assert "dong thuan" in result["reason"]
+    assert "in agreement" in result["reason"]
     assert "[HTF H1: trend UP" in result["reason"]
     records = load_outcomes(outcome_path)
     assert len(records) == 1
@@ -143,7 +143,7 @@ def test_process_symbol_htf_block_holds(tmp_decisions, tmp_path):
     result = _call_process_symbol(cfg, mt5, feed, outcome_path, tmp_path,
                                   htf_bars=_htf_down())
     assert result["status"] == "HELD"
-    assert "[HTF H1: trend DOWN — khong BUY]" in result["reason"]
+    assert "[HTF H1: trend DOWN — BUY blocked]" in result["reason"]
     assert mt5.sent_orders == []
     assert load_outcomes(outcome_path) == []
 
@@ -157,7 +157,7 @@ def test_process_symbol_htf_missing_bars_warns_and_runs(
     result = _call_process_symbol(cfg, mt5, feed, outcome_path, tmp_path,
                                   htf_bars=[])
     assert result["status"] == "TRADED"
-    assert "[HTF H1: thieu du lieu" in result["reason"]
+    assert "[HTF H1: no data" in result["reason"]
     assert "Cảnh báo MTF" in capsys.readouterr().out
     records = load_outcomes(outcome_path)
     assert records[0]["context"]["htf"]["agreement"] == "not_applied"
@@ -182,7 +182,7 @@ def test_process_symbol_fetches_trend_from_feed(
     outcome_path = tmp_path / "signal-outcomes.jsonl"
     result = _call_process_symbol(cfg, mt5, feed, outcome_path, tmp_path)
     assert result["status"] == "HELD"
-    assert "[HTF H1: trend DOWN — khong BUY]" in result["reason"]
+    assert "[HTF H1: trend DOWN — BUY blocked]" in result["reason"]
     assert mt5.sent_orders == []
 
 
