@@ -1,30 +1,21 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-04T10:15:00.268160+00:00",
-  "cycle_time_utc": "2026-12-04T10:15:00.120025+00:00",
-  "stamp": "20261204-1015",
+  "updated_utc": "2026-12-04T10:50:06.130293+00:00",
+  "cycle_time_utc": "2026-12-04T10:50:06.014430+00:00",
+  "stamp": "20261204-1050",
   "indicators": {
-    "sma10": 3639.2853999999998,
-    "sma30": 3658.3861,
-    "rsi": 42.11387669951814,
-    "adx": 54.812339646651495,
-    "atr_pct": 0.002231995079446645,
+    "sma10": 3641.3736,
+    "sma30": 3652.9419666666668,
+    "rsi": 54.78255863048432,
+    "adx": 50.170527214345654,
+    "atr_pct": 0.00206987854802802,
     "h1_trend": "down"
   },
-  "ta_signal": "SELL",
-  "ta_reason": "SMA10 (3639.29) < SMA30 (3658.39), RSI (42.1) in 25-45 [HTF H1: trend DOWN, ADX 30.7 — dong thuan]",
-  "fa": {
-    "direction": "buy",
-    "confidence": 0.57,
-    "factor": 0.5,
-    "blocked": false,
-    "status": "ok"
-  },
-  "ai": {
-    "win_prob": 0.4163448511443132,
-    "blocked": true
-  },
+  "ta_signal": "HOLD",
+  "ta_reason": "SMA10 (3641.37) < SMA30 (3652.94) but RSI (54.8) >= 45 — bearish momentum lost, no SELL",
+  "fa": null,
+  "ai": null,
   "gates": {
     "kill_switch": false,
     "session": true,
@@ -32,12 +23,12 @@
     "margin": null,
     "trade_allowed": null
   },
-  "decision": "BLOCKED-AI-LOW-WIN-PROB",
-  "reason": "AI predicts a low win probability (42% < 50%) — blocked per ai.block_on_low_win_prob",
-  "price": 3640.241,
-  "sl": 3664.616,
-  "tp": 3603.6785000000004,
-  "volume": 0.41,
+  "decision": "HELD",
+  "reason": "SMA10 (3641.37) < SMA30 (3652.94) but RSI (54.8) >= 45 — bearish momentum lost, no SELL",
+  "price": null,
+  "sl": null,
+  "tp": null,
+  "volume": null,
   "risk_usd": null,
   "pending_order_id": null
 }
