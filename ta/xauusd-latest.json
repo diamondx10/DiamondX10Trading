@@ -1,19 +1,19 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-04T14:45:00.194272+00:00",
-  "cycle_time_utc": "2026-12-04T14:45:00.152068+00:00",
-  "stamp": "20261204-1445",
+  "updated_utc": "2026-12-04T15:00:00.175621+00:00",
+  "cycle_time_utc": "2026-12-04T15:00:00.129209+00:00",
+  "stamp": "20261204-1500",
   "indicators": {
-    "sma10": 3680.2879000000003,
-    "sma30": 3655.6739000000002,
-    "rsi": 75.42829140803678,
-    "adx": 39.366894229052654,
-    "atr_pct": 0.00440966392698733,
+    "sma10": 3688.3279,
+    "sma30": 3658.527966666667,
+    "rsi": 74.28670355499648,
+    "adx": 40.680318411428914,
+    "atr_pct": 0.004550359774980614,
     "h1_trend": "down"
   },
   "ta_signal": "HOLD",
-  "ta_reason": "SMA10 (3680.29) > SMA30 (3655.67) but RSI (75.4) >= 75 — overbought, no BUY",
+  "ta_reason": "SMA10 (3688.33) > SMA30 (3658.53), RSI (74.3) in 55-75 [soft rule 'xauusd-session-gate': require — condition hour_window not met, no BUY order]",
   "fa": null,
   "ai": null,
   "gates": {
@@ -24,7 +24,7 @@
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "SMA10 (3680.29) > SMA30 (3655.67) but RSI (75.4) >= 75 — overbought, no BUY",
+  "reason": "SMA10 (3688.33) > SMA30 (3658.53), RSI (74.3) in 55-75 [soft rule 'xauusd-session-gate': require — condition hour_window not met, no BUY order]",
   "price": null,
   "sl": null,
   "tp": null,
