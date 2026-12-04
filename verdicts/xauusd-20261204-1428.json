@@ -1,0 +1,19 @@
+{
+  "desk": "xauusd",
+  "analyst": "Yumi",
+  "direction": "buy",
+  "confidence": 0.575,
+  "drivers": [
+    "Gold Surges As Investors Parse Jobs Data Amid Persisting Middle East Tensions (Nasdaq — Commodities)",
+    "Gold Extends Gains Ahead Of US Jobs Report (Nasdaq — Commodities)",
+    "Gold Soars Amid Plunge In Cryptocurrency, Slump In Crude Oil (Nasdaq — Commodities)",
+    "Gold gains as soft US jobs data eases higher-for-longer rates outlook - Reuters (Google News — Gold)"
+  ],
+  "risks": [
+    "Gold Slumps As Dollar Rallies Ahead Of US Jobs Report (Nasdaq — Commodities)",
+    "EXCLUSIVE: Indian lenders seek RBI relief as gold price slump strains borrowers, sources say - Reuters (Google News — Gold)"
+  ],
+  "note": "Auto verdict (gen-verdict.py, v41) for desk xauusd: buy conf 0.57 from 20 gold headlines (news score +7.5, bull +10.0 / bear -2.5, price nudge +0.0 on +0.15% move). Spot gold $3,716.31. Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10). FA direction only — no fresh TA (local Dukascopy bars end 2026-11-30); entry prices still come from MT5.",
+  "created_utc": "2026-12-04T14:28:47.897969+00:00",
+  "news_impacts": []
+}
