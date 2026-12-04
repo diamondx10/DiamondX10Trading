@@ -1,0 +1,43 @@
+{
+  "desk": "xauusd",
+  "symbol": "XAUUSD",
+  "updated_utc": "2026-12-04T09:45:00.193274+00:00",
+  "cycle_time_utc": "2026-12-04T09:45:00.074199+00:00",
+  "stamp": "20261204-0945",
+  "indicators": {
+    "sma10": 3638.7198,
+    "sma30": 3663.3051,
+    "rsi": 41.49963353621621,
+    "adx": 56.13059905605161,
+    "atr_pct": 0.002416495506085314,
+    "h1_trend": "down"
+  },
+  "ta_signal": "SELL",
+  "ta_reason": "SMA10 (3638.72) < SMA30 (3663.31), RSI (41.5) in 25-45 [HTF H1: trend DOWN, ADX 31.2 — dong thuan]",
+  "fa": {
+    "direction": "buy",
+    "confidence": 0.585,
+    "factor": 0.5,
+    "blocked": false,
+    "status": "ok"
+  },
+  "ai": {
+    "win_prob": 0.35192966753529303,
+    "blocked": true
+  },
+  "gates": {
+    "kill_switch": false,
+    "session": true,
+    "market_closed": false,
+    "margin": null,
+    "trade_allowed": null
+  },
+  "decision": "BLOCKED-AI-LOW-WIN-PROB",
+  "reason": "AI predicts a low win probability (35% < 50%) — blocked per ai.block_on_low_win_prob",
+  "price": 3639.509,
+  "sl": 3665.8935714285712,
+  "tp": 3599.9321428571434,
+  "volume": 0.37,
+  "risk_usd": null,
+  "pending_order_id": null
+}
