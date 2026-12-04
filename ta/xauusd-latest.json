@@ -1,19 +1,19 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-04T12:15:00.267691+00:00",
-  "cycle_time_utc": "2026-12-04T12:15:00.127277+00:00",
-  "stamp": "20261204-1215",
+  "updated_utc": "2026-12-04T12:30:00.143647+00:00",
+  "cycle_time_utc": "2026-12-04T12:30:00.112147+00:00",
+  "stamp": "20261204-1230",
   "indicators": {
-    "sma10": 3648.0082,
-    "sma30": 3646.829133333333,
-    "rsi": 53.71218429086877,
-    "adx": 37.173352361763975,
-    "atr_pct": 0.0018048532594543915,
+    "sma10": 3648.5328999999997,
+    "sma30": 3645.903566666667,
+    "rsi": 55.36667938203314,
+    "adx": 35.98475260193269,
+    "atr_pct": 0.001725799507595071,
     "h1_trend": "down"
   },
   "ta_signal": "HOLD",
-  "ta_reason": "SMA10 (3648.01) > SMA30 (3646.83) but RSI (53.7) <= 55 — bullish momentum lost, no BUY",
+  "ta_reason": "SMA10 (3648.53) > SMA30 (3645.90), RSI (55.4) in 55-75 [soft rule 'xauusd-session-gate': require — condition hour_window not met, no BUY order]",
   "fa": null,
   "ai": null,
   "gates": {
@@ -24,7 +24,7 @@
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "SMA10 (3648.01) > SMA30 (3646.83) but RSI (53.7) <= 55 — bullish momentum lost, no BUY",
+  "reason": "SMA10 (3648.53) > SMA30 (3645.90), RSI (55.4) in 55-75 [soft rule 'xauusd-session-gate': require — condition hour_window not met, no BUY order]",
   "price": null,
   "sl": null,
   "tp": null,
