@@ -5,7 +5,7 @@ tiem qua stub). Moi test dung thu muc repo gia + kho verdict tam.
 """
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -69,8 +69,13 @@ class _Result:
 
 # --- next_verdict_slot ---
 
-def test_next_slot_count_is_18():
-    assert len(va.VERDICT_SLOTS) == 18
+def test_verdict_slots_per_week_is_239():  # muc 88, v52
+    # Dem tren 336 ranh :00/:30 cua 1 tuan day du, ca 2 mua.
+    for y, mo, d in [(2026, 12, 7), (2027, 7, 12)]:
+        start = _utc(y, mo, d, 0, 0)
+        n = sum(1 for i in range(7 * 48)
+                if va.is_verdict_slot(start + timedelta(minutes=30 * i)))
+        assert n == 239
 
 
 def test_next_slot_before_first_slot():
@@ -90,28 +95,48 @@ def test_next_slot_exactly_on_slot_moves_to_next():
         _utc(2026, 12, 3, 7, 0)
 
 
+def test_next_slot_market_hours():  # muc 88, v52
+    # Thu sau 21:00 -> 21:30; 21:30 -> post-close 22:30; 22:30 ->
+    # Chu nhat 22:30 tuan sau (Thu bay khong co slot).
+    assert next_verdict_slot(_utc(2026, 12, 4, 21, 0)) == \
+        _utc(2026, 12, 4, 21, 30)
+    assert next_verdict_slot(_utc(2026, 12, 4, 21, 30)) == \
+        _utc(2026, 12, 4, 22, 30)
+    assert next_verdict_slot(_utc(2026, 12, 4, 22, 30)) == \
+        _utc(2026, 12, 6, 22, 30)
+    assert next_verdict_slot(_utc(2026, 12, 5, 10, 0)) == \
+        _utc(2026, 12, 6, 22, 30)
+    assert next_verdict_slot(_utc(2026, 12, 6, 22, 0)) == \
+        _utc(2026, 12, 6, 22, 30)
+    assert next_verdict_slot(_utc(2026, 12, 6, 22, 30)) == \
+        _utc(2026, 12, 6, 23, 30)
+
+
 def test_next_slot_between_sessions():
-    assert next_verdict_slot(_utc(2026, 12, 3, 12, 0)) == \
-        _utc(2026, 12, 3, 16, 30)
+    assert next_verdict_slot(_utc(2026, 12, 3, 11, 45)) == \
+        _utc(2026, 12, 3, 12, 0)
 
 
-def test_next_slot_after_last_slot_is_tomorrow_first():
-    assert next_verdict_slot(_utc(2026, 12, 3, 20, 35)) == \
-        _utc(2026, 12, 4, 6, 30)
-    assert next_verdict_slot(_utc(2026, 12, 3, 20, 30)) == \
-        _utc(2026, 12, 4, 6, 30)
+def test_next_slot_after_last_slot_is_next_market_open():
+    # Thu sau 22:30 (post-close) -> Chu nhat 22:30 tuan sau mo cua.
+    assert next_verdict_slot(_utc(2026, 12, 4, 22, 30)) == \
+        _utc(2026, 12, 6, 22, 30)
+    # Thu bay khong co slot -> Chu nhat 22:30.
+    assert next_verdict_slot(_utc(2026, 12, 5, 10, 0)) == \
+        _utc(2026, 12, 6, 22, 30)
 
 
 def test_next_slot_post_session():
-    # 30 phut sau khi phien dong (11:00 / 20:00 UTC).
+    # 30 phut sau khi phien dong (11:00 / 20:00 UTC — nay la slot
+    # trong phien, vi live mo ca ngay thi truong).
     assert next_verdict_slot(_utc(2026, 12, 3, 11, 0)) == \
         _utc(2026, 12, 3, 11, 30)
     assert next_verdict_slot(_utc(2026, 12, 3, 11, 30)) == \
-        _utc(2026, 12, 3, 16, 30)
+        _utc(2026, 12, 3, 12, 0)
     assert next_verdict_slot(_utc(2026, 12, 3, 19, 50)) == \
-        _utc(2026, 12, 3, 20, 30)
+        _utc(2026, 12, 3, 20, 0)
     assert next_verdict_slot(_utc(2026, 12, 3, 19, 30)) == \
-        _utc(2026, 12, 3, 20, 30)
+        _utc(2026, 12, 3, 20, 0)
 
 
 def test_next_slot_evening_session():

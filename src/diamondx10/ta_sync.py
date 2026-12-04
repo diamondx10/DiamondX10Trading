@@ -89,8 +89,10 @@ def session_open(cfg, symbol, hour_utc):
 
     Doc cac soft rule hour_window trong config (strategy.soft_rules)
     co scope trung symbol; mo chi khi gio nam trong TAT CA danh sach
-    gio cua cac rule do (ngu nghia require). Khong co rule nao hoac
-    hour_utc None -> None (khong ket luan duoc). Khong bao gio raise.
+    gio cua cac rule do (ngu nghia require). Khong co rule hour_window
+    nao ap cho symbol -> True (khong co cua — live mo moi gio thi
+    truong; muc 88, v52: session gate da go). hour_utc None ->
+    None (khong ket luan duoc). Khong bao gio raise.
     """
     if hour_utc is None:
         return None
@@ -117,7 +119,7 @@ def session_open(cfg, symbol, hour_utc):
             hours = cond.get("hours") or []
             windows.append([int(h) for h in hours])
         if not windows:
-            return None
+            return True  # khong co cua nao — luon mo (muc 88)
         return all(hour in w for w in windows)
     except Exception:  # noqa: BLE001 — config la thi coi nhu khong biet
         return None

@@ -172,18 +172,16 @@ strategy:
   # Condition v1: rsi_range {low, high}, sma_cross {direction:
   # bullish|bearish}, adx_min {value}, adx_max {value}, atr_pct_min
   # {value}, atr_pct_max {value}, pattern {name}, hour_window {hours}
-  # (v34: gio UTC duoc phep mo lenh moi; gio ngoai danh sach thi
-  # khong mo lenh moi, lenh dang mo van dong binh thuong).
+  # Condition hour_window (v34): gio UTC duoc phep mo lenh moi — DA GO
+  # 2026-12-04 (muc 88, v52): khong con rule hour_window nao, live mo
+  # lenh moi moi gio thi truong mo; co che van con trong code de dung
+  # lai neu Phu muon (xem backup docs/rule-backups/session-gate-removed.2026-12-04.yaml).
   # Condition v3 (muc 87 — A3, v50): d1_countertrend {sma_period}
   # chan lenh NGUOC trend D1 (SELL khi D1 close > SMA, BUY khi D1
   # close < SMA); thieu bar D1 thi khong chan (fail-open).
   # Blackout earnings / phien dung co che cung no_trade_events.
   # Rule go sai bao loi LOUD khi load config, khong lang le bo qua.
   soft_rules:
-    - name: xauusd-session-gate
-      scope: {symbol: XAUUSD}
-      effect: require
-      condition: {type: hour_window, hours: [7, 8, 9, 10, 11, 17, 18, 19, 20]}
     # A3 (muc 87, v50 — thay C1 lam phuong phap live): loc regime D1
     # (SMA20 close ngay, xem multitimeframe.d1_regime_state). C1 cu
     # (chi co session-gate, khong co rule nay) da backup tai

@@ -6,10 +6,14 @@ May Windows cua Phu chay 2 lenh moi:
   bang `validate_verdict` roi nap vao kho
   `decisions/fundamental-verdicts.json` qua dung duong luu cua
   `verdict --file` (`save_verdict`). Khong can MT5.
-- `verdict-watch`: lap vo han; truoc moi phien 30 phut (06:30 /
-  16:30 UTC), moi 30 phut trong phien (07:00-10:30, 17:00-19:30
-  UTC) va 30 phut sau moi phien (11:30 / 20:30 UTC) thi chay
-  `verdict-pull`; ngoai phien thi ngu yen toi slot ke tiep. Kho verdict tren GitHub do script `gen-verdict.py` tren
+- `verdict-watch`: lap vo han; chay `verdict-pull` tai cac slot
+  dong bo gio thi truong XAUUSD (v52, muc 88): pre-open Chu nhat
+  22:30 UTC (mua dong) / 21:30 UTC (mua he), trong phien moi 30
+  phut tu Chu nhat 23:30 UTC (dong) / 22:30 UTC (he) den Thu sau
+  21:30 UTC (dong) / 20:30 UTC (he), post-close Thu sau 22:30 UTC
+  (dong) / 21:30 UTC (he) — 239/tuan; ngoai slot thi ngu yen toi
+  slot ke tiep. Cua DST My tu dong (EDT bat dau 14/03/2027).
+  Kho verdict tren GitHub do script `gen-verdict.py` tren
   VM cap nhat (xem docs/verdict-auto.md).
 
 Thu tu uu tien khi chon file (desk xauusd): `xauusd-latest.json`
@@ -22,7 +26,7 @@ import json
 import re
 import subprocess
 import time
-from datetime import datetime, time as dtime, timedelta, timezone
+from datetime import date, datetime, time as dtime, timedelta, timezone
 from pathlib import Path
 
 from .i18n import tprint
@@ -34,19 +38,84 @@ GIT_PULL_TIMEOUT_SECONDS = 60
 
 _DATED_RE = re.compile(r"^(?P<desk>[a-z_]+)-(?P<stamp>\d{8}-\d{4})\.json$")
 
-# Slot keo verdict (UTC): truoc moi phien 30 phut + moi 30 phut trong
-# phien + 30 phut sau moi phien. Phien XAUUSD (soft rule
-# xauusd-session-gate): 07:00-11:00 va 17:00-20:00 UTC. 18 slot/ngay
-# (2 truoc phien + 8 sang + 1 sau phien sang + 1 truoc phien toi +
-# 6 toi + 1 sau phien toi).
-VERDICT_SLOTS = (
-    [(6, 30)]
-    + [(h, m) for h in range(7, 11) for m in (0, 30)]
-    + [(11, 30)]
-    + [(16, 30)]
-    + [(h, m) for h in range(17, 20) for m in (0, 30)]
-    + [(20, 30)]
-)
+# Slot keo verdict — dong bo voi gio thi truong XAUUSD (v52, muc 88;
+# thay ke hoach 18 slot va 27 slot). Quy tac noi bang gio dia phuong
+# New York (co dinh quanh nam; chi do lech UTC doi theo DST): mo
+# tuan Chu nhat 17:30 ET (pre-open), trong phien Chu nhat 18:30 ET
+# den Thu sau 16:30 ET moi :00/:30, dong tuan Thu sau 17:30 ET
+# (post-close) — 239/tuan; khong co slot ngay Thu bay / ngay Chu
+# nhat (thi truong dong). Mua dong (EST, UTC-5): pre-open Chu nhat
+# 22:30 UTC, trong phien Chu nhat 23:30 -> Thu sau 21:30 UTC,
+# post-close Thu sau 22:30 UTC. Mua he (EDT, UTC-4): pre-open Chu
+# nhat 21:30 UTC, trong phien Chu nhat 22:30 -> Thu sau 20:30 UTC,
+# post-close Thu sau 21:30 UTC. Mirror cua quy tac trong
+# gen-verdict.py (may VM) — giu hai cho dong bo.
+def _nth_weekday_of_month(year, month, weekday, n):
+    """Ngay cua `weekday` (Mon=0..Sun=6) thu n trong thang."""
+    first = date(year, month, 1)
+    return first + timedelta(days=(weekday - first.weekday()) % 7
+                             + 7 * (n - 1))
+
+
+def is_us_dst(now):
+    """True neu gio mien Dong My dang la daylight time tai `now` (UTC).
+
+    US DST: Chu nhat thu 2 thang 3 07:00 UTC -> Chu nhat dau tien
+    thang 11 06:00 UTC. Lan doi ke tiep: EDT bat dau 14/03/2027,
+    ket thuc 07/11/2027. Tu dong theo ngay chay, khong can sua tay.
+    """
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    year = now.year
+    start = datetime.combine(
+        _nth_weekday_of_month(year, 3, 6, 2), dtime(7, 0),
+        tzinfo=timezone.utc)
+    end = datetime.combine(
+        _nth_weekday_of_month(year, 11, 6, 1), dtime(6, 0),
+        tzinfo=timezone.utc)
+    return start <= now < end
+
+
+def _us_eastern_offset(now):
+    """Do lech UTC cua gio mien Dong My tai `now` (-4h EDT, -5h EST)."""
+    return timedelta(hours=-4 if is_us_dst(now) else -5)
+
+
+def verdict_slot_kind(now=None):
+    """Slot verdict nao `now` roi vao: "pre-open" / "in-session" /
+    "post-close", hoac None neu ngoai slot.
+
+    Luot chay co the no som toi 5 phut: tinh la trong slot khi ranh
+    :00/:30 GAN NHAT (UTC) roi vao slot (hoa len khi dung giua).
+    """
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    minutes = now.hour * 60 + now.minute
+    boundary = ((minutes + 15) // 30) * 30
+    day = now.date()
+    if boundary >= 24 * 60:
+        boundary -= 24 * 60
+        day = day + timedelta(days=1)
+    bdt = datetime.combine(day, dtime(boundary // 60, boundary % 60),
+                           tzinfo=timezone.utc)
+    et = bdt + _us_eastern_offset(bdt)
+    days_since_sunday = (et.weekday() + 1) % 7  # Sunday -> 0
+    week_start = (et - timedelta(days=days_since_sunday)).replace(
+        hour=0, minute=0, second=0, microsecond=0)
+    mins = int((et - week_start).total_seconds() // 60)
+    if mins == 17 * 60 + 30:  # Sunday 17:30 ET
+        return "pre-open"
+    if mins == 5 * 1440 + 17 * 60 + 30:  # Friday 17:30 ET
+        return "post-close"
+    if 18 * 60 + 30 <= mins <= 5 * 1440 + 16 * 60 + 30:
+        return "in-session"  # Sun 18:30 ET .. Fri 16:30 ET
+    return None
+
+
+def is_verdict_slot(now=None):
+    """True neu `now` nam trong slot verdict (xem verdict_slot_kind)."""
+    return verdict_slot_kind(now) is not None
 
 
 def _verdict_dir(repo_dir):
@@ -96,16 +165,24 @@ def pick_verdict_file(repo_dir, desk="xauusd", now=None):
 def next_verdict_slot(now):
     """Slot keo tiep theo (datetime UTC), luon > now.
 
-    Ham thuan (pure) de test: now la datetime co tz UTC.
+    Ham thuan (pure) de test: now la datetime co tz UTC. Quet ranh
+    :00/:30 ke tiep (toi da 8 ngay) theo quy tac gio thi truong
+    (verdict_slot_kind) — khong con danh sach co dinh.
     """
-    today = now.date()
-    for (hour, minute) in VERDICT_SLOTS:
-        slot = datetime.combine(today, dtime(hour, minute),
-                                tzinfo=timezone.utc)
-        if slot > now:
-            return slot
-    return datetime.combine(today + timedelta(days=1), dtime(6, 30),
+    base = now.replace(second=0, microsecond=0)
+    minutes = base.hour * 60 + base.minute
+    boundary = ((minutes // 30) + 1) * 30
+    day = base.date()
+    if boundary >= 24 * 60:
+        boundary -= 24 * 60
+        day = day + timedelta(days=1)
+    cand = datetime.combine(day, dtime(boundary // 60, boundary % 60),
                             tzinfo=timezone.utc)
+    for _ in range(8 * 48):
+        if is_verdict_slot(cand):
+            return cand
+        cand += timedelta(minutes=30)
+    raise RuntimeError("no verdict slot in the next 8 days")
 
 
 def _git_pull(repo_dir, run=None):

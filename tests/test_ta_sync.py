@@ -154,12 +154,18 @@ def test_session_open_in_out_of_hours(hour, expected):
                                 hour) is expected
 
 
-def test_session_open_no_rule_or_no_hour_is_none():
-    assert ta_sync.session_open({}, "XAUUSD", 8) is None
+def test_session_open_no_gate_is_always_open():  # muc 88, v52
+    # Khong co rule hour_window nao -> khong co cua, luon mo.
+    assert ta_sync.session_open({}, "XAUUSD", 8) is True
+    assert ta_sync.session_open({}, "EURUSD", 0) is True
+    # Gate chi scope XAUUSD -> symbol khac cung khong co cua.
+    assert ta_sync.session_open(_cfg_with_session_gate(), "EURUSD",
+                                8) is True
+
+
+def test_session_open_no_hour_is_none():
     assert ta_sync.session_open(_cfg_with_session_gate(), "XAUUSD",
                                 None) is None
-    assert ta_sync.session_open(_cfg_with_session_gate(), "EURUSD",
-                                8) is None
 
 
 # --- is_decision_event ------------------------------------------------

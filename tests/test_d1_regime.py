@@ -264,8 +264,8 @@ def test_shipped_config_has_a3_rule_and_c1_params_unchanged():
     cfg = load_config(str(repo / "config.example.yaml"))
     rules = resolve_soft_rules(cfg, "xauusd", "XAUUSD")
     names = [r["name"] for r in rules]
-    assert names == ["xauusd-session-gate", "xauusd-d1-regime-filter"]
-    d1 = rules[1]
+    assert names == ["xauusd-d1-regime-filter"]  # muc 88, v52: gate da go
+    d1 = rules[0]
     assert d1["condition"] == {"type": "d1_countertrend", "sma_period": 20}
     assert d1["effect"] == "block"
     assert d1["scope"] == {"symbol": "XAUUSD"}

@@ -152,19 +152,27 @@ can nap tay nua; verdict Muse nap tay van duoc (xem luu y cuoi muc).
    file len GitHub (1 commit/luot): `verdicts/xauusd-YYYYMMDD-HHMM.json`
    (gio UTC) + `verdicts/xauusd-latest.json` (luon la ban moi nhat).
    File dated giu 7 ngay (generator tu xoa file cu hon 7 ngay).
-   Lich chay (gio UTC / gio VN +08): truoc phien 06:30 / 14:30 va
-   16:30 / 00:30; trong phien moi 30 phut 07:00–10:30 / 15:00–18:30
-   va 17:00–19:30 / 01:00–03:30; sau phien 30 phut 11:30 / 19:30
-   va 20:30 / 04:30 — 18 luot/ngay (them 2 slot sau phien theo
-   lenh Phu 2026-12-03, v43). Chay bang cron tren VM (xem
-   `docs/verdict-auto.md`).
+   Lich chay — dong bo gio thi truong XAUUSD, tu dong theo DST My
+   (muc 88, v52): quy tac theo gio New York — pre-open Chu nhat
+   17:30 ET, trong phien Chu nhat 18:30 ET den Thu sau 16:30 ET
+   moi 30 phut, post-close Thu sau 17:30 ET — 239/tuan; khong slot
+   ngay Thu bay / ngay Chu nhat. Mua dong (EST, UTC-5, den
+   13/03/2027): pre-open CN 22:30 UTC, trong phien CN 23:30 ->
+   T6 21:30 UTC, post-close T6 22:30 UTC (gio VN: pre-open Thu hai
+   06:30, trong phien Thu hai 07:30 -> Thu bay 05:30, post-close
+   Thu bay 06:30). Mua he (EDT, UTC-4, 14/03–06/11/2027):
+   pre-open CN 21:30 UTC, trong phien CN 22:30 -> T6 20:30 UTC,
+   post-close T6 21:30 UTC (gio VN: pre-open Thu hai 05:30, trong
+   phien Thu hai 06:30 -> Thu bay 04:30, post-close Thu bay 05:30).
+   Doi mua tiep theo 14/03/2027, tu dong — khong can sua tay. Chay
+   bang cron tren VM (xem `docs/verdict-auto.md`).
 2. **May Windows keo (`verdict-pull` / `verdict-watch`):**
    `verdict-pull` git pull trong repo (loi thi dung file local +
    canh bao), chon file moi nhat (uu tien latest, roi file dated
    moi nhat hom nay, roi moi nhat noi chung), validate roi nap vao
    `decisions/fundamental-verdicts.json` qua dung duong luu cua
    `verdict --file`. `verdict-watch` lap vo han theo dung lich tren
-   (18 slot/ngay, ngoai slot ngu yen). Khoi dong cung live/listener
+   (239 slot/tuan, ngoai slot ngu yen). Khoi dong cung live/listener
    khi bam START ALL (tab Quan ly); chay tay:
    ```
    python -m diamondx10 verdict-pull

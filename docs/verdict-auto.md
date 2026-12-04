@@ -26,21 +26,32 @@ BUY 0,667 không tới được live.
 
 Token KHÔNG có hạn (Phu xác nhận 2026-12-04) — không cần gia hạn.
 
-## Lịch chạy (18 lượt/ngày)
+## Lịch chạy (239 lượt/tuần, đồng bộ giờ thị trường XAUUSD)
+
+Quy tắc theo giờ New York (cố định quanh năm): pre-open Chủ nhật 17:30 ET; trong phiên Chủ nhật 18:30 ET đến Thứ sáu 16:30 ET mỗi 30 phút; post-close Thứ sáu 17:30 ET. Không slot ngày Thứ bảy / ngày Chủ nhật.
+
+### Mùa đông (EST, UTC-5 — đến 13/03/2027)
 
 | Lượt | Giờ UTC | Giờ VN (+08) |
 |---|---|---|
-| Trước phiên sáng 30 phút | 06:30 | 14:30 |
-| Trong phiên sáng, mỗi 30 phút | 07:00–10:30 (8 lượt) | 15:00–18:30 |
-| Sau phiên sáng 30 phút | 11:30 | 19:30 |
-| Trước phiên tối 30 phút | 16:30 | 00:30 (rạng sáng hôm sau) |
-| Trong phiên tối, mỗi 30 phút | 17:00–19:30 (6 lượt) | 01:00–03:30 |
-| Sau phiên tối 30 phút | 20:30 | 04:30 (rạng sáng hôm sau) |
+| Pre-open | CN 22:30 | T2 06:30 |
+| Trong phiên, mỗi 30 phút | CN 23:30 → T6 21:30 | T2 07:30 → T7 05:30 |
+| Post-close | T6 22:30 | T7 06:30 |
+
+### Mùa hè (EDT, UTC-4 — 14/03–06/11/2027)
+
+| Lượt | Giờ UTC | Giờ VN (+08) |
+|---|---|---|
+| Pre-open | CN 21:30 | T2 05:30 |
+| Trong phiên, mỗi 30 phút | CN 22:30 → T6 20:30 | T2 06:30 → T7 04:30 |
+| Post-close | T6 21:30 | T7 05:30 |
 
 Máy tạo (VM) chạy bằng cron theo lịch trên; máy Windows chạy
 `verdict-watch` liên tục (ngủ yên ngoài slot, tự tính slot kế
-tiếp). Ngoài các slot trên không có lượt chạy nào. Hai slot sau
-phiên (11:30 / 20:30 UTC) thêm theo lệnh Phu 2026-12-03, v43.
+tiếp). Ngoài các slot trên không có lượt chạy nào. Đổi mùa tiếp theo
+14/03/2027, tự động theo ngày chạy — không cần sửa tay. Cửa DST tự
+động ngăn lỗi lệch 1 giờ: cổng UTC cố định sẽ đẩy lượt pre-open mùa
+hè ra SAU giờ mở cửa (22:05 UTC).
 
 ## Hysteresis (mục 86, v49)
 
@@ -106,8 +117,8 @@ tự động lại.
 
 File dated giữ 7 ngày: generator tự xóa file `verdicts/xauusd-*.json`
 cũ hơn 7 ngày trên GitHub mỗi lượt chạy (không bao giờ xóa
-`xauusd-latest.json`). Ở trạng thái ổn định kho có ~126 file dated
-(18 lượt/ngày × 7 ngày) + 1 file latest, mỗi file ~1,7 KB.
+`xauusd-latest.json`). Ở trạng thái ổn định kho có ~239 file dated
+(239 lượt/tuần) + 1 file latest, mỗi file ~1,7 KB.
 
 ## Giới hạn trung thực
 

@@ -8,7 +8,11 @@ newsfeed, param_sweep, soft_rules_integration, strategy_comparison,
 walkforward) fail vi rule A3 scope XAUUSD khong nam trong data.symbols
 chi co EURUSD cua cfg rieng cua chung.
 """
+from pathlib import Path
+
 from diamondx10.config import DEFAULT, load_config
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 D1_RULE = {"name": "xauusd-d1-regime-filter",
            "scope": {"symbol": "XAUUSD"},
@@ -46,3 +50,15 @@ def test_load_config_with_strategy_section_is_independent(tmp_path):
     cfg["strategy"]["soft_rules"] = [dict(D1_RULE)]
     cfg2 = load_config(str(with_strategy))
     assert cfg2["strategy"]["soft_rules"] == []
+
+
+def test_shipped_config_has_no_session_gate():  # muc 88, v52
+    # config.example.yaml da go xauusd-session-gate: khong con rule
+    # hour_window nao; live mo lenh moi moi gio thi truong mo.
+    cfg = load_config(str(REPO_ROOT / "config.example.yaml"))
+    rules = cfg.get("strategy", {}).get("soft_rules") or []
+    assert not any((r.get("condition") or {}).get("type") == "hour_window"
+                   for r in rules)
+    assert not any(r.get("name") == "xauusd-session-gate" for r in rules)
+    # Loc D1 cua A3 van con.
+    assert any(r.get("name") == "xauusd-d1-regime-filter" for r in rules)

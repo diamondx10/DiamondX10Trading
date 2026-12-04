@@ -1,0 +1,12 @@
+# BACKUP — soft rule xauusd-session-gate, REMOVED 2026-12-04 (v52).
+# Ly do: Phu lenh 2026-12-04 19:34 +08 — "mo toan bo he thong cho moi
+# khung gio giao dich cua XAUUSD, khong co ly do gi dong cua phien
+# sang cua My". Live tu nay mo lenh moi moi gio thi truong mo (chi
+# con rule 69 — market-closed gate, no tick 30 phut — lam bao ve
+# dong cua). Rule duoc luu nguyen van, khong sua gi; khoi phuc bang
+# cach chen lai 4 dong duoi vao strategy.soft_rules trong
+# config.example.yaml (xem rule 88 trong docs/trading-principles.md).
+    - name: xauusd-session-gate
+      scope: {symbol: XAUUSD}
+      effect: require
+      condition: {type: hour_window, hours: [7, 8, 9, 10, 11, 17, 18, 19, 20]}
