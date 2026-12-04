@@ -1,4 +1,4 @@
-# Verdict PTCB tự động qua GitHub (v41–v43, mục 80)
+# Verdict PTCB tự động qua GitHub (v41–v44, mục 80)
 
 Verdict FA cho desk vàng không nạp tay nữa: máy VM tạo verdict mới
 liên tục → push lên GitHub → máy Windows tự kéo về trước và trong
@@ -11,6 +11,22 @@ mỗi phiên. Live đọc verdict đã nạp như cũ (ma trận Yuling, mục 3
 | `gen-verdict.py` | VM (`~/workspace/dx10-gold-analysis/`) | Lấy tin vàng mới + giá spot live, chấm điểm xác định → verdict JSON → push lên GitHub |
 | Kho `verdicts/` | GitHub `diamondx10/DiamondX10Trading`, branch `main` | `verdicts/xauusd-YYYYMMDD-HHMM.json` (giờ UTC) + `verdicts/xauusd-latest.json` (luôn mới nhất) |
 | `verdict-pull` / `verdict-watch` | Máy Windows (code trong repo) | `verdict-pull`: git pull + chọn file mới nhất + validate + nạp vào `decisions/fundamental-verdicts.json`. `verdict-watch`: lặp theo lịch dưới, khởi động cùng live/listener khi bấm START ALL |
+
+## Đẩy lên GitHub (v44 — không cần bấm duyệt)
+
+Generator đẩy bằng token GitHub (fine-grained PAT, chỉ quyền đọc/ghi
+Contents của repo `diamondx10/DiamondX10Trading`, lưu trong Secure
+Vault dưới kết nối `custom.github-verdict-push`) qua GitHub Contents
+API — helper `~/workspace/custom-connectors/custom.github-verdict-push/bin/github_push.py`
+(GET sha hiện tại của file rồi PUT nội dung base64). Mỗi file 1 commit
+(dated trước, latest sau), không có thẻ duyệt nào. Trước v44 dùng
+`push_files` và cần Phu bấm duyệt mỗi lượt, không duyệt trước được —
+đêm 2026-12-03 cả 6 lượt đẩy tối đều timeout chờ bấm duyệt nên verdict
+BUY 0,667 không tới được live.
+
+Token hết hạn sau 90 ngày kể từ khi tạo (Phu tạo 2026-12-04, ngày hết
+hạn chính xác chưa rõ) — cần gia hạn trước khi hết hạn, nếu không các
+lượt đẩy sẽ lỗi 401 và log chạy ghi `push ok false`.
 
 ## Lịch chạy (18 lượt/ngày)
 
