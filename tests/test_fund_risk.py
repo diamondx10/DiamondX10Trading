@@ -83,7 +83,7 @@ def test_daily_loss_below_limit_does_not_block():
     # Lo 250 USD < 300 USD -> khong chan.
     ok, reason = check_fund_limits(_guard(), [], CFG, -250.0, desk="forex")
     assert ok
-    assert reason == "gioi han quy trong muc cho phep"
+    assert reason == "fund limits within bounds"
 
 
 def test_daily_profit_never_blocks():

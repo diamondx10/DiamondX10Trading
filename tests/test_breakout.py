@@ -41,7 +41,7 @@ def test_inside_channel_hold():
     action, reason, levels = strat.signal(bars_from_closes(closes))
     assert action == "HOLD"
     assert levels is None
-    assert "kenh Donchian" in reason
+    assert "Donchian 20 channel" in reason
 
 
 def test_too_few_bars_hold():
@@ -60,7 +60,7 @@ def test_low_volatility_hold():
         bars_from_closes(closes, half_range=0.01))
     assert action == "HOLD"
     assert levels is None
-    assert "bien dong qua thap" in reason
+    assert "volatility too low" in reason
 
 
 def test_levels_use_atr_sl_mult():

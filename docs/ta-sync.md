@@ -16,6 +16,12 @@ tín hiệu không" không trả lời được nếu không có log Windows. T�
 
 Hiện chỉ desk `xauusd` chạy live → `ta/xauusd-latest.json`.
 
+Ngôn ngữ (mục 85, v47): mọi chuỗi lý do trong file TA — `ta_reason`,
+`reason` (kể cả rationale tổng hợp Yuling) — đều là **tiếng Anh**.
+Trước v47 chúng là tiếng Việt không dấu viết cứng trong code
+(`synthesis.py`, `live.py`, `strategies/*`), nên tin Telegram bị lẫn
+tiếng Việt dù tiêu đề đã là tiếng Anh.
+
 ## Schema (JSON, giờ UTC)
 
 ```json

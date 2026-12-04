@@ -329,7 +329,7 @@ def test_publish_synthesis_buy_maps_levels_and_verdict(tmp_path, fake_tg):
     assert post["entry"] == 60000.0
     assert post["verdict_created_utc"] == verdict["created_utc"]
     assert post["source"] == "synthesis"
-    assert "PTKT BUY" in post["summary"]
+    assert "TA BUY" in post["summary"]
     assert "BTC vuot khang cu" in post["summary"]
     assert "60000" in post["summary"]
     assert len(fake_tg.outbox) == 1
@@ -412,7 +412,7 @@ def test_cmd_synthesize_publish_buy_sends_telegram(tmp_path, fake_tg):
     assert post["action"] == "BUY"
     assert post["source"] == "synthesis"
     assert post["entry"] is not None
-    assert "PTKT BUY" in post["summary"]
+    assert "TA BUY" in post["summary"]
     assert len(fake_tg.outbox) == 1
     assert "BTCUSD" in fake_tg.outbox[0]
     assert "BUY" in fake_tg.outbox[0]

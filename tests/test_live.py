@@ -219,7 +219,7 @@ def test_process_symbol_market_closed_stale_tick(tmp_decisions):
     result = _call_process_symbol(cfg, mt5, feed)
     assert result["status"] == "HELD"
     assert result["action"] == "HOLD"
-    assert "dong" in result["reason"]
+    assert "Market closed" in result["reason"]
     assert mt5.sent_orders == []
     assert _log_rows(log_path) == []
 

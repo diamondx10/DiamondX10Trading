@@ -109,7 +109,7 @@ def cmd_telegram_test(cfg):
         tprint("term.cli.tg_guide", cfg)
         return 1
     ok = telegram_mod.send_message(
-        telegram_mod.format_test_message(cfg=cfg), cfg=cfg)
+        telegram_mod.format_test_message(cfg=cfg, lang="en"), cfg=cfg)
     if ok:
         tprint("term.cli.tg_test_ok", cfg)
         return 0
@@ -130,9 +130,10 @@ def format_portfolio_risk_alert(rep):
     """Tin canh bao Telegram khi rui ro danh muc vuot gioi han (v1:
     chi bao cao — KHONG chan lenh).
 
-    Tieng Viet khong dau, gom: VaR 95% (3 cach tinh) so voi gioi han,
-    stress te nhat + P&L cua no, component VaR lon nhat. Chi goi khi
-    da xac dinh co vuot gioi han (cmd_portfolio_risk kiem tra truoc).
+    English (rule 68 — Telegram is always English), gom: VaR 95%
+    (3 cach tinh) so voi gioi han, stress te nhat + P&L cua no,
+    component VaR lon nhat. Chi goi khi da xac dinh co vuot gioi han
+    (cmd_portfolio_risk kiem tra truoc).
     """
     var = rep.get("var") or {}
     stress = rep.get("stress") or []
@@ -141,30 +142,30 @@ def format_portfolio_risk_alert(rep):
              if stress else None)
     top = (max(comp, key=lambda c: _pr_float(c.get("var_usd")))
            if comp else None)
-    lines = ["CANH BAO RUI RO DANH MUC DiamondX10"]
+    lines = ["DiamondX10 PORTFOLIO RISK WARNING"]
     lines.append(
         f"VaR 95%: parametric {_pr_float(var.get('parametric_95')):.2f} "
-        f"USD | lich su {_pr_float(var.get('historical_95')):.2f} USD | "
+        f"USD | historical {_pr_float(var.get('historical_95')):.2f} USD | "
         f"Monte Carlo {_pr_float(var.get('mc_95')):.2f} USD")
     lines.append(
-        f"Gioi han VaR: {_pr_float(var.get('limit_usd')):.2f} USD "
-        f"({_pr_float(var.get('limit_pct')):g}% von quy)"
-        + (" — VUOT GIOI HAN" if var.get("breached") else ""))
+        f"VaR limit: {_pr_float(var.get('limit_usd')):.2f} USD "
+        f"({_pr_float(var.get('limit_pct')):g}% of fund capital)"
+        + (" — LIMIT BREACHED" if var.get("breached") else ""))
     if worst is not None:
         lines.append(
-            f"Stress te nhat: {worst.get('name')} — "
+            f"Worst stress: {worst.get('name')} — "
             f"P&L {_pr_float(worst.get('pnl_usd')):+.2f} USD "
             f"({_pr_float(worst.get('pnl_pct')):+.2f}%)"
-            + (" — VUOT DRAWDOWN" if worst.get("breaches_drawdown")
+            + (" — DRAWDOWN BREACHED" if worst.get("breaches_drawdown")
                else ""))
     if top is not None:
         lines.append(
-            f"Component VaR lon nhat: {top.get('symbol')} "
+            f"Largest component VaR: {top.get('symbol')} "
             f"({top.get('desk')}) {_pr_float(top.get('var_usd')):.2f} "
             f"USD ({_pr_float(top.get('share_pct')):.1f}%)")
     lines.append(
         f"Equity: {_pr_float(rep.get('equity_usd')):.2f} USD | "
-        f"Vi the mo: {len(rep.get('exposures') or [])}")
+        f"Open positions: {len(rep.get('exposures') or [])}")
     return "\n".join(lines)
 
 

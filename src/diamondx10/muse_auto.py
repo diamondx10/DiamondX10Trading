@@ -83,7 +83,7 @@ def _notify_session_expired(cfg):
     Tra True neu gui duoc. Loi Telegram (chua cau hinh / mang loi)
     chi in CANH BAO, KHONG raise — khong che mat loi goc.
     """
-    ok = telegram_mod.send_message(session_expired_alert(cfg=cfg), cfg=cfg)
+    ok = telegram_mod.send_message(session_expired_alert(cfg=cfg, lang="en"), cfg=cfg)
     if ok:
         tprint("term.muse.session_alert_sent", cfg)
     else:

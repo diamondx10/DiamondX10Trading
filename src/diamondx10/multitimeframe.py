@@ -289,8 +289,8 @@ def compute_htf_trend(bars, cfg=None, *, timeframe="H1", desk=None,
     if len(bars) < need:
         return _unknown(
             timeframe, len(bars),
-            f"{timeframe}: thieu du lieu ({len(bars)}/{need} bar) — "
-            "khong xac dinh duoc trend",
+            f"{timeframe}: not enough data ({len(bars)}/{need} bars) — "
+            "trend cannot be determined",
             htf_adx_min)
     try:
         closes = [b["close"] for b in bars]
@@ -302,27 +302,27 @@ def compute_htf_trend(bars, cfg=None, *, timeframe="H1", desk=None,
     except (KeyError, TypeError, ValueError):
         return _unknown(
             timeframe, len(bars),
-            f"{timeframe}: khong tinh duoc SMA/ADX — "
-            "khong xac dinh duoc trend",
+            f"{timeframe}: could not compute SMA/ADX — "
+            "trend cannot be determined",
             htf_adx_min)
     if fast is None or slow is None:
         return _unknown(
             timeframe, len(bars),
-            f"{timeframe}: khong tinh duoc SMA/ADX — "
-            "khong xac dinh duoc trend",
+            f"{timeframe}: could not compute SMA/ADX — "
+            "trend cannot be determined",
             htf_adx_min, fast, slow)
     if fast > slow:
         direction, relation, label = "up", ">", "trend UP"
     elif fast < slow:
         direction, relation, label = "down", "<", "trend DOWN"
     else:
-        direction, relation, label = "neutral", "==", "trend trung lap"
+        direction, relation, label = "neutral", "==", "trend neutral"
     trusted = adx_val is not None and adx_val >= htf_adx_min
     adx_txt = f"{adx_val:.1f}" if adx_val is not None else "?"
     reason = (f"{timeframe}: SMA{fast_p} ({fast:.3f}) {relation} "
               f"SMA{slow_p} ({slow:.3f}), ADX {adx_txt} — {label}")
     if not trusted:
-        reason += " (ADX thap — chua du tin cay)"
+        reason += " (ADX low — not reliable enough)"
     return {"timeframe": timeframe, "direction": direction,
             "adx": adx_val, "sma_fast": fast, "sma_slow": slow,
             "trusted": trusted, "bars": len(bars), "reason": reason,

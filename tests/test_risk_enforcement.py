@@ -58,7 +58,7 @@ def trend_bars(pattern, n=60, start=100.0):
 
 def test_guard_fresh_allows_open():
     guard = make_guard()
-    assert guard.can_open("forex") == (True, "drawdown trong gioi han")
+    assert guard.can_open("forex") == (True, "drawdown within limits")
 
 
 def test_guard_blocks_on_fund_breach():
@@ -323,9 +323,9 @@ def test_check_margin_fail_includes_retcode():
 
 def test_check_margin_skips_when_no_mt5_or_no_order_check():
     ok, msg = check_margin(None, "EURUSD", 0.01, 1.10)
-    assert ok is True and "mo phong" in msg
+    assert ok is True and "simulation mode" in msg
     ok, msg = check_margin(SimpleNamespace(), "EURUSD", 0.01, 1.10)
-    assert ok is True and "mo phong" in msg
+    assert ok is True and "simulation mode" in msg
 
 
 def test_place_demo_order_refuses_on_insufficient_margin(monkeypatch):
@@ -333,7 +333,7 @@ def test_place_demo_order_refuses_on_insufficient_margin(monkeypatch):
     logged = []
     monkeypatch.setattr("diamondx10.execution.log_decision",
                         lambda *a, **k: logged.append((a, k)))
-    with pytest.raises(RuntimeError, match="ky quy"):
+    with pytest.raises(RuntimeError, match="margin"):
         place_demo_order(mt5, symbol="EURUSD", action="BUY", volume=0.01,
                          price=1.10, sl=1.078, desk="forex",
                          manager="Yuling Pan", cfg=DEMO_CFG,
@@ -353,7 +353,7 @@ def test_place_demo_order_sends_when_margin_ok(monkeypatch):
                               account_info=mt5.account_info(),
                               server="Exness-MT5Trial7")
     assert result["status"] == "SENT" and len(mt5.sent_orders) == 1
-    assert result["margin_check"] == "du ky quy"
+    assert result["margin_check"] == "sufficient margin"
 
 
 # ---------------- No-trade window ----------------

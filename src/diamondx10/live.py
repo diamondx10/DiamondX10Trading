@@ -34,7 +34,7 @@ from .execution import (
     position_size_lots,
 )
 from .killswitch import is_engaged, status as kill_switch_status
-from .i18n import get_language, term, tprint
+from .i18n import term, tprint
 from .multitimeframe import (compute_htf_trend, peer_symbols_for,
                              resolve_timeframes)
 from .portfolio import Portfolio
@@ -524,7 +524,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         except (ConnectionError, ValueError) as exc:
             tprint("term.live.bars_error", cfg, symbol=symbol, exc=exc)
             return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
-                    "reason": f"khong lay duoc nen: {exc}"})
+                    "reason": f"could not fetch bars: {exc}"})
     # (1) Doi chieu vi the mo TRUOC khi xu ly tin hieu moi.
     try:
         reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
@@ -532,7 +532,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     except Exception as exc:  # noqa: BLE001 — giu vong lap chay
         tprint("term.live.reconcile_error", cfg, symbol=symbol, exc=exc)
         return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
-                "reason": f"doi chieu vi the loi: {exc}"})
+                "reason": f"position reconciliation error: {exc}"})
     # (5) Loc xu huong khung cao (MTF v1 — muc 64): xu huong H1 dat
     # huong cho phep, M15 cho diem vao. htf_bars truyen vao thi dung
     # truc tiep; khong thi lay tu feed khi trend_enabled bat. Feed
@@ -565,7 +565,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     except Exception as exc:  # noqa: BLE001 — tin hieu/gia loi thi bo symbol
         tprint("term.live.signal_error", cfg, symbol=symbol, exc=exc)
         return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
-                "reason": f"khong tinh duoc tin hieu/gia: {exc}"})
+                "reason": f"could not compute signal/price: {exc}"})
     tprint("term.live.latest_price", cfg, symbol=symbol, entry=entry)
     tprint("term.live.signal", cfg, sig=sig)
     # TA sync (muc 83): chi bao + tin hieu + trend H1 cua chu ky nay.
@@ -622,8 +622,8 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     market_closed, tick_age = _market_closed_by_tick(mt5, broker_symbol)
     if market_closed:
         _ta["gates"]["market_closed"] = True
-        reason = (f"Thi truong dong — khong co tick {symbol} moi nao "
-                  f"trong {int(tick_age // 60)} phut, khong khuyen nghi")
+        reason = (f"Market closed — no new {symbol} tick in "
+                  f"{int(tick_age // 60)} min, no recommendation")
         tprint("term.live.market_closed", cfg, symbol=symbol,
                minutes=int(tick_age // 60))
         return _ta_result({"symbol": symbol, "action": "HOLD", "status": "HELD",
@@ -642,7 +642,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # duoc doi chieu o buoc (1), nhung khong mo lenh moi nao nua.
     if is_engaged():
         _ta["gates"]["kill_switch"] = True
-        reason = "Kill switch dang bat — khong mo lenh moi"
+        reason = "Kill switch is on — no new orders"
         log_decision(symbol, "BLOCKED-KILL-SWITCH", reason,
                      desk=desk, manager=manager)
         tprint("term.live.blocked_symbol", cfg, reason=reason, symbol=symbol)
@@ -670,8 +670,8 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     in_window, event_name = in_no_trade_window(
         now or datetime.now(), cfg.get("no_trade_events") or [], symbol)
     if in_window:
-        reason = (f"Trong cua so cam giao dich: {event_name} — "
-                  "khong mo lenh moi")
+        reason = (f"In no-trade window: {event_name} — "
+                  "no new orders")
         log_decision(symbol, "BLOCKED-NO-TRADE-WINDOW", reason,
                      desk=desk, manager=manager)
         tprint("term.live.blocked_window", cfg, event=event_name)
@@ -687,14 +687,14 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         tprint("term.live.no_levels", cfg)
         return _ta_result({"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-NO-LEVELS",
-                "reason": "khong co levels tu chien luoc"})
+                "reason": "no levels from strategy"})
     levels = strat.levels_for_entry(sig["action"], entry,
                                     sig["levels"]["atr"])
     if not levels:
         tprint("term.live.no_levels_atr", cfg)
         return _ta_result({"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-NO-LEVELS",
-                "reason": "khong tinh duoc SL/TP theo ATR"})
+                "reason": "could not compute SL/TP from ATR"})
     sl, tp = levels["sl"], levels["tp"]
     if per_symbol_cap is None:
         # Nguoi goi khong chia von: giai von desk tu so du demo neu
@@ -706,8 +706,8 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             tprint("term.live.demo_balance_unreadable", cfg, symbol=symbol)
             return _ta_result({"symbol": symbol, "action": sig["action"],
                     "status": "BLOCKED-NO-BALANCE",
-                    "reason": ("Khong doc duoc so du tai khoan MT5 — giu, "
-                               "khong phat khuyen nghi (thu lai chu ky sau)"),
+                    "reason": ("Could not read MT5 account balance — holding, "
+                               "no recommendation (retry next cycle)"),
                     "price": entry, "sl": sl, "tp": tp})
         per_symbol_cap = resolved_caps.get(
             desk, resolved_total / max(1, len(resolved_caps)))
@@ -727,7 +727,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         tprint("term.live.volume_zero", cfg)
         return _ta_result({"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-VOLUME-ZERO",
-                "reason": "volume tinh duoc = 0 (kiem tra risk/entry/SL)",
+                "reason": "computed volume = 0 (check risk/entry/SL)",
                 "price": entry, "sl": sl, "tp": tp})
     # (5b) Hop nhat PTCB (Yuling): nhan dinh co ban moi nhat cua desk.
     # Chan khi tong hop bao KHONG MUA (size 0); thieu/cu thi van chay
@@ -743,7 +743,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         "status": synth.get("fa_status"),
     }
     if synth.get("blocked"):
-        reason = synth.get("rationale") or "PTCB mau thuan voi PTKT"
+        reason = synth.get("rationale") or "FA conflicts with TA"
         log_decision(symbol, "BLOCKED-FA-CONFLICT", reason,
                      desk=desk, manager=manager)
         tprint("term.live.blocked_symbol", cfg, reason=reason, symbol=symbol)
@@ -760,9 +760,9 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # thi khong chan gi ca.
     if ai_hook.should_block_ai(cfg, ai_pred, symbol):
         ai_cfg = ai_hook.resolve_ai_config(cfg)
-        reason = (f"AI du doan xac suat thang thap "
+        reason = (f"AI predicts a low win probability "
                   f"({ai_pred['ai_win_prob']:.0%} < "
-                  f"{ai_cfg['min_win_prob']:.0%}) — chan theo cau hinh "
+                  f"{ai_cfg['min_win_prob']:.0%}) — blocked per "
                   "ai.block_on_low_win_prob")
         log_decision(symbol, "BLOCKED-AI-LOW-WIN-PROB", reason,
                      desk=desk, manager=manager)
@@ -791,7 +791,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                                              account,
                                              broker_symbol=broker_symbol)
         if not margin_ok:
-            reason = (f"Khong du ky quy de dat lenh demo {symbol} "
+            reason = (f"Insufficient margin to place demo order {symbol} "
                       f"{sig['action']} {vol} lot @ {entry}: {margin_msg}")
             log_decision(symbol, "BLOCKED-MARGIN", reason,
                          desk=desk, manager=manager)
@@ -809,7 +809,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         log_decision(
             symbol, "RECOMMENDED",
             f"RECOMMENDED {sig['action']} {symbol} {vol} lot @ {entry} "
-            f"(SL {sl}, TP {tp}) [cho xac nhan, pending {pending_id}]",
+            f"(SL {sl}, TP {tp}) [awaiting confirmation, pending {pending_id}]",
             desk=desk, manager=manager)
         tprint("term.live.recommended", cfg, action=sig['action'], symbol=symbol, vol=vol, entry=entry, sl=sl, tp=tp, pending_id=pending_id)
         result = {"symbol": symbol, "action": sig["action"],
@@ -830,7 +830,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             cfg=cfg, account_info=account, server=server,
             broker_symbol=broker_symbol)
     except RuntimeError as exc:
-        if "ky quy" in str(exc):
+        if "margin" in str(exc):
             log_decision(symbol, "BLOCKED-MARGIN", str(exc),
                          desk=desk, manager=manager)
             tprint("term.live.blocked_plain", cfg, reason=str(exc))
@@ -840,7 +840,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                     "price": entry, "sl": sl, "tp": tp, "volume": vol})
         tprint("term.live.order_error", cfg, symbol=symbol, exc=exc)
         return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
-                "reason": f"dat lenh that bai: {exc}",
+                "reason": f"order placement failed: {exc}",
                 "price": entry, "sl": sl, "tp": tp, "volume": vol})
     # Ghi vi the moi mo vao state de lan chay sau doi chieu.
     positions.append(new_position(
@@ -924,7 +924,8 @@ def _maybe_send_alert(cfg, desk, result, telegram):
     """
     if not telegram_mod.telegram_enabled(cfg):
         return False
-    lang = get_language(cfg)
+    # Rule 68: Telegram is ALWAYS English — never the web-UI language.
+    lang = "en"
     status = result.get("status", "")
     manager = ((cfg or {}).get("fund") or {}).get("desks", {}).get(desk, {})
     manager = manager.get("manager") if isinstance(manager, dict) else None
@@ -999,7 +1000,7 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
     try:
         if is_engaged():
             tprint("term.live.test_blocked", cfg, symbol=symbol,
-                   reason="kill switch dang bat")
+                   reason="kill switch is on")
             return None
         store = _pending_store(pending_store)
         existing = store.pending_test_order()
@@ -1018,7 +1019,7 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
             if account is not None and not account_is_demo(mt5, account,
                                                             server):
                 tprint("term.live.test_blocked", cfg, symbol=symbol,
-                       reason="tai khoan MT5 khong phai demo")
+                       reason="MT5 account is not a demo account")
                 return None
             try:
                 bars = feed.bars(DEFAULT_BARS)
@@ -1034,7 +1035,7 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
                 return None
             if not bars or entry is None:
                 tprint("term.live.test_blocked", cfg, symbol=symbol,
-                       reason="khong lay duoc nen/gia XAUUSD")
+                       reason="could not fetch XAUUSD bars/price")
                 return None
             strat = build_strategy(desk, symbol=symbol, cfg=cfg)
             try:
@@ -1064,7 +1065,7 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
                           if atr_val else None)
             if not levels:
                 tprint("term.live.test_blocked", cfg, symbol=symbol,
-                       reason="khong tinh duoc SL/TP theo ATR")
+                       reason="could not compute SL/TP from ATR")
                 return None
             sl, tp = levels["sl"], levels["tp"]
             broker_symbol = symbol
@@ -1081,7 +1082,7 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
                 broker_symbol=broker_symbol)
             if not margin_ok:
                 tprint("term.live.test_blocked", cfg, symbol=symbol,
-                       reason=f"khong du ky quy: {margin_msg}")
+                       reason=f"insufficient margin: {margin_msg}")
                 return None
             contract = CONTRACT_SIZES.get(desk, 100)
             risk_usd = round(TEST_VOLUME * contract * abs(entry - sl), 2)
@@ -1096,15 +1097,15 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
             log_decision(
                 symbol, "RECOMMENDED",
                 f"[TEST] RECOMMENDED {action} {symbol} {TEST_VOLUME} lot "
-                f"@ {entry} (SL {sl}, TP {tp}) [lenh thu, cho xac nhan, "
-                f"pending {pending_id}]",
+                f"@ {entry} (SL {sl}, TP {tp}) [test order, awaiting "
+                f"confirmation, pending {pending_id}]",
                 desk=desk, manager=manager)
             tprint("term.live.test_sent", cfg, action=action, symbol=symbol,
                    vol=TEST_VOLUME, entry=entry, pending_id=pending_id)
             result = {"symbol": symbol, "action": action,
                       "status": "RECOMMENDED",
-                      "reason": ("TEST MODE — khuyen nghi thu, bo qua "
-                                 "cac cua tin hieu"),
+                      "reason": ("TEST MODE — test recommendation, "
+                                 "signal gates bypassed"),
                       "volume": TEST_VOLUME, "price": entry, "sl": sl,
                       "tp": tp, "risk_usd": risk_usd, "manager": manager,
                       "time": when.isoformat(), "fa_note": "TEST MODE",
@@ -1181,8 +1182,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
         ks = kill_switch_status()
         tprint("term.live.kill_switch_on", cfg, reason=ks['reason'] or term("term.live.unknown_reason", cfg), by=ks['by'] or term("term.live.unknown_by", cfg), at=ks['engaged_at'])
         log_decision("LIVE", "KILL-SWITCH-ENGAGED",
-                     f"Kill switch bat (ly do: {ks['reason'] or '?'}) — "
-                     "chu ky chi doi chieu vi the mo, khong mo lenh moi",
+                     f"Kill switch on (reason: {ks['reason'] or '?'}) — "
+                     "cycle only reconciles open positions, no new orders",
                      desk=desk, manager=manager)
     try:
         audit_mod.log_event(
@@ -1203,8 +1204,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
             continue
         try:
             if account is not None and not account_is_demo(mt5, account, server):
-                reason = ("TU CHOI: tai khoan MT5 dang dang nhap KHONG phai demo "
-                          f"(server={server!r}). Chi chay demo.")
+                reason = ("REFUSED: the logged-in MT5 account is NOT a demo "
+                          f"(server={server!r}). Demo only.")
                 tprint("term.live.symbol_error", cfg, symbol=symbol, exc=reason)
                 errors.append({"symbol": symbol, "error": reason})
                 continue

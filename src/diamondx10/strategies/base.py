@@ -125,12 +125,12 @@ class Strategy:
         if adx_min > 0 and ctx.get("adx") is not None \
                 and ctx["adx"] < adx_min:
             return (f"ADX(14) ({ctx['adx']:.1f}) < adx_min {adx_min} — "
-                    "khong du xu huong, khong mo lenh moi")
+                    "not enough trend, no new orders")
         min_atr_pct = self.params.get("min_atr_pct", 0) or 0
         if min_atr_pct > 0 and ctx.get("atr_pct") is not None \
                 and ctx["atr_pct"] < min_atr_pct:
             return (f"ATR/gia ({ctx['atr_pct']:.4f}) < min_atr_pct "
-                    f"{min_atr_pct} — bien dong qua thap, khong mo lenh moi")
+                    f"{min_atr_pct} — volatility too low, no new orders")
         return None
 
     def _apply_soft_rules(self, action, reason, levels, ctx,
@@ -180,7 +180,7 @@ class Strategy:
         need = max(sma_slow_p, rsi_p + 1, atr_p + 1)
         if len(closes) < need:
             return ("HOLD",
-                    f"chua du du lieu: can {need} nen, chi co {len(closes)}",
+                    f"not enough data: need {need} bars, have {len(closes)}",
                     None)
         fast = sma(closes, sma_fast_p)
         slow = sma(closes, sma_slow_p)
@@ -188,11 +188,11 @@ class Strategy:
         atr_val = atr(highs, lows, closes, atr_p)
         if fast is None or slow is None or rsi_val is None or atr_val is None:
             return ("HOLD",
-                    "chua du du lieu: chua tinh duoc SMA/RSI/ATR",
+                    "not enough data: could not compute SMA/RSI/ATR",
                     None)
         if rsi_val > self._p("rsi_extreme_high") or rsi_val < self._p("rsi_extreme_low"):
             return ("HOLD",
-                    f"RSI cuc doan ({rsi_val:.1f}) — khong mo lenh moi",
+                    f"RSI extreme ({rsi_val:.1f}) — no new orders",
                     None)
         entry = closes[-1]
         ctx = self._soft_context(bars, atr_val, entry)
@@ -203,17 +203,17 @@ class Strategy:
             if rsi_val <= self._p("rsi_buy_low"):
                 return ("HOLD",
                         f"SMA{sma_fast_p} ({fast:.2f}) > SMA{sma_slow_p} ({slow:.2f}) "
-                        f"nhung RSI ({rsi_val:.1f}) <= {self._p('rsi_buy_low')} "
-                        f"— mat dong luong tang, khong BUY",
+                        f"but RSI ({rsi_val:.1f}) <= {self._p('rsi_buy_low')} "
+                        f"— bullish momentum lost, no BUY",
                         None)
             if rsi_val >= self._p("rsi_buy_high"):
                 return ("HOLD",
                         f"SMA{sma_fast_p} ({fast:.2f}) > SMA{sma_slow_p} ({slow:.2f}) "
-                        f"nhung RSI ({rsi_val:.1f}) >= {self._p('rsi_buy_high')} "
-                        f"— qua mua, khong BUY",
+                        f"but RSI ({rsi_val:.1f}) >= {self._p('rsi_buy_high')} "
+                        f"— overbought, no BUY",
                         None)
             reason = (f"SMA{sma_fast_p} ({fast:.2f}) > SMA{sma_slow_p} ({slow:.2f}), "
-                      f"RSI ({rsi_val:.1f}) trong {self._p('rsi_buy_low')}-"
+                      f"RSI ({rsi_val:.1f}) in {self._p('rsi_buy_low')}-"
                       f"{self._p('rsi_buy_high')}")
             return self._apply_soft_rules(
                 "BUY", reason,
@@ -223,17 +223,17 @@ class Strategy:
             if rsi_val >= self._p("rsi_sell_high"):
                 return ("HOLD",
                         f"SMA{sma_fast_p} ({fast:.2f}) < SMA{sma_slow_p} ({slow:.2f}) "
-                        f"nhung RSI ({rsi_val:.1f}) >= {self._p('rsi_sell_high')} "
-                        f"— mat dong luong giam, khong SELL",
+                        f"but RSI ({rsi_val:.1f}) >= {self._p('rsi_sell_high')} "
+                        f"— bearish momentum lost, no SELL",
                         None)
             if rsi_val <= self._p("rsi_sell_low"):
                 return ("HOLD",
                         f"SMA{sma_fast_p} ({fast:.2f}) < SMA{sma_slow_p} ({slow:.2f}) "
-                        f"nhung RSI ({rsi_val:.1f}) <= {self._p('rsi_sell_low')} "
-                        f"— qua ban, khong SELL",
+                        f"but RSI ({rsi_val:.1f}) <= {self._p('rsi_sell_low')} "
+                        f"— oversold, no SELL",
                         None)
             reason = (f"SMA{sma_fast_p} ({fast:.2f}) < SMA{sma_slow_p} ({slow:.2f}), "
-                      f"RSI ({rsi_val:.1f}) trong {self._p('rsi_sell_low')}-"
+                      f"RSI ({rsi_val:.1f}) in {self._p('rsi_sell_low')}-"
                       f"{self._p('rsi_sell_high')}")
             return self._apply_soft_rules(
                 "SELL", reason,

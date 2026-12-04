@@ -147,7 +147,7 @@ def check_margin(mt5, symbol, volume, price, account_info=None,
     order_check dung ten do, con log/ly do van dung ten chuan `symbol`.
     """
     if mt5 is None or not hasattr(mt5, "order_check"):
-        return True, "bo qua kiem tra ky quy o che do mo phong (khong co MT5)"
+        return True, "skipping margin check in simulation mode (no MT5)"
     request = {
         "action": getattr(mt5, "TRADE_ACTION_DEAL", 1),
         "symbol": broker_symbol or symbol,
@@ -164,11 +164,11 @@ def check_margin(mt5, symbol, volume, price, account_info=None,
     }
     result = mt5.order_check(request)
     if result is None:
-        return False, "khong kiem tra duoc ky quy (order_check tra ve None)"
+        return False, "could not check margin (order_check returned None)"
     retcode = getattr(result, "retcode", None)
     if retcode == 0:
-        return True, "du ky quy"
-    return False, f"khong du ky quy: order_check retcode={retcode}"
+        return True, "sufficient margin"
+    return False, f"insufficient margin: order_check retcode={retcode}"
 
 
 def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
@@ -186,11 +186,11 @@ def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
       van dung ten chuan `symbol`.
     """
     if action not in ("BUY", "SELL"):
-        raise ValueError(f"Khong dat lenh voi action {action!r} (chi BUY/SELL)")
+        raise ValueError(f"Cannot place an order with action {action!r} (BUY/SELL only)")
     if volume <= 0:
-        raise ValueError(f"Volume phai > 0, nhan duoc {volume}")
+        raise ValueError(f"Volume must be > 0, got {volume}")
     if sl is None or sl <= 0:
-        raise ValueError("Stop loss (sl) la bat buoc cho moi lenh demo")
+        raise ValueError("Stop loss (sl) is required for every demo order")
     # Chan DEMO-ONLY: chi bo qua khi dry-run VA khong co account_info de kiem.
     if not dry_run or account_info is not None:
         check_demo_only(cfg or {"mt5": {"demo_only": True}}, mt5, account_info, server)
@@ -210,7 +210,7 @@ def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
     }
     reason = f"DEMO {action} {symbol} {volume} lot @ {price} (SL {sl}, TP {tp or 0.0})"
     if dry_run:
-        log_decision(symbol, f"DRY-RUN-{action}", reason + " [dry-run, khong gui lenh]",
+        log_decision(symbol, f"DRY-RUN-{action}", reason + " [dry-run, order not sent]",
                      desk=desk, manager=manager)
         return {"status": "DRY_RUN", "request": request, "order": None}
     # Kiem tra ky quy (Q3, Phase 4): SAU chan DEMO-ONLY, TRUOC order_send.
@@ -220,19 +220,19 @@ def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
                                          broker_symbol=broker_symbol)
     if not margin_ok:
         raise RuntimeError(
-            f"Khong du ky quy de dat lenh demo {symbol} {action} "
+            f"Insufficient margin to place demo order {symbol} {action} "
             f"{volume} lot @ {price}: {margin_msg}"
         )
-    if margin_msg.startswith("bo qua"):
-        reason += f" [ky quy: {margin_msg}]"
+    if margin_msg.startswith("skipping"):
+        reason += f" [margin: {margin_msg}]"
     result = mt5.order_send(request)
     if result is None:
-        raise RuntimeError(f"MT5 order_send tra ve None. Loi MT5: {mt5.last_error()}")
+        raise RuntimeError(f"MT5 order_send returned None. MT5 error: {mt5.last_error()}")
     retcode = getattr(result, "retcode", None)
     done = getattr(mt5, "TRADE_RETCODE_DONE", MT5_TRADE_RETCODE_DONE)
     if retcode != done:
         raise RuntimeError(
-            f"MT5 tu choi lenh demo {symbol} {action}: retcode={retcode}, "
+            f"MT5 rejected the demo order {symbol} {action}: retcode={retcode}, "
             f"comment={getattr(result, 'comment', '')}"
         )
     log_decision(symbol, action, reason + f" [order {getattr(result, 'order', '')}]",

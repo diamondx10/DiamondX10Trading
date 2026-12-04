@@ -143,7 +143,7 @@ def test_compute_htf_trend_neutral_flat():
     trend = compute_htf_trend(_bars([100.0] * 60))
     assert trend["direction"] == "neutral"
     assert trend["sma_fast"] == pytest.approx(trend["sma_slow"])
-    assert "trung lap" in trend["reason"]
+    assert "trend neutral" in trend["reason"]
 
 
 def test_compute_htf_trend_unknown_short_and_empty():
@@ -153,7 +153,7 @@ def test_compute_htf_trend_unknown_short_and_empty():
         assert trend["adx"] is None
         assert trend["trusted"] is False
         assert trend["bars"] == len(bars or [])
-        assert "thieu du lieu" in trend["reason"]
+        assert "not enough data" in trend["reason"]
 
 
 def test_compute_htf_trend_weak_adx_not_trusted():
@@ -161,7 +161,7 @@ def test_compute_htf_trend_weak_adx_not_trusted():
     assert trend["direction"] == "up"
     assert trend["trusted"] is False
     assert trend["adx"] is not None and trend["adx"] < 20
-    assert "ADX thap" in trend["reason"]
+    assert "ADX low" in trend["reason"]
 
 
 def test_compute_htf_trend_per_symbol_sma_lengths():

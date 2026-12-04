@@ -86,7 +86,7 @@ def test_rsi_blocks_overbought_buy():
     action, reason, levels = ForexTrend().signal(bars_from_closes(closes))
     assert action == "HOLD"
     assert levels is None
-    assert "qua mua" in reason
+    assert "overbought" in reason
 
 
 def test_rsi_extreme_blocks_buy_and_sell():
@@ -108,7 +108,7 @@ def test_rsi_blocks_oversold_sell():
     action, reason, levels = ForexTrend().signal(bars_from_closes(closes))
     assert action == "HOLD"
     assert levels is None
-    assert "qua ban" in reason
+    assert "oversold" in reason
 
 
 @pytest.mark.parametrize("closes_fn,target", [
@@ -286,7 +286,7 @@ def test_hold_on_insufficient_data():
         bars = bars_from_closes([100.0 + i * 0.1 for i in range(n)])
         action, reason, levels = fx.signal(bars)
         assert action == "HOLD" and levels is None
-        assert "chua du du lieu" in reason
+        assert "not enough data" in reason
     # SMA5 == SMA20 (gia phang) -> HOLD.
     bars = bars_from_closes([100.0] * 30)
     action, reason, levels = fx.signal(bars)

@@ -354,7 +354,7 @@ def test_synthesis_missing_verdict(base, monkeypatch):
                 "recommendation", "size_factor", "verdict_age_hours",
                 "rationale"} <= set(item)
         assert item["fa_direction"] is None
-        assert "PTCB" in item["rationale"]
+        assert "FA" in item["rationale"]
 
 
 def test_decisions_newest_first(base):

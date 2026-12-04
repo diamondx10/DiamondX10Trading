@@ -43,8 +43,8 @@ def test_buy_fa_buy_high_confidence_full_size():
     assert out["size"] == 1.0
     assert out["blocked"] is False
     assert out["fa_status"] == "ok"
-    assert "PTKT: BUY" in out["rationale"]
-    assert "PTCB: buy (tin cay 0.8)" in out["rationale"]
+    assert "TA: BUY" in out["rationale"]
+    assert "FA: buy (confidence 0.8)" in out["rationale"]
 
 
 def test_buy_fa_buy_low_confidence_half_size():
@@ -66,7 +66,7 @@ def test_buy_fa_sell_high_confidence_blocked():
     assert out["recommendation"] == "KHONG MUA"
     assert out["size"] == 0.0
     assert out["blocked"] is True
-    assert "chan" in out["rationale"]
+    assert "blocked" in out["rationale"]
 
 
 def test_buy_fa_sell_low_confidence_half_size_warning():
@@ -74,7 +74,7 @@ def test_buy_fa_sell_low_confidence_half_size_warning():
     assert out["recommendation"] == "MUA"
     assert out["size"] == 0.5
     assert out["blocked"] is False
-    assert "canh bao" in out["rationale"]
+    assert "warning" in out["rationale"]
 
 
 # --- Ma tran tong hop: PTKT SELL (doi xung) + HOLD ---
@@ -109,7 +109,7 @@ def test_sell_fa_buy_low_confidence_half_size_warning():
     out = synthesize("SELL", "buy", 0.3, CFG, verdict_age_hours=1)
     assert out["recommendation"] == "BAN"
     assert out["size"] == 0.5
-    assert "canh bao" in out["rationale"]
+    assert "warning" in out["rationale"]
 
 
 def test_hold_fa_buy_never_enters():
@@ -126,7 +126,7 @@ def test_stale_verdict_half_size():
     assert out["recommendation"] == "MUA"
     assert out["size"] == 0.5
     assert out["fa_status"] == "stale"
-    assert "chua co PTCB moi" in out["rationale"]
+    assert "no fresh FA verdict" in out["rationale"]
 
 
 def test_missing_verdict_half_size():
@@ -134,7 +134,7 @@ def test_missing_verdict_half_size():
     assert out["recommendation"] == "MUA"
     assert out["size"] == 0.5
     assert out["fa_status"] == "missing"
-    assert "chua co PTCB moi" in out["rationale"]
+    assert "no fresh FA verdict" in out["rationale"]
 
 
 def test_require_fa_missing_verdict_blocked():
@@ -290,7 +290,7 @@ def test_cmd_synthesize_simulated(tmp_path):
     assert row["ta_action"] in ("BUY", "SELL", "HOLD")
     assert row["recommendation"] in ("MUA", "BAN", "CHO", "KHONG MUA")
     assert 0.0 <= row["size"] <= 1.0
-    assert "PTKT" in row["rationale"] and "PTCB" in row["rationale"]
+    assert "TA:" in row["rationale"] and "FA:" in row["rationale"]
     assert row["fa_status"] == "ok"
 
 

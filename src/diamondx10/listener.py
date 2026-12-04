@@ -37,7 +37,7 @@ from . import execution, killswitch
 from .data.mt5_feed import (build_symbol_map, resolve_mt5_symbol,
                             resolve_mt5_terminal_path)
 from .decisions import log_decision
-from .i18n import get_language, t, tprint
+from .i18n import t, tprint
 
 DEFAULT_MAX_ENTRY_DEVIATION_PCT = 1.0
 EMPTY_KEYBOARD = {"inline_keyboard": []}
@@ -198,7 +198,8 @@ def _edit_message(tg, chat_id, message_id, text, cfg=None):
 def _refuse(tg, callback_query_id, chat_id, message_id, orig_text, reason,
             cfg=None):
     """Tu choi lenh: tra loi ly do + sua tin goc (bo nut, ghi ly do)."""
-    lang = get_language(cfg)
+    # Rule 68: Telegram is ALWAYS English — never the web-UI language.
+    lang = "en"
     reason_t = _translate_listener_reason(reason, lang)
     _answer(tg, callback_query_id, reason_t, cfg=cfg)
     note = "\n\n" + t("listener.could_not_place", lang, reason=reason_t)
@@ -214,7 +215,8 @@ def _resolve_order(tg, store, callback_query_id, chat_id, message_id,
         order, reason = store.resolve(order_id)
     except Exception as exc:  # noqa: BLE001 — store hong cung khong crash
         tprint("term.listener.resolve_error", cfg, order_id=order_id, exc=exc)
-        lang = get_language(cfg)
+        # Rule 68: Telegram is ALWAYS English.
+        lang = "en"
         err = t("listener.error_reading", lang)
         _answer(tg, callback_query_id, err, cfg=cfg)
         _edit_message(tg, chat_id, message_id,
@@ -222,7 +224,8 @@ def _resolve_order(tg, store, callback_query_id, chat_id, message_id,
                       cfg=cfg)
         return None, False
     if order is None:
-        lang = get_language(cfg)
+        # Rule 68: Telegram is ALWAYS English.
+        lang = "en"
         reason = _to_telegram_reason(reason or "khong tim thay lenh", lang)
         _answer(tg, callback_query_id, reason, cfg=cfg)
         _edit_message(tg, chat_id, message_id,
@@ -239,7 +242,8 @@ def _handle_skip(tg, store, callback_query_id, chat_id, message_id,
         store.mark_cancelled(order_id)
     except Exception as exc:  # noqa: BLE001 — mark loi thi chi ghi log
         tprint("term.listener.mark_cancelled_error", cfg, order_id=order_id, exc=exc)
-    lang = get_language(cfg)
+    # Rule 68: Telegram is ALWAYS English.
+    lang = "en"
     ignored = t("listener.ignored", lang)
     _answer(tg, callback_query_id, ignored, cfg=cfg)
     _edit_message(tg, chat_id, message_id,
@@ -471,7 +475,8 @@ def _handle_place(tg, cfg, mt5, store, callback_query_id, chat_id,
         price_fn=price_fn)
     kind = result.get("kind")
     reason = result.get("reason") or ""
-    lang = get_language(cfg)
+    # Rule 68: Telegram is ALWAYS English.
+    lang = "en"
     reason_t = _translate_listener_reason(reason, lang)
     if kind == "placed":
         _edit_message(tg, chat_id, message_id,
@@ -522,7 +527,7 @@ def _handle_callback(tg, cfg, mt5, store, update,
     allowed = _allowed_chat_id(cfg)
     if not allowed or str(chat_id) != allowed:
         _answer(tg, callback_query_id,
-                t("listener.no_permission", get_language(cfg)), cfg=cfg)
+                t("listener.no_permission", "en"), cfg=cfg)
         tprint("term.listener.unauthorized_callback", cfg, chat_id=chat_id)
         return
     data = cb.get("data") or ""
@@ -532,11 +537,11 @@ def _handle_callback(tg, cfg, mt5, store, update,
         kind, order_id = "skip", data[len("skip:"):]
     else:
         _answer(tg, callback_query_id,
-                t("listener.invalid_order", get_language(cfg)), cfg=cfg)
+                t("listener.invalid_order", "en"), cfg=cfg)
         return
     if not order_id:
         _answer(tg, callback_query_id,
-                t("listener.invalid_order", get_language(cfg)), cfg=cfg)
+                t("listener.invalid_order", "en"), cfg=cfg)
         return
     order, ok = _resolve_order(tg, store, callback_query_id, chat_id,
                                message_id, orig_text, order_id, cfg=cfg)

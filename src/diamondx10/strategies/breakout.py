@@ -57,34 +57,34 @@ class DonchianBreakout(Strategy):
         atr_val = atr(highs, lows, closes, atr_p)
         if atr_val is None:
             return ("HOLD",
-                    "chua du du lieu: chua tinh duoc ATR",
+                    "not enough data: could not compute ATR",
                     None)
         entry = closes[-1]
         if entry > 0 and atr_val / entry < self._p("min_atr_pct"):
             return ("HOLD",
-                    f"ATR/gia ({atr_val / entry:.4f}) < "
-                    f"{self._p('min_atr_pct')} — bien dong qua thap, "
-                    "khong mo lenh breakout",
+                    f"ATR/price ({atr_val / entry:.4f}) < "
+                    f"{self._p('min_atr_pct')} — volatility too low, "
+                    "no breakout orders",
                     None)
         ctx = self._soft_context(bars, atr_val, entry)
         gate_reason = self._param_gate_hold(ctx)
         if gate_reason is not None:
             return "HOLD", gate_reason, None
         if entry >= don_high:
-            reason = (f"gia dong cua ({entry:.4f}) pha tren dinh Donchian "
-                      f"{period} ({don_high:.4f})")
+            reason = (f"close ({entry:.4f}) broke above Donchian "
+                      f"{period} high ({don_high:.4f})")
             return self._apply_soft_rules(
                 "BUY", reason,
                 self.levels_for_entry("BUY", entry, atr_val), ctx,
                 apply=apply_soft_rules)
         if entry <= don_low:
-            reason = (f"gia dong cua ({entry:.4f}) pha duoi day Donchian "
-                      f"{period} ({don_low:.4f})")
+            reason = (f"close ({entry:.4f}) broke below Donchian "
+                      f"{period} low ({don_low:.4f})")
             return self._apply_soft_rules(
                 "SELL", reason,
                 self.levels_for_entry("SELL", entry, atr_val), ctx,
                 apply=apply_soft_rules)
         return ("HOLD",
-                f"gia ({entry:.4f}) trong kenh Donchian {period} "
-                f"[{don_low:.4f}, {don_high:.4f}]",
+                f"price ({entry:.4f}) inside Donchian {period} "
+                f"channel [{don_low:.4f}, {don_high:.4f}]",
                 None)

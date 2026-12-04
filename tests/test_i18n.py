@@ -566,46 +566,48 @@ def _run_listener(tg, store, mt5, cfg, ks_path):
                         kill_switch_path=ks_path)
 
 
-def test_listener_vietnamese_happy_path(_tmp_decisions):
+def test_listener_always_english_happy_path(_tmp_decisions):
+    # Rule 85: the listener answers in English even when cfg language
+    # is "vi" — Telegram is always English (rule 68).
     _, ks_path = _tmp_decisions
     store = _FakePendingStore({"ord-1": _order()})
     mt5 = _FakeMT5(bid=1.10)
     tg = _FakeTelegram([[_callback(1, "cb-1", 1234567890, "ord:ord-1")]])
     assert _run_listener(tg, store, mt5, _listener_cfg("vi"), ks_path) == 0
     assert len(mt5.sent_orders) == 1
-    assert tg.answers == [("cb-1", "Đã đặt lệnh")]
+    assert tg.answers == [("cb-1", "Order placed")]
     assert len(tg.edits) == 1
-    assert "ĐÃ ĐẶT LỆNH — ticket #777001" in tg.edits[0][2]
+    assert "ORDER PLACED — ticket #777001" in tg.edits[0][2]
     assert tg.edits[0][3] == {"inline_keyboard": []}
 
 
-def test_listener_vietnamese_skip_and_no_permission(_tmp_decisions):
+def test_listener_always_english_skip_and_no_permission(_tmp_decisions):
     _, ks_path = _tmp_decisions
     store = _FakePendingStore({"ord-1": _order()})
     mt5 = _FakeMT5(bid=1.10)
     tg = _FakeTelegram([[_callback(1, "cb-1", 1234567890, "skip:ord-1")]])
     assert _run_listener(tg, store, mt5, _listener_cfg("vi"), ks_path) == 0
-    assert tg.answers == [("cb-1", "Đã bỏ qua")]
-    assert "Đã bỏ qua." in tg.edits[0][2]
+    assert tg.answers == [("cb-1", "Ignored")]
+    assert "Ignored." in tg.edits[0][2]
 
     store2 = _FakePendingStore({"ord-1": _order()})
     tg2 = _FakeTelegram([[_callback(1, "cb-1", 111111, "ord:ord-1")]])
     assert _run_listener(tg2, store2, mt5, _listener_cfg("vi"),
                          ks_path) == 0
-    assert tg2.answers == [("cb-1", "Không có quyền")]
+    assert tg2.answers == [("cb-1", "No permission")]
     assert mt5.sent_orders == []
 
 
-def test_listener_vietnamese_expired_and_kill_switch(_tmp_decisions,
-                                                     monkeypatch):
+def test_listener_always_english_expired_and_kill_switch(_tmp_decisions,
+                                                         monkeypatch):
     _, ks_path = _tmp_decisions
     store = _FakePendingStore(
         {"ord-1": _order(expires_at=time.time() - 10)})
     mt5 = _FakeMT5(bid=1.10)
     tg = _FakeTelegram([[_callback(1, "cb-1", 1234567890, "ord:ord-1")]])
     assert _run_listener(tg, store, mt5, _listener_cfg("vi"), ks_path) == 0
-    assert "hết hạn" in tg.answers[0][1]
-    assert "hết hạn" in tg.edits[0][2]
+    assert "expired" in tg.answers[0][1]
+    assert "expired" in tg.edits[0][2]
 
     monkeypatch.setattr(killswitch, "is_engaged",
                         lambda path=None: True)
@@ -613,7 +615,7 @@ def test_listener_vietnamese_expired_and_kill_switch(_tmp_decisions,
     tg2 = _FakeTelegram([[_callback(1, "cb-1", 1234567890, "ord:ord-1")]])
     assert _run_listener(tg2, store2, mt5, _listener_cfg("vi"),
                          ks_path) == 0
-    assert tg2.answers == [("cb-1", "Kill switch đang BẬT")]
+    assert tg2.answers == [("cb-1", "Kill switch is ON")]
 
 
 def test_session_expired_alert_both_languages():

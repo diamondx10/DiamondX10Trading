@@ -470,15 +470,15 @@ def apply_soft_rules(rules, action, ctx):
         if effect == "block":
             if cond:
                 return ("HOLD", 1.0, [name],
-                        f"soft rule '{name}': block — dieu kien "
-                        f"{rule['condition']['type']} thoa, khong mo lenh "
-                        f"{action}")
+                        f"soft rule '{name}': block — condition "
+                        f"{rule['condition']['type']} met, no {action} "
+                        f"order")
         elif effect == "require":
             if not cond:
                 return ("HOLD", 1.0, [name],
-                        f"soft rule '{name}': require — dieu kien "
-                        f"{rule['condition']['type']} khong thoa, khong mo "
-                        f"lenh {action}")
+                        f"soft rule '{name}': require — condition "
+                        f"{rule['condition']['type']} not met, no "
+                        f"{action} order")
         else:  # scale
             if cond:
                 size_scale *= effect["factor"]

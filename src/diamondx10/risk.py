@@ -69,8 +69,8 @@ def check_drawdown(equity_curve, max_drawdown_pct=10.0):
         peak = max(peak, v)
         dd = (peak - v) / peak * 100 if peak else 0
         if dd > max_drawdown_pct:
-            return False, f"drawdown {dd:.1f}% vuot gioi han {max_drawdown_pct}%"
-    return True, "drawdown trong gioi han"
+            return False, f"drawdown {dd:.1f}% exceeds the {max_drawdown_pct}% limit"
+    return True, "drawdown within limits"
 
 
 class DrawdownGuard:
@@ -124,7 +124,7 @@ class DrawdownGuard:
             ok, reason = check_drawdown(curve, self.desk_warning_pct)
             if not ok:
                 return False, f"BLOCKED-DRAWDOWN-DESK: {reason}"
-        return True, "drawdown trong gioi han"
+        return True, "drawdown within limits"
 
     def to_state(self):
         return {
@@ -270,21 +270,21 @@ def check_fund_limits(guard, positions, cfg, today_pnl, desk=None):
     loss_limit = fund_capital * limits["fund_daily_loss_pct"] / 100.0
     if today_pnl < 0 and -today_pnl >= loss_limit:
         return False, (
-            "BLOCKED-DAILY-LOSS-FUND: lo hom nay "
-            f"{-today_pnl:.2f} USD dat gioi han {loss_limit:.2f} USD "
-            f"({limits['fund_daily_loss_pct']:g}% von quy)")
+            "BLOCKED-DAILY-LOSS-FUND: today's loss "
+            f"{-today_pnl:.2f} USD hit the {loss_limit:.2f} USD limit "
+            f"({limits['fund_daily_loss_pct']:g}% of fund capital)")
     n_open = len(positions or [])
     if n_open >= limits["max_open_positions_fund"]:
         return False, (
-            "BLOCKED-MAX-POSITIONS-FUND: dang mo "
-            f"{n_open} vi the, dat gioi han "
-            f"{limits['max_open_positions_fund']} vi the toan quy")
+            "BLOCKED-MAX-POSITIONS-FUND: "
+            f"{n_open} open positions, at the "
+            f"{limits['max_open_positions_fund']} fund-wide position limit")
     if desk is not None:
         n_desk = sum(1 for p in (positions or [])
                      if p.get("desk") == desk)
         if n_desk >= limits["max_open_positions_desk"]:
             return False, (
                 "BLOCKED-MAX-POSITIONS-DESK: desk "
-                f"{desk} dang mo {n_desk} vi the, dat gioi han "
-                f"{limits['max_open_positions_desk']} vi the/desk")
-    return True, "gioi han quy trong muc cho phep"
+                f"{desk} has {n_desk} open positions, at the "
+                f"{limits['max_open_positions_desk']} positions/desk limit")
+    return True, "fund limits within bounds"

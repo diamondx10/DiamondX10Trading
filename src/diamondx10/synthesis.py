@@ -293,8 +293,8 @@ def synthesize(ta_action, fa_direction, fa_confidence, cfg, *,
     require_fa = bool(syn.get("require_fa", False))
     high_conf = float(syn.get("fa_high_confidence", 0.6))
 
-    fa_label = f"{fa} (tin cay {conf:g})" if fa is not None else "chua co"
-    base = f"PTKT: {ta}; PTCB: {fa_label}"
+    fa_label = f"{fa} (confidence {conf:g})" if fa is not None else "none"
+    base = f"TA: {ta}; FA: {fa_label}"
 
     # PTCB thieu hoac qua han -> coi nhu chua co PTCB moi.
     missing = fa is None
@@ -304,20 +304,20 @@ def synthesize(ta_action, fa_direction, fa_confidence, cfg, *,
         missing, stale = True, True
     if missing:
         fa_status = "stale" if stale else "missing"
-        age_note = (f"nhan dinh cu hon {max_age:g} gio" if stale
-                    else f"khong co nhan dinh moi trong {max_age:g} gio")
-        rationale = (f"{base} — chua co PTCB moi ({age_note}); "
-                     "chi dung PTKT, giam size mot nua." if ta != "HOLD"
-                     else f"{base} — chua co PTCB moi ({age_note}); "
-                     "PTKT HOLD nen cho.")
+        age_note = (f"verdict older than {max_age:g}h" if stale
+                    else f"no fresh verdict within {max_age:g}h")
+        rationale = (f"{base} — no fresh FA verdict ({age_note}); "
+                     "TA only, half size." if ta != "HOLD"
+                     else f"{base} — no fresh FA verdict ({age_note}); "
+                     "TA HOLD, so wait.")
         if ta == "HOLD":
             return {"recommendation": "CHO", "size": 0.0, "blocked": False,
                     "rationale": rationale, "fa_status": fa_status}
         if require_fa:
             return {"recommendation": "KHONG MUA", "size": 0.0,
                     "blocked": True,
-                    "rationale": rationale + " Yeu cau PTCB moi (require_fa) "
-                    "nen chan khong vao lenh.",
+                    "rationale": rationale + " Fresh FA verdict required "
+                    "(require_fa), so blocked from entering.",
                     "fa_status": fa_status}
         rec = "MUA" if ta == "BUY" else "BAN"
         return {"recommendation": rec, "size": 0.5, "blocked": False,
@@ -326,8 +326,8 @@ def synthesize(ta_action, fa_direction, fa_confidence, cfg, *,
     # PTCB co va con moi.
     if ta == "HOLD":
         return {"recommendation": "CHO", "size": 0.0, "blocked": False,
-                "rationale": base + " — PTKT HOLD nen cho; PTCB mot minh "
-                "khong tao lenh vao.",
+                "rationale": base + " — TA HOLD, so wait; FA alone "
+                "never triggers an entry.",
                 "fa_status": "ok"}
     aligned = (ta == "BUY" and fa == "buy") or (ta == "SELL" and fa == "sell")
     opposed = (ta == "BUY" and fa == "sell") or (ta == "SELL" and fa == "buy")
@@ -335,28 +335,28 @@ def synthesize(ta_action, fa_direction, fa_confidence, cfg, *,
     if aligned:
         if conf >= high_conf:
             return {"recommendation": rec, "size": 1.0, "blocked": False,
-                    "rationale": base + " — PTKT va PTCB dong thuan manh, "
-                    "vao du size.",
+                    "rationale": base + " — TA and FA strongly agree, "
+                    "full size.",
                     "fa_status": "ok"}
         return {"recommendation": rec, "size": 0.5, "blocked": False,
-                "rationale": base + " — PTKT va PTCB dong thuan nhung tin "
-                "cay thap, giam size mot nua.",
+                "rationale": base + " — TA and FA agree but confidence "
+                "is low, half size.",
                 "fa_status": "ok"}
     if opposed:
         if conf >= high_conf:
             return {"recommendation": "KHONG MUA", "size": 0.0,
                     "blocked": True,
-                    "rationale": base + " — PTCB mau thuan manh voi PTKT, "
-                    "chan khong vao lenh.",
+                    "rationale": base + " — FA strongly conflicts with "
+                    "TA, blocked from entering.",
                     "fa_status": "ok"}
         return {"recommendation": rec, "size": 0.5, "blocked": False,
-                "rationale": base + " — canh bao: PTCB nguoc chieu PTKT "
-                "nhung tin cay thap, giam size mot nua.",
+                "rationale": base + " — warning: FA opposes TA but "
+                "confidence is low, half size.",
                 "fa_status": "ok"}
     # FA neutral.
     return {"recommendation": rec, "size": 0.5, "blocked": False,
-            "rationale": base + " — PTCB trung lap, PTKT dan dat, "
-            "giam size mot nua.",
+            "rationale": base + " — FA neutral, TA leads, "
+            "half size.",
             "fa_status": "ok"}
 
 

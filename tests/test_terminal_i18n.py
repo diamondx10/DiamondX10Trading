@@ -551,14 +551,16 @@ def test_term_key_counts_per_prefix():
 def test_known_untranslated_payloads_documented(
         monkeypatch, tmp_path, capsys):
     """KHANG DINH hanh vi hien tai (gioi han da biet, quy tac 67):
-    - Dong `Signal:` in NGUYEN dict tin hieu: ly do chien luoc +
-      chi tiet pattern bang tieng Viet khong dau o CA 2 ngon ngu.
-    - Ly do cung `Kill switch dang bat — khong mo lenh moi` trong
-      live.py duoc chen vao template BLOCKED: da dich, nen dong EN
-      van chua manh tieng Viet khong dau.
-    Sua cac cho nay can them khoa term.* cho ly do chien luoc +
-    live_hook.py + live.py — ngoai pham vi worker nay (file cam
-    sua); test nay de viec sua sau nhin thay duoc."""
+    - Dong `Signal:` in NGUYEN dict tin hieu: chi tiet pattern bang
+      tieng Viet khong dau o CA 2 ngon ngu (pattern "detail" trong
+      patterns.py — chi in ra terminal, KHONG nam trong result['reason']
+      nen KHONG bao gio len Telegram).
+    - Ly do cung `Kill switch is on — no new orders` trong live.py da
+      dich sang tieng Anh (muc 85, v47): dong EN khong con manh tieng
+      Viet nao tu ly do chan.
+    Sua chi tiet pattern can dich cac mo ta trong patterns.py — ngoai
+    pham vi v47 (chi dich nhung gi cham toi Telegram); test nay de viec
+    sua sau nhin thay duoc."""
     import diamondx10.live as live_mod
 
     _run_flat_loop(monkeypatch, tmp_path, "en")
@@ -566,13 +568,13 @@ def test_known_untranslated_payloads_documented(
     signal_en = [ln for ln in out_en.splitlines()
                  if ln.startswith(("Signal:", "Tín hiệu:"))]
     assert len(signal_en) == 1
-    assert "khong mo lenh moi" in signal_en[0]
+    assert "khong mo lenh moi" not in signal_en[0]
     assert "doji: gia mo va gia dong gan bang nhau" in signal_en[0]
     _run_flat_loop(monkeypatch, tmp_path, "vi")
     out_vi = capsys.readouterr().out
     signal_vi = [ln for ln in out_vi.splitlines()
                  if ln.startswith(("Signal:", "Tín hiệu:"))]
-    assert "khong mo lenh moi" in signal_vi[0]
+    assert "khong mo lenh moi" not in signal_vi[0]
 
     log_path = tmp_path / "decisions-log.csv"
     monkeypatch.setattr(decisions, "LOG", log_path)
@@ -593,7 +595,7 @@ def test_known_untranslated_payloads_documented(
     blocked_en = [ln for ln in out.splitlines()
                   if ln.startswith("BLOCKED:")]
     assert len(blocked_en) == 1
-    assert "Kill switch dang bat" in blocked_en[0]
+    assert "Kill switch is on" in blocked_en[0]
 
 
 # --- Loi Windows cp1252 (2026-11-29) ----------------------------------

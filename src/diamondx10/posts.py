@@ -289,7 +289,7 @@ class PostStore:
         try:
             if not telegram_mod.telegram_enabled(cfg):
                 return False
-            text = telegram_mod.format_post_summary(post, cfg=cfg)
+            text = telegram_mod.format_post_summary(post, cfg=cfg, lang="en")
             if post.get("test_mode"):
                 # Bai test luon danh dau ro trong chinh tin Telegram.
                 text = "[TEST] " + text
@@ -315,31 +315,32 @@ def _synthesis_summary(ta_action, ta_reason, verdict, levels, action,
                        blocked):
     """Tom tat 1-3 cau cho bai tong hop: cau PTKT + cau PTCB (kem
     drivers / risks) + cau muc gia (chi khi BUY/SELL co levels) hoac
-    cau chan lenh (khi bi chan). Tieng Viet khong dau."""
+    cau chan lenh (khi bi chan). English (rule 68 — Telegram, X and
+    the analysis feed are always English)."""
     ta = (ta_action or "").strip().upper()
-    first = f"PTKT {ta} — {ta_reason.strip()}" if ta_reason else f"PTKT {ta}."
+    first = f"TA {ta} — {ta_reason.strip()}" if ta_reason else f"TA {ta}."
     if not first.endswith("."):
         first += "."
     if verdict is None:
-        second = "Chua co nhan dinh PTCB moi."
+        second = "No fresh FA verdict."
     else:
         direction = verdict.get("direction")
         conf = verdict.get("confidence", 0.0)
         if direction == "neutral":
-            second = f"PTCB trung lap (tin cay {conf:g})."
+            second = f"FA neutral (confidence {conf:g})."
         else:
-            word = "mua" if direction == "buy" else "ban"
-            second = f"PTCB {word} (tin cay {conf:g})"
+            word = "buy" if direction == "buy" else "sell"
+            second = f"FA {word} (confidence {conf:g})"
             drivers = verdict.get("drivers") or []
             if drivers:
                 second += ": " + "; ".join(str(d) for d in drivers)
             risks = verdict.get("risks") or []
             if risks:
-                second += "; rui ro: " + "; ".join(str(r) for r in risks)
+                second += "; risks: " + "; ".join(str(r) for r in risks)
             second += "."
     parts = [first, second]
     if blocked:
-        parts.append("Tong hop Yuling: chan khong vao lenh.")
+        parts.append("Yuling synthesis: blocked from entering.")
     elif action in ("BUY", "SELL") and levels:
         entry, sl, tp = levels.get("entry"), levels.get("sl"), levels.get("tp")
         if entry is not None and sl is not None and tp is not None:
