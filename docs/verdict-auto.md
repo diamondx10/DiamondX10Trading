@@ -42,6 +42,25 @@ Máy tạo (VM) chạy bằng cron theo lịch trên; máy Windows chạy
 tiếp). Ngoài các slot trên không có lượt chạy nào. Hai slot sau
 phiên (11:30 / 20:30 UTC) thêm theo lệnh Phu 2026-12-03, v43.
 
+## Hysteresis (mục 86, v49)
+
+Ngày 2026-12-04 verdict lật hướng 3 lần trong buổi sáng (buy 06:56
+→ neutral 08:25 → buy 08:55) vì 6/7 lượt đẩy có điểm tin 10–11,
+đúng sát band trung lập ±10, làm live đổi size 1.0 ↔ 0.5 mỗi 30 phút
+theo cái nhích 1 điểm. Từ v49, bộ chấm có hysteresis: hướng trước
+lấy từ mirror local `verdict-auto/xauusd-latest.json` (verdict đã
+tạo gần nhất). Vào từ neutral KHÔNG đổi (|S′| ≤ 10 → neutral, >
+10 → buy/sell); thoát khỏi buy: S′ < −10 → sell, S′ ≤ 5 →
+neutral, còn lại GIỮ buy; thoát khỏi sell đối xứng (S′ > 10 → buy,
+S′ ≥ −5 → neutral, còn lại GIỮ sell). S′ là điểm đã chỉnh theo giá
+(band áp cho S′, không phải điểm thô). Độ tin cậy tính KHÔNG đổi
+(theo |S′|, tối đa 0.9) — hysteresis chỉ giữ HƯỚNG. Mirror thiếu /
+hỏng / không đọc được → band thường, không hysteresis, ghi log
+fallback. Thông tin hysteresis chỉ ghi vào run log (`prev_direction`,
+`held`) + 1 dòng stdout, KHÔNG thêm trường vào verdict JSON.
+Replay trên log 2 ngày (live runs, chuỗi liên tục): 2026-12-03 lật
+2 → 1; 2026-12-04 lật 3 → 0.
+
 ## Kiểm tra
 
 - **Máy Windows:** log verdict-watch ở tab Quản lý → chọn
