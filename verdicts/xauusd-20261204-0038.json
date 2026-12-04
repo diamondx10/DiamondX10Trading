@@ -1,0 +1,21 @@
+{
+  "desk": "xauusd",
+  "analyst": "Yumi",
+  "direction": "neutral",
+  "confidence": 0.585,
+  "drivers": [
+    "Gold Surges As Investors Parse Jobs Data Amid Persisting Middle East Tensions (Nasdaq — Commodities)",
+    "Gold (XAU/USD) Price Forecast: Buyers Defend Retracement as Bottoming Process Advances - FXEmpire (Google News — Gold)",
+    "Gold Extends Gains Ahead Of US Jobs Report (Nasdaq — Commodities)",
+    "Central bank gold buying marches on in October | Post by Marissa Salim | Insights - World Gold Council (Google News — Gold)"
+  ],
+  "risks": [
+    "Gold risks falling into the low $3,000s as hawkish Fed fuels U.S. dollar rally - Analysts - Kitco (Google News — Gold)",
+    "Gold Price Forecast: High Real Yields Keep My Outlook Bearish - FXEmpire (Google News — Gold)",
+    "EXCLUSIVE: Indian lenders seek RBI relief as gold price slump strains borrowers, sources say - Reuters (Google News — Gold)",
+    "Gold (XAUUSD) & Silver Price Forecast: Funds Barely Cut Longs, Can Gold Hold $3,635? - FXEmpire (Google News — Gold)"
+  ],
+  "note": "Auto verdict (gen-verdict.py, v41) for desk xauusd: neutral conf 0.58 from 33 gold headlines (news score +8.5, bull +19.5 / bear -11.0, price nudge +0.0 on -0.44% move). Spot gold $3,737.43. Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10). FA direction only — no fresh TA (local Dukascopy bars end 2026-11-30); entry prices still come from MT5.",
+  "created_utc": "2026-12-04T00:38:57.274295+00:00",
+  "news_impacts": []
+}
