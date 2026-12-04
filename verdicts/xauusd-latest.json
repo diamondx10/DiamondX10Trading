@@ -13,7 +13,7 @@
     "Gold Slumps As Dollar Rallies Ahead Of US Jobs Report (Nasdaq — Commodities)",
     "EXCLUSIVE: Indian lenders seek RBI relief as gold price slump strains borrowers, sources say - Reuters (Google News — Gold)"
   ],
-  "note": "Auto verdict (gen-verdict.py, v41) for desk xauusd: buy conf 0.57 from 20 gold headlines (news score +7.5, bull +10.0 / bear -2.5, price nudge +0.0 on +0.22% move). Spot gold $3,765.49. Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10). FA direction only — no fresh TA (local Dukascopy bars end 2026-11-30); entry prices still come from MT5.",
-  "created_utc": "2026-12-04T16:56:08.383166+00:00",
+  "note": "Auto verdict (gen-verdict.py, v41) for desk xauusd: buy conf 0.57 from 21 gold headlines (news score +7.5, bull +10.0 / bear -2.5, price nudge +0.0 on +0.13% move). Spot gold $3,770.33. Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10). FA direction only — no fresh TA (local Dukascopy bars end 2026-11-30); entry prices still come from MT5.",
+  "created_utc": "2026-12-04T17:26:04.310400+00:00",
   "news_impacts": []
 }
