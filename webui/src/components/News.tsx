@@ -1,12 +1,14 @@
 // News tab: latest market news per desk (GET /api/news) plus a
-// one-click "Load news now" (POST /api/news-fetch — same as the
-// `news --all` CLI, posts new cards to the feed immediately) and the
-// auto-fetch control (POST /api/news-auto-fetch, rule 60). When
-// nothing has been loaded yet the empty state says so plainly and
-// points at the Load button instead of showing a bare empty list.
+// one-click "Fetch now" (POST /api/fetch-now — one on-demand 30-min
+// slot: fetch news + FA + store verdict + post cards, same pipeline
+// as the cron slot) and the auto-fetch control (POST
+// /api/news-auto-fetch, rule 60). POST /api/news-fetch (fetch news
+// only, no verdict) still exists for the daemon. When nothing has
+// been loaded yet the empty state says so plainly and points at the
+// Fetch button instead of showing a bare empty list.
 import { useEffect, useState } from 'react'
 import {
-  apiGet, fetchNewsNow, getNewsAutoFetch, setNewsAutoFetch,
+  apiGet, fetchNow, getNewsAutoFetch, setNewsAutoFetch,
   DESK_LABELS, DESKS, type Article, type NewsAutoFetchState,
 } from '../api'
 import { useI18n } from '../i18n'
@@ -47,11 +49,11 @@ export default function News() {
     } catch { /* keep previous state */ }
   }
 
-  async function loadNow() {
+  async function runFetchNow() {
     setFetching(true); setFetchMsg(null)
     try {
-      const r = await fetchNewsNow()
-      let msg = t('newsFetch.done', { fetched: r.fetched, matched: r.matched, new: r.new, cards: r.cards_created })
+      const r = await fetchNow()
+      let msg = t('newsFetch.fetchNowDone', { direction: r.direction.toUpperCase(), confidence: (r.confidence * 100).toFixed(0), articles: r.articles, cards: r.cards_created })
       if (r.errors.length > 0) msg += ` ${t('newsFetch.errors', { msg: r.errors.join('; ') })}`
       setFetchMsg(msg)
       reload()
@@ -119,7 +121,7 @@ export default function News() {
           <label>{t('common.desk')} <select value={desk} onChange={(e) => setDesk(e.target.value)}>
             {DESKS.map((d) => <option key={d} value={d}>{DESK_LABELS[d]}</option>)}
           </select></label>
-          <button className="btn small" disabled={fetching} onClick={loadNow}>
+          <button className="btn small" disabled={fetching} onClick={runFetchNow}>
             {fetching ? t('newsFetch.loading') : t('newsFetch.loadNow')}
           </button>
           <button className="btn secondary small" disabled={fetching} onClick={reload}>{t('common.refresh')}</button>

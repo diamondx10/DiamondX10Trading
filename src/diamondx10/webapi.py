@@ -101,6 +101,7 @@ from .synthesis import (
     validate_verdict,
 )
 from .ta_sync import local_mirror_dir
+from .verdict_scorer import generate_verdict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -438,6 +439,25 @@ def _ensure_auto_fetch_thread():
 # gio dang lai. Vong nay chay luon (khong co cong tac config).
 
 _VERDICT_NEWS_THREAD = None
+# created_utc cua verdict moi nhat ma vong rule 84 da xu ly (chia se
+# giua vong nen va POST /api/fetch-now: endpoint tu lay tin sau khi
+# luu verdict roi cap nhat state nay de vong khong lay lai trong
+# 60 giay toi — lay tin la idempotent nho dedupe, day chi tranh
+# 1 luot lay thua).
+_VERDICT_NEWS_STATE = {"last_seen": None}
+_VERDICT_NEWS_STATE_LOCK = threading.Lock()
+
+
+def _verdict_news_last_seen():
+    """created_utc cua verdict moi nhat vong rule 84 da xu ly."""
+    with _VERDICT_NEWS_STATE_LOCK:
+        return _VERDICT_NEWS_STATE["last_seen"]
+
+
+def _set_verdict_news_last_seen(value):
+    """Ghi nhan verdict da duoc lay tin (vong rule 84 / fetch-now)."""
+    with _VERDICT_NEWS_STATE_LOCK:
+        _VERDICT_NEWS_STATE["last_seen"] = value
 
 
 def _latest_verdict_created_utc(desk="xauusd"):
@@ -471,10 +491,12 @@ def _verdict_news_loop(poll_seconds=60):
     """Vong nen: cu 60 giay kiem tra verdict moi, co thi lay tin ngay.
     Khoi dong chi ghi nhan verdict hien co, khong lay tin (tranh dang
     lai tin cu khi restart server)."""
-    last_seen = _latest_verdict_created_utc()
+    _set_verdict_news_last_seen(_latest_verdict_created_utc())
     while True:
         try:
-            last_seen, _did_fetch = _verdict_news_tick(last_seen)
+            last_seen = _verdict_news_last_seen()
+            new_seen, _did_fetch = _verdict_news_tick(last_seen)
+            _set_verdict_news_last_seen(new_seen)
         except Exception as exc:  # noqa: BLE001 — khong bao gio crash server
             print(f"LOI webapi verdict-news loop: {exc}")
         time.sleep(poll_seconds)
@@ -1675,6 +1697,72 @@ def create_app(static_dir=None):
             print(f"LOI webapi news-fetch: {exc}")
             raise HTTPException(
                 status_code=500, detail=f"khong tai duoc tin: {exc}")
+
+    @app.post("/api/fetch-now")
+    def api_fetch_now(payload: dict = None):
+        """Chay 1 moc verdict 30 phut theo yeu cau (nut Fetch now,
+        tab News) — dung pipeline nhu moc tu dong, chi khac trigger
+        (bam nut thay vi cron): (a) lay tin vang moi (run_news,
+        include_seen=True) + gia spot XAU; (b) cham diem + hysteresis
+        theo verdict da luu + validate (sai -> 500, khong luu gi);
+        (c) luu verdict qua save_verdict (cung duong POST
+        /api/verdicts); (d) dang the tin moi qua _fetch_news_once
+        (cung duong vong rule 84) va cap nhat last_seen cua vong de
+        no khong lay lai. Khong gui Telegram o day — chi vong live
+        gui khuyen nghi. Khong push GitHub — verdict luu local, live
+        tren cung may doc qua verdict-watch. Tra {"direction",
+        "confidence", "score", "score_adj", "articles", "price",
+        "verdict_stored", "cards_created", "errors"}."""
+        cfg = _load_cfg()
+        news_cfg = (cfg or {}).get("news") or {}
+        if not (news_cfg.get("sources") or []):
+            raise HTTPException(
+                status_code=400,
+                detail="Chua cau hinh nguon tin (muc 'news' trong "
+                       "config.yaml) — xem config.example.yaml")
+        try:
+            verdict, info = generate_verdict(cfg)
+        except ValueError as exc:
+            # validate_verdict that bai (cau hinh da kiem tra o tren)
+            # — khong luu gi.
+            print(f"LOI webapi fetch-now validate: {exc}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"verdict khong hop le: {exc}")
+        except Exception as exc:  # noqa: BLE001 — lay tin loi thi 500 sach
+            print(f"LOI webapi fetch-now: {exc}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"khong tao duoc verdict: {exc}")
+        try:
+            stored = save_verdict(verdict)
+        except Exception as exc:  # noqa: BLE001 — luu loi thi 500 sach
+            print(f"LOI webapi fetch-now store: {exc}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"khong luu duoc verdict: {exc}")
+        cards_created = 0
+        errors = list(info.get("news_errors") or [])
+        try:
+            news_result = _fetch_news_once(cfg)
+            cards_created = int(news_result.get("cards_created") or 0)
+            errors += list(news_result.get("errors") or [])
+            _set_verdict_news_last_seen(stored.get("created_utc"))
+        except Exception as exc:  # noqa: BLE001 — dang the loi thi
+            # verdict da luu van dung duoc; chi bao loi dang the.
+            print(f"LOI webapi fetch-now cards: {exc}")
+            errors.append(str(exc))
+        return {
+            "direction": verdict["direction"],
+            "confidence": verdict["confidence"],
+            "score": info["score"],
+            "score_adj": info["score_adj"],
+            "articles": info["articles"],
+            "price": info["price"],
+            "verdict_stored": True,
+            "cards_created": cards_created,
+            "errors": errors,
+        }
 
     # --- Bai dang phan tich (feed trang chu) ---
 

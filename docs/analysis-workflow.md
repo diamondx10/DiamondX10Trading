@@ -131,6 +131,26 @@ duoc, co dau cung duoc — tool khong kiem tra chinh ta o do.
 thi gop theo desk (giu ban moi nhat moi desk) vao
 `decisions/fundamental-verdicts.json` (file runtime, da gitignore).
 
+### 2c1. Mốc verdict theo yêu cầu — nút Fetch now (v53)
+
+Ngoài các mốc tự động mỗi 30 phút theo giờ thị trường (quy tắc 88:
+pre-open, trong phiên, post-close — đồng bộ giờ vàng), tab Tin tức
+trên web UI có nút **"Fetch now"** (`POST /api/fetch-now`) chạy 1
+mốc y như mốc tự động, chỉ khác trigger (bấm nút thay vì cron):
+lấy tin vàng mới (`run_news`, desk xauusd, `include_seen=True`) +
+giá spot XAU (gold-api.com; lỗi giá thì verdict chỉ từ tin, nudge
+0) → chấm điểm xác định theo tier (tier1 ×2 / tier2 ×1 / tier3
+×0.5, cap mỗi bài ±3.5, band trung lập |S′| ≤ 10) + hysteresis theo
+verdict đã lưu (mục 86) → `validate_verdict` (sai thì 500, không
+lưu gì) → lưu verdict vào `decisions/fundamental-verdicts.json`
+(cùng đường nạp verdict tay) → đăng thẻ tin mới lên feed (cùng
+đường vòng rule 84). Không gửi Telegram, không push GitHub —
+verdict lưu local, live trên cùng máy đọc qua verdict-watch. Code:
+`src/diamondx10/verdict_scorer.py` (port phần chấm điểm của
+gen-verdict.py — cùng phrase/tier/cap/band/hysteresis/nudge; test
+`tests/test_verdict_scorer.py` đối chiếu trực tiếp với VM generator
+trên cùng fixture).
+
 ### 2d. Nhan dinh tac dong tung tin (per-item impact verdict)
 
 Ngoai nhan dinh chung cua desk, Muse danh gia them TUNG TIN trong

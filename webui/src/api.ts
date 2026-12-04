@@ -130,6 +130,14 @@ export async function fetchNewsNow(): Promise<NewsFetchResult> {
   return apiPost<NewsFetchResult>('/api/news-fetch', {})
 }
 
+// Fetch now — one on-demand 30-min slot (same pipeline as the cron
+// slot): fetch gold news + spot price, score + hysteresis, validate
+// and store the verdict, post new cards. No Telegram from this path.
+export interface FetchNowResult { direction: string; confidence: number; score: number; score_adj: number; articles: number; price: number | null; verdict_stored: boolean; cards_created: number; errors: string[] }
+export async function fetchNow(): Promise<FetchNowResult> {
+  return apiPost<FetchNowResult>('/api/fetch-now', {})
+}
+
 // News TEST mode (news.test_mode in config.yaml): when on, every
 // qualifying item is published with test_mode=true and its Telegram
 // message carries a "[TEST] " prefix.

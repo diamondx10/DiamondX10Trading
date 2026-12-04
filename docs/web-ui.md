@@ -148,6 +148,7 @@ Goc: `http://127.0.0.1:8000`. Tat ca tra JSON. Tru 3 route
 | GET | `/api/team-news` | Tin doi da phan tich trang chu (xem muc 7) |
 | GET | `/api/news-cards?limit=&desk=` | The tin tuc tren feed, moi nhat len dau; `limit` mac dinh 50, kep 1–200; `desk` tuy chon (`forex` / `xauusd` / `crypto` / `us_securities`); tra `{"cards": [...]}` (moi the co `impact` hoac `null` khi chua co phan tich tac dong) — kho thieu/hong thi tra list rong, khong bao gio 500 (xem muc 7–8) |
 | POST | `/api/news-fetch` | Lay tin ngay (tat ca desk, giong lenh `news --all`) + dang the tin moi len feed; tra `{"fetched","matched","new","cards_created","errors"}`; chua cau hinh nguon tin thi 400 (xem muc 7) |
+| POST | `/api/fetch-now` | Chay 1 moc verdict 30 phut theo yeu cau (nut "Fetch now" tab News): lay tin vang + gia spot, cham diem + hysteresis, validate + luu verdict, dang the tin moi; tra `{"direction","confidence","score","score_adj","articles","price","verdict_stored","cards_created","errors"}`; verdict sai → 500 (khong luu gi), chua cau hinh nguon tin → 400; khong gui Telegram, khong push GitHub (xem muc 7) |
 | GET | `/api/news-test-mode` | Che do TEST tin tuc hien tai (`{"test_mode": bool}`, quy tac 59) |
 | POST | `/api/news-test-mode` | Bat/tat che do TEST tin tuc (`{"test_mode": bool}`, luu vao config.yaml; config thieu thi 404, quy tac 59) |
 | GET | `/api/news-auto-fetch` | Trang thai tu dong lay tin (`{"enabled","interval_min","last_fetch_utc","next_fetch_utc"}`, quy tac 60) |
@@ -170,6 +171,7 @@ Lam duoc:
 - Duyet / bo lenh cho; bat tat kill switch; bat tat vong live va
   telegram-listen.
 - Tao briefing, gui briefing cho Muse, nap verdict paste tu chat.
+- Chay 1 moc verdict 30 phut theo yeu cau (nut **Fetch now**, tab Tin tuc): lay tin + FA + luu verdict + dang the, dung pipeline nhu moc tu dong (xem muc 7).
 
 Khong lam duoc (va khong bao gio lam):
 
@@ -261,21 +263,28 @@ danh sach tin canh tranh nhau. Endpoint
   "verdicts", "briefings"}` nhu truoc) nhung trang chu khong dung
   nua.
 
-### Tai tin ngay + tu dong tai tin (quy tac 58, 60)
+### Fetch now + tu dong tai tin (quy tac 58, 60)
 
 Truoc day khong co nut nao lay tin o web UI — tab Tin tuc chi hien
 tin da phan tich (trong khi chua co briefing/verdict thi trong),
 `news` / `briefing` chi co o CLI. Gio tab Tin tuc co nut
-**"Tai tin ngay"** (`POST /api/news-fetch`, khong can tham so):
-chay 1 luot lay tin tat ca desk giong lenh CLI `news --all`
-(`run_news` + kho `NewsStore` ben vung) roi dang the tin moi len
-feed ngay qua `NewsCardStore.publish_cards`; tra
-`{"fetched","matched","new","cards_created","errors"}` va hien so
-dem / loi ngay duoi nut, roi tai lai danh sach. Chua cau hinh
-nguon tin (muc `news:` trong config) thi nut bao loi ro rang
-("Chua cau hinh nguon tin...") — khong tra success rong. Khi chua
-co the tin nao, feed va tab Tin tuc noi ro "chua tai tin nao" va
-chi ve nut "Tai tin ngay" thay vi chi hien danh sach trong.
+**"Fetch now"** (`POST /api/fetch-now`, khong can tham so): chay 1
+moc verdict 30 phut theo yeu cau — dung pipeline nhu moc tu dong,
+chi khac trigger (bam nut thay vi cron): lay tin vang moi + gia
+spot XAU, cham diem xac dinh (tier-weighted, `verdict_scorer.py` —
+port phan cham diem cua gen-verdict.py) + hysteresis theo verdict da
+luu, validate, luu verdict qua `save_verdict` (cung duong POST
+`/api/verdicts`), roi dang the tin moi len feed qua
+`_fetch_news_once` (cung duong vong rule 84). Tra
+`{"direction","confidence","score","score_adj","articles","price",
+"verdict_stored","cards_created","errors"}` va hien tom tat ngay
+duoi nut, roi tai lai danh sach. Verdict sai -> 500, khong luu gi;
+chua cau hinh nguon tin (muc `news:` trong config) thi 400. Nut
+khong gui Telegram va khong push GitHub — verdict luu local, live
+tren cung may doc qua verdict-watch. Khi chua co the tin nao, feed
+va tab Tin tuc noi ro "chua tai tin nao" va chi ve nut "Fetch now"
+thay vi chi hien danh sach trong. Endpoint cu `POST /api/news-fetch`
+(chi lay tin + dang the, khong verdict) van con cho vong daemon.
 
 Cung tab Tin tuc co dieu khien **tu dong tai tin** (quy tac 60):
 checkbox bat/tat + o nhap khoang thoi gian (phut) + nut Luu.
@@ -336,7 +345,7 @@ Thu tu tu tren xuong trong `Overview.tsx`:
    (`PortfolioRiskSection`) — qua 1 `refreshKey` chung; nut khoa
    trong luc dang tai. Refresh chi doc lai cac card da post tren
    server, KHONG crawl tin moi (tin moi van do daemon verdict-news
-   tao khi co verdict moi, quy tac 84, hoac nut "Load news now" o
+   tao khi co verdict moi, quy tac 84, hoac nut "Fetch now" o
    tab News). Khi refresh, du lieu cu van hien trong luc tai lai
    (khong chop toan tab).
 2. Day thong tin quy (4 the: Equity + von, drawdown + gauge, so vi

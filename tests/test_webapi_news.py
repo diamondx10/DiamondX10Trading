@@ -394,7 +394,7 @@ def test_frontend_i18n_parity():
                 "mgr.testMode", "mgr.testModeHint",
                 "feed.testBadge", "feed.emptyNoNews",
                 "newsFetch.loadNow", "newsFetch.loading",
-                "newsFetch.done", "newsFetch.errors",
+                "newsFetch.fetchNowDone", "newsFetch.errors",
                 "newsFetch.failed", "newsFetch.notConfigured",
                 "newsFetch.empty",
                 "newsAuto.label", "newsAuto.interval", "newsAuto.save",
