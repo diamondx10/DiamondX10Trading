@@ -174,6 +174,9 @@ strategy:
   # {value}, atr_pct_max {value}, pattern {name}, hour_window {hours}
   # (v34: gio UTC duoc phep mo lenh moi; gio ngoai danh sach thi
   # khong mo lenh moi, lenh dang mo van dong binh thuong).
+  # Condition v3 (muc 87 — A3, v50): d1_countertrend {sma_period}
+  # chan lenh NGUOC trend D1 (SELL khi D1 close > SMA, BUY khi D1
+  # close < SMA); thieu bar D1 thi khong chan (fail-open).
   # Blackout earnings / phien dung co che cung no_trade_events.
   # Rule go sai bao loi LOUD khi load config, khong lang le bo qua.
   soft_rules:
@@ -181,6 +184,14 @@ strategy:
       scope: {symbol: XAUUSD}
       effect: require
       condition: {type: hour_window, hours: [7, 8, 9, 10, 11, 17, 18, 19, 20]}
+    # A3 (muc 87, v50 — thay C1 lam phuong phap live): loc regime D1
+    # (SMA20 close ngay, xem multitimeframe.d1_regime_state). C1 cu
+    # (chi co session-gate, khong co rule nay) da backup tai
+    # docs/rule-backups/config.example.c1-time72-sl3.2026-12-04.yaml.
+    - name: xauusd-d1-regime-filter
+      scope: {symbol: XAUUSD}
+      effect: block
+      condition: {type: d1_countertrend, sma_period: 20}
   #   # XAUUSD: bien dong dot bien — ATR% vuot 0.5% thi khong mo lenh moi.
   #   - {name: xauusd-vol-spike-block, scope: {symbol: XAUUSD},
   #      condition: {type: atr_pct_min, value: 0.005}, effect: block}

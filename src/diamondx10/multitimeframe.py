@@ -17,6 +17,10 @@ SUPPORTED_TIMEFRAMES).
   boi canh H1 cho feature AI (muc 65, FEATURE_VERSION 3): gop bar
   M15 thanh H1 roi lay huong SMA + ADX — cung dinh nghia trend nhu
   compute_htf_trend, nhung tra so (direction, adx) thay vi dict.
+- `resample_daily(h1_bars)` + `d1_regime_state(...)` +
+  `D1RegimeIndex`: regime D1 cho A3 (muc 87) — trang thai up/down/
+  flat tu close ngay D-1 so voi SMA20 cac close ngay; thieu du lieu
+  -> 'flat' (khong chan).
 - `PEER_SYMBOLS` + `peer_closes_from_bars(...)` +
   `peer_returns_at(...)` + `peer_feature_values(...)`: boi canh
   cross-asset cho feature AI (muc 65, FEATURE_VERSION 4): moi
@@ -32,6 +36,7 @@ backtest goi cung duong do tu kho lich su (xem backtest.py).
 """
 import bisect
 import math
+from datetime import datetime, timezone
 
 from .models.quant import adx as _adx
 from .models.quant import sma as _sma
@@ -367,6 +372,141 @@ def resample_h1(bars):
     return out
 
 
+# --- Regime D1 (muc 87 — A3: C1 + loc regime D1) -----------------------
+# Dinh nghia GOC tu hunt F1 (hunt/f1-regime-filter/regime.py):
+# bar D1 gop tu H1 theo ngay UTC; SMA cua cac close ngay. Trang thai
+# cho ngay D dung bar D1 DA DONG HOAN TOAN qua D-1 (bar ngay D chi
+# dong o 00:00 UTC ngay D+1 nen M15 bar ngay D chi thay trang thai
+# qua D-1 — KHONG lookahead): up neu close(D-1) > SMA(D-1), down
+# neu <, flat neu bang hoac chua du close de tinh SMA. Live lay bar
+# D1 that tu MT5; backtest gop H1 -> D1 bang resample_daily (cung
+# logic nhu regime.build_daily) roi dung D1RegimeIndex (tinh 1 lan,
+# tra theo ngay). Thieu du lieu -> 'flat' (khong chan — fail-open
+# nhu loc H1, khong bao gio doan mo).
+def resample_daily(h1_bars):
+    """Gop bar H1 thanh bar D1 (OHLC theo ngay UTC).
+
+    Cung logic nhu hunt regime.build_daily: open = mo cua bar H1
+    dau ngay, high/low = cuc tri trong ngay, close = dong cua bar
+    H1 cuoi ngay; `time` = time bar H1 dau ngay. Bar rac (thieu
+    time / gia) thi bo qua. Tra list dict {date, time, open, high,
+    low, close} sap theo ngay.
+    """
+    daily = {}
+    for b in h1_bars or []:
+        if not isinstance(b, dict):
+            continue
+        try:
+            t = int(b["time"])
+            open_ = float(b["open"])
+            high = float(b["high"])
+            low = float(b["low"])
+            close = float(b["close"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        day = datetime.fromtimestamp(t, tz=timezone.utc).date().isoformat()
+        if day not in daily:
+            daily[day] = {"date": day, "time": t, "open": open_,
+                          "high": high, "low": low, "close": close}
+        else:
+            bar = daily[day]
+            bar["high"] = max(bar["high"], high)
+            bar["low"] = min(bar["low"], low)
+            bar["close"] = close
+    return [daily[k] for k in sorted(daily)]
+
+
+def _regime_from_closes(closes, sma_period):
+    """Trang thai tu list close ngay (sap theo ngay, ket thuc o ngay
+    D-1 — ngay dong gan nhat truoc ngay can xet): up neu close cuoi
+    > SMA(sma_period) cua sma_period close cuoi, down neu <, flat
+    neu bang hoac chua du close."""
+    if len(closes) < sma_period:
+        return "flat"
+    window = closes[-sma_period:]
+    avg = sum(window) / sma_period
+    last = closes[-1]
+    if last > avg:
+        return "up"
+    if last < avg:
+        return "down"
+    return "flat"
+
+
+def d1_regime_state(d1_bars, epoch, sma_period=20):
+    """Trang thai D1 ('up'/'down'/'flat') tai thoi diem epoch.
+
+    Chi dung bar D1 co ngay < ngay UTC cua epoch (bar ngay D chua
+    dong — dong o 00:00 UTC ngay D+1). Thieu bar / chua du close
+    cho SMA -> 'flat' (khong chan — fail-open nhu loc H1).
+    epoch khong phai so / khong xac dinh duoc ngay -> 'flat'.
+    """
+    if not d1_bars:
+        return "flat"
+    try:
+        day = datetime.fromtimestamp(int(epoch), tz=timezone.utc).date()
+    except (TypeError, ValueError, OverflowError, OSError):
+        return "flat"
+    dated = []
+    for b in d1_bars:
+        if not isinstance(b, dict) or "time" not in b or "close" not in b:
+            continue
+        try:
+            t = int(b["time"])
+            close = float(b["close"])
+        except (TypeError, ValueError):
+            continue
+        if datetime.fromtimestamp(t, tz=timezone.utc).date() < day:
+            dated.append((t, close))
+    dated.sort(key=lambda x: x[0])
+    return _regime_from_closes([c for _, c in dated], sma_period)
+
+
+def d1_regimes_for_periods(d1_bars, epoch, periods):
+    """Trang thai D1 cho nhieu chu ky SMA: {sma_period: state}."""
+    return {int(p): d1_regime_state(d1_bars, epoch, int(p))
+            for p in (periods or [])}
+
+
+class D1RegimeIndex:
+    """Chi muc trang thai D1 theo ngay — tinh 1 lan tu bar D1 roi
+    tra O(1) theo thoi diem (dung cho backtest chay hang chuc nghin
+    bar M15). Cung dinh nghia nhu d1_regime_state: ngay D thay
+    trang thai tinh tu cac close ngay < D."""
+
+    def __init__(self, d1_bars, sma_period=20):
+        self.sma_period = int(sma_period)
+        by_date = {}
+        for b in d1_bars or []:
+            if not isinstance(b, dict) or "time" not in b or "close" not in b:
+                continue
+            try:
+                day = datetime.fromtimestamp(
+                    int(b["time"]), tz=timezone.utc).date().isoformat()
+                close = float(b["close"])
+            except (TypeError, ValueError, OverflowError, OSError):
+                continue
+            by_date[day] = close  # 1 bar/ngay; trung ngay thi lay bar sau
+        self._dates = sorted(by_date)
+        self._closes = [by_date[d] for d in self._dates]
+
+    def state_at(self, epoch):
+        """Trang thai D1 tai thoi diem epoch ('up'/'down'/'flat').
+
+        Dung cac close ngay < ngay cua epoch (giong het
+        d1_regime_state, ke ca ngay khong co bar — vd cuoi tuan dung
+        close ngay giao dich truoc do); chua du close cho SMA ->
+        'flat'."""
+        try:
+            day = datetime.fromtimestamp(
+                int(epoch), tz=timezone.utc).date().isoformat()
+        except (TypeError, ValueError, OverflowError, OSError):
+            return "flat"
+        i = bisect.bisect_left(self._dates, day)
+        closes = self._closes[max(0, i - self.sma_period):i]
+        return _regime_from_closes(closes, self.sma_period)
+
+
 def htf_feature_pair(h1_bars, sma_fast=5, sma_slow=20):
     """(direction, adx_scaled) cho feature AI tu list bar H1.
 
@@ -486,4 +626,5 @@ def htf_filter(action, trend):
 
 
 __all__ = ["ALLOWED_TIMEFRAMES", "resolve_timeframes",
-           "compute_htf_trend", "htf_filter"]
+           "compute_htf_trend", "htf_filter", "resample_daily",
+           "d1_regime_state", "d1_regimes_for_periods", "D1RegimeIndex"]

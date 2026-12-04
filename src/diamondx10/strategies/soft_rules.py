@@ -45,6 +45,22 @@ Dieu kien v2 (them 2026-12-03, cho C1-TIME72-SL3):
                                 earnings blackout van dung co che cung
                                 san co: no_trade_events (xem
                                 config.example.yaml).
+Dieu kien v3 (them 2026-12-04, cho A3 — muc 87):
+  d1_countertrend {sma_period}  chan lenh NGUOC trend D1: SELL bi chan
+                                khi regime D1 = up, BUY bi chan khi
+                                regime D1 = down (regime = close ngay
+                                D-1 so voi SMA(sma_period) cac close
+                                ngay, xem multitimeframe.d1_regime_state
+                                / D1RegimeIndex; thieu du lieu -> flat
+                                -> khong chan). Condition nay CAN BIET
+                                huong lenh (action) nen evaluate_condition
+                                nhan them tham so action; regime D1
+                                di vao ctx qua khoa `d1_regimes`
+                                ({sma_period: 'up'|'down'|'flat'}) do
+                                caller (live / backtest) truyen vao
+                                Strategy.signal(d1_regimes=...) — ai
+                                khong truyen thi condition = False
+                                (fail-open).
 
 Danh gia o 1 diem duy nhat: Strategy.signal() (strategies/base.py)
 qua Strategy._apply_soft_rules(); DonchianBreakout.signal() dung
@@ -126,7 +142,8 @@ KNOWN_SYMBOLS = ("EURUSD", "XAUUSD", "BTCUSD", "ETHUSD", "BNBUSD",
                  "AMD", "INTC", "NVDA")
 
 CONDITION_TYPES = ("rsi_range", "sma_cross", "adx_min", "adx_max",
-                   "atr_pct_min", "atr_pct_max", "pattern", "hour_window")
+                   "atr_pct_min", "atr_pct_max", "pattern", "hour_window",
+                   "d1_countertrend")
 
 # Epoch giay nho nhat duoc coi la moc thoi gian that (2001-09-09 UTC).
 # Bar `time` nho hon muc nay la chi so 0..N cua du lieu mo phong,
@@ -246,6 +263,18 @@ def validate_condition(condition, rule_name):
             raise ValueError(
                 f"Soft rule {rule_name!r}: hour_window 'hours' trung gio: "
                 f"{hours!r}")
+    elif ctype == "d1_countertrend":
+        allowed |= {"sma_period"}
+        if "sma_period" not in condition:
+            raise ValueError(
+                f"Soft rule {rule_name!r}: condition d1_countertrend "
+                f"thieu 'sma_period'")
+        period = condition["sma_period"]
+        if isinstance(period, bool) or not isinstance(period, int) \
+                or not 2 <= period <= 250:
+            raise ValueError(
+                f"Soft rule {rule_name!r}: d1_countertrend sma_period "
+                f"phai la so nguyen 2-250, nhan {period!r}")
     extra = set(condition) - allowed
     if extra:
         raise ValueError(
@@ -405,15 +434,20 @@ def resolve_soft_rules(cfg, desk, symbol=None):
     return out
 
 
-def evaluate_condition(condition, ctx):
+def evaluate_condition(condition, ctx, action=None):
     """Danh gia 1 condition tren context chi bao (ctx). Tra True/False.
 
-    ctx: dict {rsi, sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc}
-    (gia tri None = khong tinh duoc -> condition ve chi bao do = False,
-    khong bao gio doan mo). patterns: list dict tu detect_patterns()
-    (hoac None — chi tinh khi condition pattern can, keo lazy o
-    Strategy._soft_context). hour_utc: gio UTC (0-23) cua bar cuoi,
-    hoac None khi bar `time` khong phai epoch UTC.
+    ctx: dict {rsi, sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc,
+    d1_regimes} (gia tri None = khong tinh duoc -> condition ve chi bao
+    do = False, khong bao gio doan mo). patterns: list dict tu
+    detect_patterns() (hoac None — chi tinh khi condition pattern can,
+    keo lazy o Strategy._soft_context). hour_utc: gio UTC (0-23) cua
+    bar cuoi, hoac None khi bar `time` khong phai epoch UTC.
+    d1_regimes: dict {sma_period: 'up'|'down'|'flat'} (hoac None) —
+    chi condition d1_countertrend dung; action: huong lenh dang xet
+    ('BUY'/'SELL') — chi condition d1_countertrend dung (chan lenh
+    NGUOC trend D1 nen can biet huong). Thieu action hoac thieu
+    regime -> d1_countertrend = False (khong chan — fail-open).
     """
     ctype = condition["type"]
     if ctype == "rsi_range":
@@ -444,6 +478,17 @@ def evaluate_condition(condition, ctx):
     if ctype == "hour_window":
         hour = ctx.get("hour_utc")
         return hour is not None and hour in condition["hours"]
+    if ctype == "d1_countertrend":
+        # Chan lenh NGUOC trend D1 (muc 87 — A3): SELL bi chan khi
+        # regime up, BUY bi chan khi regime down. Thieu regime /
+        # thieu action -> False (khong chan — fail-open, khong doan mo).
+        regimes = ctx.get("d1_regimes") or {}
+        state = regimes.get(condition["sma_period"])
+        if state == "up":
+            return action == "SELL"
+        if state == "down":
+            return action == "BUY"
+        return False
     raise ValueError(f"Loai condition khong biet: {ctype!r}")
 
 
@@ -465,7 +510,7 @@ def apply_soft_rules(rules, action, ctx):
     applied = []
     for rule in rules or []:
         name = rule["name"]
-        cond = evaluate_condition(rule["condition"], ctx)
+        cond = evaluate_condition(rule["condition"], ctx, action)
         effect = rule["effect"]
         if effect == "block":
             if cond:

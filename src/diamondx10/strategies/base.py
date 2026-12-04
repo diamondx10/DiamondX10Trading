@@ -75,9 +75,10 @@ class Strategy:
     def _p(self, key):
         return self.params[key]
 
-    def _soft_context(self, bars, atr_val=None, entry=None):
+    def _soft_context(self, bars, atr_val=None, entry=None,
+                      d1_regimes=None):
         """Context chi bao cho soft rule + gate ADX/ATR%: dict {rsi,
-        sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc}.
+        sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc, d1_regimes}.
 
         patterns chi tinh khi co rule can condition pattern (lazy,
         tranh ton chi phi detect_patterns moi bar trong backtest).
@@ -85,6 +86,10 @@ class Strategy:
         du du lieu -> condition ve chi bao do = False.
         hour_utc: gio UTC cua bar cuoi (tu bar `time` epoch); None
         khi `time` khong phai epoch (du lieu mo phong dung chi so).
+        d1_regimes: dict {sma_period: 'up'|'down'|'flat'} do caller
+        truyen vao (live lay bar D1 tu MT5, backtest gop H1 -> D1);
+        None = khong co regime D1 -> condition d1_countertrend =
+        False (khong chan — fail-open).
         """
         closes = [b["close"] for b in bars]
         highs = [b["high"] for b in bars]
@@ -103,6 +108,7 @@ class Strategy:
             "patterns": None,
             "hour_utc": hour_utc_from_bar_time(
                 bars[-1].get("time") if bars else None),
+            "d1_regimes": d1_regimes,
         }
         if any(r["condition"]["type"] == "pattern"
                for r in self.soft_rules):
@@ -160,13 +166,16 @@ class Strategy:
                       f"scale x{size_scale:.2f}]")
         return new_action, reason, levels
 
-    def signal(self, bars, apply_soft_rules=True):
+    def signal(self, bars, apply_soft_rules=True, d1_regimes=None):
         """Tra (action, reason, levels) cho bar cuoi.
 
         apply_soft_rules=False: tra tin hieu THO, khong ap soft rule
         (chi reversal_exit() dung — soft rule chi anh huong lenh MOI).
         Mac dinh True: duong tin hieu binh thuong (live / backtest /
-        generate_signals)."""
+        generate_signals).
+        d1_regimes: dict {sma_period: 'up'|'down'|'flat'} do caller
+        truyen vao (live / backtest tinh tu bar D1); None = khong co
+        regime D1 -> rule d1_countertrend khong chan (fail-open)."""
         # Reset truoc: HOLD dung som (chua du du lieu / RSI cuc doan)
         # khong duoc mang context cua lan tinh truoc.
         self.last_context = None
@@ -195,7 +204,7 @@ class Strategy:
                     f"RSI extreme ({rsi_val:.1f}) — no new orders",
                     None)
         entry = closes[-1]
-        ctx = self._soft_context(bars, atr_val, entry)
+        ctx = self._soft_context(bars, atr_val, entry, d1_regimes)
         gate_reason = self._param_gate_hold(ctx)
         if gate_reason is not None:
             return "HOLD", gate_reason, None

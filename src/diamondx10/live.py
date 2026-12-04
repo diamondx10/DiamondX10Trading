@@ -35,8 +35,8 @@ from .execution import (
 )
 from .killswitch import is_engaged, status as kill_switch_status
 from .i18n import term, tprint
-from .multitimeframe import (compute_htf_trend, peer_symbols_for,
-                             resolve_timeframes)
+from .multitimeframe import (compute_htf_trend, d1_regimes_for_periods,
+                             peer_symbols_for, resolve_timeframes)
 from .portfolio import Portfolio
 from .positions import new_position, realize_deals, reconcile_positions
 from .risk import (
@@ -249,6 +249,11 @@ def _live_cfg(cfg):
 # doc nen khung trend qua MT5Feed.bars_for_days).
 _TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "D1": 1440}
 
+# So bar D1 lay cho loc regime D1 (muc 87 — A3): SMA20 can 20 close
+# ngay truoc ngay hien tai; 40 bar (~8 tuan) du phong gap / nghi
+# phien, van re (1 lan goi copy_rates_from_pos).
+_D1_BARS_N = 40
+
 
 def _fetch_trend_bars(feed, trend_tf, n):
     """Lay n nen khung trend tu feed (MTF v1 — muc 64).
@@ -451,7 +456,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                    per_symbol_cap=None, strategies=None, bars=None,
                    now=None, verdict_store=None, recommend_only=False,
                    pending_store=None, outcome_store=None,
-                   htf_bars=None, peer_bars=None):
+                   htf_bars=None, peer_bars=None, d1_bars=None):
     """Xu ly 1 symbol: dung trinh tu gate nhu lenh mt5-trade.
 
     (1) doi chieu vi the mo, (1b) thi truong dong (tick cu — muc 69:
@@ -487,6 +492,10 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     htf_bars: nen khung trend (vd H1) truyen vao (de test); khong truyen
     thi tu lay tu feed khi `timeframes.trend_enabled` bat (chi MT5Feed
     ho tro lay nen khung khac; feed khong ho tro thi loc tat lang le).
+    d1_bars: nen D1 truyen vao (de test); khong truyen thi tu lay tu
+    feed KHI symbol co rule d1_countertrend (muc 87 — A3). Thieu bar
+    D1 thi regime 'flat' (khong chan lenh nguoc trend D1) + 1 dong
+    canh bao, live chay tiep — khong bao gio doan mo.
     peer_bars: dict {peer: [bar M15]} truyen vao (de test); khong
     truyen thi tu lay tu feed KHI symbol co file mo hinh (chi
     MT5Feed ho tro bars_for_symbol; feed khong ho tro thi hook AI
@@ -557,10 +566,31 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                 symbol=symbol)
     if htf_trend is not None and htf_trend["direction"] == "unknown":
         tprint("term.live.mtf_warn", cfg, trend=tf_cfg['trend'], symbol=symbol)
+    # (5b) Loc regime D1 (muc 87 — A3): chi khi symbol co rule
+    # d1_countertrend. Lay bar D1 that tu MT5 (lazy — khong ton lan
+    # goi khi khong co rule D1); bar ngay hien tai chua dong nen
+    # regime tinh qua D-1 (xem multitimeframe.d1_regime_state).
+    # Thieu bar D1 -> regime None (fail-open, chi canh bao) — live
+    # chay tiep nhu khong co loc D1.
+    d1_regimes = None
+    d1_periods = sorted({r["condition"]["sma_period"]
+                         for r in strat.soft_rules
+                         if r["condition"]["type"] == "d1_countertrend"})
+    if d1_periods:
+        d1_bars_used = d1_bars
+        if d1_bars_used is None:
+            d1_bars_used = _fetch_trend_bars(feed, "D1", _D1_BARS_N)
+        if not d1_bars_used:
+            tprint("term.live.d1_missing", cfg, symbol=symbol)
+        else:
+            d1_regimes = d1_regimes_for_periods(
+                d1_bars_used,
+                bars[-1]["time"] if bars else None, d1_periods)
     try:
         sig = generate_signals(desk, bars, symbol=symbol, cfg=cfg,
                                strategies=strategies,
-                               htf_trend=htf_trend)
+                               htf_trend=htf_trend,
+                               d1_regimes=d1_regimes)
         entry = feed.latest_price(symbol)
     except Exception as exc:  # noqa: BLE001 — tin hieu/gia loi thi bo symbol
         tprint("term.live.signal_error", cfg, symbol=symbol, exc=exc)

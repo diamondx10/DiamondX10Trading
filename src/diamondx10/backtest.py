@@ -65,7 +65,8 @@ from .data.feeds import SimulatedFeed
 from .data.history import HistoryStore
 from .execution import CONTRACT_SIZES, DEFAULT_CONTRACT_SIZE
 from .models.quant import atr as _atr
-from .multitimeframe import compute_htf_trend, resolve_timeframes
+from .multitimeframe import (D1RegimeIndex, compute_htf_trend,
+                             resample_daily, resolve_timeframes)
 from .risk import expected_shortfall, position_size, value_at_risk
 from .signals import generate_signals
 from .strategies import STRATEGIES, build_strategies
@@ -75,6 +76,7 @@ from .strategies.registry import (
     get_strategy,
     validate_strategy_params,
 )
+from .strategies.soft_rules import resolve_soft_rules
 
 WARMUP_BARS = 20
 DEFAULT_FEE_PCT = 0.02
@@ -283,6 +285,72 @@ def _warn_mtf_missing(tf_cfg, missing):
               "(khong ap dung loc HTF)")
 
 
+# So ngay lich su H1 mo rong de xay regime D1 (muc 87 — A3): SMA20
+# can 20 close ngay TRUOC ngay can xet; 90 ngay du phong gap / nghi
+# phien dai. Cua so vao lenh (M15) + loc H1 van dung cua so goc
+# (start/end) — chi D1 moi lay them lich su truoc start.
+_D1_LOOKBACK_DAYS = 90
+
+
+def _d1_periods_for_symbol(cfg, desk, symbol):
+    """Chu ky SMA cua cac rule d1_countertrend cho 1 symbol (set rong
+    neu khong co rule D1 — luc do khong can bar D1)."""
+    periods = set()
+    for rule in resolve_soft_rules(cfg, desk, symbol):
+        cond = rule.get("condition") or {}
+        if cond.get("type") == "d1_countertrend":
+            periods.add(int(cond["sma_period"]))
+    return periods
+
+
+def _build_d1_indexes(store, cfg, desk, symbols, start, end):
+    """Xay {symbol: {sma_period: D1RegimeIndex}} tu bar H1 trong kho.
+
+    Bar H1 lay voi cua so MO RONG (start - 90 ngay .. end) de SMA20
+    co du lich su — neu chi dung bar H1 trong thang thi 20 ngay dau
+    thang nao cung 'flat' (khong co SMA) va loc D1 gan nhu tat.
+    Tra ({}, []) khi khong symbol nao co rule D1. Symbol nao khong
+    doc duoc bar H1 mo rong thi vao `missing` (chay fail-open, co
+    canh bao o caller — khong raise).
+    """
+    wanted = {}
+    for symbol in symbols:
+        periods = _d1_periods_for_symbol(cfg, desk, symbol)
+        if periods:
+            wanted[symbol] = periods
+    if not wanted:
+        return {}, []
+    if start is not None:
+        if isinstance(start, datetime):
+            from datetime import timedelta
+            ext_start = start - timedelta(days=_D1_LOOKBACK_DAYS)
+        else:
+            ext_start = int(start) - _D1_LOOKBACK_DAYS * 86400
+    else:
+        ext_start = None
+    indexes, missing = {}, []
+    for symbol, periods in wanted.items():
+        try:
+            h1 = store.get_bars(symbol, "H1", start=ext_start, end=end)
+        except Exception:  # noqa: BLE001 — thieu bar D1 = fail-open
+            h1 = []
+        if not h1:
+            missing.append(symbol)
+            continue
+        daily = resample_daily(h1)
+        indexes[symbol] = {p: D1RegimeIndex(daily, p) for p in periods}
+    return indexes, missing
+
+
+def _warn_d1_missing(missing):
+    """Canh bao 1 dong khi thieu bar de xay regime D1: chay khong loc
+    D1 (khong chan lenh nguoc trend D1) — giong degradation cua live."""
+    if missing:
+        print(f"Canh bao D1: khong co bar H1 de xay regime D1 cho "
+              f"{', '.join(missing)} — chay khong loc D1 "
+              "(khong chan lenh nguoc trend D1)")
+
+
 def _load_trend_bars(store, symbols, timeframe, start=None, end=None):
     """Doc bar trend tu kho cho moi symbol (cung cua so start/end
     voi bar entry). Symbol nao khong co bar trend thi BO QUA (tra
@@ -301,10 +369,17 @@ def _load_trend_bars(store, symbols, timeframe, start=None, end=None):
 
 def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
                  contract_size, fee_pct, slippage_pct, cfg=None,
-                 desk=None, strategy_name=None, trend_bars=None):
+                 desk=None, strategy_name=None, trend_bars=None,
+                 d1_indexes=None):
     """Chay engine tren 1 doan bars lien tuc. Tra ve dict trades,
     equity_curve (do dai = so bar, bat dau = capital) va so tin hieu
-    bi bo qua vi size tinh ra bang 0."""
+    bi bo qua vi size tinh ra bang 0.
+
+    d1_indexes: {sma_period: D1RegimeIndex} (hoac None) — regime D1
+    tra theo ngay bar hien tai, truyen vao generate_signals /
+    strategy.signal (xem muc 87 — A3). Thieu -> rule d1_countertrend
+    khong chan (fail-open).
+    """
     trades = []
     equity_curve = []
     position = None
@@ -358,6 +433,12 @@ def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
                 realized += trade["pnl"]
                 position = None
         if position is None and len(history) >= WARMUP_BARS:
+            # Regime D1 (muc 87 — A3): tra theo ngay bar hien tai
+            # (chi dung close ngay < ngay bar — khong lookahead).
+            d1_regimes = None
+            if d1_indexes:
+                d1_regimes = {p: idx.state_at(bar["time"])
+                              for p, idx in d1_indexes.items()}
             if mtf_on:
                 # Bar trend den thoi diem bar entry hien tai (chi bar
                 # da dong truoc/gan nhat — khong nhin tuong lai),
@@ -376,11 +457,12 @@ def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
                 sig = generate_signals(
                     desk, history, symbol=symbol, cfg=cfg,
                     strategy_name=strategy_name or "default",
-                    htf_trend=trend)
+                    htf_trend=trend, d1_regimes=d1_regimes)
                 action, sig_reason, levels = (
                     sig["action"], sig["reason"], sig["levels"])
             else:
-                action, sig_reason, levels = strategy.signal(history)
+                action, sig_reason, levels = strategy.signal(
+                    history, d1_regimes=d1_regimes)
             if action in ("BUY", "SELL") and levels:
                 entry = levels["entry"]
                 units = position_size(capital, risk_pct, entry, levels["sl"])
@@ -425,26 +507,27 @@ def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
 
 def _run_symbol(strategy, bars, *, symbol, capital, risk_pct,
                 contract_size, fee_pct, slippage_pct, train_fraction,
-                cfg=None, desk=None, strategy_name=None, trend_bars=None):
+                cfg=None, desk=None, strategy_name=None, trend_bars=None,
+                d1_indexes=None):
     """Chay full + 2 doan train/test cho 1 symbol."""
     full = _run_segment(strategy, bars, symbol=symbol, capital=capital,
                         risk_pct=risk_pct, contract_size=contract_size,
                         fee_pct=fee_pct, slippage_pct=slippage_pct,
                         cfg=cfg, desk=desk, strategy_name=strategy_name,
-                        trend_bars=trend_bars)
+                        trend_bars=trend_bars, d1_indexes=d1_indexes)
     split_idx = int(len(bars) * train_fraction)
     train = _run_segment(strategy, bars[:split_idx], symbol=symbol,
                          capital=capital, risk_pct=risk_pct,
                          contract_size=contract_size, fee_pct=fee_pct,
                          slippage_pct=slippage_pct,
                          cfg=cfg, desk=desk, strategy_name=strategy_name,
-                         trend_bars=trend_bars)
+                         trend_bars=trend_bars, d1_indexes=d1_indexes)
     test = _run_segment(strategy, bars[split_idx:], symbol=symbol,
                         capital=capital, risk_pct=risk_pct,
                         contract_size=contract_size, fee_pct=fee_pct,
                         slippage_pct=slippage_pct,
                         cfg=cfg, desk=desk, strategy_name=strategy_name,
-                        trend_bars=trend_bars)
+                        trend_bars=trend_bars, d1_indexes=d1_indexes)
     return {
         "capital_usd": capital,
         "risk_pct": risk_pct,
@@ -471,7 +554,8 @@ def _run_symbol(strategy, bars, *, symbol, capital, risk_pct,
 def run_backtest(desk, days=30, *, cfg=None, symbols=None,
                  train_fraction=0.7, bars=None, fee_pct=None,
                  slippage_pct=None, strategy_name=None,
-                 bars_by_symbol=None, trend_bars_by_symbol=None):
+                 bars_by_symbol=None, trend_bars_by_symbol=None,
+                 d1_indexes_by_symbol=None):
     """Backtest 1 desk tren du lieu mo phong. Tra ve dict ket qua
     (trades, metrics theo desk/symbol/doan, assumptions) — xem
     `format_backtest_report` de in thanh van ban.
@@ -494,6 +578,11 @@ def run_backtest(desk, days=30, *, cfg=None, symbols=None,
     chay qua generate_signals(htf_trend=...) nhu live. Symbol nao
     thieu bar trend thi chay M15-only + in 1 dong canh bao. Khong
     co muc `timeframes:` trong cfg thi loc TAT, ket qua y het cu.
+    `d1_indexes_by_symbol` (muc 87 — A3): dict {symbol:
+    {sma_period: D1RegimeIndex}} — regime D1 tra theo ngay bar
+    hien tai, truyen vao generate_signals / strategy.signal.
+    Thuong xay bang _build_d1_indexes (xem run_backtest_from_history);
+    thieu -> rule d1_countertrend khong chan (fail-open).
     """
     if desk not in STRATEGIES:
         raise ValueError(f"Desk khong biet: {desk!r} "
@@ -575,7 +664,8 @@ def run_backtest(desk, days=30, *, cfg=None, symbols=None,
                           fee_pct=fee, slippage_pct=slip,
                           train_fraction=train_fraction,
                           cfg=cfg, desk=desk, strategy_name=strategy_name,
-                          trend_bars=trend_map.get(symbol))
+                          trend_bars=trend_map.get(symbol),
+                          d1_indexes=(d1_indexes_by_symbol or {}).get(symbol))
         per_symbol[symbol] = res
         all_trades.extend(res["trades"])
         symbol_times[symbol] = [b["time"] for b in bars_map[symbol]]
@@ -684,7 +774,8 @@ def run_walk_forward(desk, days=90, *, cfg=None, symbols=None,
                      train_bars=60, test_bars=20, step_bars=20,
                      fee_pct=None, slippage_pct=None, bars=None,
                      strategy_name=None, bars_by_symbol=None,
-                     trend_bars_by_symbol=None):
+                     trend_bars_by_symbol=None,
+                     d1_indexes_by_symbol=None):
     """Walk-forward validation (y tuong tu repo DiamondX10 cu,
     backtest/walk_forward.py — nhung chay bang engine cua chinh tool
     nay, khong copy ban loi cua repo cu: lot co dinh 0,01, SL tinh
@@ -708,6 +799,8 @@ def run_walk_forward(desk, days=90, *, cfg=None, symbols=None,
     `trend_bars_by_symbol` (MTF v1): nhu `run_backtest` — bar trend
     H1 theo symbol, chi ap khi cfg bat `timeframes.trend_enabled`;
     symbol thieu bar trend thi chay M15-only + canh bao.
+    `d1_indexes_by_symbol` (muc 87 — A3): nhu `run_backtest` —
+    regime D1 theo symbol, truyen xuong _run_segment.
     """
     if desk not in STRATEGIES:
         raise ValueError(f"Desk khong biet: {desk!r} "
@@ -806,13 +899,15 @@ def run_walk_forward(desk, days=90, *, cfg=None, symbols=None,
                 risk_pct=risk_pct, contract_size=contract_size,
                 fee_pct=fee, slippage_pct=slip,
                 cfg=cfg, desk=desk, strategy_name=strategy_name,
-                trend_bars=trend_map.get(symbol))
+                trend_bars=trend_map.get(symbol),
+                d1_indexes=(d1_indexes_by_symbol or {}).get(symbol))
             test_seg_res = _run_segment(
                 strat_sym, test_seg, symbol=symbol, capital=per_symbol_cap,
                 risk_pct=risk_pct, contract_size=contract_size,
                 fee_pct=fee, slippage_pct=slip,
                 cfg=cfg, desk=desk, strategy_name=strategy_name,
-                trend_bars=trend_map.get(symbol))
+                trend_bars=trend_map.get(symbol),
+                d1_indexes=(d1_indexes_by_symbol or {}).get(symbol))
             win["per_symbol"][symbol] = {
                 "train": compute_metrics(
                     train_seg_res["trades"], train_seg_res["equity_curve"],
@@ -1000,6 +1095,12 @@ def run_backtest_from_history(desk, cfg, *, symbols=None,
         if tf_cfg["trend_enabled"]:
             trend_map = _load_trend_bars(store, symbols, tf_cfg["trend"],
                                          start=start, end=end)
+        # Regime D1 (muc 87 — A3): chi muc xay tu bar H1 voi cua so
+        # MO RONG (start - 90 ngay) de SMA20 co du lich su (xem
+        # _build_d1_indexes). Symbol thieu bar -> fail-open + canh bao.
+        d1_indexes, d1_missing = _build_d1_indexes(
+            store, cfg, desk, symbols, start, end)
+        _warn_d1_missing(d1_missing)
     finally:
         if own_store:
             store.close()
@@ -1007,7 +1108,16 @@ def run_backtest_from_history(desk, cfg, *, symbols=None,
         desk, _history_span_days(bars_map), cfg=cfg, symbols=symbols,
         train_fraction=train_fraction, bars_by_symbol=bars_map,
         strategy_name=strategy_name, fee_pct=fee_pct,
-        slippage_pct=slippage_pct, trend_bars_by_symbol=trend_map)
+        slippage_pct=slippage_pct, trend_bars_by_symbol=trend_map,
+        d1_indexes_by_symbol=d1_indexes)
+    result["d1_regime"] = {
+        "enabled": bool(d1_indexes),
+        "missing": d1_missing,
+        "periods_by_symbol": {
+            s: sorted(_d1_periods_for_symbol(cfg, desk, s))
+            for s in symbols
+            if _d1_periods_for_symbol(cfg, desk, s)},
+    }
     return _mark_history_result(result, timeframe, bars_map)
 
 
@@ -1040,6 +1150,10 @@ def run_walk_forward_from_history(desk, cfg, *, symbols=None,
         if tf_cfg["trend_enabled"]:
             trend_map = _load_trend_bars(store, symbols, tf_cfg["trend"],
                                          start=start, end=end)
+        # Regime D1 (muc 87 — A3): nhu run_backtest_from_history.
+        d1_indexes, d1_missing = _build_d1_indexes(
+            store, cfg, desk, symbols, start, end)
+        _warn_d1_missing(d1_missing)
     finally:
         if own_store:
             store.close()
@@ -1048,7 +1162,16 @@ def run_walk_forward_from_history(desk, cfg, *, symbols=None,
         train_bars=train_bars, test_bars=test_bars, step_bars=step_bars,
         bars_by_symbol=bars_map, strategy_name=strategy_name,
         fee_pct=fee_pct, slippage_pct=slippage_pct,
-        trend_bars_by_symbol=trend_map)
+        trend_bars_by_symbol=trend_map,
+        d1_indexes_by_symbol=d1_indexes)
+    result["d1_regime"] = {
+        "enabled": bool(d1_indexes),
+        "missing": d1_missing,
+        "periods_by_symbol": {
+            s: sorted(_d1_periods_for_symbol(cfg, desk, s))
+            for s in symbols
+            if _d1_periods_for_symbol(cfg, desk, s)},
+    }
     return _mark_history_result(result, timeframe, bars_map)
 
 
