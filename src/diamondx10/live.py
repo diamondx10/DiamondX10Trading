@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 
 from . import audit as audit_mod
 from . import outcomes as outcomes_mod
+from . import ta_sync
 from . import telegram as telegram_mod
 from .ai import live_hook as ai_hook
 from .data.providers import build_feed
@@ -394,11 +395,12 @@ def reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
 def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None):
     """Doc nhan dinh PTCB moi nhat cua desk va tong hop voi PTKT.
 
-    Tra (synthesis_dict, fa_note). synthesis_dict la ket qua cua
-    synthesize(); fa_note la chuoi ngan ghi vao ket qua/log:
-    "FA: buy 0.8", "FA: chua co", "FA: cu". Kho nhan dinh loi hoac
-    khong doc duoc thi coi nhu chua co PTCB — khong bao gio crash
-    vong live vi loi PTCB.
+    Tra (synthesis_dict, fa_note, verdict). synthesis_dict la ket qua
+    cua synthesize(); fa_note la chuoi ngan ghi vao ket qua/log:
+    "FA: buy 0.8", "FA: chua co", "FA: cu". verdict la dict nhan dinh
+    goc (hoac None) — de TA sync ghi huong/do tin cay PTCB. Kho nhan
+    dinh loi hoac khong doc duoc thi coi nhu chua co PTCB — khong bao
+    gio crash vong live vi loi PTCB.
     """
     try:
         verdict = load_verdict(verdict_store, desk)
@@ -406,7 +408,7 @@ def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None):
         tprint("term.live.fa_store_warn", cfg, desk=desk, exc=exc)
         verdict = None
     if verdict is None:
-        return synthesize(ta_action, None, None, cfg), "FA: chua co"
+        return synthesize(ta_action, None, None, cfg), "FA: chua co", None
     age = _verdict_age_hours(verdict)
     synth = synthesize(ta_action, verdict.get("direction"),
                        verdict.get("confidence"), cfg,
@@ -416,7 +418,7 @@ def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None):
     else:
         note = (f"FA: {verdict.get('direction')} "
                 f"{verdict.get('confidence')}")
-    return synth, note
+    return synth, note, verdict
 
 
 def _market_closed_by_tick(mt5, broker_symbol):
@@ -490,6 +492,23 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     MT5Feed ho tro bars_for_symbol; feed khong ho tro thi hook AI
     suy giam ve khong AI, live chay tiep quy tac thuan).
     """
+    # TA sync (muc 83): tich luy trang thai de ghi ban ghi TA cho chu ky
+    # nay. Moi return deu gan result["ta_sync"] qua _ta_result() — ke ca
+    # loi som (chi bao null, quyet dinh ERROR). Day len GitHub nam o
+    # run_live_cycle, NGOAI duong quyet dinh giao dich.
+    _ta = {"indicators": None, "ta_signal": None, "ta_reason": None,
+           "h1_trend": None, "ai": None, "fa": None,
+           "gates": {"kill_switch": None, "session": None,
+                     "market_closed": None, "margin": None,
+                     "trade_allowed": None}}
+    _cycle_now = now or datetime.now(timezone.utc)
+
+    def _ta_result(result):
+        result["ta_sync"] = ta_sync.build_record(
+            cfg=cfg, desk=desk, symbol=symbol, cycle_time=_cycle_now,
+            state=_ta, result=result)
+        return result
+
     strat = build_strategy(desk, symbol=symbol, cfg=cfg)
     # AI outcome (muc 65) can 81 bar M15 (50 cua so feature + 32
     # chuoi) — chi lay them khi co file mo hinh cho symbol; khong
@@ -504,16 +523,16 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             bars = feed.bars(n_bars)
         except (ConnectionError, ValueError) as exc:
             tprint("term.live.bars_error", cfg, symbol=symbol, exc=exc)
-            return {"symbol": symbol, "action": "ERROR", "status": "ERROR",
-                    "reason": f"khong lay duoc nen: {exc}"}
+            return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
+                    "reason": f"khong lay duoc nen: {exc}"})
     # (1) Doi chieu vi the mo TRUOC khi xu ly tin hieu moi.
     try:
         reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
                                    positions, mt5, manager)
     except Exception as exc:  # noqa: BLE001 — giu vong lap chay
         tprint("term.live.reconcile_error", cfg, symbol=symbol, exc=exc)
-        return {"symbol": symbol, "action": "ERROR", "status": "ERROR",
-                "reason": f"doi chieu vi the loi: {exc}"}
+        return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
+                "reason": f"doi chieu vi the loi: {exc}"})
     # (5) Loc xu huong khung cao (MTF v1 — muc 64): xu huong H1 dat
     # huong cho phep, M15 cho diem vao. htf_bars truyen vao thi dung
     # truc tiep; khong thi lay tu feed khi trend_enabled bat. Feed
@@ -545,10 +564,22 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         entry = feed.latest_price(symbol)
     except Exception as exc:  # noqa: BLE001 — tin hieu/gia loi thi bo symbol
         tprint("term.live.signal_error", cfg, symbol=symbol, exc=exc)
-        return {"symbol": symbol, "action": "ERROR", "status": "ERROR",
-                "reason": f"khong tinh duoc tin hieu/gia: {exc}"}
+        return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
+                "reason": f"khong tinh duoc tin hieu/gia: {exc}"})
     tprint("term.live.latest_price", cfg, symbol=symbol, entry=entry)
     tprint("term.live.signal", cfg, sig=sig)
+    # TA sync (muc 83): chi bao + tin hieu + trend H1 cua chu ky nay.
+    _ctx = sig.get("context") if isinstance(sig.get("context"), dict) else {}
+    _ta["indicators"] = {
+        "sma_fast": _ctx.get("sma_fast"), "sma_slow": _ctx.get("sma_slow"),
+        "rsi": _ctx.get("rsi"), "adx": _ctx.get("adx"),
+        "atr_pct": _ctx.get("atr_pct")}
+    _ta["ta_signal"] = sig.get("action")
+    _ta["ta_reason"] = sig.get("reason")
+    _htf = sig.get("htf_trend")
+    _ta["h1_trend"] = _htf.get("direction") if isinstance(_htf, dict) else None
+    _ta["gates"]["session"] = ta_sync.session_open(
+        cfg, symbol, _ctx.get("hour_utc"))
     # (5b) Du doan AI outcome (muc 65) — CHI LA BOI CANH: gan
     # ai_win_prob / ai_probs / ai_model_version vao dict tin hieu
     # (de outcomes log lai); khong doi gate nao o duoi. Khong co
@@ -565,6 +596,9 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                                           peer_bars=peer_bars_used)
     if ai_pred is not None:
         tprint("term.live.ai_outcome", cfg, symbol=symbol, prob=f"{ai_pred['ai_win_prob']:.0%}", model=ai_pred['ai_model_version'])
+        # TA sync (muc 83): xac suat thang AI cua chu ky nay.
+        _ta["ai"] = {"win_prob": ai_pred.get("ai_win_prob"),
+                     "blocked": False}
     # Ten tren broker (vd 'EURUSDm' tren server Trial): feed MT5Feed
     # giai quyet qua broker_symbol(); feed gia khong co ham do thi
     # dung ten chuan. Ten noi bo / log van giu ten chuan.
@@ -587,29 +621,34 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # 24/7 nen tick luon tuoi, gate nay khong chan crypto.
     market_closed, tick_age = _market_closed_by_tick(mt5, broker_symbol)
     if market_closed:
+        _ta["gates"]["market_closed"] = True
         reason = (f"Thi truong dong — khong co tick {symbol} moi nao "
                   f"trong {int(tick_age // 60)} phut, khong khuyen nghi")
         tprint("term.live.market_closed", cfg, symbol=symbol,
                minutes=int(tick_age // 60))
-        return {"symbol": symbol, "action": "HOLD", "status": "HELD",
-                "reason": reason}
+        return _ta_result({"symbol": symbol, "action": "HOLD", "status": "HELD",
+                "reason": reason})
+    if tick_age is not None:
+        _ta["gates"]["market_closed"] = False
     # (2) Chan drawdown — quy truoc, desk sau.
     ok, reason = guard.can_open(desk)
     if not ok:
         action = reason.split(":", 1)[0]  # BLOCKED-DRAWDOWN-FUND/DESK
         log_decision(symbol, action, reason, desk=desk, manager=manager)
         tprint("term.live.blocked_new", cfg, reason=reason, symbol=symbol)
-        return {"symbol": symbol, "action": action, "status": action,
-                "reason": reason}
+        return _ta_result({"symbol": symbol, "action": action, "status": action,
+                "reason": reason})
     # (2b) Kill switch (Phase F) — lop phong thu thu hai: vi the mo da
     # duoc doi chieu o buoc (1), nhung khong mo lenh moi nao nua.
     if is_engaged():
+        _ta["gates"]["kill_switch"] = True
         reason = "Kill switch dang bat — khong mo lenh moi"
         log_decision(symbol, "BLOCKED-KILL-SWITCH", reason,
                      desk=desk, manager=manager)
         tprint("term.live.blocked_symbol", cfg, reason=reason, symbol=symbol)
-        return {"symbol": symbol, "action": "BLOCKED-KILL-SWITCH",
-                "status": "BLOCKED-KILL-SWITCH", "reason": reason}
+        return _ta_result({"symbol": symbol, "action": "BLOCKED-KILL-SWITCH",
+                "status": "BLOCKED-KILL-SWITCH", "reason": reason})
+    _ta["gates"]["kill_switch"] = False
     # (2c) Gioi han quy (Phase F): lo trong ngay + so vi the mo.
     ok, reason = check_fund_limits(guard, positions, cfg,
                                    today_pnl_from_log(), desk=desk)
@@ -625,8 +664,8 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         except OSError:  # noqa: BLE001 — audit loi khong crash chu ky
             pass
         tprint("term.live.blocked_new", cfg, reason=reason, symbol=symbol)
-        return {"symbol": symbol, "action": action, "status": action,
-                "reason": reason}
+        return _ta_result({"symbol": symbol, "action": action, "status": action,
+                "reason": reason})
     # (3) Cua so cam giao dich (tin tuc/earnings).
     in_window, event_name = in_no_trade_window(
         now or datetime.now(), cfg.get("no_trade_events") or [], symbol)
@@ -636,26 +675,26 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         log_decision(symbol, "BLOCKED-NO-TRADE-WINDOW", reason,
                      desk=desk, manager=manager)
         tprint("term.live.blocked_window", cfg, event=event_name)
-        return {"symbol": symbol, "action": "BLOCKED-NO-TRADE-WINDOW",
-                "status": "BLOCKED-NO-TRADE-WINDOW", "reason": reason}
+        return _ta_result({"symbol": symbol, "action": "BLOCKED-NO-TRADE-WINDOW",
+                "status": "BLOCKED-NO-TRADE-WINDOW", "reason": reason})
     # (4) Tin hieu.
     if sig["action"] == "HOLD":
         tprint("term.live.hold", cfg)
-        return {"symbol": symbol, "action": "HOLD", "status": "HELD",
-                "reason": sig["reason"]}
+        return _ta_result({"symbol": symbol, "action": "HOLD", "status": "HELD",
+                "reason": sig["reason"]})
     # (5) SL/TP theo ATR, tinh lai tu gia vao live.
     if not sig.get("levels"):
         tprint("term.live.no_levels", cfg)
-        return {"symbol": symbol, "action": sig["action"],
+        return _ta_result({"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-NO-LEVELS",
-                "reason": "khong co levels tu chien luoc"}
+                "reason": "khong co levels tu chien luoc"})
     levels = strat.levels_for_entry(sig["action"], entry,
                                     sig["levels"]["atr"])
     if not levels:
         tprint("term.live.no_levels_atr", cfg)
-        return {"symbol": symbol, "action": sig["action"],
+        return _ta_result({"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-NO-LEVELS",
-                "reason": "khong tinh duoc SL/TP theo ATR"}
+                "reason": "khong tinh duoc SL/TP theo ATR"})
     sl, tp = levels["sl"], levels["tp"]
     if per_symbol_cap is None:
         # Nguoi goi khong chia von: giai von desk tu so du demo neu
@@ -665,11 +704,11 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         resolved_total, resolved_caps = resolve_live_capital(cfg, account)
         if resolved_total is None:
             tprint("term.live.demo_balance_unreadable", cfg, symbol=symbol)
-            return {"symbol": symbol, "action": sig["action"],
+            return _ta_result({"symbol": symbol, "action": sig["action"],
                     "status": "BLOCKED-NO-BALANCE",
                     "reason": ("Khong doc duoc so du tai khoan MT5 — giu, "
                                "khong phat khuyen nghi (thu lai chu ky sau)"),
-                    "price": entry, "sl": sl, "tp": tp}
+                    "price": entry, "sl": sl, "tp": tp})
         per_symbol_cap = resolved_caps.get(
             desk, resolved_total / max(1, len(resolved_caps)))
     contract = CONTRACT_SIZES.get(desk, 100000)
@@ -686,24 +725,32 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         vol = int(vol * size_scale * 100) / 100.0
     if vol <= 0:
         tprint("term.live.volume_zero", cfg)
-        return {"symbol": symbol, "action": sig["action"],
+        return _ta_result({"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-VOLUME-ZERO",
                 "reason": "volume tinh duoc = 0 (kiem tra risk/entry/SL)",
-                "price": entry, "sl": sl, "tp": tp}
+                "price": entry, "sl": sl, "tp": tp})
     # (5b) Hop nhat PTCB (Yuling): nhan dinh co ban moi nhat cua desk.
     # Chan khi tong hop bao KHONG MUA (size 0); thieu/cu thi van chay
     # nhung ghi ro vao ket qua de log thay.
-    synth, fa_note = _apply_fa_gate(cfg, desk, sig["action"],
-                                    verdict_store=verdict_store)
+    synth, fa_note, verdict = _apply_fa_gate(cfg, desk, sig["action"],
+                                             verdict_store=verdict_store)
+    # TA sync (muc 83): huong/do tin cay PTCB + he so tong hop.
+    _ta["fa"] = {
+        "direction": verdict.get("direction") if verdict else None,
+        "confidence": verdict.get("confidence") if verdict else None,
+        "factor": synth.get("size"),
+        "blocked": bool(synth.get("blocked")),
+        "status": synth.get("fa_status"),
+    }
     if synth.get("blocked"):
         reason = synth.get("rationale") or "PTCB mau thuan voi PTKT"
         log_decision(symbol, "BLOCKED-FA-CONFLICT", reason,
                      desk=desk, manager=manager)
         tprint("term.live.blocked_symbol", cfg, reason=reason, symbol=symbol)
-        return {"symbol": symbol, "action": "BLOCKED-FA-CONFLICT",
+        return _ta_result({"symbol": symbol, "action": "BLOCKED-FA-CONFLICT",
                 "status": "BLOCKED-FA-CONFLICT", "reason": reason,
                 "price": entry, "sl": sl, "tp": tp, "volume": vol,
-                "fa_note": fa_note}
+                "fa_note": fa_note})
     # (5c) Chan AI opt-in (muc 65) — CHI khi Phu bat tay
     # ai.block_on_low_win_prob (mac dinh TAT = khong chan). Dat SAU
     # moi gate cung (drawdown/kill switch/gioi han quy/no-trade/
@@ -720,12 +767,14 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         log_decision(symbol, "BLOCKED-AI-LOW-WIN-PROB", reason,
                      desk=desk, manager=manager)
         tprint("term.live.blocked_symbol", cfg, reason=reason, symbol=symbol)
+        if _ta["ai"] is not None:
+            _ta["ai"]["blocked"] = True
         blocked = {"symbol": symbol, "action": "BLOCKED-AI-LOW-WIN-PROB",
                    "status": "BLOCKED-AI-LOW-WIN-PROB", "reason": reason,
                    "price": entry, "sl": sl, "tp": tp, "volume": vol,
                    "fa_note": fa_note}
         blocked.update(_ai_fields(sig))
-        return blocked
+        return _ta_result(blocked)
     # (6) Dat lenh DEMO: chan demo-only + margin check nam TRONG
     # place_demo_order (sau chan demo-only, truoc order_send).
     # Che do khuyen nghi: moi gate tren da vuot qua giong het duong dat
@@ -747,9 +796,10 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             log_decision(symbol, "BLOCKED-MARGIN", reason,
                          desk=desk, manager=manager)
             tprint("term.live.blocked_plain", cfg, reason=reason)
-            return {"symbol": symbol, "action": "BLOCKED-MARGIN",
+            _ta["gates"]["margin"] = False
+            return _ta_result({"symbol": symbol, "action": "BLOCKED-MARGIN",
                     "status": "BLOCKED-MARGIN", "reason": reason,
-                    "price": entry, "sl": sl, "tp": tp, "volume": vol}
+                    "price": entry, "sl": sl, "tp": tp, "volume": vol})
         store = _pending_store(pending_store)
         pending_id = store.create(
             {"desk": desk, "manager": manager, "symbol": symbol,
@@ -771,7 +821,8 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                   "pending_id": pending_id}
         result.update(_ai_fields(sig))
         _log_outcome(result, sig, cfg, desk, symbol, outcome_store)
-        return result
+        _ta["gates"]["margin"] = True
+        return _ta_result(result)
     try:
         result = place_demo_order(
             mt5, symbol=symbol, action=sig["action"], volume=vol,
@@ -783,13 +834,14 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             log_decision(symbol, "BLOCKED-MARGIN", str(exc),
                          desk=desk, manager=manager)
             tprint("term.live.blocked_plain", cfg, reason=str(exc))
-            return {"symbol": symbol, "action": "BLOCKED-MARGIN",
+            _ta["gates"]["margin"] = False
+            return _ta_result({"symbol": symbol, "action": "BLOCKED-MARGIN",
                     "status": "BLOCKED-MARGIN", "reason": str(exc),
-                    "price": entry, "sl": sl, "tp": tp, "volume": vol}
+                    "price": entry, "sl": sl, "tp": tp, "volume": vol})
         tprint("term.live.order_error", cfg, symbol=symbol, exc=exc)
-        return {"symbol": symbol, "action": "ERROR", "status": "ERROR",
+        return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
                 "reason": f"dat lenh that bai: {exc}",
-                "price": entry, "sl": sl, "tp": tp, "volume": vol}
+                "price": entry, "sl": sl, "tp": tp, "volume": vol})
     # Ghi vi the moi mo vao state de lan chay sau doi chieu.
     positions.append(new_position(
         desk, symbol, sig["action"], entry, sl, tp, vol,
@@ -803,7 +855,8 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                "size_scale": size_scale}
     outcome.update(_ai_fields(sig))
     _log_outcome(outcome, sig, cfg, desk, symbol, outcome_store)
-    return outcome
+    _ta["gates"]["margin"] = True
+    return _ta_result(outcome)
 
 
 def _close_feed(feed):
@@ -1188,6 +1241,14 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                 recommend_only=recommend_only,
                 pending_store=pending_store)
             results.append(result)
+            # TA sync (muc 83): day ket qua TA cua chu ky nay len GitHub
+            # (latest moi chu ky, file dated khi su kien quyet dinh).
+            # NGOAI duong quyet dinh giao dich — sync loi khong bao gio
+            # lam hong chu ky (sync_result tu bat het loi).
+            try:
+                ta_sync.sync_result(cfg, desk, result)
+            except Exception:  # noqa: BLE001 — phong thu lop cuoi
+                pass
             try:
                 save_guard_and_positions(guard, positions)
             except Exception as exc:  # noqa: BLE001 — khong crash chu ky vi ghi state

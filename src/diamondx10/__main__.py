@@ -80,7 +80,7 @@ from .report import build_report, format_report
 from .signals import generate_signals
 from .strategies import STRATEGIES, build_strategies, build_strategy
 from .synthesis import cmd_synthesize, cmd_verdict
-from .dpapi import cmd_forget_password
+from .dpapi import cmd_forget_github_token, cmd_forget_password
 from .verdict_auto import cmd_verdict_pull, cmd_verdict_watch
 
 
@@ -1557,6 +1557,9 @@ def main(argv=None):
     fp = sub.add_parser("forget-password",
                         help="xoa mat khau demo MT5 da luu bang DPAPI "
                              "(Windows, muc 81)")
+    sub.add_parser("forget-github-token",
+                   help="xoa token GitHub (TA sync) da luu bang DPAPI "
+                        "(Windows, muc 83)")
     sy = sub.add_parser("synthesize",
                         help="tong hop Yuling: PTKT + PTCB moi nhat -> khuyen nghi")
     sy.add_argument("--desk", default="forex")
@@ -2078,6 +2081,8 @@ def main(argv=None):
                                  no_git=args.no_git, once=args.once)
     elif args.cmd == "forget-password":
         return cmd_forget_password(cfg)
+    elif args.cmd == "forget-github-token":
+        return cmd_forget_github_token(cfg)
     elif args.cmd == "synthesize":
         return cmd_synthesize(cfg, args.desk, args.symbol,
                               publish=args.publish,

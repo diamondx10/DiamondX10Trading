@@ -428,10 +428,10 @@ def test_logs_bad_process_both_languages(base, monkeypatch):
     assert status == 400
     assert body["detail"] == (
         "Invalid process name: nope "
-        "(choose live | listener | diagnostics)")
+        "(choose live | listener | diagnostics | verdict-watch)")
     _set_cfg(monkeypatch, "vi")
     status, body = _get(base, "/api/logs?process=nope")
     assert status == 400
     assert body["detail"] == (
         "Tên tiến trình không hợp lệ: nope "
-        "(chọn live | listener | diagnostics)")
+        "(chọn live | listener | diagnostics | verdict-watch)")

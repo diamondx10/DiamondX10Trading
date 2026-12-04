@@ -1,6 +1,6 @@
 // Fetch wrapper for the dx10 backend (same origin, /api/*).
 export interface DeskStatus { desk: string; equity: number | null; open_positions: number }
-export interface Status { equity: number | null; capital: number; drawdown_pct: number | null; kill_switch_on: boolean; mt5_ok: boolean; telegram_ready: boolean; live_running: boolean; listener_running: boolean; desks: DeskStatus[] }
+export interface Status { equity: number | null; capital: number; drawdown_pct: number | null; kill_switch_on: boolean; mt5_ok: boolean; telegram_ready: boolean; live_running: boolean; listener_running: boolean; verdict_watch_running: boolean; desks: DeskStatus[] }
 export interface Position { desk: string; symbol: string; direction: string; entry: number; sl: number | null; tp: number | null; volume: number; unrealised_pnl: number | null; opened: string }
 // Portfolio risk report (GET /api/portfolio-risk): same numbers as the
 // `portfolio-risk` CLI. Read-only; no order placement.
@@ -35,7 +35,9 @@ export interface DecisionRow { time: string; symbol: string; action: string; rea
 export interface Briefing { desk: string; file: string; name: string; created: string; path: string }
 export interface Verdict { desk: string; analyst: string; direction: string; confidence: number | null; drivers: string[]; risks: string[]; note: string; created_utc: string; age_hours: number | null }
 export interface Article { title: string; url: string; source: string; tier: number | string; published: string }
-export interface Bar { time: string; open: number; high: number; low: number; close: number }
+// Bar time: epoch GIÂY (int) tu backend (DataFeed contract) hoac
+// chuoi ISO — CandleChart xu ly ca hai (xem component).
+export interface Bar { time: string | number; open: number; high: number; low: number; close: number }
 export interface MuseJob { status: 'sending' | 'sent' | 'verdict_stored' | 'timeout' | 'error'; verdict: Record<string, unknown> | null; reason: string }
 // Analysis feed (homepage): GET /api/posts, POST /api/posts, POST /api/publish.
 // Every post carries a conclusion (action BUY/SELL/NEUTRAL). The backend
@@ -172,8 +174,9 @@ export interface AuthStatus { authenticated: boolean }
 export interface OtpRequestResult { sent: boolean; fallback?: string; reason?: string }
 export interface LiveState { running: boolean; mode: string | null; started: string | null }
 export interface ListenerState { running: boolean }
+export interface VerdictWatchState { running: boolean }
 export interface ActionResult { ok: boolean; reason: string }
-export type LogProcess = 'live' | 'listener' | 'diagnostics'
+export type LogProcess = 'live' | 'listener' | 'diagnostics' | 'verdict-watch'
 export interface LogResponse { process: string; running: boolean; started_utc: string | null; exit_code: number | null; lines: string[]; total: number }
 
 export interface OtpFailure extends Error {
@@ -238,7 +241,7 @@ export async function getLive(): Promise<LiveState> {
 export async function startListener(): Promise<ActionResult> {
   return apiPost<ActionResult>('/api/listener/start')
 }
-export interface StartAllResult { live: ActionResult; listener: ActionResult }
+export interface StartAllResult { live: ActionResult; listener: ActionResult; 'verdict-watch': ActionResult }
 export async function startAll(): Promise<StartAllResult> {
   return apiPost<StartAllResult>('/api/start-all')
 }
@@ -247,6 +250,15 @@ export async function stopListener(): Promise<ActionResult> {
 }
 export async function getListener(): Promise<ListenerState> {
   return apiGet<ListenerState>('/api/listener')
+}
+export async function getVerdictWatch(): Promise<VerdictWatchState> {
+  return apiGet<VerdictWatchState>('/api/verdict-watch')
+}
+export async function startVerdictWatch(): Promise<ActionResult> {
+  return apiPost<ActionResult>('/api/verdict-watch/start')
+}
+export async function stopVerdictWatch(): Promise<ActionResult> {
+  return apiPost<ActionResult>('/api/verdict-watch/stop')
 }
 export async function runDiagnostics(): Promise<ActionResult> {
   return apiPost<ActionResult>('/api/diagnostics')

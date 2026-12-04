@@ -769,3 +769,107 @@ def test_news_auto_fetch_requires_auth(base):
     status, _body, _hdrs = _raw_req(
         base, "GET", "/api/news-auto-fetch")
     assert status == 401
+
+
+# --- Lay tin theo verdict moi (nhip 30 phut, muc 84) ---
+# Verdict moi ve -> lay tin 1 luot, dang the moi len feed. Chi test
+# ham tick (logic) truc tiep, khong can server that.
+
+def test_verdict_news_tick_no_fetch_when_unchanged():
+    calls = []
+
+    def fake_fetch(cfg):  # noqa: ARG001
+        calls.append(1)
+
+    last, did = webapi._verdict_news_tick(
+        "2026-12-04T07:00:00Z",
+        fetch_fn=fake_fetch,
+        created_fn=lambda: "2026-12-04T07:00:00Z")
+    assert (last, did) == ("2026-12-04T07:00:00Z", False)
+    assert calls == []
+
+
+def test_verdict_news_tick_fetches_on_new_verdict():
+    calls = []
+
+    def fake_fetch(cfg):  # noqa: ARG001
+        calls.append(1)
+
+    last, did = webapi._verdict_news_tick(
+        "2026-12-04T07:00:00Z",
+        fetch_fn=fake_fetch,
+        created_fn=lambda: "2026-12-04T07:30:00Z")
+    assert (last, did) == ("2026-12-04T07:30:00Z", True)
+    assert calls == [1]
+
+
+def test_verdict_news_tick_no_fetch_when_no_verdict():
+    calls = []
+
+    def fake_fetch(cfg):  # noqa: ARG001
+        calls.append(1)
+
+    last, did = webapi._verdict_news_tick(
+        None, fetch_fn=fake_fetch, created_fn=lambda: None)
+    assert (last, did) == (None, False)
+    assert calls == []
+
+
+def test_verdict_news_tick_fetch_failure_retries_next_tick():
+    def boom(cfg):  # noqa: ARG001
+        raise RuntimeError("mang loi")
+
+    # Lay tin loi: giu last_seen cu de nhip sau thu lai.
+    last, did = webapi._verdict_news_tick(
+        "2026-12-04T07:00:00Z",
+        fetch_fn=boom,
+        created_fn=lambda: "2026-12-04T07:30:00Z")
+    assert (last, did) == ("2026-12-04T07:00:00Z", False)
+
+
+def test_verdict_news_tick_second_new_verdict_fetches_again():
+    calls = []
+
+    def fake_fetch(cfg):  # noqa: ARG001
+        calls.append(1)
+
+    last, did = webapi._verdict_news_tick(
+        "2026-12-04T07:00:00Z",
+        fetch_fn=fake_fetch,
+        created_fn=lambda: "2026-12-04T07:30:00Z")
+    assert did is True
+    last, did = webapi._verdict_news_tick(
+        last, fetch_fn=fake_fetch,
+        created_fn=lambda: "2026-12-04T08:00:00Z")
+    assert (last, did) == ("2026-12-04T08:00:00Z", True)
+    assert calls == [1, 1]
+
+
+def test_latest_verdict_created_utc_reads_store(monkeypatch):
+    monkeypatch.setattr(
+        webapi, "load_verdicts",
+        lambda: {"xauusd": {"created_utc": "2026-12-04T07:30:00Z",
+                            "desk": "xauusd"}})
+    assert webapi._latest_verdict_created_utc() == "2026-12-04T07:30:00Z"
+    monkeypatch.setattr(webapi, "load_verdicts", lambda: {})
+    assert webapi._latest_verdict_created_utc() is None
+
+
+def test_verdict_news_thread_started_once(monkeypatch):
+    """_ensure_verdict_news_thread khoi dong vong nen 1 lan duy nhat."""
+    started = threading.Event()
+    stop = threading.Event()
+
+    def fake_loop(poll_seconds=60):  # noqa: ARG001
+        started.set()
+        stop.wait(timeout=10)
+
+    monkeypatch.setattr(webapi, "_verdict_news_loop", fake_loop)
+    monkeypatch.setattr(webapi, "_VERDICT_NEWS_THREAD", None)
+    webapi._ensure_verdict_news_thread()
+    assert started.wait(timeout=5)
+    first = webapi._VERDICT_NEWS_THREAD
+    assert first is not None and first.is_alive()
+    webapi._ensure_verdict_news_thread()  # goi lai: khong tao thread moi
+    assert webapi._VERDICT_NEWS_THREAD is first
+    stop.set()

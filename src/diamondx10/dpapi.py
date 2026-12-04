@@ -160,6 +160,78 @@ def forget_password():
         return False
 
 
+# --- Token GitHub cho TA sync (muc 83) ---------------------------------
+# Cung co che nhu mat khau MT5 (muc 81): DPAPI user scope, file
+# ciphertext RIENG (%APPDATA%\DiamondX10Trading\github_token.bin),
+# khong bao gio plaintext trong file/log/repo/setx. Token nay la
+# fine-grained PAT (Contents Read+write, chi repo DiamondX10Trading)
+# — dung chung token voi verdict push neu Phu da luu, khong thi tao
+# token thu hai giong het. Tren Linux/macOS: khong luu (giong mat
+# khau) — live doc tu bien moi truong DIAMONDX10_GITHUB_TOKEN neu co.
+
+
+def token_path():
+    """Duong dan file ciphertext cua token; None khi khong phai Windows."""
+    if sys.platform != "win32":
+        return None
+    appdata = os.environ.get("APPDATA") or os.path.expanduser("~")
+    return Path(appdata) / "DiamondX10Trading" / "github_token.bin"
+
+
+def save_github_token(token):
+    """Ma hoa + ghi token vao file. Tra True neu luu duoc, False neu
+    khong (khong phai Windows / token rong / loi DPAPI / loi ghi file).
+    Khong bao gio raise."""
+    if sys.platform != "win32" or not token:
+        return False
+    path = token_path()
+    blob = _protect(token.encode("utf-8"))
+    if blob is None:
+        return False
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(blob)
+        return True
+    except OSError:
+        return False
+
+
+def load_github_token():
+    """Doc + giai ma token da luu. Tra str hoac None neu chua co file /
+    file hong / giai ma loi / khong phai Windows. Khong bao gio raise."""
+    if sys.platform != "win32":
+        return None
+    path = token_path()
+    try:
+        blob = path.read_bytes()
+    except OSError:
+        return None
+    if not blob:
+        return None
+    raw = _unprotect(blob)
+    if raw is None:
+        return None
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def forget_github_token():
+    """Xoa file token da luu. Tra True neu da xoa duoc 1 file, False
+    neu von khong co file / khong phai Windows / xoa loi."""
+    if sys.platform != "win32":
+        return False
+    path = token_path()
+    try:
+        path.unlink()
+        return True
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return False
+
+
 def cmd_forget_password(cfg):
     """CLI `forget-password`: xoa mat khau MT5 da luu bang DPAPI.
     Tra 0 (xoa duoc hoac von khong co — deu la trang thai sach)."""
@@ -167,4 +239,14 @@ def cmd_forget_password(cfg):
         tprint("term.cli.password_forgotten", cfg)
     else:
         tprint("term.cli.password_forget_none", cfg)
+    return 0
+
+
+def cmd_forget_github_token(cfg):
+    """CLI `forget-github-token`: xoa token GitHub da luu bang DPAPI.
+    Tra 0 (xoa duoc hoac von khong co — deu la trang thai sach)."""
+    if forget_github_token():
+        tprint("term.cli.github_token_forgotten", cfg)
+    else:
+        tprint("term.cli.github_token_forget_none", cfg)
     return 0

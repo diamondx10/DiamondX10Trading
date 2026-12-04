@@ -5,10 +5,14 @@ import CandleChart from './CandleChart'
 import { Empty, Err, Loading, useFetch } from './shared'
 
 const SYMBOLS: Record<string, string[]> = {
-  forex: ['EURUSD', 'GBPUSD', 'USDJPY'],
-  gold: ['XAUUSD'],
-  crypto: ['BTCUSD', 'ETHUSD', 'BNBUSDT'],
-  securities: ['NVDA', 'AMD', 'INTC', 'SNPS', 'CDNS'],
+  // Symbol theo DESK ID that (khop api.ts DESKS / backend): forex chi
+  // EURUSD, xauusd chi XAUUSD, crypto 3 coin, us_securities 3 ma My.
+  // (Truoc day key sai 'gold'/'securities' nen dropdown xauusd va
+  // us_securities trong — loi web UI 2026-12-04.)
+  forex: ['EURUSD'],
+  xauusd: ['XAUUSD'],
+  crypto: ['BTCUSD', 'ETHUSD', 'BNBUSD'],
+  us_securities: ['NVDA', 'AMD', 'INTC'],
 }
 
 export default function Signals() {

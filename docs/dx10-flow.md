@@ -13,7 +13,10 @@ thi ghi ro o duoi.
    bang DPAPI, lan sau khong hoi nua, muc 81; xoa mat khau da luu:
    `python -m diamondx10 forget-password`; xem `docs/mt5-demo.md`
    §0) -> kiem tra demo -> dry-run -> hoi
-   Telegram (token bot + chat_id, Enter de bo qua) -> chay bo kiem
+   Telegram (token bot + chat_id, Enter de bo qua) -> token GitHub
+   cho TA sync (muc 83: lan dau hoi 1 lan roi tu luu MA HOA bang
+   DPAPI, lan sau khong hoi nua; Enter de bo qua — live van chay,
+   chi khong day TA len GitHub) -> chay bo kiem
    tra `test_run.py` (buoc 7). Chi muon setup, khong mo web UI:
    `quickstart.bat --no-webui`.
 3. **Web UI tu mo:** cuoi luong chay (sau buoc 8), quickstart tu dong khoi dong
@@ -179,6 +182,38 @@ can nap tay nua; verdict Muse nap tay van duoc (xem luu y cuoi muc).
    `created_utc`); muon giu verdict Muse thi dung verdict-watch
    (`POST /api/verdict-watch/stop` hoac nut Stop neu co).
 
+## 2c. TA sync — live day ket qua TA len GitHub (v45, muc 83)
+
+Duong nguoc lai voi 2b: **may Windows day ket qua TA -> GitHub ->
+Muse tren VM doc duoc**. Phu lenh chieu 2026-12-04 ("khi chay ra cac
+ket qua TA thi no cung push len 1 cho tren github, de ban co the nam
+duoc TA") — de tra loi "toi qua co tin hieu khong" ma khong can log
+Windows.
+
+1. **May Windows day (`ta_sync.py`, goi tu `run_live_cycle`):** moi
+   chu ky live M15, live ghi ban ghi TA (xem `docs/ta-sync.md`) vao
+   local mirror `decisions/ta-sync/` LUON, roi day `ta/<desk>-latest.json`
+   len GitHub (ghi de moi chu ky). Chu ky co su kien quyet dinh (tin
+   hieu BUY/SELL, hoac ket qua RECOMMENDED / TRADED / BLOCKED-*) thi
+   day them `ta/<desk>-YYYYMMDD-HHMM.json` + prune file dated cu hon
+   7 ngay (khong bao gio xoa latest). Day bang Contents API (GET sha
+   roi PUT base64, branch main) voi token GitHub — token hoi 1 lan o
+   quickstart (sau buoc Telegram), luu MA HOA bang DPAPI
+   (`github_token.bin`, file rieng — cung co che nhu mat khau MT5 muc
+   81), cac lan sau dung lang. **Day loi khong bao gio lam hong
+   live**: log canh bao + chay tiep, thu lai chu ky sau. Khong co
+   token thi chi ghi local, khong loi. Che do TEST khong sync.
+2. **Muse tren VM doc:** helper verdict-push (token trong vault):
+   `github_push.py get ta/xauusd-latest.json` (TA chu ky gan nhat) hoac
+   `list ta/` (cac su kien trong ngay). `updated_utc` cu hon ~30 phut
+   trong phien = live co the da dung (kiem tra log Windows).
+3. **Kich hoat:** `git pull` → `quickstart.bat` 1 lan → nhap token
+   GitHub khi duoc hoi (dung chung PAT verdict push neu da co, khong
+   thi tao PAT thu hai giong het — fine-grained, Contents Read+write,
+   chi repo DiamondX10Trading). Khong can chay them gi — live day TA
+   tu chu ky dau tien sau do. Xoa token da luu:
+   `python -m diamondx10 forget-github-token`.
+
 ## 3. Tong hop — Muse + tool, moi ben 1 nua (can sua mo ta cu)
 
 - **Muse tong hop PTCB tung desk** (Kathy / Yumi / Rich) tu briefing.
@@ -225,6 +260,7 @@ Telegram (tin chi la thong bao, khong co nut).
 | Gui briefing cho Muse, nhan verdict | Tu dong (`muse-auto` / `briefing --send` / `muse-send`, luong tra ve best-effort; hong thi nap tay `verdict --file`) |
 | Nap verdict vao tool | Tu dong khi `muse-send` / `muse-auto` doi duoc verdict hop le; thu cong (`verdict --file`) khi doi that bai |
 | Tong hop TA+PTCB | Tu dong (tool, ma tran Yuling) |
+| Day ket qua TA len GitHub | Tu dong (vong live, muc 83) |
 | Gui khuyen nghi Telegram | Tu dong (che do recommend) |
 | Vao lenh | Nguoi bam nut (listener dat lenh) |
 

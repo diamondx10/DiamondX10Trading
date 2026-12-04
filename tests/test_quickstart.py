@@ -4,6 +4,7 @@ lenh tuong tac hay pip install that."""
 import importlib.util
 import os
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -944,3 +945,117 @@ def test_main_normal_mode_does_not_set_test_env(monkeypatch, capsys):
     assert rc == 0
     assert "DIAMONDX10_TEST_MODE" not in os.environ
     assert "TEST MODE" not in capsys.readouterr().out
+
+
+# --- DPAPI persistence: hoi 1 lan -> luu -> lan 2 khong hoi nua --------
+# Audit mat khau MT5 (muc 81) 2026-12-04: code quickstart load DPAPI
+# TRUOC khi hoi, luu NGAY sau getpass, save/load cung duong dan
+# (%APPDATA%\DiamondX10Trading\mt5_password.bin), loi luu IN RO
+# (khong nuot lang) — neu Phu van phai nhap moi lan thi kha nang cao
+# la chua pull v43 (tinh nang luu chi co tu v43), khong phai bug code.
+# Cac test nay khoa hanh vi do lai: lan chay thu 2 phai dung lang,
+# khong hoi nua. Token GitHub (muc 83) dung cung luat.
+def _fake_dpapi_store():
+    """(store, fake_load, fake_save): DPAPI gia bang dict."""
+    store = {}
+
+    def fake_load():
+        return store.get("value")
+
+    def fake_save(value):
+        store["value"] = value
+        return True
+
+    return store, fake_load, fake_save
+
+
+def test_mt5_password_second_run_no_prompt(monkeypatch):
+    """Lan 1: chua co mat khau luu -> hoi 1 lan, luu; lan 2: dung lai,
+    khong hoi nua (muc 81)."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.delenv("MT5_PASSWORD", raising=False)
+    store, fake_load, fake_save = _fake_dpapi_store()
+    monkeypatch.setattr(qs, "_dpapi_load_password", fake_load)
+    monkeypatch.setattr(qs, "_dpapi_save_password", fake_save)
+    asks = []
+    monkeypatch.setattr(
+        qs, "_ask_password",
+        lambda prompt, lang="en": asks.append(prompt) or "demo-pass-123")
+    server, login, password = qs._ask_mt5_login_info(
+        "987654321", "Exness-MT5Trial6")
+    assert password == "demo-pass-123"
+    assert len(asks) == 1
+    assert store.get("value") == "demo-pass-123"
+    server, login, password = qs._ask_mt5_login_info(
+        "987654321", "Exness-MT5Trial6")
+    assert password == "demo-pass-123"
+    assert len(asks) == 1  # lan 2 khong hoi nua
+
+
+def test_mt5_password_env_takes_precedence_no_prompt(monkeypatch):
+    """MT5_PASSWORD co san thi khong load DPAPI, khong hoi."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setenv("MT5_PASSWORD", "env-pass")
+    calls = {"load": 0, "ask": 0}
+
+    def _no_load():
+        calls["load"] += 1
+        return None
+
+    monkeypatch.setattr(qs, "_dpapi_load_password", _no_load)
+    monkeypatch.setattr(
+        qs, "_ask_password",
+        lambda prompt, lang="en": calls.__setitem__("ask", 1) or "x")
+    server, login, password = qs._ask_mt5_login_info(
+        "987654321", "Exness-MT5Trial6")
+    assert password == "env-pass"
+    assert calls == {"load": 0, "ask": 0}
+
+
+def test_github_token_second_run_no_prompt(monkeypatch):
+    """Token GitHub (muc 83): lan 1 hoi 1 lan roi luu DPAPI; lan 2 dung
+    lang, khong hoi nua — giong mat khau MT5."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.delenv("DIAMONDX10_GITHUB_TOKEN", raising=False)
+    store, fake_load, fake_save = _fake_dpapi_store()
+    monkeypatch.setattr(qs, "_dpapi_load_github_token", fake_load)
+    monkeypatch.setattr(qs, "_dpapi_save_github_token", fake_save)
+    asks = []
+    monkeypatch.setattr(
+        qs, "_ask_secret",
+        lambda prompt: asks.append(prompt) or "ghp_test-token-123")
+    assert qs._ensure_github_token(lang="en") == "ghp_test-token-123"
+    assert len(asks) == 1
+    assert store.get("value") == "ghp_test-token-123"
+    assert qs._ensure_github_token(lang="en") == "ghp_test-token-123"
+    assert len(asks) == 1  # lan 2 khong hoi nua
+
+
+def test_github_token_skip_returns_empty_no_save(monkeypatch):
+    """Enter de bo qua token: tra "", khong luu gi ca."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.delenv("DIAMONDX10_GITHUB_TOKEN", raising=False)
+    monkeypatch.setattr(qs, "_dpapi_load_github_token", lambda: None)
+    saved = []
+    monkeypatch.setattr(qs, "_dpapi_save_github_token",
+                        lambda value: saved.append(value) or True)
+    monkeypatch.setattr(qs, "_ask_secret", lambda prompt: "")
+    assert qs._ensure_github_token(lang="en") == ""
+    assert saved == []
+
+
+def test_github_token_env_takes_precedence_no_prompt(monkeypatch):
+    """DIAMONDX10_GITHUB_TOKEN co san thi khong load DPAPI, khong hoi."""
+    monkeypatch.setenv("DIAMONDX10_GITHUB_TOKEN", "ghp_from-env")
+    calls = {"load": 0, "ask": 0}
+
+    def _no_load():
+        calls["load"] += 1
+        return None
+
+    monkeypatch.setattr(qs, "_dpapi_load_github_token", _no_load)
+    monkeypatch.setattr(
+        qs, "_ask_secret",
+        lambda prompt: calls.__setitem__("ask", 1) or "x")
+    assert qs._ensure_github_token(lang="en") == "ghp_from-env"
+    assert calls == {"load": 0, "ask": 0}

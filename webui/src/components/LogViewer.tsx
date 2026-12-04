@@ -12,6 +12,7 @@ const PROCESSES: { id: LogProcess; label: I18nKey }[] = [
   { id: 'live', label: 'log.live' },
   { id: 'listener', label: 'log.listener' },
   { id: 'diagnostics', label: 'log.diagnostics' },
+  { id: 'verdict-watch', label: 'log.verdictWatch' },
 ]
 
 export default function LogViewer() {

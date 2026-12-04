@@ -24,9 +24,7 @@ API — helper `~/workspace/custom-connectors/custom.github-verdict-push/bin/git
 đêm 2026-12-03 cả 6 lượt đẩy tối đều timeout chờ bấm duyệt nên verdict
 BUY 0,667 không tới được live.
 
-Token hết hạn sau 90 ngày kể từ khi tạo (Phu tạo 2026-12-04, ngày hết
-hạn chính xác chưa rõ) — cần gia hạn trước khi hết hạn, nếu không các
-lượt đẩy sẽ lỗi 401 và log chạy ghi `push ok false`.
+Token KHÔNG có hạn (Phu xác nhận 2026-12-04) — không cần gia hạn.
 
 ## Lịch chạy (18 lượt/ngày)
 

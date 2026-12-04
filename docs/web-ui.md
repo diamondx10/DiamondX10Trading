@@ -292,6 +292,21 @@ thai "dang cho phan tich" den khi verdict ve qua chu ky
 briefing/verdict (muse-auto); vong tu dong **khong bao gio gui
 Telegram** va khong tu kich hoat gui briefing cho Muse.
 
+**Lay tin theo verdict moi — nhip 30 phut (muc 84, v46).** Ngoai
+vong tu dong theo config o tren, server luon chay them 1 vong nen
+(daemon thread, khong co cong tac): cu 60 giay kiem tra verdict
+xauusd moi nhat trong kho; `created_utc` doi — tuc la verdict moi
+vua ve (moi 30 phut qua verdict-watch) — thi lay tin ngay 1 luot
+va dang the moi len feed. Phu khong can bat auto-fetch hay bam
+nut gi them. Chi tin THAT MOI moi dang: dedupe MD5 trong
+`run_news` + dedupe id trong `NewsCardStore` nen tin cu khong bao
+gio dang lai, khong spam feed. Vong lay tin loi thi giu lai
+verdict cu de nhip sau thu lai; khoi dong server chi ghi nhan
+verdict hien co, khong lay tin (tranh dang lai tin cu khi restart).
+Ly do truoc day tin chi dang 1 lan: `news.auto_fetch_enabled`
+mac dinh `false` nen vong tu dong khong chay, va verdict-watch
+khong kich hoat lay tin — chi co 1 lan bam nut tay la co tin moi.
+
 ## 8. Feed bai dang phan tich o trang chu (quy tac 53–54, 58)
 
 Trang chu (tab Overview) la **feed kieu Facebook**: ket qua phan
@@ -470,8 +485,8 @@ lenh), **Gui tin Telegram thu** (`POST /api/telegram-test`),
 tu backend.
 
 **Nut Khoi dong tat ca — START ALL (quy tac 57, 82).** Dau tab Quan
-ly, muc Dieu khien co nut **Khoi dong tat ca (Live + Listener)**
-(`POST /api/start-all`): 1 lan bam khoi dong ca vong Live (che do
+ly, muc Dieu khien co nut **Khoi dong tat ca (Live + Listener +
+Verdict)** (`POST /api/start-all`): 1 lan bam khoi dong ca vong Live (che do
 recommend, desk active dau tien trong `capital.active_desks` — hien
 xauusd, muc 77), Telegram listener va verdict-watch (muc 80) qua
 dung helper nhu nut rieng. Tu v43 (muc 82,
@@ -480,7 +495,7 @@ len, khong can bam nut. Moi thanh phan khoi dong doc lap — 1 cai
 loi thi cai kia van duoc thu, ca ba ket qua deu tra ve dang
 `{"live": {"ok","reason"}, "listener": {"ok","reason"},
 "verdict-watch": {"ok","reason"}}`; giao
-dien hien ca ba ly do (`Live: ... · Listener: ...`). Goi lai
+dien hien ca ba ly do (`Live: ... · Listener: ... · Verdict: ...`). Goi lai
 khi da chay la **idempotent**: thanh phan da chay tra `ok: true`
 (ly do "dang chay"), khong khoi dong lai, van tra 200. Nut tu
 vo hieu hoa khi ca ba deu dang chay.
@@ -507,8 +522,10 @@ tac dong buy/sell deu duoc dang bai + gui khuyen nghi Telegram
 dau [TEST] tren feed va "[TEST] " trong tin Telegram.
 
 **Xem log terminal (quy tac 56).** Trong tab Quan ly co khung
-terminal: chon tien trinh (Live / Telegram / Kiem tra he thong),
-poll `GET /api/logs?process=...&after=...` moi ~2 giay, hien ~200
+terminal: chon tien trinh (Live / Telegram / Kiem tra he thong /
+Verdict — tu v46 moi co Verdict, truoc day khung log khong co muc
+nay nen Phu khong xem duoc log verdict-watch), poll
+`GET /api/logs?process=...&after=...` moi ~2 giay, hien ~200
 dong moi nhat (nen toi, chu monospace, tu cuon xuong co nut tam
 dung). Tren khung co dong trang thai: dang chay / da dung, gio
 bat dau, ma thoat — de biet dang chay o buoc nao, ket qua ra sao
@@ -519,8 +536,40 @@ dong moi ngay sau moi lan poll, khong phai doi tien trinh thoat
 moi thay (truoc day stdout bi dem theo khoi khi noi qua pipe).
 Log chi luu trong bo nho server (vong dem ~500 dong / tien trinh, khong
 ghi file); chi gom log cua tien trinh duoc quan ly (live,
-listener, diagnostics) — dong khoi dong cua chinh server webapi
+listener, diagnostics, verdict-watch) — dong khoi dong cua chinh server webapi
 van chi o cua so console.
+
+## 10. Kiem tra web UI 2026-12-04 (v46) — cac loi da sua
+
+Phu bao nhieu trang web UI khong chay + tin chi dang 1 lan.
+Kiem tra tren VM (server that + curl tung endpoint + build React):
+moi endpoint deu tra 200 — loi nam o frontend va o vong kich
+hoat, khong phai endpoint thieu:
+
+1. **Tab Signals: dropdown symbol trong voi desk xauusd va
+   us_securities** — `Signals.tsx` dung key cu `gold` /
+   `securities` trong khi desk id that la `xauusd` /
+   `us_securities`; dong thoi doi symbol dung vu tru giao dich
+   hien tai (forex: EURUSD; xauusd: XAUUSD; crypto: BTCUSD, ETHUSD,
+   BNBUSD; us_securities: NVDA, AMD, INTC — bo GBPUSD/USDJPY,
+   BNBUSDT, SNPS/CDNS).
+2. **Tab Signals: bieu do nen sai truc thoi gian** —
+   `CandleChart.tsx` lam `new Date(epochGiay)` (doc epoch giay
+   thanh mili-giay) nen tat ca bar ve thang 1/1970; da sua: so
+   giu nguyen epoch giay, chuoi ISO moi doi qua Date.
+3. **Tab Quan ly: khong thay verdict-watch** — them the trang
+   thai + nut Bat/Dung Verdict watch; nut START ALL hien ca ba
+   ly do (Live / Listener / Verdict) va chi vo hieu hoa khi ca
+   ba deu chay (truoc day vo hieu hoa chi theo live + listener
+   nen verdict-watch chet thi khong co cach khoi dong lai tu UI);
+   trang thai tien trinh load ngay khi mo tab (truoc day chi
+   load khi bam Refresh).
+4. **Khung log: khong co Verdict** — them `verdict-watch` vao
+   danh sach tien trinh cua LogViewer; thong bao 400 cua
+   `/api/logs` sua thanh "(choose live | listener | diagnostics |
+   verdict-watch)".
+5. **Tin chi dang 1 lan** — xem muc 7 (lay tin theo verdict
+   moi, nhip 30 phut).
 
 ## Tai lieu lien quan
 

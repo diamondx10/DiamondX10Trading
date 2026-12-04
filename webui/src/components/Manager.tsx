@@ -4,10 +4,11 @@
 // switch. Each button reports the backend's result reason.
 import { useEffect, useState } from 'react'
 import {
-  apiGet, fmtUsd, getListener, getLive, getNewsTestMode, runDiagnostics,
-  setNewsTestMode, startAll, startListener, startLive, stopListener,
-  stopLive, telegramTest, toggleKillSwitch, type ActionResult,
-  type LiveState, type ListenerState, type Status,
+  apiGet, fmtUsd, getListener, getLive, getNewsTestMode, getVerdictWatch,
+  runDiagnostics, setNewsTestMode, startAll, startListener, startLive,
+  startVerdictWatch, stopListener, stopLive, stopVerdictWatch, telegramTest,
+  toggleKillSwitch, type ActionResult, type LiveState, type ListenerState,
+  type Status, type VerdictWatchState,
 } from '../api'
 import { useI18n } from '../i18n'
 import LogViewer from './LogViewer'
@@ -20,7 +21,13 @@ export default function Manager() {
   const [msg, setMsg] = useState<string | null>(null)
   const [live, setLive] = useState<LiveState | null>(null)
   const [listener, setListener] = useState<ListenerState | null>(null)
+  const [verdictWatch, setVerdictWatch] = useState<VerdictWatchState | null>(null)
   const [testMode, setTestMode] = useState<boolean | null>(null)
+
+  // Trang thai tien trinh (live/listener/verdict-watch) load ngay khi
+  // mo tab — truoc day chi load khi bam Refresh nen card chay/dung
+  // khong hien dung luc mo trang (loi web UI 2026-12-04).
+  useEffect(() => { refreshLive() }, [])
 
   // Che do TEST cho tin tuc (news.test_mode, quy tac 59): doc 1 lan
   // khi mo tab; bat/tat thi POST ngay (luu vao config.yaml).
@@ -50,6 +57,7 @@ export default function Manager() {
     try {
       setLive(await getLive())
       setListener(await getListener())
+      setVerdictWatch(await getVerdictWatch())
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e))
     }
@@ -81,6 +89,10 @@ export default function Manager() {
           <StatusDot on={s.listener_running} label={s.listener_running ? t('mgr.running') : t('mgr.stopped')} />
         </div>
         <div className="card">
+          <div className="stat-label">{t('mgr.verdictWatch')}</div>
+          <StatusDot on={s.verdict_watch_running} label={s.verdict_watch_running ? t('mgr.running') : t('mgr.stopped')} />
+        </div>
+        <div className="card">
           <div className="stat-label">{t('mgr.telegram')}</div>
           <StatusDot on={s.telegram_ready} label={s.telegram_ready ? t('mgr.configured') : t('mgr.notConfigured')} />
         </div>
@@ -100,9 +112,9 @@ export default function Manager() {
         <h2>{t('mgr.controls')}</h2>
         <p className="muted small">{t('mgr.modeRecommend')}</p>
         <div style={{ marginBottom: 12 }}>
-          <button className="btn" disabled={busy !== '' || (s.live_running && s.listener_running)} onClick={() => act(t('mgr.startAll'), async () => {
+          <button className="btn" disabled={busy !== '' || (s.live_running && s.listener_running && s.verdict_watch_running)} onClick={() => act(t('mgr.startAll'), async () => {
             const r = await startAll()
-            return { ok: r.live.ok && r.listener.ok, reason: `${t('mgr.live')}: ${r.live.reason} · ${t('mgr.listener')}: ${r.listener.reason}` }
+            return { ok: r.live.ok && r.listener.ok && r['verdict-watch'].ok, reason: `${t('mgr.live')}: ${r.live.reason} · ${t('mgr.listener')}: ${r.listener.reason} · ${t('mgr.verdictWatch')}: ${r['verdict-watch'].reason}` }
           })}>{t('mgr.startAll')}</button>
         </div>
         <div className="btn-row">
@@ -118,6 +130,12 @@ export default function Manager() {
             return r
           })}>{t('mgr.startListener')}</button>
           <button className="btn secondary" disabled={busy !== '' || !s.listener_running} onClick={() => act(t('mgr.stopListener'), stopListener)}>{t('mgr.stopListener')}</button>
+          <button className="btn secondary" disabled={busy !== '' || s.verdict_watch_running} onClick={() => act(t('mgr.startVerdictWatch'), async () => {
+            const r = await startVerdictWatch()
+            if (!r.ok) throw new Error(r.reason)
+            return r
+          })}>{t('mgr.startVerdictWatch')}</button>
+          <button className="btn secondary" disabled={busy !== '' || !s.verdict_watch_running} onClick={() => act(t('mgr.stopVerdictWatch'), stopVerdictWatch)}>{t('mgr.stopVerdictWatch')}</button>
           <button className="btn secondary" disabled={busy !== ''} onClick={() => act(t('mgr.runDiagnostics'), async () => {
             const r = await runDiagnostics()
             if (!r.ok) throw new Error(r.reason)
@@ -126,10 +144,11 @@ export default function Manager() {
           <button className="btn secondary" disabled={busy !== ''} onClick={() => act(t('mgr.telegramTest'), telegramTest)}>{t('mgr.telegramTest')}</button>
           <button className="btn secondary" disabled={busy !== ''} onClick={async () => { await refreshLive(); reload() }}>{t('mgr.refresh')}</button>
         </div>
-        {(live || listener) && (
+        {(live || listener || verdictWatch) && (
           <p className="muted" style={{ marginTop: 12 }}>
             Live: {live ? (live.running ? `${t('mgr.running')} (${live.mode ?? ''})` : t('mgr.stopped')) : '—'}
             {' · '}Listener: {listener ? (listener.running ? t('mgr.running') : t('mgr.stopped')) : '—'}
+            {' · '}{t('mgr.verdictWatch')}: {verdictWatch ? (verdictWatch.running ? t('mgr.running') : t('mgr.stopped')) : '—'}
           </p>
         )}
         <div style={{ marginTop: 16 }}>

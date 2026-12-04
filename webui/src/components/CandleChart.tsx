@@ -31,7 +31,14 @@ export default function CandleChart({ symbol }: { symbol: string }) {
 
   useEffect(() => {
     if (!data || !seriesRef.current) return
-    const rows = data.bars.map((b) => ({ time: Math.floor(new Date(b.time).getTime() / 1000), open: b.open, high: b.high, low: b.low, close: b.close }))
+    const rows = data.bars.map((b) => ({
+      // time: backend tra epoch GIAY (int) hoac chuoi ISO — doi ve
+      // epoch giay cho lightweight-charts. (Truoc day new Date()
+      // epochGiay doc thanh mili-giay → tat ca bar ve thang 1/1970,
+      // truc thoi gian chart sai — loi web UI 2026-12-04.)
+      time: typeof b.time === 'number' ? b.time : Math.floor(new Date(b.time).getTime() / 1000),
+      open: b.open, high: b.high, low: b.low, close: b.close,
+    }))
     seriesRef.current.setData(rows as never)
     chartRef.current?.timeScale().fitContent()
   }, [data])

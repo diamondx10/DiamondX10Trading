@@ -427,6 +427,68 @@ def _ensure_auto_fetch_thread():
     """Khoi dong vong tu dong lay tin 1 lan duy nhat (daemon — chet
     cung server). Goi o create_app de cau hinh bat san tu config
     cung chay ma khong can mo trinh duyet."""
+
+
+# --- Lay tin khi co verdict moi (nhip 30 phut, muc 84) ---
+# Verdict moi ve moi 30 phut (verdict-watch keo tu GitHub) thi lay tin
+# moi ngay 1 luot va dang the moi len feed — khong doi Phu bat
+# auto-fetch hay bam nut. Chi co tin THAT MOI moi dang (dedupe MD5
+# trong run_news + dedupe id trong NewsCardStore), tin cu khong bao
+# gio dang lai. Vong nay chay luon (khong co cong tac config).
+
+_VERDICT_NEWS_THREAD = None
+
+
+def _latest_verdict_created_utc(desk="xauusd"):
+    """created_utc cua verdict moi nhat cua desk; None neu chua co."""
+    try:
+        verdicts = load_verdicts()
+    except Exception:  # noqa: BLE001 — kho hong thi coi nhu chua co
+        return None
+    verdict = (verdicts or {}).get(desk) or {}
+    created = verdict.get("created_utc")
+    return str(created) if created else None
+
+
+def _verdict_news_tick(last_seen, fetch_fn=None, created_fn=None):
+    """1 nhip kiem tra verdict moi: neu created_utc cua verdict
+    xauusd doi so voi last_seen thi lay tin 1 luot (dang the moi len
+    feed). Tra (new_last_seen, did_fetch). Lay tin loi thi giu
+    last_seen cu de nhip sau thu lai; khong bao gio raise."""
+    created = (created_fn or _latest_verdict_created_utc)()
+    if not created or created == last_seen:
+        return last_seen, False
+    try:
+        (fetch_fn or _fetch_news_once)(_load_cfg())
+    except Exception as exc:  # noqa: BLE001 — loi thi log, thu lai nhip sau
+        print(f"LOI webapi verdict-news: {exc}")
+        return last_seen, False
+    return created, True
+
+
+def _verdict_news_loop(poll_seconds=60):
+    """Vong nen: cu 60 giay kiem tra verdict moi, co thi lay tin ngay.
+    Khoi dong chi ghi nhan verdict hien co, khong lay tin (tranh dang
+    lai tin cu khi restart server)."""
+    last_seen = _latest_verdict_created_utc()
+    while True:
+        try:
+            last_seen, _did_fetch = _verdict_news_tick(last_seen)
+        except Exception as exc:  # noqa: BLE001 — khong bao gio crash server
+            print(f"LOI webapi verdict-news loop: {exc}")
+        time.sleep(poll_seconds)
+
+
+def _ensure_verdict_news_thread():
+    """Khoi dong vong lay tin theo verdict 1 lan duy nhat (daemon —
+    chet cung server). Goi o create_app."""
+    global _VERDICT_NEWS_THREAD
+    if _VERDICT_NEWS_THREAD is not None and _VERDICT_NEWS_THREAD.is_alive():
+        return
+    thread = threading.Thread(target=_verdict_news_loop, daemon=True,
+                              name="dx10-verdict-news")
+    thread.start()
+    _VERDICT_NEWS_THREAD = thread
     global _AUTO_FETCH_THREAD
     if _AUTO_FETCH_THREAD is not None and _AUTO_FETCH_THREAD.is_alive():
         return
@@ -967,6 +1029,10 @@ def create_app(static_dir=None):
     # dong 1 lan duy nhat cho ca process — app nao tao sau cung
     # dung chung vong do, khong tao them thread.
     _ensure_auto_fetch_thread()
+
+    # Vong lay tin theo verdict (nhip 30 phut, muc 84): verdict moi
+    # ve thi lay tin ngay 1 luot — chay luon, khong can bat cong tac.
+    _ensure_verdict_news_thread()
 
     @app.exception_handler(Exception)
     async def _unhandled(request, exc):  # noqa: ARG001

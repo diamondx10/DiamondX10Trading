@@ -104,7 +104,7 @@ STRINGS = {
         "mgr.live_bad_mode": "Chế độ không hợp lệ (chọn recommend | auto)",
         "mgr.logs_bad_process": (
             "Tên tiến trình không hợp lệ: {process} "
-            "(chọn live | listener | diagnostics)"),
+            "(chọn live | listener | diagnostics | verdict-watch)"),
         "mgr.kill_switch_bad_field": "Trường 'on' phải là true/false",
         "mgr.telegram_not_ready": "Telegram chưa sẵn sàng — thiếu: {missing}",
         "mgr.telegram_test_sent": "Đã gửi tin nhắn thử lên Telegram",
@@ -206,6 +206,7 @@ STRINGS = {
         "term.live.test_sent": "TEST MODE: đã gửi khuyến nghị THỬ {action} {symbol} {vol} lot @ {entry} (pending {pending_id}) — chờ bấm Đặt lệnh.",
         "term.live.test_skipped_existing": "TEST MODE: đã có lệnh thử đang chờ ({pending_id}) — không gửi thêm.",
         "term.live.test_blocked": "TEST MODE: không gửi được lệnh thử ({symbol}): {reason}.",
+        "term.live.ta_sync_warn": "CẢNH BÁO ({symbol}): không đẩy được kết quả TA lên GitHub ({note}) — live vẫn chạy, thử lại chu kỳ sau.",
         # --- Terminal: listener ---
         "term.listener.answer_error": "LỖI listener answer_callback_query: {exc}",
         "term.listener.edit_text_error": "LỖI listener edit_message_text: {exc}",
@@ -397,7 +398,7 @@ STRINGS = {
         "term.cli.verdict_pull_invalid": "LỖI: verdict trong {source} không hợp lệ — {exc}",
         "term.cli.verdict_pull_git_failed": "CẢNH BÁO: git pull thất bại ({detail}) — dùng file verdict local",
         "term.cli.verdict_pull_kept_newer": "Đã có verdict mới hơn trong kho ({stored}) — giữ nguyên, không ghi đè bằng {source}",
-        "term.cli.verdict_watch_start": "Verdict-watch đang chạy — kéo verdict trước mỗi phiên 15 phút và mỗi 15 phút trong phiên (UTC)",
+        "term.cli.verdict_watch_start": "Verdict-watch đang chạy — kéo verdict trước mỗi phiên 30 phút và mỗi 30 phút trong phiên (UTC)",
         "term.cli.verdict_watch_slot": "Verdict-watch: lần kéo tiếp theo lúc {slot} UTC",
         "term.cli.verdict_watch_stopped": "Verdict-watch đã dừng",
         "term.cli.synth_bad_desk": "LỖI: desk không hợp lệ: {desk} (chọn trong {desks})",
@@ -413,6 +414,8 @@ STRINGS = {
         "term.cli.post_notify_warn": "CẢNH BÁO: không gửi được tóm tắt bài phân tích qua Telegram ({exc}).",
         "term.cli.password_forgotten": "Đã xóa mật khẩu demo MT5 đã lưu.",
         "term.cli.password_forget_none": "Không có mật khẩu demo MT5 nào được lưu.",
+        "term.cli.github_token_forgotten": "Đã xóa token GitHub đã lưu.",
+        "term.cli.github_token_forget_none": "Không có token GitHub nào được lưu.",
 
         # --- Terminal: quickstart ---
         "term.quickstart.header": "DiamondX10 quickstart — MT5 DEMO (Exness), KHÔNG bao giờ lệnh thật",
@@ -506,6 +509,12 @@ STRINGS = {
         "term.quickstart.password_from_saved": "  Dùng mật khẩu demo MT5 đã lưu (mã hóa DPAPI, chỉ tài khoản Windows này mở được).",
         "term.quickstart.password_saved_dpapi": "  Đã lưu mật khẩu demo MT5 (mã hóa DPAPI) — lần sau không cần nhập lại. Xóa bằng: python -m diamondx10 forget-password",
         "term.quickstart.password_save_failed": "  (không lưu được mật khẩu mã hóa — lần sau vẫn phải nhập lại)",
+        "term.quickstart.github_token_intro": "  Token GitHub (đẩy kết quả TA lên GitHub, mục 83): dùng chung token với verdict push nếu đã có; chưa có thì tạo 1 token mới giống hệt (fine-grained PAT, Contents Read+write, chỉ repo DiamondX10Trading). Token chỉ lưu mã hóa trên máy này, không gửi đi đâu khác.",
+        "term.quickstart.ask_github_token": "Token GitHub cho TA sync (Enter để bỏ qua — live vẫn chạy, chỉ không đẩy TA lên GitHub)",
+        "term.quickstart.github_token_from_env": "  Dùng token GitHub từ biến môi trường DIAMONDX10_GITHUB_TOKEN (không lưu vào file).",
+        "term.quickstart.github_token_from_saved": "  Dùng token GitHub đã lưu (mã hóa DPAPI, chỉ tài khoản Windows này mở được).",
+        "term.quickstart.github_token_saved_dpapi": "  Đã lưu token GitHub (mã hóa DPAPI) — lần sau không cần nhập lại. Xóa bằng: python -m diamondx10 forget-github-token",
+        "term.quickstart.github_token_save_failed": "  (không lưu được token mã hóa — lần sau vẫn phải nhập lại)",
         "term.quickstart.ask_token_missing": "  Chưa có token bot Telegram — cần token để bot gửi khuyến nghị mua/bán.",
         "term.quickstart.ask_token": "Telegram bot token để nhận khuyến nghị mua/bán (Enter để bỏ qua; trên Windows token nhập tay sẽ được lưu vĩnh viễn bằng setx)",
         "term.quickstart.ask_chat_missing": "  Chưa có chat_id Telegram — cần chat_id để biết gửi khuyến nghị về đâu.",
@@ -707,7 +716,7 @@ STRINGS = {
         "mgr.live_bad_mode": "Invalid mode (choose recommend | auto)",
         "mgr.logs_bad_process": (
             "Invalid process name: {process} "
-            "(choose live | listener | diagnostics)"),
+            "(choose live | listener | diagnostics | verdict-watch)"),
         "mgr.kill_switch_bad_field": "Field 'on' must be true/false",
         "mgr.telegram_not_ready": "Telegram is not ready — missing: {missing}",
         "mgr.telegram_test_sent": "Test message sent to Telegram",
@@ -813,6 +822,7 @@ STRINGS = {
         "term.live.test_sent": "TEST MODE: sent test recommendation {action} {symbol} {vol} lot @ {entry} (pending {pending_id}) — awaiting Place order.",
         "term.live.test_skipped_existing": "TEST MODE: a test order is already pending ({pending_id}) — not sending another.",
         "term.live.test_blocked": "TEST MODE: could not send the test order ({symbol}): {reason}.",
+        "term.live.ta_sync_warn": "WARNING ({symbol}): could not push the TA result to GitHub ({note}) — live keeps running, retry next cycle.",
         # --- Terminal: listener ---
         "term.listener.answer_error": "ERROR listener answer_callback_query: {exc}",
         "term.listener.edit_text_error": "ERROR listener edit_message_text: {exc}",
@@ -1004,7 +1014,7 @@ STRINGS = {
         "term.cli.verdict_pull_invalid": "ERROR: verdict in {source} is invalid — {exc}",
         "term.cli.verdict_pull_git_failed": "WARNING: git pull failed ({detail}) — using local verdict files",
         "term.cli.verdict_pull_kept_newer": "A newer verdict is already stored ({stored}) — kept, not overwritten by {source}",
-        "term.cli.verdict_watch_start": "Verdict-watch running — pulling a verdict 15 minutes before each session and every 15 minutes in-session (UTC)",
+        "term.cli.verdict_watch_start": "Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)",
         "term.cli.verdict_watch_slot": "Verdict-watch: next pull at {slot} UTC",
         "term.cli.verdict_watch_stopped": "Verdict-watch stopped",
         "term.cli.synth_bad_desk": "ERROR: invalid desk: {desk} (choose from {desks})",
@@ -1020,6 +1030,8 @@ STRINGS = {
         "term.cli.post_notify_warn": "WARNING: could not send the analysis post summary via Telegram ({exc}).",
         "term.cli.password_forgotten": "Deleted the saved MT5 demo password.",
         "term.cli.password_forget_none": "No saved MT5 demo password found.",
+        "term.cli.github_token_forgotten": "Deleted the saved GitHub token.",
+        "term.cli.github_token_forget_none": "No saved GitHub token found.",
 
         # --- Terminal: quickstart ---
         "term.quickstart.header": "DiamondX10 quickstart — MT5 DEMO (Exness), NEVER a live order",
@@ -1113,6 +1125,12 @@ STRINGS = {
         "term.quickstart.password_from_saved": "  Using the saved MT5 demo password (DPAPI-encrypted, only this Windows account can decrypt it).",
         "term.quickstart.password_saved_dpapi": "  Saved the MT5 demo password (DPAPI-encrypted) — no need to type it next time. To forget it: python -m diamondx10 forget-password",
         "term.quickstart.password_save_failed": "  (could not save the encrypted password — you will be asked again next time)",
+        "term.quickstart.github_token_intro": "  GitHub token (pushes TA results to GitHub, rule 83): reuse the verdict-push token if you have one; otherwise create a second identical token (fine-grained PAT, Contents Read+write, DiamondX10Trading repo only). The token is stored encrypted on this machine only, nowhere else.",
+        "term.quickstart.ask_github_token": "GitHub token for TA sync (Enter to skip — live still runs, just without pushing TA to GitHub)",
+        "term.quickstart.github_token_from_env": "  Using the GitHub token from the DIAMONDX10_GITHUB_TOKEN environment variable (not saved to any file).",
+        "term.quickstart.github_token_from_saved": "  Using the saved GitHub token (DPAPI-encrypted, only this Windows account can decrypt it).",
+        "term.quickstart.github_token_saved_dpapi": "  Saved the GitHub token (DPAPI-encrypted) — no need to type it next time. To forget it: python -m diamondx10 forget-github-token",
+        "term.quickstart.github_token_save_failed": "  (could not save the encrypted token — you will be asked again next time)",
         "term.quickstart.ask_token_missing": "  No Telegram bot token yet — a token is needed for the bot to send buy/sell recommendations.",
         "term.quickstart.ask_token": "Telegram bot token for buy/sell recommendations (Enter to skip; on Windows a typed token is saved permanently with setx)",
         "term.quickstart.ask_chat_missing": "  No Telegram chat_id yet — a chat_id is needed to know where to send recommendations.",

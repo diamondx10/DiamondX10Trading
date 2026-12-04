@@ -102,7 +102,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from diamondx10.data.mt5_feed import (  # noqa: E402
     find_mt5_terminal, resolve_mt5_terminal_path)
 from diamondx10.dpapi import (  # noqa: E402
+    load_github_token as _dpapi_load_github_token,
     load_password as _dpapi_load_password,
+    save_github_token as _dpapi_save_github_token,
     save_password as _dpapi_save_password)
 from diamondx10.i18n import ensure_utf8_output, get_language, t  # noqa: E402
 
@@ -390,6 +392,41 @@ def _ask_telegram_info(old_chat_id, env=None, lang="en"):
         print(t("term.quickstart.ask_chat_missing", lang))
         chat_id = _ask(t("term.quickstart.ask_chat", lang))
     return token, chat_id
+
+
+def _ensure_github_token(lang="en"):
+    """Lay token GitHub cho TA sync (muc 83) — NHO LUON tren may local,
+    y het mat khau MT5 (muc 81): hoi 1 lan -> luu ma hoa DPAPI ->
+    cac lan sau dung lang, khong hoi lai.
+
+    Thu tu: bien moi truong DIAMONDX10_GITHUB_TOKEN truoc, roi token
+    DPAPI da luu, chua co thi hoi an 1 lan roi tu luu (Windows).
+    Enter de bo qua: tra "" — live van chay, chi khong day TA len
+    GitHub (local mirror van ghi). Tren Linux/macOS: hoi 1 lan, chi
+    giu trong bo nho (khong luu — giong mat khau). Khong bao gio in
+    token, khong ghi vao config/setx/log."""
+    env = os.environ
+    token = (env.get("DIAMONDX10_GITHUB_TOKEN") or "").strip()
+    if token:
+        print(t("term.quickstart.github_token_from_env", lang))
+        return token
+    if sys.platform == "win32":
+        token = _dpapi_load_github_token() or ""
+        if token:
+            print(t("term.quickstart.github_token_from_saved", lang))
+            return token
+        print(t("term.quickstart.github_token_intro", lang))
+        token = _ask_secret(
+            t("term.quickstart.ask_github_token", lang)).strip()
+        if token:
+            if _dpapi_save_github_token(token):
+                print(t("term.quickstart.github_token_saved_dpapi", lang))
+            else:
+                print(t("term.quickstart.github_token_save_failed", lang))
+        return token
+    print(t("term.quickstart.github_token_intro", lang))
+    return _ask_secret(
+        t("term.quickstart.ask_github_token", lang)).strip()
 
 
 def _is_port_in_use(host, port):
@@ -994,6 +1031,15 @@ def main(argv=None):
         print(T("term.quickstart.telegram_disabled_otp"))
     else:
         print(T("term.quickstart.telegram_skipped"))
+
+    # --- 7b. Token GitHub cho TA sync (muc 83) -------------------------
+    # Ho i 1 lan roi luu MA HOA bang DPAPI (giong mat khau MT5 muc 81);
+    # cac lan sau dung lang, khong hoi lai. Enter de bo qua — live van
+    # chay, chi khong day TA len GitHub (local mirror van ghi).
+    gh_token = _ensure_github_token(lang=lang)
+    if gh_token:
+        os.environ["DIAMONDX10_GITHUB_TOKEN"] = gh_token
+
     if args.skip_tests:
         print(T("term.quickstart.skip_tests"))
     else:
