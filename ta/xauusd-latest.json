@@ -1,19 +1,19 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-04T11:45:00.008714+00:00",
-  "cycle_time_utc": "2026-12-04T11:45:00.003717+00:00",
-  "stamp": "20261204-1145",
+  "updated_utc": "2026-12-04T12:00:00.198274+00:00",
+  "cycle_time_utc": "2026-12-04T12:00:00.156607+00:00",
+  "stamp": "20261204-1200",
   "indicators": {
-    "sma10": 3644.7358999999997,
-    "sma30": 3649.1414999999997,
-    "rsi": 69.4246750479436,
-    "adx": 42.33573479157426,
-    "atr_pct": 0.0018903248967588734,
+    "sma10": 3646.9066,
+    "sma30": 3647.9721333333337,
+    "rsi": 64.79149241247441,
+    "adx": 39.37686112725276,
+    "atr_pct": 0.0017874951965230698,
     "h1_trend": "down"
   },
   "ta_signal": "HOLD",
-  "ta_reason": "SMA10 (3644.74) < SMA30 (3649.14) but RSI (69.4) >= 45 — bearish momentum lost, no SELL",
+  "ta_reason": "SMA10 (3646.91) < SMA30 (3647.97) but RSI (64.8) >= 45 — bearish momentum lost, no SELL",
   "fa": null,
   "ai": null,
   "gates": {
@@ -24,7 +24,7 @@
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "SMA10 (3644.74) < SMA30 (3649.14) but RSI (69.4) >= 45 — bearish momentum lost, no SELL",
+  "reason": "SMA10 (3646.91) < SMA30 (3647.97) but RSI (64.8) >= 45 — bearish momentum lost, no SELL",
   "price": null,
   "sl": null,
   "tp": null,
