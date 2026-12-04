@@ -1,5 +1,7 @@
 """Doc config.yaml; neu chua co thi dung config.example.yaml / mac dinh."""
 from pathlib import Path
+import copy
+
 import yaml
 
 DEFAULT = {
@@ -70,6 +72,11 @@ def load_config(path=None):
     if isinstance(data.get("strategy"), dict):
         from .strategies.soft_rules import check_hard_rule_keys
         check_hard_rule_keys(data["strategy"])
-    merged = dict(DEFAULT)
+    # Deep copy: dict(DEFAULT) chi shallow — cfg tra ve chia se cac
+    # dict long nhau voi DEFAULT. Bat ky caller nao sua cfg long nhau
+    # (vd test _cfg_d1_only() gan cfg["strategy"]["soft_rules"]) cung
+    # lam nhiem DEFAULT cho ca process (v50: 20 test chay sau
+    # test_d1_regime.py fail vi DEFAULT bi gan rule A3).
+    merged = copy.deepcopy(DEFAULT)
     merged.update(data)
     return merged

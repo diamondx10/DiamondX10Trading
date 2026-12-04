@@ -30,6 +30,12 @@ export async function fetchPortfolioRisk(): Promise<PortfolioRiskReport> {
 }
 export interface Signal { symbol: string; action: string; rsi: number | null; atr: number | null; patterns: string[]; regime: string | null }
 export interface SynthesisItem { symbol: string; ta_action: string; fa_direction: string | null; fa_confidence: number | null; recommendation: string; size_factor: number | null; verdict_age_hours: number | null; rationale: string }
+export interface TaLiveFa { direction: string | null; confidence: number | null; factor: number | null; blocked: boolean | null; status: string | null }
+export interface TaLiveAi { win_prob: number | null; blocked: boolean | null }
+export interface TaLiveGates { kill_switch: boolean | null; session: boolean | null; market_closed: boolean | null; margin: boolean | null; trade_allowed: boolean | null }
+export interface TaLiveIndicators { sma10: number | null; sma30: number | null; rsi: number | null; adx: number | null; atr_pct: number | null; h1_trend: string | null }
+export interface TaLiveRecord { desk: string; symbol: string; updated_utc: string | null; cycle_time_utc: string | null; stamp: string | null; indicators: TaLiveIndicators; ta_signal: string | null; ta_reason: string | null; fa: TaLiveFa | null; ai: TaLiveAi | null; gates: TaLiveGates; decision: string | null; reason: string | null; price: number | null; sl: number | null; tp: number | null; volume: number | null; risk_usd: number | null; pending_order_id: string | null }
+export interface TaLiveResponse { desk: string; record: TaLiveRecord | null }
 export interface PendingOrder { id: string; desk: string; manager: string; symbol: string; action: string; entry: number; sl: number | null; tp: number | null; volume: number; risk_usd: number | null; status: string; created_utc: string; expires_utc: string; ticket: number | null }
 export interface DecisionRow { time: string; symbol: string; action: string; reason: string; desk: string; manager: string }
 export interface Briefing { desk: string; file: string; name: string; created: string; path: string }

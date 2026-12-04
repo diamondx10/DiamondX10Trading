@@ -120,6 +120,7 @@ Goc: `http://127.0.0.1:8000`. Tat ca tra JSON. Tru 3 route
 | POST | `/api/telegram-test` | Gui 1 tin nhan thu qua Telegram bot; tra `{"ok","reason"}` |
 | GET | `/api/positions` | Vi the dang mo |
 | GET | `/api/signals?desk=` | Tin hieu TA moi nhat theo desk (`forex` / `xauusd` / `crypto` / `us_securities`) |
+| GET | `/api/ta-live?desk=` | Ban ghi TA/FA LIVE cua vong live moi nhat theo desk (mac dinh `xauusd`): doc tu mirror cuc bo `decisions/ta-sync/<desk>-latest.json` (rule 83) — KHONG fetch tu GitHub; tra `{"desk", "record": {...} \| null}`; mirror thieu/hong hoac desk chua co ban ghi thi `record: null`, khong bao gio 500. Ban ghi gom indicators (SMA10/30, RSI, ADX, ATR%, H1 trend), `ta_signal`/`ta_reason`, FA (`direction`/`confidence`/`factor`/`blocked`/`status`, null khi HOLD), AI (`win_prob`/`blocked`, null khi HOLD), gates, `decision`/`reason`, gia/SL/TP/volume/risk, `pending_order_id`, `updated_utc` (xem muc 8) |
 | GET | `/api/synthesis?desk=` | Tong hop TA+PTCB theo desk (ma tran Yuling, quy tac 39) |
 | GET | `/api/pending` | Danh sach lenh cho |
 | POST | `/api/pending/{id}/place` | Dat lenh cho (duyet) |
@@ -329,12 +330,31 @@ muc 4).
 
 Thu tu tu tren xuong trong `Overview.tsx`:
 
-1. Day thong tin quy (4 the: Equity + von, drawdown + gauge, so vi
+1. Nut **Refresh** (goc phai tren cung, `common.refresh`): tai lai
+   TOAN BO tab — stat grid (`/api/status`), the TA/FA live + khoi
+   verdict moi nhat + feed tin (`AnalysisFeed`) + muc rui ro
+   (`PortfolioRiskSection`) — qua 1 `refreshKey` chung; nut khoa
+   trong luc dang tai. Refresh chi doc lai cac card da post tren
+   server, KHONG crawl tin moi (tin moi van do daemon verdict-news
+   tao khi co verdict moi, quy tac 84, hoac nut "Load news now" o
+   tab News). Khi refresh, du lieu cu van hien trong luc tai lai
+   (khong chop toan tab).
+2. Day thong tin quy (4 the: Equity + von, drawdown + gauge, so vi
    the dang mo, trang thai MT5 / Telegram / Live / Listener).
-2. **Feed** — cot giua toi da **680px** (`.feed-column`:
+3. **The TA/FA live** (`LiveSignalCard`, co dinh desk `xauusd`) —
+   ban ghi vong live moi nhat tu `/api/ta-live`: tin hieu TA + ly do,
+   chi bao, FA, AI, gates, quyet dinh, lenh (gia/SL/TP/volume/risk,
+   `pending_order_id`), thoi gian cap nhat + co "stale" khi cu hon
+   30 phut; chua co ban ghi thi hien ghi chu mo, khong bao loi.
+   Cung the nay co o tab Signals, theo desk dang chon.
+4. **Khoi verdict moi nhat** (`LatestVerdictBlock`, tu
+   `/api/verdicts`): chi verdict moi nhat (huong, do tin cay, desk,
+   analyst, tuoi, drivers, risks). Lich su day du van o tab Muse.
+5. **Feed** — cot giua toi da **680px** (`.feed-column`:
    `max-width: 680px; margin: 0 auto`), composer o tren cung, duoi
    la danh sach bai dang tron voi the tin tuc.
-3. Kill switch, dieu khien live/listener, von theo desk.
+6. Muc rui ro (`PortfolioRiskSection`), kill switch, dieu khien
+   live/listener, von theo desk.
 
 ### Composer — dang bai thu cong
 

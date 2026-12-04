@@ -392,7 +392,7 @@ function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
   )
 }
 
-export default function AnalysisFeed() {
+export default function AnalysisFeed({ refreshKey = 0 }: { refreshKey?: number }) {
   const { t } = useI18n()
   const [posts, setPosts] = useState<Post[]>([])
   const [cards, setCards] = useState<NewsCard[]>([])
@@ -414,7 +414,7 @@ export default function AnalysisFeed() {
       .then(([pr, nr]) => { setPosts(pr.posts ?? []); setCards(nr.cards ?? []) })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoading(false))
-  }, [filter])
+  }, [filter, refreshKey])
 
   useEffect(() => { load() }, [load])
 

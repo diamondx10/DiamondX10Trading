@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { apiGet, DESK_LABELS, DESKS, fmtNum, type Signal, type SynthesisItem } from '../api'
 import { useI18n } from '../i18n'
 import CandleChart from './CandleChart'
+import LiveSignalCard from './LiveSignalCard'
 import { Empty, Err, Loading, useFetch } from './shared'
 
 const SYMBOLS: Record<string, string[]> = {
@@ -21,6 +22,7 @@ export default function Signals() {
   const [symbol, setSymbol] = useState('EURUSD')
   const sig = useFetch(() => apiGet<{ desk: string; signals: Signal[] }>(`/api/signals?desk=${desk}`), [desk])
   const syn = useFetch(() => apiGet<{ desk: string; items: SynthesisItem[] }>(`/api/synthesis?desk=${desk}`), [desk])
+  const [refreshKey, setRefreshKey] = useState(0)
   const symbols = SYMBOLS[desk] ?? []
 
   return (
@@ -33,9 +35,11 @@ export default function Signals() {
           <label>{t('common.symbol')} <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
             {symbols.map((s) => <option key={s} value={s}>{s}</option>)}
           </select></label>
-          <button className="btn secondary small" onClick={() => { sig.reload(); syn.reload() }}>{t('common.refresh')}</button>
+          <button className="btn secondary small" onClick={() => { sig.reload(); syn.reload(); setRefreshKey((k) => k + 1) }}>{t('common.refresh')}</button>
         </div>
       </div>
+
+      <LiveSignalCard desk={desk} refreshKey={refreshKey} />
 
       <div className="card">
         <h2>{t('sig.chart', { symbol })}</h2>

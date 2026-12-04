@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { apiGet, apiPost, fetchPortfolioRisk, fmtPct, fmtUsd, type Status } from '../api'
+import { apiGet, apiPost, fetchPortfolioRisk, fmtPct, fmtUsd, type Status, type Verdict } from '../api'
 import { useI18n } from '../i18n'
 import { Empty, Err, Loading, StatusDot, useFetch } from './shared'
-import AnalysisFeed from './Feed'
+import AnalysisFeed, { useRelativeTime } from './Feed'
+import LiveSignalCard from './LiveSignalCard'
 
-function PortfolioRiskSection() {
+function PortfolioRiskSection({ refreshKey = 0 }: { refreshKey?: number }) {
   const { t } = useI18n()
-  const { data, loading, error, reload } = useFetch(fetchPortfolioRisk)
+  const { data, loading, error, reload } = useFetch(fetchPortfolioRisk, [refreshKey])
 
   if (loading) return <div className="card"><h2>{t('portrisk.title')}</h2><Loading /></div>
   if (error || !data) return <div className="card"><h2>{t('portrisk.title')}</h2><Err message={error ?? t('common.empty')} onRetry={reload} /></div>
@@ -71,6 +72,28 @@ function PortfolioRiskSection() {
   )
 }
 
+function LatestVerdictBlock({ refreshKey = 0 }: { refreshKey?: number }) {
+  const { t } = useI18n()
+  const relTime = useRelativeTime()
+  const verd = useFetch(() => apiGet<{ verdicts: Verdict[] }>('/api/verdicts'), [refreshKey])
+  if (verd.loading) return <div className="card"><h2>{t('ov.latestVerdict')}</h2><Loading /></div>
+  if (verd.error || !verd.data) return <div className="card"><h2>{t('ov.latestVerdict')}</h2><Err message={verd.error ?? t('common.empty')} onRetry={verd.reload} /></div>
+  const v = verd.data.verdicts[0]
+  if (!v) return <div className="card"><h2>{t('ov.latestVerdict')}</h2><Empty text={t('ov.verdictEmpty')} /></div>
+  return (
+    <div className="card">
+      <h2>{t('ov.latestVerdict')}</h2>
+      <p>
+        <span className={`badge ${v.direction.toLowerCase()}`}>{v.direction}</span>
+        {' '}{v.confidence === null ? '—' : `${(v.confidence * 100).toFixed(0)}%`}
+        <span className="muted small"> · {v.desk} · {v.analyst} · {v.created_utc ? relTime(v.created_utc) : '—'}</span>
+      </p>
+      {v.drivers.length > 0 && <p className="small"><span className="stat-label">{t('muse.thDrivers')}: </span>{v.drivers.join('; ')}</p>}
+      {v.risks.length > 0 && <p className="small"><span className="stat-label">{t('muse.thRisks')}: </span>{v.risks.join('; ')}</p>}
+    </div>
+  )
+}
+
 export default function Overview() {
   const { t } = useI18n()
   const { data, loading, error, reload } = useFetch(() => apiGet<Status>('/api/status'))
@@ -78,14 +101,28 @@ export default function Overview() {
   const [msg, setMsg] = useState<string | null>(null)
   const [live, setLive] = useState<{ running: boolean; mode: string | null; started: string | null } | null>(null)
   const [listener, setListener] = useState<{ running: boolean } | null>(null)
+  // Refresh toan tab: bump key -> LiveSignalCard, LatestVerdictBlock,
+  // AnalysisFeed, PortfolioRiskSection fetch lai; status reload rieng.
+  // Chi fetch lai cac card da post tren server — KHONG crawl news moi
+  // (news moi van do daemon verdict-news tao, quy tac 84).
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  async function refreshAll() {
+    if (busy !== '') return
+    setBusy(t('common.refresh'))
+    setRefreshKey((k) => k + 1)
+    try { await reload() } finally { setBusy('') }
+  }
 
   async function act(label: string, fn: () => Promise<unknown>) {
     setBusy(label); setMsg(null)
     try { await fn(); setMsg(`${label}: ${t('common.ok')}`); reload() } catch (e) { setMsg(`${label} ${t('common.failed')}: ${e instanceof Error ? e.message : String(e)}`) } finally { setBusy('') }
   }
 
-  if (loading) return <Loading />
-  if (error || !data) return <Err message={error ?? t('common.empty')} onRetry={reload} />
+  // Chi hien Loading/Err toan tab khi chua co data lan nao. Khi
+  // refresh, data cu van hien trong luc fetch lai (khong chop tab).
+  if (loading && !data) return <Loading />
+  if (!data) return <Err message={error ?? t('common.empty')} onRetry={reload} />
   const s = data
   const openPositions = s.desks.reduce((a, d) => a + (d.open_positions || 0), 0)
   const dd = s.drawdown_pct ?? 0
@@ -94,6 +131,9 @@ export default function Overview() {
   return (
     <div>
       {msg && <div className="notice">{msg}</div>}
+      <div className="btn-row" style={{ justifyContent: 'flex-end', marginBottom: 12 }}>
+        <button className="btn secondary" disabled={busy !== ''} onClick={refreshAll}>{t('common.refresh')}</button>
+      </div>
       <div className="grid">
         <div className="card"><div className="stat-label">Equity</div><div className="stat-value">{fmtUsd(s.equity)}</div><div className="stat-sub">{t('ov.capital')}: {fmtUsd(s.capital)}</div></div>
         <div className="card">
@@ -113,9 +153,13 @@ export default function Overview() {
         </div>
       </div>
 
-      <AnalysisFeed />
+      <LiveSignalCard desk="xauusd" refreshKey={refreshKey} />
 
-      <PortfolioRiskSection />
+      <LatestVerdictBlock refreshKey={refreshKey} />
+
+      <AnalysisFeed refreshKey={refreshKey} />
+
+      <PortfolioRiskSection refreshKey={refreshKey} />
 
       <div className="card">
         <h2>{t('ov.killSwitch')}</h2>

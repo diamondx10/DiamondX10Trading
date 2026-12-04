@@ -8,7 +8,10 @@ export function useFetch<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const load = useCallback(() => {
     setLoading(true)
     setError(null)
-    fn()
+    // Tra ve promise de caller co the await (vd nut Refresh tren
+    // Overview doi fetch xong moi tat trang thai busy). Loi da duoc
+    // catch thanh error state nen promise nay khong reject.
+    return fn()
       .then(setData)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoading(false))

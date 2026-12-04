@@ -1,0 +1,48 @@
+"""load_config: tra ve ban sao doc lap cua DEFAULT.
+
+Hoi quy v50: load_config dung dict(DEFAULT) (shallow) nen cfg tra ve
+chia se dict "strategy" voi DEFAULT. Test _cfg_d1_only() trong
+test_d1_regime.py gan cfg["strategy"]["soft_rules"] = [rule A3] lam
+nhiem DEFAULT cho ca process — 20 test chay sau do (multitimeframe,
+newsfeed, param_sweep, soft_rules_integration, strategy_comparison,
+walkforward) fail vi rule A3 scope XAUUSD khong nam trong data.symbols
+chi co EURUSD cua cfg rieng cua chung.
+"""
+from diamondx10.config import DEFAULT, load_config
+
+D1_RULE = {"name": "xauusd-d1-regime-filter",
+           "scope": {"symbol": "XAUUSD"},
+           "effect": "block",
+           "condition": {"type": "d1_countertrend", "sma_period": 20}}
+
+
+def test_load_config_deep_copies_default(tmp_path):
+    # File config toi thieu KHONG co khoa strategy (giong config.yaml
+    # stale tren VM) — dung truong hop kich hoat bug shallow copy.
+    minimal = tmp_path / "config.yaml"
+    minimal.write_text("language: en\n", encoding="utf-8")
+
+    cfg = load_config(str(minimal))
+    assert cfg["strategy"] is not DEFAULT["strategy"]
+
+    cfg["strategy"]["soft_rules"] = [dict(D1_RULE)]
+    cfg["strategy"]["per_symbol"] = {"XAUUSD": {"sma_fast": 5}}
+
+    cfg2 = load_config(str(minimal))
+    assert cfg2["strategy"].get("soft_rules") is None
+    assert "XAUUSD" not in cfg2["strategy"].get("per_symbol", {})
+    # DEFAULT goc khong bi nhiem.
+    assert DEFAULT["strategy"].get("soft_rules") is None
+
+
+def test_load_config_with_strategy_section_is_independent(tmp_path):
+    # File co strategy: sua cfg tra ve cung khong duoc anh huong lan
+    # load sau (data YAML moi duoc doc lai moi lan goi).
+    with_strategy = tmp_path / "config.yaml"
+    with_strategy.write_text(
+        "strategy:\n  soft_rules: []\n", encoding="utf-8")
+
+    cfg = load_config(str(with_strategy))
+    cfg["strategy"]["soft_rules"] = [dict(D1_RULE)]
+    cfg2 = load_config(str(with_strategy))
+    assert cfg2["strategy"]["soft_rules"] == []

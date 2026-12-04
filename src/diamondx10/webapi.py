@@ -100,6 +100,7 @@ from .synthesis import (
     synthesize,
     validate_verdict,
 )
+from .ta_sync import local_mirror_dir
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -1281,6 +1282,26 @@ def create_app(static_dir=None):
                 "rationale": syn.get("rationale") or "",
             })
         return {"desk": desk, "items": items}
+
+    @app.get("/api/ta-live")
+    def api_ta_live(desk: str = "xauusd"):
+        # Ban ghi TA chu ky live moi nhat (muc 83): doc mirror local
+        # decisions/ta-sync/<desk>-latest.json do live ghi moi chu ky.
+        # Mirror thieu/hong/sai ten desk -> record null (200), khong
+        # bao gio 500. Khong doc tu GitHub — web UI chay cung may
+        # Windows voi live nen mirror local la du lieu moi nhat.
+        record = None
+        if desk and desk.replace("_", "").replace("-", "").isalnum():
+            try:
+                path = local_mirror_dir() / f"{desk}-latest.json"
+                if path.is_file():
+                    with open(path, encoding="utf-8") as f:
+                        data = json.load(f)
+                    if isinstance(data, dict):
+                        record = data
+            except (ValueError, OSError):
+                record = None
+        return {"desk": desk, "record": record}
 
     # --- Lenh cho ---
 
