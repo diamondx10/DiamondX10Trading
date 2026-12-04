@@ -1,19 +1,19 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-04T09:15:00.176929+00:00",
-  "cycle_time_utc": "2026-12-04T09:15:00.044682+00:00",
-  "stamp": "20261204-0915",
+  "updated_utc": "2026-12-04T09:30:00.322589+00:00",
+  "cycle_time_utc": "2026-12-04T09:30:00.142127+00:00",
+  "stamp": "20261204-0930",
   "indicators": {
-    "sma10": 3639.9986,
-    "sma30": 3669.5548333333336,
-    "rsi": 38.66424420787116,
-    "adx": 57.19801104574417,
-    "atr_pct": 0.0025696030979863948,
+    "sma10": 3638.7275999999997,
+    "sma30": 3666.2104666666664,
+    "rsi": 41.15193454045654,
+    "adx": 56.99733008089832,
+    "atr_pct": 0.002454735169360738,
     "h1_trend": "down"
   },
   "ta_signal": "SELL",
-  "ta_reason": "SMA10 (3640.00) < SMA30 (3669.55), RSI (38.7) in 25-45 [HTF H1: trend DOWN, ADX 31.2 — dong thuan]",
+  "ta_reason": "SMA10 (3638.73) < SMA30 (3666.21), RSI (41.2) in 25-45 [HTF H1: trend DOWN, ADX 31.2 — dong thuan]",
   "fa": {
     "direction": "buy",
     "confidence": 0.615,
@@ -22,7 +22,7 @@
     "status": "ok"
   },
   "ai": {
-    "win_prob": 0.2551640759688629,
+    "win_prob": 0.3058728406384683,
     "blocked": false
   },
   "gates": {
@@ -34,10 +34,10 @@
   },
   "decision": "BLOCKED-FA-CONFLICT",
   "reason": "TA: SELL; FA: buy (confidence 0.615) — FA strongly conflicts with TA, blocked from entering.",
-  "price": 3636.943,
-  "sl": 3664.9795,
-  "tp": 3594.8882500000004,
-  "volume": 0.07,
+  "price": 3634.026,
+  "sl": 3660.7877142857137,
+  "tp": 3593.883428571429,
+  "volume": 0.37,
   "risk_usd": null,
   "pending_order_id": null
 }
