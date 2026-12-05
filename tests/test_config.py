@@ -62,3 +62,23 @@ def test_shipped_config_has_no_session_gate():  # muc 88, v52
     assert not any(r.get("name") == "xauusd-session-gate" for r in rules)
     # Loc D1 cua A3 van con.
     assert any(r.get("name") == "xauusd-d1-regime-filter" for r in rules)
+
+
+def test_shipped_config_has_r2_persist_gate():  # muc 89, v54
+    # config.example.yaml co rule R2: A3 KHONG DOI + persist-gate
+    # (chan khi trang thai D1 moi doi chua du 3 ngay). Rule phai
+    # load + validate LOUD qua load_config (sai thi bao loi).
+    cfg = load_config(str(REPO_ROOT / "config.example.yaml"))
+    rules = cfg.get("strategy", {}).get("soft_rules") or []
+    persist = [r for r in rules
+               if r.get("name") == "xauusd-d1-persist-gate"]
+    assert len(persist) == 1
+    rule = persist[0]
+    assert rule.get("scope") == {"symbol": "XAUUSD"}
+    assert rule.get("effect") == "block"
+    assert rule.get("condition") == {"type": "d1_persist_min",
+                                     "days": 3}
+    # Rule A3 van con, thu tu giu nguyen (regime-filter truoc).
+    names = [r.get("name") for r in rules]
+    assert names.index("xauusd-d1-regime-filter") < \
+        names.index("xauusd-d1-persist-gate")

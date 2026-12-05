@@ -21,6 +21,11 @@ SUPPORTED_TIMEFRAMES).
   `D1RegimeIndex`: regime D1 cho A3 (muc 87) — trang thai up/down/
   flat tu close ngay D-1 so voi SMA20 cac close ngay; thieu du lieu
   -> 'flat' (khong chan).
+- `D1QuantitiesIndex`: ADX14 + do dai chu ky trang thai D1 cho loc
+  regime (follow-up hunt 2026-12-05) — ADX14 Wilder tren bar D1 +
+  persist (so ngay lien tiep trang thai D1 giu nguyen), tra theo
+  ngay dong gan nhat; thieu du lieu -> ADX None / persist None
+  (fail-open).
 - `PEER_SYMBOLS` + `peer_closes_from_bars(...)` +
   `peer_returns_at(...)` + `peer_feature_values(...)`: boi canh
   cross-asset cho feature AI (muc 65, FEATURE_VERSION 4): moi
@@ -39,6 +44,7 @@ import math
 from datetime import datetime, timezone
 
 from .models.quant import adx as _adx
+from .models.quant import adx_series as _adx_series
 from .models.quant import sma as _sma
 
 # Khung nen hop le (giong __main__.SUPPORTED_TIMEFRAMES / live).
@@ -507,6 +513,110 @@ class D1RegimeIndex:
         return _regime_from_closes(closes, self.sma_period)
 
 
+class D1QuantitiesIndex:
+    """Chi muc ADX14 + do dai chu ky trang thai D1 — tinh 1 lan tu
+    bar D1 roi tra O(1) theo thoi diem (dung cho backtest / live khi
+    can loc regime D1).
+
+    Cung dinh nghia nhu hunt regime build_daily (hunt-no-gate.md
+    §2.3 — follow-up hunt 2026-12-05):
+    - ADX14 Wilder tren bar D1 (cung cong thuc repo
+      models.quant.adx_series, chuoi day du; None cho 14 bar dau).
+    - state_raw: 'up'/'down' khi close ngay >/< SMA20 cac close
+      ngay, 'flat' khi bang hoac chua du 20 close (20 bar dau ep
+      'flat', giong replica).
+    - persist: do dai chuoi state_raw giong nhau ket thuc o ngay
+      dong gan nhat truoc ngay can xet; ngay dau tien (chua co
+      ngay dong nao) = 0 — giong replica (persist[0] = 0).
+    Tra theo thoi diem epoch, chi dung bar D1 co ngay < ngay cua
+    epoch (khong lookahead — giong D1RegimeIndex.state_at).
+    """
+
+    def __init__(self, d1_bars, sma_period=20, adx_period=14):
+        self.sma_period = int(sma_period)
+        self.adx_period = int(adx_period)
+        by_date = {}
+        for b in d1_bars or []:
+            if not isinstance(b, dict) or "time" not in b:
+                continue
+            try:
+                day = datetime.fromtimestamp(
+                    int(b["time"]), tz=timezone.utc).date().isoformat()
+                o = float(b["open"])
+                h = float(b["high"])
+                l = float(b["low"])
+                c = float(b["close"])
+            except (TypeError, ValueError, OverflowError, OSError):
+                continue
+            by_date[day] = (o, h, l, c)  # 1 bar/ngay; trung ngay lay sau
+        self._dates = sorted(by_date)
+        self._highs = [by_date[d][1] for d in self._dates]
+        self._lows = [by_date[d][2] for d in self._dates]
+        self._closes = [by_date[d][3] for d in self._dates]
+        n = len(self._dates)
+        # SMA(sma_period) cac close ngay (None khi chua du close).
+        self._sma = [None] * n
+        for i in range(n):
+            if i + 1 >= self.sma_period:
+                self._sma[i] = sum(
+                    self._closes[i - self.sma_period + 1:i + 1]
+                    ) / self.sma_period
+        # state_raw + do dai chuoi (run) ket thuc o moi ngay.
+        self._state_raw = []
+        for i in range(n):
+            if i < self.sma_period or self._sma[i] is None:
+                self._state_raw.append("flat")
+            elif self._closes[i] > self._sma[i]:
+                self._state_raw.append("up")
+            elif self._closes[i] < self._sma[i]:
+                self._state_raw.append("down")
+            else:
+                self._state_raw.append("flat")
+        self._run = []
+        for i in range(n):
+            if i == 0:
+                self._run.append(1)
+            elif self._state_raw[i] == self._state_raw[i - 1]:
+                self._run.append(self._run[i - 1] + 1)
+            else:
+                self._run.append(1)
+        # ADX14 Wilder tren toan bo chuoi ngay (None cho 14 bar dau).
+        self._adx = _adx_series(self._highs, self._lows, self._closes,
+                                self.adx_period) if n else []
+
+    def _closed_index(self, epoch):
+        """Index cua bar D1 dong gan nhat truoc ngay cua epoch
+        (-1 neu chua co ngay dong nao / epoch khong xac dinh)."""
+        try:
+            day = datetime.fromtimestamp(
+                int(epoch), tz=timezone.utc).date().isoformat()
+        except (TypeError, ValueError, OverflowError, OSError):
+            return -1
+        return bisect.bisect_left(self._dates, day) - 1
+
+    def adx_at(self, epoch):
+        """ADX14 D1 cua ngay dong gan nhat (float), hoac None khi
+        chua du 15 bar D1 / khong co ngay dong nao (fail-open nhu
+        d1_countertrend — rule dung gia tri nay khong duoc chan)."""
+        k = self._closed_index(epoch)
+        if k < 0 or k >= len(self._adx):
+            return None
+        v = self._adx[k]
+        return None if v is None else float(v)
+
+    def persist_at(self, epoch):
+        """Do dai chuoi trang thai D1 ket thuc o ngay dong gan nhat
+        (int >= 0). 0 khi co bar D1 nhung chua co ngay dong nao
+        (ngay dau tien — giong replica); None chi khi khong co bar
+        D1 nao (fail-open)."""
+        if not self._dates:
+            return None
+        k = self._closed_index(epoch)
+        if k < 0:
+            return 0
+        return int(self._run[k])
+
+
 def htf_feature_pair(h1_bars, sma_fast=5, sma_slow=20):
     """(direction, adx_scaled) cho feature AI tu list bar H1.
 
@@ -627,4 +737,5 @@ def htf_filter(action, trend):
 
 __all__ = ["ALLOWED_TIMEFRAMES", "resolve_timeframes",
            "compute_htf_trend", "htf_filter", "resample_daily",
-           "d1_regime_state", "d1_regimes_for_periods", "D1RegimeIndex"]
+           "d1_regime_state", "d1_regimes_for_periods", "D1RegimeIndex",
+           "D1QuantitiesIndex"]

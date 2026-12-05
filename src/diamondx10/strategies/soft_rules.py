@@ -61,6 +61,27 @@ Dieu kien v3 (them 2026-12-04, cho A3 — muc 87):
                                 Strategy.signal(d1_regimes=...) — ai
                                 khong truyen thi condition = False
                                 (fail-open).
+Dieu kien v4 (them 2026-12-05, cho loc regime D1 — follow-up hunt
+no-gate; chi dung voi effect `block`, xem evaluate_condition):
+  d1_adx_min {value}            CHAN khi ADX14 D1 (ngay dong gan nhat)
+                                THAP HON `value` — xu huong ngay yeu /
+                                khong co xu huong, khong giao dich.
+                                NGUOC chieu voi adx_min M15 (adx_min
+                                True khi ADX >= value; d1_adx_min True
+                                khi ADX D1 < value — vi no viet cho
+                                effect `block`). ADX D1 khong tinh
+                                duoc (None) -> False (khong chan —
+                                fail-open, giong d1_countertrend).
+                                Gia tri vao ctx qua khoa `d1_adx`
+                                (float hoac None).
+  d1_persist_min {days}         CHAN khi trang thai D1 (close ngay vs
+                                SMA20) giu nguyen CHUA DU `days` ngay
+                                lien tiep tinh den ngay dong gan nhat
+                                — trang thai moi doi, chua chung minh
+                                duoc. persist khong co (None) -> False
+                                (khong chan — fail-open). Gia tri vao
+                                ctx qua khoa `d1_persist` (int >= 0
+                                hoac None; ngay dau tien = 0).
 
 Danh gia o 1 diem duy nhat: Strategy.signal() (strategies/base.py)
 qua Strategy._apply_soft_rules(); DonchianBreakout.signal() dung
@@ -143,7 +164,7 @@ KNOWN_SYMBOLS = ("EURUSD", "XAUUSD", "BTCUSD", "ETHUSD", "BNBUSD",
 
 CONDITION_TYPES = ("rsi_range", "sma_cross", "adx_min", "adx_max",
                    "atr_pct_min", "atr_pct_max", "pattern", "hour_window",
-                   "d1_countertrend")
+                   "d1_countertrend", "d1_adx_min", "d1_persist_min")
 
 # Epoch giay nho nhat duoc coi la moc thoi gian that (2001-09-09 UTC).
 # Bar `time` nho hon muc nay la chi so 0..N cua du lieu mo phong,
@@ -275,6 +296,26 @@ def validate_condition(condition, rule_name):
             raise ValueError(
                 f"Soft rule {rule_name!r}: d1_countertrend sma_period "
                 f"phai la so nguyen 2-250, nhan {period!r}")
+    elif ctype == "d1_adx_min":
+        allowed |= {"value"}
+        if "value" not in condition:
+            raise ValueError(
+                f"Soft rule {rule_name!r}: condition d1_adx_min "
+                f"thieu 'value'")
+        _check_range(condition["value"], 0, 100,
+                     f"Soft rule {rule_name!r}: d1_adx_min value")
+    elif ctype == "d1_persist_min":
+        allowed |= {"days"}
+        if "days" not in condition:
+            raise ValueError(
+                f"Soft rule {rule_name!r}: condition d1_persist_min "
+                f"thieu 'days'")
+        days = condition["days"]
+        if isinstance(days, bool) or not isinstance(days, int) \
+                or not 1 <= days <= 60:
+            raise ValueError(
+                f"Soft rule {rule_name!r}: d1_persist_min days phai la "
+                f"so nguyen 1-60, nhan {days!r}")
     extra = set(condition) - allowed
     if extra:
         raise ValueError(
@@ -438,16 +479,24 @@ def evaluate_condition(condition, ctx, action=None):
     """Danh gia 1 condition tren context chi bao (ctx). Tra True/False.
 
     ctx: dict {rsi, sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc,
-    d1_regimes} (gia tri None = khong tinh duoc -> condition ve chi bao
-    do = False, khong bao gio doan mo). patterns: list dict tu
-    detect_patterns() (hoac None — chi tinh khi condition pattern can,
-    keo lazy o Strategy._soft_context). hour_utc: gio UTC (0-23) cua
-    bar cuoi, hoac None khi bar `time` khong phai epoch UTC.
+    d1_regimes, d1_adx, d1_persist} (gia tri None = khong tinh duoc ->
+    condition ve chi bao do = False, khong bao gio doan mo). patterns:
+    list dict tu detect_patterns() (hoac None — chi tinh khi condition
+    pattern can, keo lazy o Strategy._soft_context). hour_utc: gio UTC
+    (0-23) cua bar cuoi, hoac None khi bar `time` khong phai epoch UTC.
     d1_regimes: dict {sma_period: 'up'|'down'|'flat'} (hoac None) —
     chi condition d1_countertrend dung; action: huong lenh dang xet
     ('BUY'/'SELL') — chi condition d1_countertrend dung (chan lenh
     NGUOC trend D1 nen can biet huong). Thieu action hoac thieu
     regime -> d1_countertrend = False (khong chan — fail-open).
+    d1_adx: ADX14 D1 (float, hoac None) — chi condition d1_adx_min
+    dung. d1_persist: so ngay lien tiep trang thai D1 giu nguyen
+    (int >= 0, hoac None) — chi condition d1_persist_min dung.
+    CA HAI condition v4 viet cho effect `block` va co ngu nghia
+    NGUOC voi ten goi: True = DANG YEU / CHUA DU NGAY (nen chan),
+    False = du manh / du ngay (cho giao dich) hoac thieu du lieu
+    (fail-open, khong chan). Dung `require` voi chung se dao nguoc
+    y nghia — khong dung require cho d1_adx_min / d1_persist_min.
     """
     ctype = condition["type"]
     if ctype == "rsi_range":
@@ -489,6 +538,20 @@ def evaluate_condition(condition, ctx, action=None):
         if state == "down":
             return action == "BUY"
         return False
+    if ctype == "d1_adx_min":
+        # Chan khi ADX14 D1 THAP HON value (xu huong ngay yeu —
+        # khong co xu huong de giao dich). NGUOC chieu voi adx_min
+        # M15: condition nay True = nen chan (dung voi effect
+        # 'block'). ADX D1 khong tinh duoc (None) -> False
+        # (khong chan — fail-open).
+        v = ctx.get("d1_adx")
+        return v is not None and v < condition["value"]
+    if ctype == "d1_persist_min":
+        # Chan khi trang thai D1 giu nguyen CHUA DU `days` ngay
+        # (trang thai moi doi, chua chung minh duoc). persist khong
+        # co (None) -> False (khong chan — fail-open).
+        v = ctx.get("d1_persist")
+        return v is not None and v < condition["days"]
     raise ValueError(f"Loai condition khong biet: {ctype!r}")
 
 

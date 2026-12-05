@@ -93,15 +93,17 @@ def _ewm(values, period):
     return out
 
 
-def adx(highs, lows, closes, period=14):
-    """Average Directional Index (ADX) theo Wilder, nhu repo DiamondX10
-    (cu) dung trong regime_detector.py: +DM/-DM lam min EWMA, DI =
-    100 * DM lam min / ATR, DX = 100 * |+DI - -DI| / (+DI + -DI),
-    ADX = EWMA cua DX. Tra None neu chua du du lieu (can it nhat
-    period + 1 bar)."""
+def adx_series(highs, lows, closes, period=14):
+    """Chuoi ADX theo tung bar — cung cong thuc nhu adx() (Wilder),
+    nhung tra toan bo chuoi thay vi chi gia tri cuoi.
+
+    Tra list cung do dai closes: None cho i < period (14 bar dau
+    chua du du lieu — giong atr_series; ban replica cua hunt dung
+    pandas EWM cung dat NaN cho 14 bar dau). Gia tri cuoi bang
+    adx(highs, lows, closes, period). Chuoi rong -> []."""
     n = len(closes)
-    if n < period + 1:
-        return None
+    if n == 0:
+        return []
     atrs = atr_series(highs, lows, closes, period)
     plus_dm = [None] * n
     minus_dm = [None] * n
@@ -121,8 +123,20 @@ def adx(highs, lows, closes, period=14):
         mdi = 100 * (minus_sm[i] or 0.0) / atrs[i]
         denom = pdi + mdi
         dx[i] = 100 * abs(pdi - mdi) / denom if denom > 0 else 0.0
-    adx_series = _ewm(dx, period)
-    value = adx_series[-1]
+    series = _ewm(dx, period)
+    return [None if i < period else series[i] for i in range(n)]
+
+
+def adx(highs, lows, closes, period=14):
+    """Average Directional Index (ADX) theo Wilder, nhu repo DiamondX10
+    (cu) dung trong regime_detector.py: +DM/-DM lam min EWMA, DI =
+    100 * DM lam min / ATR, DX = 100 * |+DI - -DI| / (+DI + -DI),
+    ADX = EWMA cua DX. Tra None neu chua du du lieu (can it nhat
+    period + 1 bar). Gia tri bang phan tu cuoi cua adx_series()."""
+    n = len(closes)
+    if n < period + 1:
+        return None
+    value = adx_series(highs, lows, closes, period)[-1]
     return None if value is None else float(value)
 
 

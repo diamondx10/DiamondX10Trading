@@ -65,8 +65,9 @@ from .data.feeds import SimulatedFeed
 from .data.history import HistoryStore
 from .execution import CONTRACT_SIZES, DEFAULT_CONTRACT_SIZE
 from .models.quant import atr as _atr
-from .multitimeframe import (D1RegimeIndex, compute_htf_trend,
-                             resample_daily, resolve_timeframes)
+from .multitimeframe import (D1QuantitiesIndex, D1RegimeIndex,
+                             compute_htf_trend, resample_daily,
+                             resolve_timeframes)
 from .risk import expected_shortfall, position_size, value_at_risk
 from .signals import generate_signals
 from .strategies import STRATEGIES, build_strategies
@@ -303,8 +304,20 @@ def _d1_periods_for_symbol(cfg, desk, symbol):
     return periods
 
 
+def _d1_quantities_needed(cfg, desk, symbol):
+    """True neu symbol co rule d1_adx_min / d1_persist_min (follow-up
+    hunt 2026-12-05 — loc regime D1): can chi muc ADX14 + persist
+    tren bar D1 (D1QuantitiesIndex)."""
+    for rule in resolve_soft_rules(cfg, desk, symbol):
+        cond = rule.get("condition") or {}
+        if cond.get("type") in ("d1_adx_min", "d1_persist_min"):
+            return True
+    return False
+
+
 def _build_d1_indexes(store, cfg, desk, symbols, start, end):
-    """Xay {symbol: {sma_period: D1RegimeIndex}} tu bar H1 trong kho.
+    """Xay {symbol: {"regimes": {sma_period: D1RegimeIndex},
+    "quant": D1QuantitiesIndex|None}} tu bar H1 trong kho.
 
     Bar H1 lay voi cua so MO RONG (start - 90 ngay .. end) de SMA20
     co du lich su — neu chi dung bar H1 trong thang thi 20 ngay dau
@@ -313,12 +326,15 @@ def _build_d1_indexes(store, cfg, desk, symbols, start, end):
     doc duoc bar H1 mo rong thi vao `missing` (chay fail-open, co
     canh bao o caller — khong raise).
     """
-    wanted = {}
+    wanted_periods = {}
+    wanted_quant = set()
     for symbol in symbols:
         periods = _d1_periods_for_symbol(cfg, desk, symbol)
         if periods:
-            wanted[symbol] = periods
-    if not wanted:
+            wanted_periods[symbol] = periods
+        if _d1_quantities_needed(cfg, desk, symbol):
+            wanted_quant.add(symbol)
+    if not wanted_periods and not wanted_quant:
         return {}, []
     if start is not None:
         if isinstance(start, datetime):
@@ -329,7 +345,7 @@ def _build_d1_indexes(store, cfg, desk, symbols, start, end):
     else:
         ext_start = None
     indexes, missing = {}, []
-    for symbol, periods in wanted.items():
+    for symbol in sorted(set(wanted_periods) | wanted_quant):
         try:
             h1 = store.get_bars(symbol, "H1", start=ext_start, end=end)
         except Exception:  # noqa: BLE001 — thieu bar D1 = fail-open
@@ -338,7 +354,13 @@ def _build_d1_indexes(store, cfg, desk, symbols, start, end):
             missing.append(symbol)
             continue
         daily = resample_daily(h1)
-        indexes[symbol] = {p: D1RegimeIndex(daily, p) for p in periods}
+        entry = {}
+        if symbol in wanted_periods:
+            entry["regimes"] = {p: D1RegimeIndex(daily, p)
+                                for p in wanted_periods[symbol]}
+        if symbol in wanted_quant:
+            entry["quant"] = D1QuantitiesIndex(daily)
+        indexes[symbol] = entry
     return indexes, missing
 
 
@@ -433,12 +455,28 @@ def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
                 realized += trade["pnl"]
                 position = None
         if position is None and len(history) >= WARMUP_BARS:
-            # Regime D1 (muc 87 — A3): tra theo ngay bar hien tai
-            # (chi dung close ngay < ngay bar — khong lookahead).
+            # Regime D1 (muc 87 — A3) + luong D1 (follow-up hunt
+            # 2026-12-05): tra theo ngay bar hien tai (chi dung
+            # close ngay < ngay bar — khong lookahead). d1_indexes
+            # dang moi: {"regimes": {sma_period: D1RegimeIndex},
+            # "quant": D1QuantitiesIndex|None}; dang cu {sma_period:
+            # D1RegimeIndex} van chay (chi regime, khong quant).
             d1_regimes = None
+            d1_adx = d1_persist = None
             if d1_indexes:
-                d1_regimes = {p: idx.state_at(bar["time"])
-                              for p, idx in d1_indexes.items()}
+                if isinstance(d1_indexes, dict) and (
+                        "regimes" in d1_indexes or "quant" in d1_indexes):
+                    regimes = d1_indexes.get("regimes") or {}
+                    quant = d1_indexes.get("quant")
+                else:
+                    regimes = d1_indexes
+                    quant = None
+                if regimes:
+                    d1_regimes = {p: idx.state_at(bar["time"])
+                                  for p, idx in regimes.items()}
+                if quant is not None:
+                    d1_adx = quant.adx_at(bar["time"])
+                    d1_persist = quant.persist_at(bar["time"])
             if mtf_on:
                 # Bar trend den thoi diem bar entry hien tai (chi bar
                 # da dong truoc/gan nhat — khong nhin tuong lai),
@@ -457,12 +495,14 @@ def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
                 sig = generate_signals(
                     desk, history, symbol=symbol, cfg=cfg,
                     strategy_name=strategy_name or "default",
-                    htf_trend=trend, d1_regimes=d1_regimes)
+                    htf_trend=trend, d1_regimes=d1_regimes,
+                    d1_adx=d1_adx, d1_persist=d1_persist)
                 action, sig_reason, levels = (
                     sig["action"], sig["reason"], sig["levels"])
             else:
                 action, sig_reason, levels = strategy.signal(
-                    history, d1_regimes=d1_regimes)
+                    history, d1_regimes=d1_regimes,
+                    d1_adx=d1_adx, d1_persist=d1_persist)
             if action in ("BUY", "SELL") and levels:
                 entry = levels["entry"]
                 units = position_size(capital, risk_pct, entry, levels["sl"])
@@ -578,11 +618,15 @@ def run_backtest(desk, days=30, *, cfg=None, symbols=None,
     chay qua generate_signals(htf_trend=...) nhu live. Symbol nao
     thieu bar trend thi chay M15-only + in 1 dong canh bao. Khong
     co muc `timeframes:` trong cfg thi loc TAT, ket qua y het cu.
-    `d1_indexes_by_symbol` (muc 87 — A3): dict {symbol:
-    {sma_period: D1RegimeIndex}} — regime D1 tra theo ngay bar
-    hien tai, truyen vao generate_signals / strategy.signal.
-    Thuong xay bang _build_d1_indexes (xem run_backtest_from_history);
-    thieu -> rule d1_countertrend khong chan (fail-open).
+    `d1_indexes_by_symbol` (muc 87 — A3; mo rong follow-up hunt
+    2026-12-05): dict {symbol: {"regimes": {sma_period:
+    D1RegimeIndex}, "quant": D1QuantitiesIndex|None}} — regime D1 +
+    luong D1 tra theo ngay bar hien tai, truyen vao
+    generate_signals / strategy.signal. Thuong xay bang
+    _build_d1_indexes (xem run_backtest_from_history); thieu ->
+    rule d1_countertrend / d1_adx_min / d1_persist_min khong chan
+    (fail-open). Dang cu {symbol: {sma_period: D1RegimeIndex}}
+    van chay (chi regime).
     """
     if desk not in STRATEGIES:
         raise ValueError(f"Desk khong biet: {desk!r} "
@@ -1117,6 +1161,9 @@ def run_backtest_from_history(desk, cfg, *, symbols=None,
             s: sorted(_d1_periods_for_symbol(cfg, desk, s))
             for s in symbols
             if _d1_periods_for_symbol(cfg, desk, s)},
+        "quantities_by_symbol": sorted(
+            s for s in symbols
+            if _d1_quantities_needed(cfg, desk, s)),
     }
     return _mark_history_result(result, timeframe, bars_map)
 
@@ -1171,6 +1218,9 @@ def run_walk_forward_from_history(desk, cfg, *, symbols=None,
             s: sorted(_d1_periods_for_symbol(cfg, desk, s))
             for s in symbols
             if _d1_periods_for_symbol(cfg, desk, s)},
+        "quantities_by_symbol": sorted(
+            s for s in symbols
+            if _d1_quantities_needed(cfg, desk, s)),
     }
     return _mark_history_result(result, timeframe, bars_map)
 

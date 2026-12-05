@@ -3,6 +3,10 @@ condition d1_countertrend, va tich hop vao signal / backtest.
 
 Dinh nghia GOC (hunt F1 regime.py): trang thai ngay D dung close
 ngay D-1 so voi SMA20 cac close ngay; thieu du lieu -> 'flat'.
+
+Them follow-up hunt 2026-12-05: D1QuantitiesIndex (ADX14 D1 +
+persist trang thai) + 2 condition moi d1_adx_min / d1_persist_min
+(loc regime D1 — chan khi ADX D1 thap / trang thai moi doi).
 """
 import sys
 from datetime import datetime, timezone
@@ -14,7 +18,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from diamondx10.backtest import _run_segment
+from diamondx10.models.quant import adx as repo_adx
+from diamondx10.models.quant import adx_series as repo_adx_series
 from diamondx10.multitimeframe import (
+    D1QuantitiesIndex,
     D1RegimeIndex,
     d1_regime_state,
     d1_regimes_for_periods,
@@ -256,7 +263,7 @@ def test_generate_signals_d1_regime_threaded():
 
 
 # --- Config shipped (config.example.yaml) ---------------------------------
-def test_shipped_config_has_a3_rule_and_c1_params_unchanged():
+def test_shipped_config_has_r2_rules_and_c1_params_unchanged():
     from diamondx10.config import load_config
     from diamondx10.strategies.soft_rules import resolve_soft_rules
 
@@ -264,12 +271,17 @@ def test_shipped_config_has_a3_rule_and_c1_params_unchanged():
     cfg = load_config(str(repo / "config.example.yaml"))
     rules = resolve_soft_rules(cfg, "xauusd", "XAUUSD")
     names = [r["name"] for r in rules]
-    assert names == ["xauusd-d1-regime-filter"]  # muc 88, v52: gate da go
+    assert names == ["xauusd-d1-regime-filter",
+                     "xauusd-d1-persist-gate"]  # muc 89, v54: R2
     d1 = rules[0]
     assert d1["condition"] == {"type": "d1_countertrend", "sma_period": 20}
     assert d1["effect"] == "block"
     assert d1["scope"] == {"symbol": "XAUUSD"}
-    # C1 params KHONG doi (A3 chi them loc D1).
+    persist = rules[1]
+    assert persist["condition"] == {"type": "d1_persist_min", "days": 3}
+    assert persist["effect"] == "block"
+    assert persist["scope"] == {"symbol": "XAUUSD"}
+    # C1 params KHONG doi (R2 chi them loc persist D1).
     xau = cfg["strategy"]["per_symbol"]["XAUUSD"]
     assert (xau["atr_sl_mult"], xau["tp_mult"], xau["trailing_enabled"],
             xau["max_hold_bars"], xau["adx_min"]) == (3.0, 1.5, 0, 72, 30)
@@ -413,3 +425,215 @@ def test_run_segment_d1_blocks_counter_trend_trade():
             if t["direction"] == "BUY"] == []
     assert len([t for t in allowed["trades"]
                 if t["direction"] == "SELL"]) >= 1
+
+
+# --- adx_series (models.quant) -------------------------------------------
+def test_adx_series_last_equals_adx_and_first_14_none():
+    bars = _daily_bars(40)
+    highs = [b["high"] for b in bars]
+    lows = [b["low"] for b in bars]
+    closes = [b["close"] for b in bars]
+    series = repo_adx_series(highs, lows, closes)
+    assert len(series) == 40
+    assert series[:14] == [None] * 14
+    assert series[-1] == repo_adx(highs, lows, closes)
+    assert repo_adx_series([], [], []) == []
+    assert repo_adx_series(highs[:10], lows[:10], closes[:10])[-1] is None
+
+
+# --- D1QuantitiesIndex ----------------------------------------------------
+def _quant_from_daily(n_days, close_step=10.0, close_start=1000.0):
+    return D1QuantitiesIndex(_daily_bars(n_days, close_start,
+                                         close_step))
+
+
+def test_d1_quantities_adx_matches_repo_adx_on_prefix():
+    """ADX D1 cua index == adx() tren chuoi prefix den ngay do
+    (EWM nhan qua — gia tri tai i chi phu thuoc cac bar <= i)."""
+    idx = _quant_from_daily(40)
+    bars = _daily_bars(40)
+    for k in range(15, 40):
+        epoch = _epoch(2025, 1, 1) + k * 86400
+        got = idx.adx_at(epoch)
+        want = repo_adx([b["high"] for b in bars[:k]],
+                        [b["low"] for b in bars[:k]],
+                        [b["close"] for b in bars[:k]])
+        assert got is not None and want is not None
+        assert abs(got - want) < 1e-9
+
+
+def test_d1_quantities_persist_runs_and_first_day():
+    # 40 ngay tang deu: state flat ngay 0-19 (20 ngay dau ep flat
+    # nhu replica), up ngay 20-39.
+    idx = _quant_from_daily(40)
+    # Ngay dau tien: chua co ngay dong nao -> persist 0, ADX None.
+    assert idx.persist_at(_epoch(2025, 1, 1)) == 0
+    assert idx.adx_at(_epoch(2025, 1, 1)) is None
+    # Ngay 22/1 (dong ngay 0-20): chuoi up dai 1 (chi ngay 20).
+    assert idx.persist_at(_epoch(2025, 1, 22)) == 1
+    # Ngay 10/2 (dong ngay 0-39): up dai 20.
+    assert idx.persist_at(_epoch(2025, 2, 10)) == 20
+    # Cung ngay nhung gio khac nhau -> cung persist (tinh theo ngay).
+    assert idx.persist_at(_epoch(2025, 2, 10, 15, 30)) == 20
+    # Doi chieu tung ngay voi state tinh truc tiep tu close + SMA20
+    # (cung dinh nghia replica: 20 ngay dau ep flat) + dem chuoi
+    # bang tay. Luu y: khong dung d1_regime_state lam chuan o day —
+    # ham do tra 'up' ngay co du 20 close (ngay 20), con replica ep
+    # flat den het ngay 19; chenh nhau dung 1 ngay bien, khong anh
+    # huong so lieu validation (cua so mo rong 90 ngay).
+    bars = _daily_bars(40)
+    closes = [b["close"] for b in bars]
+    raw = []
+    for i in range(40):
+        if i < 20:
+            raw.append("flat")
+        else:
+            sma20 = sum(closes[i - 19:i + 1]) / 20
+            raw.append("up" if closes[i] > sma20
+                       else "down" if closes[i] < sma20 else "flat")
+    for k in range(1, 40):
+        run = 1
+        for j in range(k - 2, -1, -1):
+            if raw[j] == raw[k - 1]:
+                run += 1
+            else:
+                break
+        assert idx.persist_at(_epoch(2025, 1, 1) + k * 86400) == run, k
+
+
+def test_d1_quantities_empty_and_flat_bars():
+    idx = D1QuantitiesIndex([])
+    assert idx.adx_at(_epoch(2025, 1, 10)) is None
+    assert idx.persist_at(_epoch(2025, 1, 10)) is None
+    # Bar D1 phang (khong bien dong): ADX = 0, state flat, persist
+    # = so ngay da dong.
+    flat = D1QuantitiesIndex(_daily_bars(30, close_step=0.0))
+    assert flat.adx_at(_epoch(2025, 1, 31)) == 0.0
+    assert flat.persist_at(_epoch(2025, 1, 31)) == 30
+
+
+# --- validate / evaluate: d1_adx_min + d1_persist_min ---------------------
+def test_validate_d1_adx_min_and_persist_min_good_and_bad():
+    validate_condition({"type": "d1_adx_min", "value": 20}, "ok")
+    validate_condition({"type": "d1_adx_min", "value": 0}, "ok")
+    validate_condition({"type": "d1_adx_min", "value": 100}, "ok")
+    validate_condition({"type": "d1_persist_min", "days": 3}, "ok")
+    validate_condition({"type": "d1_persist_min", "days": 60}, "ok")
+    for bad in ({"type": "d1_adx_min"},
+                {"type": "d1_adx_min", "value": -1},
+                {"type": "d1_adx_min", "value": 101},
+                {"type": "d1_adx_min", "value": "20"},
+                {"type": "d1_adx_min", "value": 20, "extra": 1},
+                {"type": "d1_persist_min"},
+                {"type": "d1_persist_min", "days": 0},
+                {"type": "d1_persist_min", "days": 61},
+                {"type": "d1_persist_min", "days": 3.5},
+                {"type": "d1_persist_min", "days": "3"},
+                {"type": "d1_persist_min", "days": 3, "extra": 1}):
+        with pytest.raises(ValueError):
+            validate_condition(bad, "bad")
+
+
+def test_evaluate_d1_adx_min_blocks_when_weak_only():
+    cond = {"type": "d1_adx_min", "value": 20}
+    # ADX D1 < 20 -> chan (True); >= 20 -> khong chan.
+    assert evaluate_condition(cond, {"d1_adx": 19.99}) is True
+    assert evaluate_condition(cond, {"d1_adx": 0.0}) is True
+    assert evaluate_condition(cond, {"d1_adx": 20.0}) is False
+    assert evaluate_condition(cond, {"d1_adx": 45.0}) is False
+    # Thieu du lieu (None) -> khong chan (fail-open).
+    assert evaluate_condition(cond, {"d1_adx": None}) is False
+    assert evaluate_condition(cond, {}) is False
+
+
+def test_evaluate_d1_persist_min_blocks_when_too_fresh_only():
+    cond = {"type": "d1_persist_min", "days": 3}
+    # persist < 3 -> chan (True); >= 3 -> khong chan.
+    assert evaluate_condition(cond, {"d1_persist": 0}) is True
+    assert evaluate_condition(cond, {"d1_persist": 2}) is True
+    assert evaluate_condition(cond, {"d1_persist": 3}) is False
+    assert evaluate_condition(cond, {"d1_persist": 20}) is False
+    # Thieu du lieu (None) -> khong chan (fail-open).
+    assert evaluate_condition(cond, {"d1_persist": None}) is False
+    assert evaluate_condition(cond, {}) is False
+
+
+# --- Strategy.signal + generate_signals (2 condition moi) -----------------
+def _strategy_with_regime_rules(rules):
+    params = {"sma_fast": 5, "sma_slow": 20, "rsi_period": 14,
+              "rsi_buy_low": 50, "rsi_buy_high": 70,
+              "rsi_sell_low": 30, "rsi_sell_high": 50,
+              "rsi_extreme_high": 80, "rsi_extreme_low": 20,
+              "atr_period": 14, "atr_sl_mult": 1.5, "tp_mult": 2.0,
+              "trail_mult": 1.5, "trailing_enabled": 0,
+              "max_hold_bars": 0, "adx_min": 0, "min_atr_pct": 0.0}
+    return Strategy(params=params, soft_rules=rules)
+
+
+_ADX_RULE = {"name": "xauusd-d1-adx-filter",
+             "scope": {"symbol": "XAUUSD"},
+             "effect": "block",
+             "condition": {"type": "d1_adx_min", "value": 20}}
+_PERSIST_RULE = {"name": "xauusd-d1-persist-filter",
+                "scope": {"symbol": "XAUUSD"},
+                "effect": "block",
+                "condition": {"type": "d1_persist_min", "days": 3}}
+
+
+def test_strategy_signal_d1_adx_and_persist_block():
+    bars = _m15_sell_bars()
+    strat = _strategy_with_regime_rules([_ADX_RULE])
+    # ADX D1 yeu (10 < 20) -> SELL bi chan; manh (25) -> khong chan.
+    action, reason, levels = strat.signal(bars, d1_adx=10.0)
+    assert action == "HOLD" and levels is None
+    assert "xauusd-d1-adx-filter" in reason
+    assert strat.signal(bars, d1_adx=25.0)[0] == "SELL"
+    # Thieu ADX -> fail-open, khong chan.
+    assert strat.signal(bars, d1_adx=None)[0] == "SELL"
+    assert strat.signal(bars)[0] == "SELL"
+    # persist: moi doi 2 ngay (< 3) -> chan; du 3 ngay -> khong chan.
+    strat_p = _strategy_with_regime_rules([_PERSIST_RULE])
+    assert strat_p.signal(bars, d1_persist=2)[0] == "HOLD"
+    assert strat_p.signal(bars, d1_persist=3)[0] == "SELL"
+    assert strat_p.signal(bars, d1_persist=None)[0] == "SELL"
+    # Ca hai rule cung luc: chi can 1 chan la du.
+    strat_both = _strategy_with_regime_rules([_ADX_RULE, _PERSIST_RULE])
+    assert strat_both.signal(bars, d1_adx=25.0,
+                             d1_persist=2)[0] == "HOLD"
+    assert strat_both.signal(bars, d1_adx=25.0,
+                             d1_persist=5)[0] == "SELL"
+
+
+def test_generate_signals_d1_quantities_threaded():
+    strat = _strategy_with_regime_rules([_ADX_RULE, _PERSIST_RULE])
+    bars = _m15_sell_bars()
+    sig = generate_signals("xauusd", bars,
+                           strategies={"xauusd": strat},
+                           d1_adx=10.0, d1_persist=10)
+    assert sig["action"] == "HOLD"
+    sig = generate_signals("xauusd", bars,
+                           strategies={"xauusd": strat},
+                           d1_adx=25.0, d1_persist=10)
+    assert sig["action"] == "SELL"
+
+
+# --- _run_segment dang moi {"regimes": ..., "quant": ...} ------------------
+def test_run_segment_new_shape_quant_blocks_weak_adx():
+    strat = _strategy_with_regime_rules([_ADX_RULE])
+    bars = _m15_sell_bars(n=200)
+    kwargs = dict(symbol="XAUUSD", capital=2500.0, risk_pct=10.0,
+                  contract_size=100.0, fee_pct=0.0, slippage_pct=0.0,
+                  cfg=None, desk="xauusd")
+    # Khong co luong D1: co lenh binh thuong.
+    plain = _run_segment(strat, bars, **kwargs)
+    assert len(plain["trades"]) >= 1
+    # Bar D1 phang (ADX = 0 < 20): moi lenh bi chan.
+    flat_quant = D1QuantitiesIndex(_daily_bars(60, close_step=0.0))
+    blocked = _run_segment(strat, bars,
+                           d1_indexes={"quant": flat_quant}, **kwargs)
+    assert blocked["trades"] == []
+    # Bar D1 trend manh (ADX cao): lenh mo binh thuong.
+    trend_quant = D1QuantitiesIndex(_daily_bars(60, close_step=10.0))
+    allowed = _run_segment(strat, bars,
+                           d1_indexes={"quant": trend_quant}, **kwargs)
+    assert len(allowed["trades"]) >= 1

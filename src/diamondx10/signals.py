@@ -19,7 +19,7 @@ from .strategies import STRATEGIES, build_strategy
 
 def generate_signals(desk, bars, strategies=None, *, symbol=None,
                      cfg=None, strategy_name="default", htf_trend=None,
-                     d1_regimes=None):
+                     d1_regimes=None, d1_adx=None, d1_persist=None):
     """Tin hieu cho 1 desk (va 1 symbol neu truyen symbol + cfg).
 
     strategies: dict desk -> instance (uu tien sau cfg+symbol);
@@ -35,6 +35,10 @@ def generate_signals(desk, bars, strategies=None, *, symbol=None,
     (hoac None = khong co regime D1); khi co, rule soft
     d1_countertrend trong config se chan lenh nguoc trend D1
     (xem strategies/soft_rules.py, muc 87). Thieu -> fail-open.
+    d1_adx: ADX14 D1 cua ngay dong gan nhat (float hoac None);
+    d1_persist: so ngay lien tiep trang thai D1 giu nguyen
+    (int >= 0 hoac None) — rule soft d1_adx_min / d1_persist_min
+    dung; thieu -> fail-open (khong chan).
     """
     if cfg is not None and symbol is not None:
         strat = build_strategy(desk, symbol=symbol, cfg=cfg,
@@ -43,7 +47,8 @@ def generate_signals(desk, bars, strategies=None, *, symbol=None,
         strat = strategies[desk]
     else:
         strat = STRATEGIES[desk]
-    action, reason, levels = strat.signal(bars, d1_regimes=d1_regimes)
+    action, reason, levels = strat.signal(
+        bars, d1_regimes=d1_regimes, d1_adx=d1_adx, d1_persist=d1_persist)
     # Loc HTF (multi-timeframe v1): chi ap khi caller truyen trend
     # H1 (compute_htf_trend). htf_trend None -> hanh vi cu nguyen ven.
     if action in ("BUY", "SELL") and htf_trend is not None:

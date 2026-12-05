@@ -36,11 +36,15 @@ class DonchianBreakout(Strategy):
         # ATR toi thieu so voi gia (0,3%): duoi muc nay thi HOLD.
         self.params.setdefault("min_atr_pct", 0.003)
 
-    def signal(self, bars, apply_soft_rules=True, d1_regimes=None):
+    def signal(self, bars, apply_soft_rules=True, d1_regimes=None,
+               d1_adx=None, d1_persist=None):
         """Nhu Strategy.signal: apply_soft_rules=False tra tin hieu
         THO cho reversal_exit() (soft rule chi anh huong lenh MOI).
         d1_regimes: dict {sma_period: 'up'|'down'|'flat'} do caller
-        truyen vao; None = khong co regime D1 (fail-open)."""
+        truyen vao; None = khong co regime D1 (fail-open).
+        d1_adx / d1_persist: luong D1 cho rule d1_adx_min /
+        d1_persist_min (follow-up hunt 2026-12-05); None = khong
+        co du lieu -> rule khong chan (fail-open)."""
         # Reset truoc (xem Strategy.signal): HOLD dung som khong duoc
         # mang context cua lan tinh truoc.
         self.last_context = None
@@ -68,7 +72,8 @@ class DonchianBreakout(Strategy):
                     f"{self._p('min_atr_pct')} — volatility too low, "
                     "no breakout orders",
                     None)
-        ctx = self._soft_context(bars, atr_val, entry, d1_regimes)
+        ctx = self._soft_context(bars, atr_val, entry, d1_regimes,
+                                 d1_adx, d1_persist)
         gate_reason = self._param_gate_hold(ctx)
         if gate_reason is not None:
             return "HOLD", gate_reason, None

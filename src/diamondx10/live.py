@@ -35,8 +35,9 @@ from .execution import (
 )
 from .killswitch import is_engaged, status as kill_switch_status
 from .i18n import term, tprint
-from .multitimeframe import (compute_htf_trend, d1_regimes_for_periods,
-                             peer_symbols_for, resolve_timeframes)
+from .multitimeframe import (D1QuantitiesIndex, compute_htf_trend,
+                             d1_regimes_for_periods, peer_symbols_for,
+                             resolve_timeframes)
 from .portfolio import Portfolio
 from .positions import new_position, realize_deals, reconcile_positions
 from .risk import (
@@ -249,10 +250,12 @@ def _live_cfg(cfg):
 # doc nen khung trend qua MT5Feed.bars_for_days).
 _TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "D1": 1440}
 
-# So bar D1 lay cho loc regime D1 (muc 87 — A3): SMA20 can 20 close
-# ngay truoc ngay hien tai; 40 bar (~8 tuan) du phong gap / nghi
-# phien, van re (1 lan goi copy_rates_from_pos).
-_D1_BARS_N = 40
+# So bar D1 lay cho loc regime D1 (muc 87 — A3; muc 89 — R2):
+# SMA20 can 20 close ngay truoc ngay hien tai; 100 bar (~20 tuan)
+# de ADX14 D1 on dinh — do duoc 2026-12-05: cua so 40 bar lam
+# ADX>=20 dao chieu tren 92/1.917 bar thang 11/2026 (13-15/11),
+# cua so 100 bar thi 0 lan dao (xem hunt-no-gate.md, follow-up).
+_D1_BARS_N = 100
 
 
 def _fetch_trend_bars(feed, trend_tf, n):
@@ -566,31 +569,44 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                 symbol=symbol)
     if htf_trend is not None and htf_trend["direction"] == "unknown":
         tprint("term.live.mtf_warn", cfg, trend=tf_cfg['trend'], symbol=symbol)
-    # (5b) Loc regime D1 (muc 87 — A3): chi khi symbol co rule
-    # d1_countertrend. Lay bar D1 that tu MT5 (lazy — khong ton lan
-    # goi khi khong co rule D1); bar ngay hien tai chua dong nen
-    # regime tinh qua D-1 (xem multitimeframe.d1_regime_state).
-    # Thieu bar D1 -> regime None (fail-open, chi canh bao) — live
-    # chay tiep nhu khong co loc D1.
+    # (5b) Loc regime D1 (muc 87 — A3) + luong D1 (follow-up hunt
+    # 2026-12-05): chi khi symbol co rule d1_countertrend /
+    # d1_adx_min / d1_persist_min. Lay bar D1 that tu MT5 (lazy —
+    # khong ton lan goi khi khong co rule D1); bar ngay hien tai chua
+    # dong nen regime / ADX / persist tinh qua D-1 (xem
+    # multitimeframe.d1_regime_state / D1QuantitiesIndex). Thieu bar
+    # D1 -> regime None + ADX/persist None (fail-open, chi canh bao)
+    # — live chay tiep nhu khong co loc D1.
     d1_regimes = None
+    d1_adx = d1_persist = None
     d1_periods = sorted({r["condition"]["sma_period"]
                          for r in strat.soft_rules
                          if r["condition"]["type"] == "d1_countertrend"})
-    if d1_periods:
+    d1_quant_needed = any(
+        r["condition"]["type"] in ("d1_adx_min", "d1_persist_min")
+        for r in strat.soft_rules)
+    if d1_periods or d1_quant_needed:
         d1_bars_used = d1_bars
         if d1_bars_used is None:
             d1_bars_used = _fetch_trend_bars(feed, "D1", _D1_BARS_N)
         if not d1_bars_used:
             tprint("term.live.d1_missing", cfg, symbol=symbol)
         else:
-            d1_regimes = d1_regimes_for_periods(
-                d1_bars_used,
-                bars[-1]["time"] if bars else None, d1_periods)
+            if d1_periods:
+                d1_regimes = d1_regimes_for_periods(
+                    d1_bars_used,
+                    bars[-1]["time"] if bars else None, d1_periods)
+            if d1_quant_needed:
+                _quant = D1QuantitiesIndex(d1_bars_used)
+                _epoch = bars[-1]["time"] if bars else None
+                d1_adx = _quant.adx_at(_epoch)
+                d1_persist = _quant.persist_at(_epoch)
     try:
         sig = generate_signals(desk, bars, symbol=symbol, cfg=cfg,
                                strategies=strategies,
                                htf_trend=htf_trend,
-                               d1_regimes=d1_regimes)
+                               d1_regimes=d1_regimes,
+                               d1_adx=d1_adx, d1_persist=d1_persist)
         entry = feed.latest_price(symbol)
     except Exception as exc:  # noqa: BLE001 — tin hieu/gia loi thi bo symbol
         tprint("term.live.signal_error", cfg, symbol=symbol, exc=exc)

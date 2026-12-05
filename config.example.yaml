@@ -179,6 +179,11 @@ strategy:
   # Condition v3 (muc 87 — A3, v50): d1_countertrend {sma_period}
   # chan lenh NGUOC trend D1 (SELL khi D1 close > SMA, BUY khi D1
   # close < SMA); thieu bar D1 thi khong chan (fail-open).
+  # Condition v4 (muc 89 — R2, v54): d1_adx_min {value} /
+  # d1_persist_min {days} — chan khi ADX14 D1 < value / persist D1
+  # < days; thieu du lieu D1 thi khong chan (fail-open). Ngu nghia
+  # NGUOC ten goi, chi dung voi effect block, KHONG dung require
+  # (xem strategies/soft_rules.py).
   # Blackout earnings / phien dung co che cung no_trade_events.
   # Rule go sai bao loi LOUD khi load config, khong lang le bo qua.
   soft_rules:
@@ -190,6 +195,18 @@ strategy:
       scope: {symbol: XAUUSD}
       effect: block
       condition: {type: d1_countertrend, sma_period: 20}
+    # R2 (muc 89, v54 — thay A3 lam phuong phap live): A3 KHONG DOI +
+    # loc persist D1 — chan lenh moi khi trang thai D1 (close ngay vs
+    # SMA20) moi doi chua du 3 ngay (persist < 3); trang thai giu
+    # nguyen >= 3 ngay thi cho giao dich. Thieu bar D1 thi khong chan
+    # (fail-open). Ngu nghia NGUOC ten goi: condition dung = nen chan
+    # (xem strategies/soft_rules.py v4) — chi dung voi effect block,
+    # KHONG dung require. A3 (chi 1 rule tren) da backup tai
+    # docs/rule-backups/config.example.a3.2026-12-05.yaml.
+    - name: xauusd-d1-persist-gate
+      scope: {symbol: XAUUSD}
+      effect: block
+      condition: {type: d1_persist_min, days: 3}
   #   # XAUUSD: bien dong dot bien — ATR% vuot 0.5% thi khong mo lenh moi.
   #   - {name: xauusd-vol-spike-block, scope: {symbol: XAUUSD},
   #      condition: {type: atr_pct_min, value: 0.005}, effect: block}
