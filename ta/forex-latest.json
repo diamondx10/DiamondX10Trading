@@ -1,0 +1,34 @@
+{
+  "desk": "forex",
+  "symbol": "EURUSD",
+  "updated_utc": "2026-12-05T16:01:00.123555+00:00",
+  "cycle_time_utc": "2026-12-05T16:01:00.031519+00:00",
+  "stamp": "20261205-1601",
+  "indicators": {
+    "sma10": 1.08286625,
+    "sma30": 1.083027619047619,
+    "rsi": 53.71428571428484,
+    "adx": 20.132428487422175,
+    "atr_pct": 0.0002882924248361312,
+    "h1_trend": "up"
+  },
+  "ta_signal": "HOLD",
+  "ta_reason": "ADX(14) (20.1) < adx_min 40 — not enough trend, no new orders",
+  "fa": null,
+  "ai": null,
+  "gates": {
+    "kill_switch": null,
+    "session": true,
+    "market_closed": true,
+    "margin": null,
+    "trade_allowed": null
+  },
+  "decision": "HELD",
+  "reason": "Market closed — no new EURUSD tick in 1082 min, no recommendation",
+  "price": null,
+  "sl": null,
+  "tp": null,
+  "volume": null,
+  "risk_usd": null,
+  "pending_order_id": null
+}
