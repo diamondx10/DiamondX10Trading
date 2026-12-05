@@ -19,25 +19,25 @@ fund:
     # capital.use_demo_balance bat (chia theo so du demo that).
     oil: {manager: "Rich", capital_usd: 2500}
 # Von LIVE (xem docs/trading-principles.md, muc 75 — Phu chot
-# phuong an A ngay 2026-12-03; mo rong 5 desk o muc 90, v55): live
-# tinh size theo SO DU DEMO MT5 THAT (account_info().balance) chia
-# deu cho cac desk DANG CHAY LIVE (active_desks) — ca 5 desk chay
-# live nen moi desk nhan balance/5 (balance 10.000 USD -> 2.000
-# USD/desk; XAUUSD la symbol duy nhat cua desk vang nen risk 10% =
-# 200 USD/lenh, thay vi 1.000 USD/lenh khi chi 1 desk chay). Risk %
-# theo bang per_symbol_pct KHONG doi. Symbol cua desk nhieu symbol
-# chia tiep von desk deu cho tung symbol DUOC LIVE (muc 91, v56 —
-# xem live.enabled_symbols): crypto chi BTCUSD live -> BTC nhan ca
-# 2.000 (risk 8% = 160 USD/lenh); us_securities INTC + NVDA ->
-# 1.000/symbol (risk 1% = 10 USD/lenh); oil chi USOIL live ->
-# 2.000 (risk 1% = 20 USD/lenh); EURUSD 2.000 (risk 3% = 60).
+# phuong an A ngay 2026-12-03; mo rong 5 desk o muc 90, v55; thu
+# hep con 3 desk o muc 93, v58): live tinh size theo SO DU DEMO
+# MT5 THAT (account_info().balance) chia deu cho cac desk DANG
+# CHAY LIVE (active_desks) — tu v58 chi 3 desk co symbol duoc
+# live (xauusd, forex, crypto) nen moi desk nhan balance/3
+# (balance 10.000 USD -> 3.333,33 USD/desk). Moi desk chi con
+# dung 1 symbol live nen symbol nhan ca von desk: XAUUSD risk
+# 10% = 333,33 USD/lenh; EURUSD risk 3% = 100 USD/lenh; BTCUSD
+# risk 8% = 266,67 USD/lenh. Risk % theo bang per_symbol_pct
+# KHONG doi. Desk us_securities + oil van co trong fund.desks
+# (von mo phong cho backtest/optimizer) nhung KHONG chay live
+# tu v58 — symbol cua chung chi o muc data + tin tuc + verdict.
 # Von mo phong 10.000 USD o tren CHI dung cho
 # backtest/optimizer (co so mo phong khong doi). Khong doc duoc
 # so du -> live GIU (hold), khong phat khuyen nghi, khong bao gio
 # am tham roi ve von mo phong.
 capital:
   use_demo_balance: true
-  active_desks: [xauusd, forex, crypto, us_securities, oil]
+  active_desks: [xauusd, forex, crypto]
 risk:
   max_risk_per_trade_pct: 1.0
   # Rui ro RIENG theo symbol (% von cua symbol do). Chi nhung symbol can
@@ -430,26 +430,28 @@ mt5:
 # stagger_step_seconds (muc 90, v55): lech pha giua cac symbol trong
 #   chu ky M15 — symbol thu i (thu tu desk trong capital.active_desks,
 #   roi thu tu symbol trong data.symbols, chi tinh symbol DUOC LIVE —
-#   muc 91) chay o bien nen + i*step. Mac dinh 60 -> 6 symbol live o
-#   XAUUSD +0, EURUSD +60, BTCUSD +120, INTC +180, NVDA +240,
-#   USOIL +300 giay. Moi desk 1 process live rieng, can chinh theo
-#   dong ho tuong (khong troi).
+#   muc 91) chay o bien nen + i*step. Mac dinh 60 -> tu v58 (muc 93)
+#   3 symbol live o XAUUSD +0, EURUSD +60, BTCUSD +120 giay. Moi
+#   desk 1 process live rieng, can chinh theo dong ho tuong (khong
+#   troi).
 # symbol_offsets_seconds: ghi de offset tung symbol (giay) neu can.
-# enabled_symbols (muc 91, v56): DANH SACH DUY NHAT duoc chay live
-#   (phat khuyen nghi + tinh von + co moc lech pha). 6 symbol co
-#   rule da duyet: XAUUSD (R2), EURUSD (EU-P1), BTCUSD (BTC-P1),
-#   INTC (INTC-P1), NVDA (NVDA-P1), USOIL (USOIL-P1). AMD / UKOIL /
+# enabled_symbols (muc 91, v56; thu hep o muc 93, v58): DANH SACH
+#   DUY NHAT duoc chay live (phat khuyen nghi + tinh von + co moc
+#   lech pha). Tu v58 chi con 3 symbol da XAC NHAN tren Exness:
+#   XAUUSD (R2), EURUSD (EU-P1), BTCUSD (BTC-P1) — Phu chot
+#   2026-12-05 sau bang xac nhan Exness: INTC-P1 + USOIL-P1 that
+#   bai tren Exness, NVDA-P1 chi dat mot phan (win rate duoi chuan
+#   45%) nen Phu khong chon. INTC / NVDA / USOIL / AMD / UKOIL /
 #   ETHUSD van o trong data.symbols (data + tin tuc + verdict)
-#   nhung KHONG live: chua co rule duoc duyet, params ship/
-#   placeholder cua chung da kiem chung la THUA tren Dukascopy
-#   2024-2026. BNBUSD (muc 92, v57) cung o trong data.symbols
-#   nhung chi research-only (data + backtest), KHONG live. Bo khoa nay (hoac de rong) thi moi symbol trong
+#   nhung KHONG live. BNBUSD (muc 92, v57) cung o trong
+#   data.symbols nhung chi research-only (data + backtest),
+#   KHONG live. Bo khoa nay (hoac de rong) thi moi symbol trong
 #   data.symbols deu live nhu cu.
 live:
   timeframe: M15
   interval_min: 15
   stagger_step_seconds: 60
-  enabled_symbols: ["XAUUSD", "EURUSD", "BTCUSD", "INTC", "NVDA", "USOIL"]
+  enabled_symbols: ["XAUUSD", "EURUSD", "BTCUSD"]
 # Che do khuyen nghi (xem docs/live-loop.md §6).
 # require_confirmation: true thi tool KHONG tu dat lenh khi co tin hieu:
 #   chi gui khuyen nghi Telegram kem nut "Dat lenh", cho bam nut moi dat

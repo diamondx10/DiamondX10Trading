@@ -1,5 +1,5 @@
 """Tu dong keo verdict PTCB tu kho GitHub (verdicts/) — muc 80,
-mo rong theo symbol o muc 90.
+mo rong theo symbol o muc 90, thu hep theo tap live o muc 93.
 
 May Windows cua Phu chay 2 lenh moi:
 - `verdict-pull`: git pull trong thu muc repo (loi thi van dung file
@@ -7,10 +7,11 @@ May Windows cua Phu chay 2 lenh moi:
   `validate_verdict` roi nap vao kho
   `decisions/fundamental-verdicts.json` qua dung duong luu cua
   `verdict --file` (`save_verdict`). Khong can MT5.
-  Mac dinh (khong --desk/--symbol): keo verdict cua MOI symbol
-  trong config data.symbols (9 symbol tu muc 91 — BNBUSD da bo;
-  file verdicts/<symbol-thuong>-latest.json — muc 90, moi symbol
-  1 verdict rieng). --desk X thi keo kieu cu theo desk (file
+  Mac dinh (khong --desk/--symbol): keo verdict cua cac symbol
+  DUOC LIVE (live.enabled_symbols — muc 93, v58: XAUUSD / EURUSD
+  / BTCUSD; xem `watched_symbols`) tu file
+  verdicts/<symbol-thuong>-latest.json (muc 90, moi symbol 1
+  verdict rieng). --desk X thi keo kieu cu theo desk (file
   verdicts/<desk>-latest.json); --symbol Y thi chi keo 1 symbol.
 - `verdict-watch`: lap vo han. Mac dinh keo MO 30 phut (moi moc
   :00/:30) cho moi symbol trong config — crypto giao dich 24/7 nen khong the
@@ -40,6 +41,7 @@ from datetime import date, datetime, time as dtime, timedelta, timezone
 from pathlib import Path
 
 from .i18n import tprint
+from .live import live_enabled_symbols
 from .synthesis import _parse_created_utc, save_verdict, validate_verdict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -226,6 +228,29 @@ def configured_symbols(cfg, desk=None):
     return out
 
 
+def watched_symbols(cfg, desk=None):
+    """Danh sach (desk, symbol) ma verdict-pull-all / verdict-watch
+    mac dinh keo (muc 93, v58).
+
+    desk != None (lenh tay cua nguoi van hanh): giu nguyen
+    configured_symbols cua desk do — override, khong loc. desk =
+    None: chi cac symbol DUOC LIVE (live.enabled_symbols, muc 91)
+    — tu v58 he thong chay chi con 3 symbol da xac nhan tren
+    Exness (XAUUSD / EURUSD / BTCUSD) nen watch chi keo verdict
+    cua chung; symbol khac van o trong data.symbols (data +
+    backtest + nghien cuu) nhung khong sinh verdict nua nen khong
+    keo. Config cu khong co khoa enabled_symbols (hoac de rong)
+    thi khong loc — keo moi symbol da cau hinh nhu truoc (tuong
+    thich nguoc)."""
+    pairs = configured_symbols(cfg, desk=desk)
+    if desk is not None:
+        return pairs
+    enabled = live_enabled_symbols(cfg)
+    if enabled is None:
+        return pairs
+    return [(d, s) for (d, s) in pairs if s in enabled]
+
+
 def next_verdict_slot(now):
     """Slot keo tiep theo (datetime UTC), luon > now.
 
@@ -326,9 +351,12 @@ def cmd_verdict_pull(cfg, desk="xauusd", repo=None, no_git=False, run=None,
 
 def cmd_verdict_pull_all(cfg, repo=None, no_git=False, run=None,
                          store_path=None, now=None, desk=None):
-    """Keo verdict cua MOI symbol (muc 90) — git pull 1 lan, roi
-    tung symbol chon file rieng + luu vao kho (khoa theo symbol).
-    desk != None thi chi keo cac symbol cua desk do.
+    """Keo verdict cua cac symbol DUOC WATCH (muc 90 + 93) — git
+    pull 1 lan, roi tung symbol chon file rieng + luu vao kho
+    (khoa theo symbol). Mac dinh (desk = None) chi keo cac symbol
+    trong tap live (live.enabled_symbols — xem watched_symbols);
+    desk != None thi chi keo cac symbol cua desk do (override cua
+    nguoi van hanh, khong loc).
 
     Tra 0 neu it nhat 1 symbol nap duoc; 1 neu khong symbol nao co
     file. Loi 1 symbol khong chan cac symbol con lai."""
@@ -337,7 +365,7 @@ def cmd_verdict_pull_all(cfg, repo=None, no_git=False, run=None,
         ok, detail = _git_pull(repo_dir, run=run)
         if not ok:
             tprint("term.cli.verdict_pull_git_failed", cfg, detail=detail)
-    pairs = configured_symbols(cfg, desk=desk)
+    pairs = watched_symbols(cfg, desk=desk)
     stored = 0
     for _desk, symbol in pairs:
         path = pick_symbol_verdict_file(repo_dir, symbol, now=now)
@@ -369,10 +397,12 @@ def cmd_verdict_watch(cfg, desk=None, repo=None, once=False,
                       store_path=None):
     """Vong lap verdict-watch. Tra 0 khi dung (Ctrl+C / --once).
 
-    desk = None (mac dinh, muc 90): che do MOI SYMBOL — moi moc
-    :00/:30 (24/7, vi crypto giao dich ca tuan) keo verdict cua ca
-    10 symbol. desk cu the: hanh vi cu — ngu toi slot gio thi
-    truong XAUUSD (next_verdict_slot) roi keo file cap desk.
+    desk = None (mac dinh, muc 90 + 93): che do THEO TAP LIVE —
+    moi moc :00/:30 (24/7, vi crypto giao dich ca tuan) keo
+    verdict cua cac symbol duoc live (live.enabled_symbols; tu
+    v58 la XAUUSD / EURUSD / BTCUSD). desk cu the: hanh vi cu —
+    ngu toi slot gio thi truong XAUUSD (next_verdict_slot) roi
+    keo file cap desk.
     sleep_fn / now_fn: diem tiem cho test (mac dinh time.sleep /
     datetime.now UTC).
     """

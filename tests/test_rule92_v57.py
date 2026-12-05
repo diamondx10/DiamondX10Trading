@@ -71,8 +71,10 @@ def test_shipped_config_bnb_back_with_placeholder_params():
 
 def test_shipped_config_bnb_not_live():
     cfg = _shipped_cfg()
+    # Tap live tu v58 (muc 93) chi con 3 symbol xac nhan tren
+    # Exness; BNBUSD van ngoai tap live.
     assert live_enabled_symbols(cfg) == {
-        "XAUUSD", "EURUSD", "BTCUSD", "INTC", "NVDA", "USOIL"}
+        "XAUUSD", "EURUSD", "BTCUSD"}
     assert "BNBUSD" not in symbol_schedule(cfg)
     # Desk crypto khi live chi chay BTCUSD (loc theo tap live).
     assert _desk_symbols(cfg, "crypto") == ["BTCUSD"]

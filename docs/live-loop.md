@@ -27,23 +27,27 @@ Lỗi 1 symbol (mất kết nối, symbol không có, đặt lệnh lỗi) chỉ
 `errors[]` của chu kỳ, không crash chu kỳ hay vòng lặp. Lỗi lấy feed thì
 ghi log + bỏ symbol/chu kỳ đó.
 
-### Lệch pha đa symbol (mục 90, v55; tập live rút gọn ở mục 91, v56)
+### Lệch pha đa symbol (mục 90, v55; tập live rút gọn ở mục 91, v56; còn 3 symbol ở mục 93, v58)
 
-Live chạy 1 tiến trình cho MỖI desk active (5 desk). Từ v56 chỉ
-các symbol trong `live.enabled_symbols` mới chạy live (6 symbol có
-rule đã duyệt) — AMD / UKOIL / ETHUSD không có mốc lệch pha vì
-không chạy; BNBUSD đã bỏ khỏi universe.
+Live chạy 1 tiến trình cho MỖI desk active — từ v58 còn 3 desk
+(xauusd / forex / crypto). Chỉ các symbol trong
+`live.enabled_symbols` mới chạy live: từ v58 là đúng 3 symbol đã
+xác nhận trên Exness — XAUUSD (R2), EURUSD (EU-P1), BTCUSD
+(BTC-P1). Các symbol còn lại (INTC / NVDA / USOIL / AMD / UKOIL /
+ETHUSD / BNBUSD) không có mốc lệch pha vì không chạy live; chúng
+vẫn ở mức data + backtest + nghiên cứu (riêng verdict: từ v58
+cũng chỉ sinh + kéo cho 3 symbol live — xem mục 93).
 Để các symbol không chạy cùng một instant trên cùng terminal MT5 /
 cùng file state, mọi chu kỳ được neo vào biên nến + offset riêng
 theo symbol (`live.symbol_schedule(cfg)`, cấu hình ở
 `live.stagger_step_seconds`, mặc định 60 giây; ghi đè từng symbol
 bằng `live.symbol_offsets_seconds`):
 
-| Symbol | Offset | Symbol | Offset |
-|---|---|---|---|
-| XAUUSD | +0s | INTC | +180s |
-| EURUSD | +60s | NVDA | +240s |
-| BTCUSD | +120s | USOIL | +300s |
+| Symbol | Offset |
+|---|---|
+| XAUUSD | +0s |
+| EURUSD | +60s |
+| BTCUSD | +120s |
 
 Tiến trình của 1 desk bắt đầu chu kỳ ở biên + offset của symbol đầu
 desk; bên trong chu kỳ, mỗi symbol chờ tới mốc của nó mới xử lý.

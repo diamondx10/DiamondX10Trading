@@ -150,6 +150,21 @@ symbol (verdict không mang `symbol` thì khóa theo desk như cũ);
 live đọc verdict riêng của symbol trước, thiếu thì lùi về verdict
 cấp desk, thiếu nữa thì hệ số 0,5 + cảnh báo như mục 39.
 
+## Thu hẹp còn 3 symbol (v58, mục 93)
+
+Từ v58, generator chỉ sinh verdict cho 3 symbol đã xác nhận trên
+Exness — XAUUSD / EURUSD / BTCUSD — với offset giữ nguyên từ thời
+đa symbol (XAUUSD +0 phút, EURUSD +2, BTCUSD +8; các slot của
+symbol đã gỡ bị bỏ qua) và cửa slot như cũ (XAUUSD/EURUSD theo
+lưới giờ thị trường; BTCUSD 24/7). Phía Windows, verdict-watch /
+verdict-pull mặc định cũng chỉ kéo 3 symbol này (lọc theo
+`live.enabled_symbols` — hàm `watched_symbols` trong
+`verdict_auto.py`); `--desk` / `--symbol` vẫn kéo theo chỉ định
+cụ thể (override của người vận hành). Các symbol còn lại giữ
+nguyên ở mức data + backtest + nghiên cứu, không sinh/không kéo
+verdict nữa; file `<symbol>-latest.json` cũ của chúng trên GitHub
+và trên máy VM giữ nguyên (không còn được cập nhật).
+
 ## Giới hạn trung thực
 
 Verdict tự động là bộ chấm từ khóa xác định trên tin + giá spot —

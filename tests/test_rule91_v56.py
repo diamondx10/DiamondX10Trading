@@ -119,16 +119,25 @@ def test_shipped_config_xauusd_r2_untouched():
     assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == 10.0
 
 
-def test_shipped_config_live_set_is_six_symbols():
+def test_shipped_config_live_set_is_three_symbols():
+    # v56 (muc 91): tap live 6 symbol. v58 (muc 93): thu hep con 3
+    # symbol da XAC NHAN tren Exness — XAUUSD (R2), EURUSD (EU-P1),
+    # BTCUSD (BTC-P1); INTC/USOIL that bai tren Exness, NVDA chi
+    # dat mot phan (WR < 45%) nen Phu khong chon.
     cfg = load_config(str(REPO_ROOT / "config.example.yaml"))
+    assert cfg["live"]["enabled_symbols"] == [
+        "XAUUSD", "EURUSD", "BTCUSD"]
     assert live_enabled_symbols(cfg) == {
-        "XAUUSD", "EURUSD", "BTCUSD", "INTC", "NVDA", "USOIL"}
+        "XAUUSD", "EURUSD", "BTCUSD"}
     assert symbol_schedule(cfg) == {
-        "XAUUSD": 0, "EURUSD": 60, "BTCUSD": 120,
-        "INTC": 180, "NVDA": 240, "USOIL": 300}
+        "XAUUSD": 0, "EURUSD": 60, "BTCUSD": 120}
+    # capital.active_desks cung thu hep con 3 desk co symbol live
+    # (muc 93) — von demo chia deu cho 3 desk nay.
+    assert cfg["capital"]["active_desks"] == [
+        "xauusd", "forex", "crypto"]
     assert _desk_symbols(cfg, "crypto") == ["BTCUSD"]
-    assert _desk_symbols(cfg, "us_securities") == ["INTC", "NVDA"]
-    assert _desk_symbols(cfg, "oil") == ["USOIL"]
+    assert _desk_symbols(cfg, "us_securities") == []
+    assert _desk_symbols(cfg, "oil") == []
     # Symbol khong live van nam trong data.symbols (data/news/verdict).
     # BNBUSD tu v57 (muc 92) la research-only: co trong data.symbols
     # nhung van KHONG live (tap live o tren khong doi).
