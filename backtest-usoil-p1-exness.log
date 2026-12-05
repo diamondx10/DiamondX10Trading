@@ -68,3 +68,768 @@ ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay
 ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
 ==== 2026-11 ==== 
 ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-01 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-02 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-03 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-04 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-05 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-06 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-07 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-08 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-09 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-10 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-11 ==== 
+ERROR: Kho lich su chua co bar nao cho USOIL (M15) trong khoang da chon — chay backfill / export-bars tren may Windows (MT5 demo) truoc, roi import CSV vao kho (xem docs/real-data-backtest.md)
+==== 2024-12 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 364 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (254 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (110 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (254 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (110 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  Khong co lenh nao (toan HOLD, hoac size tinh ra = 0).
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-12-25 23:00..2024-12-31 21:30 UTC; so bar/symbol: {'USOIL': 364}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1989 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -3.17% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -5.31 | max DD 3.88% | VaR95 0.00% | CVaR95 0.00% | P&L -79.25 USD
+  Train (1392 bars): return -3.17% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -6.35 | max DD 3.88% | VaR95 0.02% | CVaR95 0.14% | P&L -79.25 USD
+  Test (597 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -3.17% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -5.31 | max DD 3.88% | VaR95 0.00% | CVaR95 0.00% | P&L -79.25 USD
+  Train (1392 bars): return -3.17% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -6.35 | max DD 3.88% | VaR95 0.02% | CVaR95 0.14% | P&L -79.25 USD
+  Test (597 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 73.4940 -> ra 73.0970 (SL) | units 62.98 (0.0006 lot) | P&L -26.85 USD (phi 0.93, truot gia 0.93) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 72.8130 -> ra 73.2937 (SL) | units 52.01 (0.0005 lot) | P&L -26.51 USD (phi 0.76, truot gia 0.76) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 76.2490 -> ra 75.3851 (SL) | units 28.94 (0.0003 lot) | P&L -25.88 USD (phi 0.44, truot gia 0.44) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-01-01 23:00..2025-01-31 21:30 UTC; so bar/symbol: {'USOIL': 1989}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1810 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.08% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.68 | Sharpe -1.20 | max DD 3.22% | VaR95 0.05% | CVaR95 0.18% | P&L -26.96 USD
+  Train (1267 bars): return 0.09% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.09 | Sharpe 0.37 | max DD 1.06% | VaR95 0.00% | CVaR95 0.00% | P&L 2.36 USD
+  Test (543 bars): return 1.16% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.50 | Sharpe 2.50 | max DD 3.15% | VaR95 0.17% | CVaR95 0.32% | P&L 28.92 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -1.08% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.68 | Sharpe -1.20 | max DD 3.22% | VaR95 0.05% | CVaR95 0.18% | P&L -26.96 USD
+  Train (1267 bars): return 0.09% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.09 | Sharpe 0.37 | max DD 1.06% | VaR95 0.00% | CVaR95 0.00% | P&L 2.36 USD
+  Test (543 bars): return 1.16% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.50 | Sharpe 2.50 | max DD 3.15% | VaR95 0.17% | CVaR95 0.32% | P&L 28.92 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 72.8270 -> ra 73.2768 (TP) | units 69.48 (0.0007 lot) | P&L 29.23 USD (phi 1.01, truot gia 1.01) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 73.1880 -> ra 72.7962 (SL) | units 63.81 (0.0006 lot) | P&L -26.87 USD (phi 0.93, truot gia 0.93) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 70.3500 -> ra 70.0152 (TP) | units 93.33 (0.0009 lot) | P&L 28.62 USD (phi 1.31, truot gia 1.31) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 68.8340 -> ra 68.8910 (time_exit) | units 53.54 (0.0005 lot) | P&L -4.53 USD (phi 0.74, truot gia 0.74) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 70.1620 -> ra 69.6990 (SL) | units 53.99 (0.0005 lot) | P&L -26.52 USD (phi 0.76, truot gia 0.76) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 69.1890 -> ra 69.5535 (SL) | units 68.59 (0.0007 lot) | P&L -26.90 USD (phi 0.95, truot gia 0.95) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-02-02 23:00..2025-02-28 21:30 UTC; so bar/symbol: {'USOIL': 1810}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1915 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -3.45% | lenh: 8 (thang 2/thua 6) | win rate 25.00% | profit factor 0.41 | Sharpe -4.59 | max DD 3.80% | VaR95 0.00% | CVaR95 0.00% | P&L -86.18 USD
+  Train (1340 bars): return -2.95% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.45 | Sharpe -4.79 | max DD 3.24% | VaR95 0.00% | CVaR95 0.00% | P&L -73.67 USD
+  Test (575 bars): return -0.50% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.64 | max DD 0.59% | VaR95 0.00% | CVaR95 0.00% | P&L -12.52 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -3.45% | lenh: 8 (thang 2/thua 6) | win rate 25.00% | profit factor 0.41 | Sharpe -4.59 | max DD 3.80% | VaR95 0.00% | CVaR95 0.00% | P&L -86.18 USD
+  Train (1340 bars): return -2.95% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.45 | Sharpe -4.79 | max DD 3.24% | VaR95 0.00% | CVaR95 0.00% | P&L -73.67 USD
+  Test (575 bars): return -0.50% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.64 | max DD 0.59% | VaR95 0.00% | CVaR95 0.00% | P&L -12.52 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 69.1920 -> ra 69.6106 (SL) | units 59.73 (0.0006 lot) | P&L -26.65 USD (phi 0.83, truot gia 0.83) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 66.0040 -> ra 65.2103 (TP) | units 39.37 (0.0004 lot) | P&L 30.21 USD (phi 0.52, truot gia 0.52) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 65.5790 -> ra 66.3651 (SL) | units 31.80 (0.0003 lot) | P&L -25.83 USD (phi 0.42, truot gia 0.42) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 67.1170 -> ra 67.6891 (TP) | units 54.62 (0.0005 lot) | P&L 29.78 USD (phi 0.73, truot gia 0.73) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 65.2760 -> ra 65.5442 (SL) | units 93.21 (0.0009 lot) | P&L -27.43 USD (phi 1.22, truot gia 1.22) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 66.3200 -> ra 66.6914 (SL) | units 67.31 (0.0007 lot) | P&L -26.79 USD (phi 0.89, truot gia 0.89) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 68.1820 -> ra 67.8329 (SL) | units 71.61 (0.0007 lot) | P&L -26.95 USD (phi 0.98, truot gia 0.98) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 71.2820 -> ra 71.1140 (end_of_data) | units 63.69 (0.0006 lot) | P&L -12.52 USD (phi 0.91, truot gia 0.91) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-03-02 23:00..2025-03-31 23:45 UTC; so bar/symbol: {'USOIL': 1915}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1911 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 4.89% | lenh: 4 (thang 4/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.76 | max DD 1.35% | VaR95 0.00% | CVaR95 0.00% | P&L 122.35 USD
+  Train (1337 bars): return 3.68% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.66 | max DD 1.35% | VaR95 0.00% | CVaR95 0.00% | P&L 92.07 USD
+  Test (574 bars): return 1.21% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 6.62 | max DD 0.75% | VaR95 0.00% | CVaR95 0.00% | P&L 30.28 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return 4.89% | lenh: 4 (thang 4/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.76 | max DD 1.35% | VaR95 0.00% | CVaR95 0.00% | P&L 122.35 USD
+  Train (1337 bars): return 3.68% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.66 | max DD 1.35% | VaR95 0.00% | CVaR95 0.00% | P&L 92.07 USD
+  Test (574 bars): return 1.21% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 6.62 | max DD 0.75% | VaR95 0.00% | CVaR95 0.00% | P&L 30.28 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 66.7790 -> ra 65.5355 (TP) | units 25.13 (0.0003 lot) | P&L 30.58 USD (phi 0.34, truot gia 0.34) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 61.3280 -> ra 59.2738 (TP) | units 15.21 (0.0002 lot) | P&L 30.88 USD (phi 0.19, truot gia 0.19) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 57.2720 -> ra 56.1528 (TP) | units 27.92 (0.0003 lot) | P&L 30.61 USD (phi 0.32, truot gia 0.32) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 61.5690 -> ra 60.7759 (TP) | units 39.40 (0.0004 lot) | P&L 30.28 USD (phi 0.49, truot gia 0.49) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-04-01 00:00..2025-04-30 23:45 UTC; so bar/symbol: {'USOIL': 1911}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1984 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 3.07% | lenh: 10 (thang 6/thua 4) | win rate 60.00% | profit factor 1.74 | Sharpe 3.14 | max DD 2.70% | VaR95 0.00% | CVaR95 0.00% | P&L 76.87 USD
+  Train (1388 bars): return 1.86% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.45 | Sharpe 2.56 | max DD 1.94% | VaR95 0.00% | CVaR95 0.00% | P&L 46.51 USD
+  Test (596 bars): return 1.21% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.06 | max DD 1.56% | VaR95 0.02% | CVaR95 0.09% | P&L 30.36 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return 3.07% | lenh: 10 (thang 6/thua 4) | win rate 60.00% | profit factor 1.74 | Sharpe 3.14 | max DD 2.70% | VaR95 0.00% | CVaR95 0.00% | P&L 76.87 USD
+  Train (1388 bars): return 1.86% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.45 | Sharpe 2.56 | max DD 1.94% | VaR95 0.00% | CVaR95 0.00% | P&L 46.51 USD
+  Test (596 bars): return 1.21% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.06 | max DD 1.56% | VaR95 0.02% | CVaR95 0.09% | P&L 30.36 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 56.5600 -> ra 57.1716 (SL) | units 40.88 (0.0004 lot) | P&L -25.92 USD (phi 0.46, truot gia 0.46) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 57.8600 -> ra 59.1346 (TP) | units 24.52 (0.0002 lot) | P&L 30.68 USD (phi 0.28, truot gia 0.28) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 57.8050 -> ra 58.3325 (TP) | units 59.25 (0.0006 lot) | P&L 29.88 USD (phi 0.68, truot gia 0.68) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 58.3830 -> ra 59.0078 (TP) | units 50.02 (0.0005 lot) | P&L 30.08 USD (phi 0.58, truot gia 0.58) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 60.6660 -> ra 60.2706 (SL) | units 63.23 (0.0006 lot) | P&L -26.53 USD (phi 0.77, truot gia 0.77) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 62.0690 -> ra 63.0505 (TP) | units 31.84 (0.0003 lot) | P&L 30.46 USD (phi 0.40, truot gia 0.40) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 63.0980 -> ra 62.4739 (SL) | units 40.06 (0.0004 lot) | P&L -26.01 USD (phi 0.51, truot gia 0.51) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 61.4670 -> ra 60.9061 (TP) | units 55.71 (0.0006 lot) | P&L 29.88 USD (phi 0.68, truot gia 0.68) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 60.7200 -> ra 61.3220 (SL) | units 41.53 (0.0004 lot) | P&L -26.01 USD (phi 0.50, truot gia 0.50) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 60.7740 -> ra 59.9157 (TP) | units 36.41 (0.0004 lot) | P&L 30.36 USD (phi 0.44, truot gia 0.44) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-05-01 00:00..2025-05-30 20:30 UTC; so bar/symbol: {'USOIL': 1984}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1899 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.40% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.32 | Sharpe -2.78 | max DD 2.56% | VaR95 0.00% | CVaR95 0.00% | P&L -34.97 USD
+  Train (1329 bars): return -2.05% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -9.48 | max DD 2.13% | VaR95 0.00% | CVaR95 0.00% | P&L -51.25 USD
+  Test (570 bars): return 0.65% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 2.88 | max DD 1.02% | VaR95 0.08% | CVaR95 0.16% | P&L 16.28 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -1.40% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.32 | Sharpe -2.78 | max DD 2.56% | VaR95 0.00% | CVaR95 0.00% | P&L -34.97 USD
+  Train (1329 bars): return -2.05% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -9.48 | max DD 2.13% | VaR95 0.00% | CVaR95 0.00% | P&L -51.25 USD
+  Test (570 bars): return 0.65% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 2.88 | max DD 1.02% | VaR95 0.08% | CVaR95 0.16% | P&L 16.28 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 67.5220 -> ra 66.8372 (SL) | units 36.51 (0.0004 lot) | P&L -25.99 USD (phi 0.49, truot gia 0.49) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 72.6230 -> ra 69.8832 (SL) | units 9.12 (0.0001 lot) | P&L -25.27 USD (phi 0.13, truot gia 0.13) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 65.9340 -> ra 64.6950 (time_exit) | units 13.43 (0.0001 lot) | P&L 16.28 USD (phi 0.18, truot gia 0.18) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-06-01 22:00..2025-06-30 23:45 UTC; so bar/symbol: {'USOIL': 1899}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 2077 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 3.74% | lenh: 5 (thang 4/thua 1) | win rate 80.00% | profit factor 4.57 | Sharpe 4.17 | max DD 1.65% | VaR95 0.02% | CVaR95 0.13% | P&L 93.38 USD
+  Train (1453 bars): return 2.40% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 7.29 | max DD 0.58% | VaR95 0.00% | CVaR95 0.00% | P&L 60.08 USD
+  Test (624 bars): return 1.33% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.27 | Sharpe 3.04 | max DD 1.68% | VaR95 0.11% | CVaR95 0.27% | P&L 33.30 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return 3.74% | lenh: 5 (thang 4/thua 1) | win rate 80.00% | profit factor 4.57 | Sharpe 4.17 | max DD 1.65% | VaR95 0.02% | CVaR95 0.13% | P&L 93.38 USD
+  Train (1453 bars): return 2.40% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 7.29 | max DD 0.58% | VaR95 0.00% | CVaR95 0.00% | P&L 60.08 USD
+  Test (624 bars): return 1.33% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.27 | Sharpe 3.04 | max DD 1.68% | VaR95 0.11% | CVaR95 0.27% | P&L 33.30 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 67.2370 -> ra 67.9569 (TP) | units 43.41 (0.0004 lot) | P&L 30.08 USD (phi 0.58, truot gia 0.58) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 65.9730 -> ra 65.3152 (TP) | units 47.51 (0.0005 lot) | P&L 30.00 USD (phi 0.63, truot gia 0.63) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 65.6960 -> ra 66.1255 (TP) | units 72.77 (0.0007 lot) | P&L 29.34 USD (phi 0.96, truot gia 0.96) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 66.2560 -> ra 66.9937 (TP) | units 42.36 (0.0004 lot) | P&L 30.13 USD (phi 0.56, truot gia 0.56) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 68.8750 -> ra 68.2855 (SL) | units 42.41 (0.0004 lot) | P&L -26.17 USD (phi 0.58, truot gia 0.58) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-07-01 00:00..2025-07-31 23:45 UTC; so bar/symbol: {'USOIL': 2077}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1911 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.09% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.09 | Sharpe 0.27 | max DD 1.07% | VaR95 0.00% | CVaR95 0.00% | P&L 2.33 USD
+  Train (1337 bars): return 1.18% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 4.29 | max DD 0.47% | VaR95 0.00% | CVaR95 0.00% | P&L 29.43 USD
+  Test (574 bars): return -1.08% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -10.43 | max DD 1.08% | VaR95 0.00% | CVaR95 0.00% | P&L -27.10 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return 0.09% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.09 | Sharpe 0.27 | max DD 1.07% | VaR95 0.00% | CVaR95 0.00% | P&L 2.33 USD
+  Train (1337 bars): return 1.18% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 4.29 | max DD 0.47% | VaR95 0.00% | CVaR95 0.00% | P&L 29.43 USD
+  Test (574 bars): return -1.08% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -10.43 | max DD 1.08% | VaR95 0.00% | CVaR95 0.00% | P&L -27.10 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 65.4970 -> ra 65.9470 (TP) | units 69.44 (0.0007 lot) | P&L 29.43 USD (phi 0.91, truot gia 0.91) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 63.5600 -> ra 63.8620 (SL) | units 82.79 (0.0008 lot) | P&L -27.10 USD (phi 1.05, truot gia 1.05) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-08-01 00:00..2025-08-31 23:45 UTC; so bar/symbol: {'USOIL': 1911}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1992 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.67% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 0.84 | Sharpe -0.86 | max DD 3.40% | VaR95 0.00% | CVaR95 0.00% | P&L -16.74 USD
+  Train (1394 bars): return -3.05% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.28 | Sharpe -6.41 | max DD 3.40% | VaR95 0.00% | CVaR95 0.00% | P&L -76.24 USD
+  Test (598 bars): return 2.38% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 9.40 | max DD 1.14% | VaR95 0.02% | CVaR95 0.12% | P&L 59.50 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -0.67% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 0.84 | Sharpe -0.86 | max DD 3.40% | VaR95 0.00% | CVaR95 0.00% | P&L -16.74 USD
+  Train (1394 bars): return -3.05% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.28 | Sharpe -6.41 | max DD 3.40% | VaR95 0.00% | CVaR95 0.00% | P&L -76.24 USD
+  Test (598 bars): return 2.38% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 9.40 | max DD 1.14% | VaR95 0.02% | CVaR95 0.12% | P&L 59.50 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 64.5320 -> ra 64.2702 (SL) | units 95.50 (0.0010 lot) | P&L -27.47 USD (phi 1.23, truot gia 1.23) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 65.4650 -> ra 65.0923 (SL) | units 67.08 (0.0007 lot) | P&L -26.76 USD (phi 0.88, truot gia 0.88) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 61.3060 -> ra 61.9205 (SL) | units 40.69 (0.0004 lot) | P&L -26.00 USD (phi 0.50, truot gia 0.50) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 62.2880 -> ra 61.6505 (TP) | units 49.02 (0.0005 lot) | P&L 30.03 USD (phi 0.61, truot gia 0.61) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 62.9750 -> ra 62.3759 (SL) | units 41.73 (0.0004 lot) | P&L -26.05 USD (phi 0.53, truot gia 0.53) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 62.9930 -> ra 63.4825 (TP) | units 63.84 (0.0006 lot) | P&L 29.64 USD (phi 0.80, truot gia 0.80) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 63.4230 -> ra 63.9938 (TP) | units 54.75 (0.0005 lot) | P&L 29.86 USD (phi 0.69, truot gia 0.69) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-09-01 00:00..2025-09-30 23:45 UTC; so bar/symbol: {'USOIL': 1992}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 2085 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.06% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -5.36 | max DD 2.29% | VaR95 0.00% | CVaR95 0.00% | P&L -51.53 USD
+  Train (1459 bars): return -2.06% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -6.41 | max DD 2.29% | VaR95 0.00% | CVaR95 0.00% | P&L -51.53 USD
+  Test (626 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -2.06% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -5.36 | max DD 2.29% | VaR95 0.00% | CVaR95 0.00% | P&L -51.53 USD
+  Train (1459 bars): return -2.06% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -6.41 | max DD 2.29% | VaR95 0.00% | CVaR95 0.00% | P&L -51.53 USD
+  Test (626 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 58.6110 -> ra 59.4399 (SL) | units 30.16 (0.0003 lot) | P&L -25.71 USD (phi 0.35, truot gia 0.35) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 57.6830 -> ra 58.3809 (SL) | units 35.82 (0.0004 lot) | P&L -25.83 USD (phi 0.41, truot gia 0.41) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-10-01 00:00..2025-10-31 20:30 UTC; so bar/symbol: {'USOIL': 2085}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1748 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -3.07% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.27 | Sharpe -4.94 | max DD 5.07% | VaR95 0.00% | CVaR95 0.00% | P&L -76.83 USD
+  Train (1223 bars): return -4.22% | lenh: 4 (thang 0/thua 4) | win rate 0.00% | profit factor 0.00 | Sharpe -9.45 | max DD 4.51% | VaR95 0.04% | CVaR95 0.17% | P&L -105.50 USD
+  Test (525 bars): return 1.15% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 7.03 | max DD 0.65% | VaR95 0.00% | CVaR95 0.00% | P&L 28.68 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -3.07% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.27 | Sharpe -4.94 | max DD 5.07% | VaR95 0.00% | CVaR95 0.00% | P&L -76.83 USD
+  Train (1223 bars): return -4.22% | lenh: 4 (thang 0/thua 4) | win rate 0.00% | profit factor 0.00 | Sharpe -9.45 | max DD 4.51% | VaR95 0.04% | CVaR95 0.17% | P&L -105.50 USD
+  Test (525 bars): return 1.15% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 7.03 | max DD 0.65% | VaR95 0.00% | CVaR95 0.00% | P&L 28.68 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 59.9600 -> ra 60.3879 (SL) | units 58.43 (0.0006 lot) | P&L -26.40 USD (phi 0.70, truot gia 0.70) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 58.3600 -> ra 58.6993 (SL) | units 73.68 (0.0007 lot) | P&L -26.72 USD (phi 0.86, truot gia 0.86) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 60.5690 -> ra 60.0933 (SL) | units 52.55 (0.0005 lot) | P&L -26.27 USD (phi 0.64, truot gia 0.64) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 58.8990 -> ra 59.4306 (SL) | units 47.03 (0.0005 lot) | P&L -26.11 USD (phi 0.55, truot gia 0.55) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 58.1800 -> ra 57.8974 (TP) | units 110.58 (0.0011 lot) | P&L 28.68 USD (phi 1.29, truot gia 1.29) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-11-02 23:00..2025-11-30 23:45 UTC; so bar/symbol: {'USOIL': 1748}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-12 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1998 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.73% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 0.83 | Sharpe -0.76 | max DD 2.98% | VaR95 0.00% | CVaR95 0.00% | P&L -18.37 USD
+  Train (1398 bars): return -0.84% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 0.74 | Sharpe -1.32 | max DD 2.35% | VaR95 0.00% | CVaR95 0.00% | P&L -20.90 USD
+  Test (600 bars): return 0.10% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.09 | Sharpe 0.41 | max DD 1.07% | VaR95 0.06% | CVaR95 0.20% | P&L 2.53 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -0.73% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 0.83 | Sharpe -0.76 | max DD 2.98% | VaR95 0.00% | CVaR95 0.00% | P&L -18.37 USD
+  Train (1398 bars): return -0.84% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 0.74 | Sharpe -1.32 | max DD 2.35% | VaR95 0.00% | CVaR95 0.00% | P&L -20.90 USD
+  Test (600 bars): return 0.10% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.09 | Sharpe 0.41 | max DD 1.07% | VaR95 0.06% | CVaR95 0.20% | P&L 2.53 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 59.2160 -> ra 58.8972 (SL) | units 78.43 (0.0008 lot) | P&L -26.86 USD (phi 0.93, truot gia 0.93) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 59.1900 -> ra 58.8239 (TP) | units 85.37 (0.0009 lot) | P&L 29.23 USD (phi 1.01, truot gia 1.01) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 57.5460 -> ra 57.0947 (TP) | units 69.24 (0.0007 lot) | P&L 29.66 USD (phi 0.80, truot gia 0.80) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 57.1680 -> ra 57.5000 (SL) | units 75.31 (0.0008 lot) | P&L -26.72 USD (phi 0.86, truot gia 0.86) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 55.1960 -> ra 55.6555 (SL) | units 54.41 (0.0005 lot) | P&L -26.20 USD (phi 0.60, truot gia 0.60) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 57.7660 -> ra 58.1709 (TP) | units 77.18 (0.0008 lot) | P&L 29.47 USD (phi 0.89, truot gia 0.89) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 56.8260 -> ra 57.1196 (SL) | units 85.16 (0.0009 lot) | P&L -26.94 USD (phi 0.97, truot gia 0.97) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-12-01 00:00..2025-12-31 21:45 UTC; so bar/symbol: {'USOIL': 1998}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1917 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.48% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.70 | Sharpe 1.82 | max DD 2.78% | VaR95 0.00% | CVaR95 0.00% | P&L 36.99 USD
+  Train (1341 bars): return -1.16% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.50 | Sharpe -2.14 | max DD 2.78% | VaR95 0.00% | CVaR95 0.00% | P&L -29.07 USD
+  Test (576 bars): return 1.20% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 4.85 | max DD 1.03% | VaR95 0.00% | CVaR95 0.00% | P&L 30.08 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return 1.48% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.70 | Sharpe 1.82 | max DD 2.78% | VaR95 0.00% | CVaR95 0.00% | P&L 36.99 USD
+  Train (1341 bars): return -1.16% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.50 | Sharpe -2.14 | max DD 2.78% | VaR95 0.00% | CVaR95 0.00% | P&L -29.07 USD
+  Test (576 bars): return 1.20% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 4.85 | max DD 1.03% | VaR95 0.00% | CVaR95 0.00% | P&L 30.08 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 56.9060 -> ra 56.5346 (TP) | units 84.13 (0.0008 lot) | P&L 29.33 USD (phi 0.96, truot gia 0.96) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 56.1460 -> ra 56.6542 (SL) | units 49.19 (0.0005 lot) | P&L -26.10 USD (phi 0.55, truot gia 0.55) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 58.1610 -> ra 57.7556 (SL) | units 61.67 (0.0006 lot) | P&L -26.43 USD (phi 0.72, truot gia 0.72) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 59.6000 -> ra 58.9451 (TP) | units 47.72 (0.0005 lot) | P&L 30.11 USD (phi 0.57, truot gia 0.57) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 60.8500 -> ra 61.5018 (TP) | units 47.95 (0.0005 lot) | P&L 30.08 USD (phi 0.58, truot gia 0.58) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-01-01 23:00..2026-01-30 21:45 UTC; so bar/symbol: {'USOIL': 1917}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1829 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.71% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 0.77 | Sharpe -1.00 | max DD 2.06% | VaR95 0.00% | CVaR95 0.00% | P&L -17.78 USD
+  Train (1280 bars): return 0.33% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.16 | Sharpe 0.65 | max DD 1.62% | VaR95 0.00% | CVaR95 0.00% | P&L 8.20 USD
+  Test (549 bars): return -1.04% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -10.70 | max DD 1.04% | VaR95 0.00% | CVaR95 0.00% | P&L -25.97 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -0.71% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 0.77 | Sharpe -1.00 | max DD 2.06% | VaR95 0.00% | CVaR95 0.00% | P&L -17.78 USD
+  Train (1280 bars): return 0.33% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.16 | Sharpe 0.65 | max DD 1.62% | VaR95 0.00% | CVaR95 0.00% | P&L 8.20 USD
+  Test (549 bars): return -1.04% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -10.70 | max DD 1.04% | VaR95 0.00% | CVaR95 0.00% | P&L -25.97 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 61.5590 -> ra 62.2222 (SL) | units 37.70 (0.0004 lot) | P&L -25.93 USD (phi 0.46, truot gia 0.46) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 62.8760 -> ra 62.0887 (TP) | units 39.69 (0.0004 lot) | P&L 30.25 USD (phi 0.50, truot gia 0.50) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 64.1200 -> ra 64.8526 (TP) | units 42.66 (0.0004 lot) | P&L 30.16 USD (phi 0.55, truot gia 0.55) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 66.4660 -> ra 65.9480 (SL) | units 48.26 (0.0005 lot) | P&L -26.28 USD (phi 0.64, truot gia 0.64) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 67.0740 -> ra 66.3847 (SL) | units 36.27 (0.0004 lot) | P&L -25.97 USD (phi 0.49, truot gia 0.49) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-02-01 23:00..2026-02-27 21:45 UTC; so bar/symbol: {'USOIL': 1829}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 2031 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.27% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.31 | Sharpe 1.60 | max DD 2.32% | VaR95 0.04% | CVaR95 0.13% | P&L 31.84 USD
+  Train (1421 bars): return 0.88% | lenh: 8 (thang 4/thua 4) | win rate 50.00% | profit factor 1.22 | Sharpe 1.47 | max DD 1.99% | VaR95 0.00% | CVaR95 0.14% | P&L 21.99 USD
+  Test (610 bars): return -1.02% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -8.37 | max DD 1.02% | VaR95 0.00% | CVaR95 0.00% | P&L -25.48 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return 1.27% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.31 | Sharpe 1.60 | max DD 2.32% | VaR95 0.04% | CVaR95 0.13% | P&L 31.84 USD
+  Train (1421 bars): return 0.88% | lenh: 8 (thang 4/thua 4) | win rate 50.00% | profit factor 1.22 | Sharpe 1.47 | max DD 1.99% | VaR95 0.00% | CVaR95 0.14% | P&L 21.99 USD
+  Test (610 bars): return -1.02% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -8.37 | max DD 1.02% | VaR95 0.00% | CVaR95 0.00% | P&L -25.48 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 75.7030 -> ra 73.7607 (SL) | units 12.87 (0.0001 lot) | P&L -25.39 USD (phi 0.19, truot gia 0.19) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 83.5310 -> ra 85.9154 (TP) | units 13.11 (0.0001 lot) | P&L 30.81 USD (phi 0.22, truot gia 0.22) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 86.1120 -> ra 89.1267 (TP) | units 10.37 (0.0001 lot) | P&L 30.89 USD (phi 0.18, truot gia 0.18) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 88.0360 -> ra 91.4074 (TP) | units 9.27 (0.0001 lot) | P&L 30.92 USD (phi 0.16, truot gia 0.16) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 110.1040 -> ra 104.9885 (SL) | units 4.89 (0.0000 lot) | P&L -25.22 USD (phi 0.11, truot gia 0.11) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 85.3940 -> ra 76.1520 (TP) | units 3.38 (0.0000 lot) | P&L 31.13 USD (phi 0.06, truot gia 0.06) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 92.5890 -> ra 93.9229 (SL) | units 18.74 (0.0002 lot) | P&L -25.69 USD (phi 0.35, truot gia 0.35) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 96.9960 -> ra 94.9294 (SL) | units 12.10 (0.0001 lot) | P&L -25.47 USD (phi 0.23, truot gia 0.23) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 90.3790 -> ra 87.9190 (time_exit) | units 4.06 (0.0000 lot) | P&L 9.85 USD (phi 0.07, truot gia 0.07) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-03-01 23:00..2026-03-31 23:45 UTC; so bar/symbol: {'USOIL': 2031}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1932 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.46% | lenh: 9 (thang 3/thua 6) | win rate 33.33% | profit factor 0.60 | Sharpe -2.47 | max DD 4.83% | VaR95 0.07% | CVaR95 0.21% | P&L -61.41 USD
+  Train (1352 bars): return -1.62% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.60 | Sharpe -2.62 | max DD 2.65% | VaR95 0.08% | CVaR95 0.19% | P&L -40.51 USD
+  Test (580 bars): return -0.83% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.60 | Sharpe -2.54 | max DD 2.33% | VaR95 0.04% | CVaR95 0.21% | P&L -20.64 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -2.46% | lenh: 9 (thang 3/thua 6) | win rate 33.33% | profit factor 0.60 | Sharpe -2.47 | max DD 4.83% | VaR95 0.07% | CVaR95 0.21% | P&L -61.41 USD
+  Train (1352 bars): return -1.62% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.60 | Sharpe -2.62 | max DD 2.65% | VaR95 0.08% | CVaR95 0.19% | P&L -40.51 USD
+  Test (580 bars): return -0.83% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.60 | Sharpe -2.54 | max DD 2.33% | VaR95 0.04% | CVaR95 0.21% | P&L -20.64 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 95.0560 -> ra 97.7176 (SL) | units 9.39 (0.0001 lot) | P&L -25.36 USD (phi 0.18, truot gia 0.18) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 100.6960 -> ra 102.5288 (TP) | units 17.05 (0.0002 lot) | P&L 30.56 USD (phi 0.34, truot gia 0.34) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 90.3840 -> ra 95.0986 (SL) | units 5.30 (0.0001 lot) | P&L -25.19 USD (phi 0.10, truot gia 0.10) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 92.7300 -> ra 90.7793 (TP) | units 16.02 (0.0002 lot) | P&L 30.66 USD (phi 0.30, truot gia 0.30) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 91.4160 -> ra 92.7278 (SL) | units 19.06 (0.0002 lot) | P&L -25.70 USD (phi 0.35, truot gia 0.35) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 87.7880 -> ra 89.6141 (SL) | units 13.69 (0.0001 lot) | P&L -25.48 USD (phi 0.24, truot gia 0.24) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 93.2940 -> ra 91.8620 (SL) | units 17.46 (0.0002 lot) | P&L -25.65 USD (phi 0.33, truot gia 0.33) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 98.2900 -> ra 97.0695 (SL) | units 20.48 (0.0002 lot) | P&L -25.81 USD (phi 0.40, truot gia 0.40) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 103.7930 -> ra 105.6707 (TP) | units 16.64 (0.0002 lot) | P&L 30.56 USD (phi 0.35, truot gia 0.35) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-04-01 00:00..2026-04-30 23:45 UTC; so bar/symbol: {'USOIL': 1932}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1921 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.69% | lenh: 8 (thang 4/thua 4) | win rate 50.00% | profit factor 1.53 | Sharpe 2.03 | max DD 2.30% | VaR95 0.03% | CVaR95 0.15% | P&L 42.17 USD
+  Train (1344 bars): return 0.30% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.14 | Sharpe 0.55 | max DD 1.62% | VaR95 0.05% | CVaR95 0.18% | P&L 7.43 USD
+  Test (577 bars): return 1.39% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.35 | Sharpe 5.72 | max DD 1.19% | VaR95 0.00% | CVaR95 0.00% | P&L 34.73 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return 1.69% | lenh: 8 (thang 4/thua 4) | win rate 50.00% | profit factor 1.53 | Sharpe 2.03 | max DD 2.30% | VaR95 0.03% | CVaR95 0.15% | P&L 42.17 USD
+  Train (1344 bars): return 0.30% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.14 | Sharpe 0.55 | max DD 1.62% | VaR95 0.05% | CVaR95 0.18% | P&L 7.43 USD
+  Test (577 bars): return 1.39% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.35 | Sharpe 5.72 | max DD 1.19% | VaR95 0.00% | CVaR95 0.00% | P&L 34.73 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 92.5040 -> ra 92.7010 (time_exit) | units 6.08 (0.0001 lot) | P&L -1.42 USD (phi 0.11, truot gia 0.11) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 95.7460 -> ra 96.8386 (TP) | units 28.60 (0.0003 lot) | P&L 30.15 USD (phi 0.55, truot gia 0.55) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 96.4540 -> ra 95.7283 (SL) | units 34.45 (0.0003 lot) | P&L -26.33 USD (phi 0.66, truot gia 0.66) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 97.7530 -> ra 99.1593 (TP) | units 22.22 (0.0002 lot) | P&L 30.38 USD (phi 0.43, truot gia 0.43) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 97.5150 -> ra 100.3029 (SL) | units 8.97 (0.0001 lot) | P&L -25.35 USD (phi 0.17, truot gia 0.17) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 90.1320 -> ra 91.3193 (SL) | units 21.06 (0.0002 lot) | P&L -25.76 USD (phi 0.38, truot gia 0.38) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 90.6160 -> ra 89.7499 (TP) | units 36.08 (0.0004 lot) | P&L 29.94 USD (phi 0.65, truot gia 0.65) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 89.2230 -> ra 87.6263 (TP) | units 19.57 (0.0002 lot) | P&L 30.55 USD (phi 0.35, truot gia 0.35) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-05-01 00:00..2026-05-31 23:45 UTC; so bar/symbol: {'USOIL': 1921}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 2007 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -4.62% | lenh: 11 (thang 3/thua 8) | win rate 27.27% | profit factor 0.44 | Sharpe -4.41 | max DD 5.75% | VaR95 0.09% | CVaR95 0.23% | P&L -115.47 USD
+  Train (1404 bars): return -1.51% | lenh: 8 (thang 3/thua 5) | win rate 37.50% | profit factor 0.71 | Sharpe -1.97 | max DD 3.25% | VaR95 0.07% | CVaR95 0.23% | P&L -37.76 USD
+  Test (603 bars): return -3.11% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -10.36 | max DD 4.10% | VaR95 0.10% | CVaR95 0.24% | P&L -77.71 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -4.62% | lenh: 11 (thang 3/thua 8) | win rate 27.27% | profit factor 0.44 | Sharpe -4.41 | max DD 5.75% | VaR95 0.09% | CVaR95 0.23% | P&L -115.47 USD
+  Train (1404 bars): return -1.51% | lenh: 8 (thang 3/thua 5) | win rate 37.50% | profit factor 0.71 | Sharpe -1.97 | max DD 3.25% | VaR95 0.07% | CVaR95 0.23% | P&L -37.76 USD
+  Test (603 bars): return -3.11% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -10.36 | max DD 4.10% | VaR95 0.10% | CVaR95 0.24% | P&L -77.71 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 93.6960 -> ra 94.7243 (TP) | units 30.39 (0.0003 lot) | P&L 30.11 USD (phi 0.57, truot gia 0.57) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 94.3530 -> ra 93.0976 (SL) | units 19.91 (0.0002 lot) | P&L -25.75 USD (phi 0.38, truot gia 0.38) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 91.8910 -> ra 90.3987 (SL) | units 16.75 (0.0002 lot) | P&L -25.62 USD (phi 0.31, truot gia 0.31) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 87.8950 -> ra 86.5370 (TP) | units 23.01 (0.0002 lot) | P&L 30.44 USD (phi 0.40, truot gia 0.40) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 83.4840 -> ra 84.9683 (SL) | units 16.84 (0.0002 lot) | P&L -25.56 USD (phi 0.28, truot gia 0.28) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 79.0650 -> ra 79.9104 (SL) | units 29.57 (0.0003 lot) | P&L -25.94 USD (phi 0.47, truot gia 0.47) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 76.7190 -> ra 75.7516 (TP) | units 32.30 (0.0003 lot) | P&L 30.26 USD (phi 0.50, truot gia 0.50) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 75.1850 -> ra 76.2543 (SL) | units 23.38 (0.0002 lot) | P&L -25.70 USD (phi 0.35, truot gia 0.35) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 69.9010 -> ra 70.8285 (SL) | units 26.95 (0.0003 lot) | P&L -25.75 USD (phi 0.38, truot gia 0.38) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 71.9790 -> ra 71.3683 (SL) | units 40.94 (0.0004 lot) | P&L -26.18 USD (phi 0.59, truot gia 0.59) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 69.1740 -> ra 70.0631 (SL) | units 28.12 (0.0003 lot) | P&L -25.78 USD (phi 0.39, truot gia 0.39) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-06-01 00:00..2026-06-30 23:45 UTC; so bar/symbol: {'USOIL': 2007}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 2092 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.64% | lenh: 9 (thang 4/thua 5) | win rate 44.44% | profit factor 0.88 | Sharpe -0.50 | max DD 2.49% | VaR95 0.02% | CVaR95 0.20% | P&L -15.90 USD
+  Train (1464 bars): return -1.90% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.39 | Sharpe -2.78 | max DD 2.30% | VaR95 0.00% | CVaR95 0.00% | P&L -47.43 USD
+  Test (628 bars): return 1.26% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.61 | Sharpe 3.06 | max DD 2.28% | VaR95 0.10% | CVaR95 0.25% | P&L 31.56 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -0.64% | lenh: 9 (thang 4/thua 5) | win rate 44.44% | profit factor 0.88 | Sharpe -0.50 | max DD 2.49% | VaR95 0.02% | CVaR95 0.20% | P&L -15.90 USD
+  Train (1464 bars): return -1.90% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.39 | Sharpe -2.78 | max DD 2.30% | VaR95 0.00% | CVaR95 0.00% | P&L -47.43 USD
+  Test (628 bars): return 1.26% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.61 | Sharpe 3.06 | max DD 2.28% | VaR95 0.10% | CVaR95 0.25% | P&L 31.56 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 72.2430 -> ra 71.6819 (SL) | units 44.56 (0.0004 lot) | P&L -26.29 USD (phi 0.64, truot gia 0.64) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 74.3300 -> ra 73.6929 (SL) | units 39.24 (0.0004 lot) | P&L -26.17 USD (phi 0.58, truot gia 0.58) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 77.7320 -> ra 79.4150 (TP) | units 18.57 (0.0002 lot) | P&L 30.67 USD (phi 0.29, truot gia 0.29) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 79.0700 -> ra 77.8445 (SL) | units 20.40 (0.0002 lot) | P&L -25.65 USD (phi 0.32, truot gia 0.32) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 89.6160 -> ra 91.1408 (TP) | units 20.49 (0.0002 lot) | P&L 30.52 USD (phi 0.37, truot gia 0.37) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 90.9230 -> ra 89.3698 (SL) | units 16.10 (0.0002 lot) | P&L -25.59 USD (phi 0.29, truot gia 0.29) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 83.1230 -> ra 81.8243 (TP) | units 24.06 (0.0002 lot) | P&L 30.45 USD (phi 0.40, truot gia 0.40) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 80.6300 -> ra 81.4280 (SL) | units 31.33 (0.0003 lot) | P&L -26.01 USD (phi 0.51, truot gia 0.51) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 83.4610 -> ra 84.5940 (end_of_data) | units 20.15 (0.0002 lot) | P&L 22.16 USD (phi 0.34, truot gia 0.34) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-07-01 00:00..2026-07-31 20:45 UTC; so bar/symbol: {'USOIL': 2092}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1940 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.33% | lenh: 4 (thang 3/thua 1) | win rate 75.00% | profit factor 3.23 | Sharpe 3.68 | max DD 1.08% | VaR95 0.01% | CVaR95 0.10% | P&L 58.20 USD
+  Train (1358 bars): return 2.16% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.45 | max DD 1.08% | VaR95 0.02% | CVaR95 0.10% | P&L 53.93 USD
+  Test (582 bars): return -0.88% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.58 | Sharpe -2.29 | max DD 2.11% | VaR95 0.08% | CVaR95 0.25% | P&L -22.02 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return 2.33% | lenh: 4 (thang 3/thua 1) | win rate 75.00% | profit factor 3.23 | Sharpe 3.68 | max DD 1.08% | VaR95 0.01% | CVaR95 0.10% | P&L 58.20 USD
+  Train (1358 bars): return 2.16% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.45 | max DD 1.08% | VaR95 0.02% | CVaR95 0.10% | P&L 53.93 USD
+  Test (582 bars): return -0.88% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.58 | Sharpe -2.29 | max DD 2.11% | VaR95 0.08% | CVaR95 0.25% | P&L -22.02 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 75.9230 -> ra 74.0150 (time_exit) | units 12.50 (0.0001 lot) | P&L 23.47 USD (phi 0.19, truot gia 0.19) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 76.5090 -> ra 77.7253 (TP) | units 25.69 (0.0003 lot) | P&L 30.46 USD (phi 0.39, truot gia 0.39) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 81.9280 -> ra 80.7318 (TP) | units 26.12 (0.0003 lot) | P&L 30.39 USD (phi 0.43, truot gia 0.43) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 81.9180 -> ra 81.1916 (SL) | units 34.41 (0.0003 lot) | P&L -26.13 USD (phi 0.56, truot gia 0.56) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-08-02 22:00..2026-08-31 23:45 UTC; so bar/symbol: {'USOIL': 1940}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 2010 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.49% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 0.88 | Sharpe -0.45 | max DD 2.42% | VaR95 0.05% | CVaR95 0.19% | P&L -12.21 USD
+  Train (1407 bars): return 0.35% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.17 | Sharpe 0.70 | max DD 2.09% | VaR95 0.00% | CVaR95 0.00% | P&L 8.67 USD
+  Test (603 bars): return 0.18% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.18 | Sharpe 0.66 | max DD 1.82% | VaR95 0.00% | CVaR95 0.00% | P&L 4.56 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -0.49% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 0.88 | Sharpe -0.45 | max DD 2.42% | VaR95 0.05% | CVaR95 0.19% | P&L -12.21 USD
+  Train (1407 bars): return 0.35% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.17 | Sharpe 0.70 | max DD 2.09% | VaR95 0.00% | CVaR95 0.00% | P&L 8.67 USD
+  Test (603 bars): return 0.18% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.18 | Sharpe 0.66 | max DD 1.82% | VaR95 0.00% | CVaR95 0.00% | P&L 4.56 USD
+
+== LENH DA DONG ==
+  USOIL BUY vao 89.4860 -> ra 90.3277 (TP) | units 37.13 (0.0004 lot) | P&L 29.92 USD (phi 0.66, truot gia 0.66) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 91.9400 -> ra 91.0871 (SL) | units 29.31 (0.0003 lot) | P&L -26.08 USD (phi 0.54, truot gia 0.54) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 96.3330 -> ra 97.5285 (SL) | units 20.91 (0.0002 lot) | P&L -25.81 USD (phi 0.40, truot gia 0.40) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 97.8490 -> ra 95.8552 (TP) | units 15.67 (0.0002 lot) | P&L 30.64 USD (phi 0.31, truot gia 0.31) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 89.9630 -> ra 91.9671 (SL) | units 12.47 (0.0001 lot) | P&L -25.45 USD (phi 0.22, truot gia 0.22) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 89.6750 -> ra 88.2364 (TP) | units 21.72 (0.0002 lot) | P&L 30.47 USD (phi 0.39, truot gia 0.39) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 88.4290 -> ra 89.4031 (SL) | units 25.66 (0.0003 lot) | P&L -25.91 USD (phi 0.45, truot gia 0.45) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-09-01 00:00..2026-09-30 23:45 UTC; so bar/symbol: {'USOIL': 2010}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 2015 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -5.27% | lenh: 5 (thang 0/thua 5) | win rate 0.00% | profit factor 0.00 | Sharpe -5.23 | max DD 6.05% | VaR95 0.00% | CVaR95 0.00% | P&L -131.81 USD
+  Train (1410 bars): return -4.19% | lenh: 4 (thang 0/thua 4) | win rate 0.00% | profit factor 0.00 | Sharpe -6.14 | max DD 4.98% | VaR95 0.00% | CVaR95 0.00% | P&L -104.73 USD
+  Test (605 bars): return -1.08% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -3.37 | max DD 1.94% | VaR95 0.00% | CVaR95 0.00% | P&L -27.08 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -5.27% | lenh: 5 (thang 0/thua 5) | win rate 0.00% | profit factor 0.00 | Sharpe -5.23 | max DD 6.05% | VaR95 0.00% | CVaR95 0.00% | P&L -131.81 USD
+  Train (1410 bars): return -4.19% | lenh: 4 (thang 0/thua 4) | win rate 0.00% | profit factor 0.00 | Sharpe -6.14 | max DD 4.98% | VaR95 0.00% | CVaR95 0.00% | P&L -104.73 USD
+  Test (605 bars): return -1.08% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -3.37 | max DD 1.94% | VaR95 0.00% | CVaR95 0.00% | P&L -27.08 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 88.4770 -> ra 89.5631 (SL) | units 23.02 (0.0002 lot) | P&L -25.81 USD (phi 0.41, truot gia 0.41) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 91.5310 -> ra 90.7296 (SL) | units 31.19 (0.0003 lot) | P&L -26.14 USD (phi 0.57, truot gia 0.57) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 94.0370 -> ra 93.3897 (SL) | units 38.62 (0.0004 lot) | P&L -26.45 USD (phi 0.73, truot gia 0.73) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 92.8830 -> ra 93.5844 (SL) | units 35.64 (0.0004 lot) | P&L -26.32 USD (phi 0.66, truot gia 0.66) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 100.9490 -> ra 100.4633 (SL) | units 51.47 (0.0005 lot) | P&L -27.08 USD (phi 1.04, truot gia 1.04) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-10-01 00:00..2026-10-30 20:45 UTC; so bar/symbol: {'USOIL': 2015}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: oil (OilTrend (Rich — Oil)) | von desk: 2500 USD | bars: 1908 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: USOIL
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.55% | lenh: 8 (thang 3/thua 5) | win rate 37.50% | profit factor 0.70 | Sharpe -1.78 | max DD 2.85% | VaR95 0.02% | CVaR95 0.18% | P&L -38.86 USD
+  Train (1335 bars): return -0.68% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 0.78 | Sharpe -1.07 | max DD 2.22% | VaR95 0.01% | CVaR95 0.17% | P&L -16.92 USD
+  Test (573 bars): return -0.88% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.58 | Sharpe -3.51 | max DD 2.30% | VaR95 0.02% | CVaR95 0.19% | P&L -21.94 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- USOIL: von 2500 USD, risk 1%/lenh, contract size 100000, bo qua 0 tin hieu vi size = 0
+  Full: return -1.55% | lenh: 8 (thang 3/thua 5) | win rate 37.50% | profit factor 0.70 | Sharpe -1.78 | max DD 2.85% | VaR95 0.02% | CVaR95 0.18% | P&L -38.86 USD
+  Train (1335 bars): return -0.68% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 0.78 | Sharpe -1.07 | max DD 2.22% | VaR95 0.01% | CVaR95 0.17% | P&L -16.92 USD
+  Test (573 bars): return -0.88% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.58 | Sharpe -3.51 | max DD 2.30% | VaR95 0.02% | CVaR95 0.19% | P&L -21.94 USD
+
+== LENH DA DONG ==
+  USOIL SELL vao 95.0450 -> ra 96.3375 (SL) | units 19.34 (0.0002 lot) | P&L -25.74 USD (phi 0.37, truot gia 0.37) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 87.6710 -> ra 86.4768 (TP) | units 26.17 (0.0003 lot) | P&L 30.33 USD (phi 0.46, truot gia 0.46) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 86.7490 -> ra 87.8011 (SL) | units 23.76 (0.0002 lot) | P&L -25.82 USD (phi 0.41, truot gia 0.41) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 86.5940 -> ra 84.3614 (TP) | units 14.00 (0.0001 lot) | P&L 30.77 USD (phi 0.24, truot gia 0.24) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 84.1100 -> ra 84.6887 (SL) | units 43.20 (0.0004 lot) | P&L -26.45 USD (phi 0.73, truot gia 0.73) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 83.1670 -> ra 84.5516 (TP) | units 22.57 (0.0002 lot) | P&L 30.50 USD (phi 0.38, truot gia 0.38) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL BUY vao 85.5130 -> ra 84.9600 (SL) | units 45.21 (0.0005 lot) | P&L -26.55 USD (phi 0.77, truot gia 0.77) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  USOIL SELL vao 82.5290 -> ra 83.4481 (SL) | units 27.20 (0.0003 lot) | P&L -25.90 USD (phi 0.45, truot gia 0.45) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-11-01 23:00..2026-11-30 23:45 UTC; so bar/symbol: {'USOIL': 1908}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
