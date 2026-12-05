@@ -159,13 +159,15 @@ def check_hard_rule_keys(obj, _path="strategy"):
 
 # --- Quy tac mem --------------------------------------------------------
 KNOWN_DESKS = ("forex", "xauusd", "crypto", "us_securities", "oil")
-# Universe hien tai: 9 symbol (muc 91, v56 — them UKOIL/USOIL, bo
-# BNBUSD theo quyet dinh cua Phu 2026-12-05). Day chi la MAC DINH khi
-# caller khong truyen known_symbols; resolve_soft_rules luon lay
-# symbol tu config data.symbols. TRUOC v56 danh sach nay thieu dau ->
-# Strategy.__init__ validate lai bang danh sach nay lam sup engine
-# voi moi soft rule scope UKOIL/USOIL (bug muc 91).
-KNOWN_SYMBOLS = ("EURUSD", "XAUUSD", "BTCUSD", "ETHUSD",
+# Universe hien tai: 9 symbol live/data (muc 91, v56 — them
+# UKOIL/USOIL, bo BNBUSD khoi live) + BNBUSD research-only (muc 92,
+# v57: chi data + backtest, params placeholder, KHONG live). Day
+# chi la MAC DINH khi caller khong truyen known_symbols;
+# resolve_soft_rules luon lay symbol tu config data.symbols. TRUOC
+# v56 danh sach nay thieu dau -> Strategy.__init__ validate lai
+# bang danh sach nay lam sup engine voi moi soft rule scope
+# UKOIL/USOIL (bug muc 91).
+KNOWN_SYMBOLS = ("EURUSD", "XAUUSD", "BTCUSD", "ETHUSD", "BNBUSD",
                  "AMD", "INTC", "NVDA", "UKOIL", "USOIL")
 
 CONDITION_TYPES = ("rsi_range", "sma_cross", "adx_min", "adx_max",

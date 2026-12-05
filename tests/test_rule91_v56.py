@@ -130,17 +130,24 @@ def test_shipped_config_live_set_is_six_symbols():
     assert _desk_symbols(cfg, "us_securities") == ["INTC", "NVDA"]
     assert _desk_symbols(cfg, "oil") == ["USOIL"]
     # Symbol khong live van nam trong data.symbols (data/news/verdict).
-    assert cfg["data"]["symbols"]["crypto"] == ["BTCUSD", "ETHUSD"]
+    # BNBUSD tu v57 (muc 92) la research-only: co trong data.symbols
+    # nhung van KHONG live (tap live o tren khong doi).
+    assert cfg["data"]["symbols"]["crypto"] == [
+        "BTCUSD", "ETHUSD", "BNBUSD"]
     assert cfg["data"]["symbols"]["oil"] == ["UKOIL", "USOIL"]
     assert cfg["data"]["symbols"]["us_securities"] == [
         "AMD", "INTC", "NVDA"]
 
 
-def test_shipped_config_has_no_bnb():
+def test_shipped_config_bnb_research_only_v57():
+    # v56 (muc 91) bo BNBUSD khoi universe; v57 (muc 92) them lai
+    # RESEARCH ONLY: co trong data.symbols + per_symbol (params
+    # placeholder) de backfill/backtest, nhung KHONG vao tap live
+    # va KHONG khoi phuc vao stress scenarios.
     cfg = load_config(str(REPO_ROOT / "config.example.yaml"))
-    for desk_symbols in cfg["data"]["symbols"].values():
-        assert "BNBUSD" not in desk_symbols
-    assert "BNBUSD" not in cfg["strategy"]["per_symbol"]
+    assert "BNBUSD" in cfg["data"]["symbols"]["crypto"]
+    assert "BNBUSD" in cfg["strategy"]["per_symbol"]
+    assert "BNBUSD" not in live_enabled_symbols(cfg)
     for scenario in cfg["risk"]["stress_scenarios"]:
         assert "BNBUSD" not in scenario["shocks"]
 

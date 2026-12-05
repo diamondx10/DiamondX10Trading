@@ -181,8 +181,13 @@ strategy:
     BTCUSD: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 70, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.5, tp_mult: 1.25, trail_mult: 2.0, trailing_enabled: 0, max_hold_bars: 0, adx_min: 50, min_atr_pct: 0.0003}
     # Same momentum frame as BTC but higher hourly volatility, so shorter TP (1.5x).
     ETHUSD: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.0, tp_mult: 1.5, trail_mult: 2.0, adx_min: 25, min_atr_pct: 0.0015}
-    # BNBUSD: DA BO khoi universe (Phu quyet 2026-12-05, muc 91)
-    # — khong con per_symbol / data.symbols / lich live nao nua.
+    # BNBUSD: RESEARCH ONLY (muc 92, v57 — Phu yeu cau 2026-12-05):
+    # them lai CHI de backfill du lieu + backtest tren Exness. KHONG
+    # co rule da san (Dukascopy khong co du lieu BNB nen khong san
+    # duoc) — dong params duoi day la PLACEHOLDER ship tu truoc v56,
+    # lay nguyen van tu ban backup v55, chua kiem chung loi nhuan.
+    # KHONG live: khong co trong live.enabled_symbols.
+    BNBUSD: {sma_fast: 10, sma_slow: 30, adx_min: 20, min_atr_pct: 0.0010}
     # High-beta semi momentum: wider RSI window lets winners run; 1.5xATR keeps stops inside the session.
     AMD: {sma_fast: 8, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, adx_min: 20, min_atr_pct: 0.0020}
     # NVDA-P1 (muc 91, v56 — Phu duyet 2026-12-05): ung vien manh
@@ -384,7 +389,8 @@ data:
     # USOIL/UKOIL; Trial server adds the 'm' suffix via
     # mt5_feed.build_symbol_map (tries suffixed first, then plain).
     oil: ["UKOIL", "USOIL"]
-    crypto: ["BTCUSD", "ETHUSD"]
+    # BNBUSD (muc 92, v57): research-only — data + backtest, KHONG live.
+    crypto: ["BTCUSD", "ETHUSD", "BNBUSD"]
 # Backtest Phase 3 (docs/backtest.md): phi + truot gia GIA DINH, bao thu.
 # fee_pct: % tren notional (units x gia vao), tru 1 lan moi lenh tron.
 # slippage_pct: % tren gia vao, ap dung bat loi ca 2 chan (vao + ra).
@@ -436,7 +442,8 @@ mt5:
 #   ETHUSD van o trong data.symbols (data + tin tuc + verdict)
 #   nhung KHONG live: chua co rule duoc duyet, params ship/
 #   placeholder cua chung da kiem chung la THUA tren Dukascopy
-#   2024-2026. Bo khoa nay (hoac de rong) thi moi symbol trong
+#   2024-2026. BNBUSD (muc 92, v57) cung o trong data.symbols
+#   nhung chi research-only (data + backtest), KHONG live. Bo khoa nay (hoac de rong) thi moi symbol trong
 #   data.symbols deu live nhu cu.
 live:
   timeframe: M15

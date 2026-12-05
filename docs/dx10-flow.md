@@ -38,8 +38,11 @@ thi ghi ro o duoi.
    symbol DUOC live theo `live.enabled_symbols` — XAUUSD (R2),
    EURUSD (EU-P1), BTCUSD (BTC-P1), INTC (INTC-P1), NVDA (NVDA-P1),
    USOIL (USOIL-P1); AMD / UKOIL / ETHUSD chi con data + tin tuc +
-   verdict, khong phat khuyen nghi; BNBUSD da bo khoi universe
-   (con 9 symbol). Muon bat OTP lai: doi `webui.require_auth: true` trong
+   verdict, khong phat khuyen nghi. Tu v57 (muc 92): BNBUSD quay
+   lai RESEARCH ONLY trong data.symbols (data + backtest bang
+   `backtest-bnbusd-exness.bat`, params placeholder, khong rule da
+   san) — tap live van dung 6 symbol, khong sinh verdict cho BNB.
+   Muon bat OTP lai: doi `webui.require_auth: true` trong
    config.yaml (khong can restart server — config doc moi moi
    request); muon tat tu khoi dong: `webui.auto_start: false`.
 5. Chi khi khong dung nut o tab Quan ly moi chay tay bang 2 cua

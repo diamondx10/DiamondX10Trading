@@ -220,10 +220,12 @@ def test_per_symbol_priority_from_real_example_yaml():
     assert (btc["rsi_buy_low"], btc["rsi_buy_high"]) == (55, 70)
     assert btc["adx_min"] == 50 and btc["min_atr_pct"] == 0.0003
     assert btc["atr_sl_mult"] == 2.5
-    # BNBUSD: DA BO khoi universe (muc 91) — resolve bao loi nhu
-    # symbol la.
-    with pytest.raises(ValueError, match="khong co trong config"):
-        resolve_strategy_params(cfg, "crypto", "BNBUSD")
+    # BNBUSD: RESEARCH ONLY (muc 92, v57) — them lai voi params
+    # placeholder ship tu truoc v56 (SMA 10/30, ADX 20, ATR% 0.0010),
+    # chi de backfill + backtest, KHONG live.
+    bnb = resolve_strategy_params(cfg, "crypto", "BNBUSD")
+    assert (bnb["sma_fast"], bnb["sma_slow"]) == (10, 30)
+    assert bnb["adx_min"] == 20 and bnb["min_atr_pct"] == 0.0010
     # NVDA (NVDA-P1, muc 91): symbol thang chung.
     nvda = resolve_strategy_params(cfg, "us_securities", "NVDA")
     assert (nvda["sma_fast"], nvda["sma_slow"]) == (9, 21)
