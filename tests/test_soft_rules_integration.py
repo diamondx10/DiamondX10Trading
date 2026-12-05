@@ -199,13 +199,13 @@ def _run_live(cfg, tmp_path, mt5=None, feed=None, volume=None,
 
 def test_per_symbol_priority_from_real_example_yaml():
     cfg = _cfg_from_example()
-    # EURUSD: symbol thang chung (SMA 8/21 thay 5/20, ADX 20, ATR%
-    # 0.0001); RSI thua huong chung 50-70.
+    # EURUSD (EU-P1, muc 91): symbol ghi de gan nhu toan bo bang —
+    # SMA 8/21, RSI mua 60-80, ADX 40, ATR% 0.001, SL 3.5.
     eur = resolve_strategy_params(cfg, "forex", "EURUSD")
     assert (eur["sma_fast"], eur["sma_slow"]) == (8, 21)
-    assert eur["adx_min"] == 20 and eur["min_atr_pct"] == 0.0001
-    assert (eur["rsi_buy_low"], eur["rsi_buy_high"]) == (50, 70)
-    assert eur["atr_sl_mult"] == 1.5  # khong ghi de -> chung
+    assert eur["adx_min"] == 40 and eur["min_atr_pct"] == 0.001
+    assert (eur["rsi_buy_low"], eur["rsi_buy_high"]) == (60, 80)
+    assert eur["atr_sl_mult"] == 3.5  # ghi de symbol (chung 1.5)
     # XAUUSD: symbol thang chung (SMA 10/30, RSI 55-75, TP 1.5 thay 2.0).
     xau = resolve_strategy_params(cfg, "xauusd", "XAUUSD")
     assert (xau["sma_fast"], xau["sma_slow"]) == (10, 30)
@@ -213,37 +213,42 @@ def test_per_symbol_priority_from_real_example_yaml():
     assert (xau["rsi_sell_low"], xau["rsi_sell_high"]) == (25, 45)
     assert xau["tp_mult"] == 1.5 and xau["atr_sl_mult"] == 3.0  # v35: C1-TIME72-SL3
     assert xau["adx_min"] == 30 and xau["min_atr_pct"] == 0.0003
-    # BTCUSD: symbol thang chung (SMA 9/21, RSI 55-75, ADX 25).
+    # BTCUSD (BTC-P1, muc 91): SMA 9/21, RSI mua 55-70, ADX 50,
+    # SL 2.5, ATR% 0.0003.
     btc = resolve_strategy_params(cfg, "crypto", "BTCUSD")
     assert (btc["sma_fast"], btc["sma_slow"]) == (9, 21)
-    assert (btc["rsi_buy_low"], btc["rsi_buy_high"]) == (55, 75)
-    assert btc["adx_min"] == 25 and btc["min_atr_pct"] == 0.0010
-    # BNBUSD: khong ghi de ATR -> thua huong DESK crypto (2.0 thang
-    # chung 1.5); TP thua huong chung 2.0 (desk khong ghi de TP).
-    bnb = resolve_strategy_params(cfg, "crypto", "BNBUSD")
-    assert bnb["atr_sl_mult"] == 2.0 and bnb["trail_mult"] == 2.0
-    assert bnb["tp_mult"] == 2.0
-    # NVDA (1 ma chung khoan My): symbol thang chung.
+    assert (btc["rsi_buy_low"], btc["rsi_buy_high"]) == (55, 70)
+    assert btc["adx_min"] == 50 and btc["min_atr_pct"] == 0.0003
+    assert btc["atr_sl_mult"] == 2.5
+    # BNBUSD: DA BO khoi universe (muc 91) — resolve bao loi nhu
+    # symbol la.
+    with pytest.raises(ValueError, match="khong co trong config"):
+        resolve_strategy_params(cfg, "crypto", "BNBUSD")
+    # NVDA (NVDA-P1, muc 91): symbol thang chung.
     nvda = resolve_strategy_params(cfg, "us_securities", "NVDA")
     assert (nvda["sma_fast"], nvda["sma_slow"]) == (9, 21)
-    assert nvda["atr_sl_mult"] == 2.0 and nvda["adx_min"] == 25
-    assert nvda["min_atr_pct"] == 0.0020
+    assert nvda["atr_sl_mult"] == 3.0 and nvda["adx_min"] == 35
+    assert nvda["min_atr_pct"] == 0.0003
     # ETHUSD: TP 1.5 la ghi de symbol (khac chung 2.0), khac BTC.
     eth = resolve_strategy_params(cfg, "crypto", "ETHUSD")
     assert eth["tp_mult"] == 1.5 and eth["min_atr_pct"] == 0.0015
 
 
 def test_symbol_override_beats_desk_override_on_real_example():
-    # Them ghi de desk crypto 2.5 vao ban sao cua bang that: symbol
-    # (BTC 2.0) phai thang desk; BNB (khong ghi de symbol) lay desk.
+    # Them ghi de desk crypto vao ban sao cua bang that: symbol
+    # (BTC atr_sl 2.5, ETH atr_sl 2.0) phai thang desk 3.5; khoa
+    # symbol khong co (max_hold_bars cua ETH) thi lay desk.
     cfg = _cfg_from_example()
-    cfg["strategy"]["desks"] = {"crypto": {"atr_sl_mult": 2.5}}
+    cfg["strategy"]["desks"] = {"crypto": {"atr_sl_mult": 3.5,
+                                           "max_hold_bars": 33}}
     assert resolve_strategy_params(cfg, "crypto", "BTCUSD")[
-        "atr_sl_mult"] == 2.0
+        "atr_sl_mult"] == 2.5
     assert resolve_strategy_params(cfg, "crypto", "ETHUSD")[
         "atr_sl_mult"] == 2.0
-    assert resolve_strategy_params(cfg, "crypto", "BNBUSD")[
-        "atr_sl_mult"] == 2.5
+    assert resolve_strategy_params(cfg, "crypto", "ETHUSD")[
+        "max_hold_bars"] == 33
+    assert resolve_strategy_params(cfg, "crypto", "BTCUSD")[
+        "max_hold_bars"] == 0
 
 
 # --- (b) Soft rule chan tin hieu trong vong live ---------------------------

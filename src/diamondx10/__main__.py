@@ -61,6 +61,7 @@ from .muse_browser import (
 )
 from .muse_auto import cmd_muse_auto
 from .live import (
+    _filter_live_symbols,
     _maybe_send_alert,
     load_guard_and_positions,
     process_symbol,
@@ -826,15 +827,21 @@ def _load_trend_bars_by_symbol(cfg, desk, symbols):
     cho symbol do — backtest chay M15-only kem canh bao). Tra {} khi
     loc tat (thieu muc timeframes: hoac trend_enabled false).
     """
-    from .multitimeframe import resolve_timeframes
+    from .multitimeframe import (
+        any_trend_enabled,
+        resolve_timeframes,
+        trend_enabled_for,
+    )
 
     tf_cfg = resolve_timeframes(cfg)
-    if not tf_cfg["trend_enabled"]:
-        return {}
     symbols = symbols or _desk_symbols(cfg, desk, None)
+    if not any_trend_enabled(tf_cfg, symbols):
+        return {}
     out = {}
     with _history_store(cfg) as store:
         for symbol in symbols:
+            if not trend_enabled_for(tf_cfg, symbol):
+                continue  # ghi de tat loc cho symbol nay (muc 91)
             bars = store.get_bars(symbol, tf_cfg["trend"])
             if bars:
                 out[symbol] = bars
@@ -2005,6 +2012,12 @@ def main(argv=None):
                             if args.interval_min is not None
                             else int(live_cfg.get("interval_min", 15)))
             symbols = _desk_symbols(cfg, args.desk, args.symbol)
+            if args.symbol is None:
+                # Chi chay cac symbol DUOC live (muc 91) — symbol
+                # ngoai live.enabled_symbols khong vao chu ky.
+                # --symbol chi ro la lenh tay cua nguoi van hanh,
+                # giu nguyen khong loc.
+                symbols = _filter_live_symbols(cfg, symbols)
         except ValueError as exc:
             tprint("term.cli.error", cfg, exc=exc)
             return 1

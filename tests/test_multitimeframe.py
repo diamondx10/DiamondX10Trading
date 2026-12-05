@@ -81,7 +81,7 @@ def test_resolve_timeframes_missing_section_is_m15_only_off():
     assert resolve_timeframes(None) == {
         "entry": "M15", "trend": "H1", "timing": "M5",
         "trend_enabled": False, "timing_enabled": False,
-        "htf_adx_min": 20, "trend_bars": 60}
+        "htf_adx_min": 20, "trend_bars": 60, "per_symbol": {}}
     assert resolve_timeframes({})["trend_enabled"] is False
     assert resolve_timeframes({"timeframes": None})["trend_enabled"] \
         is False
@@ -93,7 +93,7 @@ def test_resolve_timeframes_present_section_defaults():
     out = resolve_timeframes({"timeframes": {"trend_enabled": False}})
     assert out == {"entry": "M15", "trend": "H1", "timing": "M5",
                    "trend_enabled": False, "timing_enabled": False,
-                   "htf_adx_min": 20, "trend_bars": 60}
+                   "htf_adx_min": 20, "trend_bars": 60, "per_symbol": {}}
     # Muc co nhung thieu khoa trend_enabled -> mac dinh True.
     assert resolve_timeframes({"timeframes": {}})["trend_enabled"] is True
     assert resolve_timeframes({"timeframes": {"htf_adx_min": 25}})[
@@ -104,7 +104,9 @@ def test_resolve_timeframes_exact_contract_section():
     cfg = {"timeframes": {"entry": "M15", "trend": "H1", "timing": "M5",
                           "trend_enabled": True, "timing_enabled": False,
                           "htf_adx_min": 20, "trend_bars": 60}}
-    assert resolve_timeframes(cfg) == cfg["timeframes"]
+    # per_symbol (muc 91) luon co mat trong ban da resolve, mac dinh {}.
+    assert resolve_timeframes(cfg) == {**cfg["timeframes"],
+                                       "per_symbol": {}}
 
 
 @pytest.mark.parametrize("key,value", [

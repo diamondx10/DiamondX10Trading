@@ -1,0 +1,551 @@
+# DiamondX10 Trading — COPY thành config.yaml và điền thông tin thật của bạn.
+# KHÔNG commit config.yaml (đã có trong .gitignore). Không để API key trong repo.
+# Ngon ngu cua WEB UI (vi | en; mac dinh en) — doi bang nut VI | EN
+# tren web UI. Output cua tool (terminal / Telegram / briefing)
+# LUON tieng Anh (quy tac 68), khong doc khoa nay.
+# Noi dung log (decisions-log.csv) van tieng Viet khong dau.
+language: en
+fund:
+  name: DiamondX10
+  total_capital_usd: 10000
+  desks:
+    forex: {manager: "Yuling Pan", capital_usd: 2500}
+    us_securities: {manager: "Kathy", capital_usd: 2500}
+    xauusd: {manager: "Yumi", capital_usd: 2500}
+    crypto: {manager: "Rich", capital_usd: 2500}
+    # Desk dau (muc 90, v55): UKOIL + USOIL, Rich phu trach (dau tu
+    # quoc te). Von mo phong 2.500 nhu cac desk khac — tong von mo
+    # phong cac desk thanh 12.500; live KHONG dung cac so nay khi
+    # capital.use_demo_balance bat (chia theo so du demo that).
+    oil: {manager: "Rich", capital_usd: 2500}
+# Von LIVE (xem docs/trading-principles.md, muc 75 — Phu chot
+# phuong an A ngay 2026-12-03; mo rong 5 desk o muc 90, v55): live
+# tinh size theo SO DU DEMO MT5 THAT (account_info().balance) chia
+# deu cho cac desk DANG CHAY LIVE (active_desks) — ca 5 desk chay
+# live nen moi desk nhan balance/5 (balance 10.000 USD -> 2.000
+# USD/desk; XAUUSD la symbol duy nhat cua desk vang nen risk 10% =
+# 200 USD/lenh, thay vi 1.000 USD/lenh khi chi 1 desk chay). Risk %
+# theo bang per_symbol_pct KHONG doi. Symbol cua desk nhieu symbol
+# (crypto, us_securities, oil) chia tiep von desk deu cho tung
+# symbol. Von mo phong 10.000 USD o tren CHI dung cho
+# backtest/optimizer (co so mo phong khong doi). Khong doc duoc
+# so du -> live GIU (hold), khong phat khuyen nghi, khong bao gio
+# am tham roi ve von mo phong.
+capital:
+  use_demo_balance: true
+  active_desks: [xauusd, forex, crypto, us_securities, oil]
+risk:
+  max_risk_per_trade_pct: 1.0
+  # Rui ro RIENG theo symbol (% von cua symbol do). Chi nhung symbol can
+  # rui ro cao hon muc chung 1% moi dat duoc 0.01 lot o stop 5%.
+  # Tinh theo gia tham chieu (gia that chay thi tinh lai). Cap nhat
+  # 2026-11-27 theo gia TradingView: EURUSD 1.0974, XAUUSD 3.650,98,
+  # BTCUSD 61.594. Lot o stop 5% (tinh bang code that): EURUSD 0.01,
+  # XAUUSD 0.01, BTCUSD 0.02, ETHUSD 0.09, BNBUSD 0.29, AMD 0.24,
+  # INTC 1.83, NVDA 0.66. Symbol khong co trong
+  # bang dung muc chung 1%.
+  # Neu gia chay vuot gia tham chieu thi symbol do co the lai ve volume 0
+  # (tool bao volume 0 chu khong tu tang rui ro) — luc do nhom quyet lai so.
+  per_symbol_pct:
+    EURUSD: 3.0
+    XAUUSD: 10.0
+    BTCUSD: 8.0
+  max_drawdown_pct: 10.0
+  # Canh bao drawdown tung desk (Phase 4, Q1): cham 5% von desk (125 USD)
+  # thi chi chan lenh moi cua desk do; gioi han quy 10% (1.000 USD) thi
+  # chan lenh moi toan bo. Lenh dang mo chi duoc quan ly, khong dong ep.
+  desk_warning_pct: 5.0
+  # Gioi han rui ro TOAN QUY (Phase F — xem docs/fund-risk-ops.md).
+  # [CẦN CHỐT] Cac con so duoi day CHUA DUOC Phu duyet — gia tri mac
+  # dinh than trong de xuat, cho Phu duyet moi thanh quy tac chinh thuc.
+  # fund_daily_loss_pct: lo thuc hien trong ngay >= 3% von quy
+  #   (300 USD tren von 10.000 USD) thi chan mo lenh moi toan quy den
+  #   het ngay; hom sau tinh lai tu dau.
+  # max_open_positions_fund: toi da 10 vi the mo cung luc toan quy
+  #   (10 symbol trong danh muc -> toi da 1 vi the/symbol).
+  # max_open_positions_desk: toi da 2 vi the mo cung luc moi desk.
+  fund_daily_loss_pct: 3.0
+  max_open_positions_fund: 10
+  max_open_positions_desk: 2
+  # Rui ro DANH MUC (xem portfolio_risk.py): VaR toan danh muc la CHI
+  # SO BAO CAO + canh bao, KHONG chan lenh (chan lenh van theo
+  # drawdown 10% / kill switch / gioi han quy o tren).
+  # portfolio_var_limit_pct: VaR 95% vuot so % von quy nay thi bao cao
+  # danh dau breached (mac dinh 2% = 200 USD tren von 10.000 USD).
+  portfolio_var_limit_pct: 2.0
+  # Monte Carlo: so path + chan (ngay) mac dinh.
+  mc_paths: 10000
+  mc_horizon_days: 1
+  # Kich ban stress (shock theo %; vd -30 = -30% gia symbol do).
+  # Symbol LA trong scenario -> bao loi LOUD khi load, khong bo qua.
+  stress_scenarios:
+    - {name: "Crypto crash", shocks: {BTCUSD: -30, ETHUSD: -30, BNBUSD: -30}}
+    - {name: "Co phieu My crash", shocks: {AMD: -20, NVDA: -20, INTC: -20}}
+    - {name: "Vang tang manh", shocks: {XAUUSD: 10}}
+    - {name: "Vang giam manh", shocks: {XAUUSD: -10}}
+    - {name: "USD manh len", shocks: {EURUSD: -2}}
+    - {name: "Tat ca rui ro giam", shocks: {EURUSD: -10, XAUUSD: -10, BTCUSD: -10, ETHUSD: -10, BNBUSD: -10, AMD: -10, INTC: -10, NVDA: -10}}
+    - {name: "Soc kieu 2020", shocks: {AMD: -30, NVDA: -30, INTC: -30, BTCUSD: -40, ETHUSD: -40, BNBUSD: -40, XAUUSD: 5, EURUSD: -3}}
+  default_stop_loss_pct: 5.0
+  default_take_profit_pct: 5.0
+# Toi uu hoa phan bo von (xem optimizer.py, quy tac 71): CHI DE XUAT
+# bao cao + lenh de xuat — KHONG tu dat lenh, KHONG sua vi the.
+# methods: min_variance (giam phuong sai), max_sharpe (tang Sharpe),
+#   risk_parity (dong gop rui ro bang nhau). Chay `portfolio-optimize
+#   --method <ten>` de chay rieng 1 phuong phap.
+# max_weight_symbol: toi da 35% von vao 1 symbol.
+# max_weight_desk: toi da 60% von vao 1 desk.
+# min_weight_symbol: toi thieu moi symbol (0 = duoc bo symbol).
+# max_turnover: 1 lan tai can bang chi doi toi da 50% von (turnover =
+#   1/2 * tong |w_moi - w_hien tai|); vuot thi thu nho buoc di.
+# risk_free_rate_annual: lai suat phi rui ro dung cho Sharpe (4%/nam).
+# return_shrinkage: co loi nhuan ky vong ve trung binh chung (0.5).
+# cov_shrinkage: co hiep phuong sai ve duong cheo (0.10).
+# min_history_bars: can toi thieu 100 ky M15 chung moi toi uu duoc;
+#   thieu thi bao loi (chay backfill truoc hoac dung --demo).
+optimization:
+  methods: [min_variance, max_sharpe, risk_parity]
+  max_weight_symbol: 0.35
+  max_weight_desk: 0.60
+  min_weight_symbol: 0.0
+  max_turnover: 0.50
+  risk_free_rate_annual: 0.04
+  return_shrinkage: 0.5
+  cov_shrinkage: 0.10
+  min_history_bars: 100
+# Chien luoc chung Phase 2 (docs/phase0-desk-rules.md, Phu duyet 2026-11-27):
+# vao lenh SMA5/SMA20 + loc RSI(14) (BUY khi 50 < RSI < 70,
+# SELL khi 30 < RSI < 50; RSI > 80 hoac < 20 thi khong mo lenh moi),
+# SL theo ATR, TP = 2 x khoang cach SL (ti le 2:1). Crypto ghi de rieng
+# he so ATR vi bien dong manh hon. Bang risk o tren GIU NGUYEN.
+strategy:
+  sma_fast: 5
+  sma_slow: 20
+  rsi_period: 14
+  rsi_buy_low: 50
+  rsi_buy_high: 70
+  rsi_sell_low: 30
+  rsi_sell_high: 50
+  rsi_extreme_high: 80
+  rsi_extreme_low: 20
+  atr_period: 14
+  atr_sl_mult: 1.5
+  tp_mult: 2.0
+  trail_mult: 1.5
+  # Gate ADX(14) / loc ATR% (xem strategies/soft_rules.py): adx_min = 0
+  # nghia la TAT (hanh vi cu); min_atr_pct = 0.0 nghia la TAT. Gia tri
+  # > 0 thi ADX(14) < adx_min hoac ATR(14)/gia < min_atr_pct -> HOLD,
+  # khong mo lenh moi. Ca hai deu co gia tri rieng theo symbol o duoi.
+  adx_min: 0
+  min_atr_pct: 0.0
+  desks:
+    crypto: {atr_sl_mult: 2.0, trail_mult: 2.0}
+  # Tinh chinh theo symbol (Phase B + bang nghien cuu 2026-11-27).
+  # Thu tu uu tien: mac dinh < chung < desk < symbol. Chi nhung truong
+  # khac mac dinh chung moi liet ke; con lai thua huong mac dinh.
+  # HONEST LIMIT: day la diem xuat phat theo tai lieu / thuc hanh, KHONG
+  # phai bang chung sinh loi; nguong min_atr_pct va gate ADX lay tu
+  # khoang dien hinh da cong bo, chua kiem chung tren chinh symbol cua
+  # dx10. Kiem chung that can backfill MT5 tren Windows + walk-forward
+  # compare/sweep xep hang OOS, ~50-100 lenh/symbol. Neu walk-forward
+  # cho thay mac dinh chung thang ghi de rieng symbol thi GIU MAC DINH.
+  # Nguon: xem docs/strategy-engine.md (MQL5 London Breakout Pro,
+  # Pro-Scalper XAUUSD, Camovia gold, Capital.com ADX, ForexBite ATR,
+  # Arconomy BTCUSD M15, TradingView EMA 9/21 + RSI + ADX,
+  # AlertaChart BTC timing, TradePiko earnings, American Dream ORB).
+  per_symbol:
+    # Slower cross (8/21) + ADX>=20 cuts M15 whipsaw on the lowest-vol pair; all else = global default.
+    EURUSD: {sma_fast: 8, sma_slow: 21, adx_min: 20, min_atr_pct: 0.0001}
+    # Slowest trend + widest stops/RSI window for 2-3x FX volatility; 85/15 veto stops fading a gold trend.
+    XAUUSD: {sma_fast: 10, sma_slow: 30, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 3.0, tp_mult: 1.5, trail_mult: 2.0, trailing_enabled: 0, max_hold_bars: 72, adx_min: 30, min_atr_pct: 0.0003}
+    # Fast 9/21 momentum + ADX>=25 is the published M15 crypto pattern; 2.0xATR survives 24/7 spikes.
+    BTCUSD: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.0, trail_mult: 2.0, adx_min: 25, min_atr_pct: 0.0010}
+    # Same momentum frame as BTC but higher hourly volatility, so shorter TP (1.5x).
+    ETHUSD: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.0, tp_mult: 1.5, trail_mult: 2.0, adx_min: 25, min_atr_pct: 0.0015}
+    # Near-BTC volatility but no weekend drop-off and less trend persistence; slower cross (10/30), standard stops.
+    BNBUSD: {sma_fast: 10, sma_slow: 30, adx_min: 20, min_atr_pct: 0.0010}
+    # High-beta semi momentum: wider RSI window lets winners run; 1.5xATR keeps stops inside the session.
+    AMD: {sma_fast: 8, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, adx_min: 20, min_atr_pct: 0.0020}
+    # Highest-beta name: widest stop/trail + strongest ADX gate; earnings blackout is mandatory.
+    NVDA: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.0, trail_mult: 2.0, adx_min: 25, min_atr_pct: 0.0020}
+    # Mean-reversion-prone / weak-trend name: slowest cross, narrowest RSI window, shortest TP, widest trail.
+    INTC: {sma_fast: 10, sma_slow: 30, rsi_buy_high: 65, rsi_sell_low: 35, atr_sl_mult: 2.0, tp_mult: 1.5, trail_mult: 2.0, adx_min: 20, min_atr_pct: 0.0015}
+    # RESEARCH PLACEHOLDER (2026-12-05, per-symbol hunt — Phu order):
+    # UKOIL/USOIL have NO validated rule yet. These entries are the repo
+    # GLOBAL defaults (SHARED_DEFAULTS, strategies/base.py) written out
+    # explicitly — no gates, no opinion — so the hunt has a defined
+    # baseline to beat. The hunt replaces them when a hunted rule
+    # lands. Risk: 1% default (not in risk.per_symbol_pct);
+    # R:R 2:1 (tp_mult default 2.0). From v55 (rule 90) the oil desk
+    # IS in fund.desks / capital.active_desks and runs live
+    # (recommend-only) on these placeholder params until the hunt
+    # lands — Phu's explicit order, see rule 90.
+    UKOIL: {sma_fast: 5, sma_slow: 20, rsi_buy_low: 50, rsi_buy_high: 70, rsi_sell_low: 30, rsi_sell_high: 50, rsi_extreme_high: 80, rsi_extreme_low: 20, atr_sl_mult: 1.5, tp_mult: 2.0, trail_mult: 1.5, trailing_enabled: 1, max_hold_bars: 0, adx_min: 0, min_atr_pct: 0.0}
+    USOIL: {sma_fast: 5, sma_slow: 20, rsi_buy_low: 50, rsi_buy_high: 70, rsi_sell_low: 30, rsi_sell_high: 50, rsi_extreme_high: 80, rsi_extreme_low: 20, atr_sl_mult: 1.5, tp_mult: 2.0, trail_mult: 1.5, trailing_enabled: 1, max_hold_bars: 0, adx_min: 0, min_atr_pct: 0.0}
+  # Quy tac mem (soft rules — xem strategies/soft_rules.py). Bo comment
+  # de dung. Moi rule: name (duy nhat, bat buoc), scope (bo qua = moi
+  # symbol; {desk: ...} hoac {symbol: ...}), condition (type + tham so),
+  # effect: block (dieu kien dung -> HOLD) / require (dieu kien sai ->
+  # HOLD) / {type: scale, factor: 0<x<=1} (dieu kien dung -> giam size).
+  # Condition v1: rsi_range {low, high}, sma_cross {direction:
+  # bullish|bearish}, adx_min {value}, adx_max {value}, atr_pct_min
+  # {value}, atr_pct_max {value}, pattern {name}, hour_window {hours}
+  # Condition hour_window (v34): gio UTC duoc phep mo lenh moi — DA GO
+  # 2026-12-04 (muc 88, v52): khong con rule hour_window nao, live mo
+  # lenh moi moi gio thi truong mo; co che van con trong code de dung
+  # lai neu Phu muon (xem backup docs/rule-backups/session-gate-removed.2026-12-04.yaml).
+  # Condition v3 (muc 87 — A3, v50): d1_countertrend {sma_period}
+  # chan lenh NGUOC trend D1 (SELL khi D1 close > SMA, BUY khi D1
+  # close < SMA); thieu bar D1 thi khong chan (fail-open).
+  # Condition v4 (muc 89 — R2, v54): d1_adx_min {value} /
+  # d1_persist_min {days} — chan khi ADX14 D1 < value / persist D1
+  # < days; thieu du lieu D1 thi khong chan (fail-open). Ngu nghia
+  # NGUOC ten goi, chi dung voi effect block, KHONG dung require
+  # (xem strategies/soft_rules.py).
+  # Blackout earnings / phien dung co che cung no_trade_events.
+  # Rule go sai bao loi LOUD khi load config, khong lang le bo qua.
+  soft_rules:
+    # A3 (muc 87, v50 — thay C1 lam phuong phap live): loc regime D1
+    # (SMA20 close ngay, xem multitimeframe.d1_regime_state). C1 cu
+    # (chi co session-gate, khong co rule nay) da backup tai
+    # docs/rule-backups/config.example.c1-time72-sl3.2026-12-04.yaml.
+    - name: xauusd-d1-regime-filter
+      scope: {symbol: XAUUSD}
+      effect: block
+      condition: {type: d1_countertrend, sma_period: 20}
+    # R2 (muc 89, v54 — thay A3 lam phuong phap live): A3 KHONG DOI +
+    # loc persist D1 — chan lenh moi khi trang thai D1 (close ngay vs
+    # SMA20) moi doi chua du 3 ngay (persist < 3); trang thai giu
+    # nguyen >= 3 ngay thi cho giao dich. Thieu bar D1 thi khong chan
+    # (fail-open). Ngu nghia NGUOC ten goi: condition dung = nen chan
+    # (xem strategies/soft_rules.py v4) — chi dung voi effect block,
+    # KHONG dung require. A3 (chi 1 rule tren) da backup tai
+    # docs/rule-backups/config.example.a3.2026-12-05.yaml.
+    - name: xauusd-d1-persist-gate
+      scope: {symbol: XAUUSD}
+      effect: block
+      condition: {type: d1_persist_min, days: 3}
+  #   # XAUUSD: bien dong dot bien — ATR% vuot 0.5% thi khong mo lenh moi.
+  #   - {name: xauusd-vol-spike-block, scope: {symbol: XAUUSD},
+  #      condition: {type: atr_pct_min, value: 0.005}, effect: block}
+  #   # Crypto: xu huong yeu (ADX <= 25) thi giam mot nua size.
+  #   - {name: crypto-adx-weak-scale, scope: {desk: crypto},
+  #      condition: {type: adx_max, value: 25},
+  #      effect: {type: scale, factor: 0.5}}
+  #   # EURUSD: khong co xu huong (ADX <= 20) thi khong vao lenh trend.
+  #   - {name: eurusd-weak-trend-block, scope: {symbol: EURUSD},
+  #      condition: {type: adx_max, value: 20}, effect: block}
+# Vong hoc TA (TA learning loop — xem docs/ta-learning-loop.md).
+# Ghi lai moi khuyen nghi (outcomes.py), cham diem tu gia that
+# (evaluate-signals), xem bai hoc + de xuat tinh chinh (ta-review).
+# Vong hoc KHONG tu doi tham so — de xuat chi ap khi Phu duyet tay
+# (ta-review --apply, co xac nhan go chu).
+learning:
+  # So nen M15 cham diem sau khi vao lenh (96 nen = 24 gio, doi
+  # tu 20 nen = 5 gio theo quyet dinh cua Phu 2026-11-30 — lenh
+  # chay den TP/SL nhu lenh that, timeout chi con khi di ngang ca
+  # ngay): trong cua so nay, TP cham truoc -> thang, SL cham
+  # truoc -> thua, khong cham cai nao -> timeout.
+  outcome_window_bars: 96
+  # So mau toi thieu moi lat cat (symbol / chien luoc / soft rule /
+  # PTCB) moi duoc de xuat tinh chinh — it hon thi bao "chua du mau".
+  min_sample_for_proposal: 20
+# Mo hinh AI outcome offline (xem docs/ai-ta-model.md): hoc
+# P(ket qua lenh | context thi truong, tham so TA) de chinh tham
+# so TA tu log + lich su. Torch la phu thuoc TUY CHON (chay
+# `ai-setup` 1 lan, khong nam trong requirements.txt, quickstart
+# khong tu cai). Train offline theo lich (ai-train / ai-tune),
+# KHONG BAO GIO trong vong live M15.
+ai:
+  # Thu muc weights + sidecar JSON + bao cao train (gitignore).
+  models_dir: data/ai-models
+  # Symbol AI tap trung (quyet dinh cua Phu 2026-11-30, thu hep
+  # con 1 symbol — XAUUSD: model thang ro quy tac tren OOS v1
+  # (+0.16R) va loc tot tren v2): ai-train / ai-tune --all chi chay
+  # cac symbol nay; live chi du doan AI cho cac symbol nay (symbol
+  # khac chay quy tac thuan, khong AI). --symbol rieng van
+  # train/tune bat ky symbol nao. Thieu/rong = mac dinh symbol duoi.
+  symbols: [XAUUSD]
+  # Do dai chuoi feature mo hinh an (32 hang lien tiep).
+  seq_len: 32
+  # So bar gan nhat dung de xep hang ung vien tham so (ai-tune).
+  rank_bars: 2000
+  # Chan lenh theo AI — BAT tu v33 (Phu duyet 2026-12-01, muc 73):
+  # tin hieu BUY/SELL vuot moi gate ma ai_win_prob < min_win_prob
+  # thi bi chan thanh BLOCKED-AI-LOW-WIN-PROB (sau gate PTCB, truoc
+  # khi dat lenh). Bang chung v32 (XAUUSD, nhan 96-bar): sweep tang
+  # deu theo nguong, 0.50 cho 52.8% (+0.32R/lenh) thang quy tac
+  # 41.9% — model doc lap 47.8% (+0.19R). Chan chi loc them, khong
+  # bao gio mo duong cho lenh nao; tat lai bang false thi AI ve
+  # lam boi canh trong tin hieu + outcome log.
+  block_on_low_win_prob: true
+  # Nguong xac suat thang toi thieu khi bat chan o tren (v33: 0.50
+  # theo bang chung v32 o tren — giu ~30% lenh quy tac, chat luong
+  # cao nhat; 0.30 cu chi cho 44.9%).
+  min_win_prob: 0.50
+  # Symbol duoc phep chan AI khi bat chan o tren (v3): chi XAUUSD
+  # vi bang chung v32 — chan 0.50 cho XAUUSD 52.8% thang quy tac
+  # 41.9% (ky vong/lenh +0.32R so voi +0.05R, nhung chi giu 3.422
+  # trong 11.563 lenh quy tac). Thieu key = chan moi symbol (hanh
+  # vi cu); list rong = khong chan symbol nao. Van can bat
+  # block_on_low_win_prob o tren thi moi chan.
+  block_symbols: [XAUUSD]
+  # Model cu hon so ngay nay thi coi nhu het han: live chay tiep
+  # khong co AI (train lai bang ai-train). None = khong gioi han.
+  max_age_days: 90
+  # Train v4 (2026-11-30, quy tac 73): ABLATION — quay lai feature
+  # v1 (35 cot context) vi v3 chi khac v1 o feature nhung OOS te hon
+  # (XAUUSD WR 46.2% -> 37.3%); giu temperature scaling + sweep
+  # 4 nguong chan + gate tinh duong chan (xem block_symbols o tren).
+# Multi-timeframe TA v1 (xem multitimeframe.py): trend H1 loc tin
+# hieu entry M15 — tin hieu nguoc trend H1 manh bi chan thanh HOLD.
+# Thieu muc nay thi loc TAT (M15-only, hanh vi cu). Timing M5 va
+# H4 NGOAI v1 (timing_enabled mac dinh false, H4 khong hop le).
+timeframes:
+  entry: M15  # khung nen vao lenh (M1 | M5 | M15 | H1 | D1)
+  trend: H1  # khung nen xac dinh xu huong (M1 | M5 | M15 | H1 | D1)
+  timing: M5  # khung nen tinh thoi diem vao — NGOAI v1, chi de cho
+  trend_enabled: true  # bat loc HTF (false = M15-only nhu cu)
+  timing_enabled: false  # bat loc timing M5 — NGOAI v1, de false
+  htf_adx_min: 20  # ADX(14) H1 toi thieu moi tin trend (thap hon thi khong loc)
+  trend_bars: 60  # so bar H1 gan nhat dung de tinh trend
+data:
+  # provider: simulated | mt5
+  #   simulated: du lieu mo phong (mac dinh, khong can MT5).
+  #   mt5: du lieu thoi gian thuc tu MT5 terminal (Exness DEMO).
+  #   Xem docs/mt5-demo.md truoc khi doi sang mt5.
+  provider: simulated
+  # api_key: "ĐIỀN VÀO config.yaml, KHÔNG commit"
+  # api_key_env: DIAMONDX10_API_KEY
+  symbols:
+    forex: ["EURUSD"]
+    # CDNS, SNPS: khong co tren Exness-MT5Trial6 (kiem chung 2026-11-29) —
+    #   ra khoi danh muc cho toi khi server co; quickstart/test_run chi
+    #   canh bao khi thieu symbol, chi loi khi khong tim thay symbol nao.
+    us_securities: ["AMD", "INTC", "NVDA"]
+    xauusd: ["XAUUSD"]
+    # Oil desk (2026-12-05, per-symbol hunt — Phu order): UKOIL (Brent)
+    # + USOIL (WTI). In fund.desks / capital.active_desks from v55
+    # (rule 90) — runs live recommend-only on placeholder params
+    # until the hunt lands. Exness names oil
+    # USOIL/UKOIL; Trial server adds the 'm' suffix via
+    # mt5_feed.build_symbol_map (tries suffixed first, then plain).
+    oil: ["UKOIL", "USOIL"]
+    crypto: ["BTCUSD", "BNBUSD", "ETHUSD"]
+# Backtest Phase 3 (docs/backtest.md): phi + truot gia GIA DINH, bao thu.
+# fee_pct: % tren notional (units x gia vao), tru 1 lan moi lenh tron.
+# slippage_pct: % tren gia vao, ap dung bat loi ca 2 chan (vao + ra).
+backtest:
+  fee_pct: 0.02
+  slippage_pct: 0.01
+mt5:
+  # CHI TAI KHOAN DEMO. Connector nay tu choi tai khoan that (xem execution.py).
+  demo_only: true
+  # Dien vao config.yaml LOCAL (khong commit): so tai khoan demo Exness.
+  login: 0
+  # Dien ten server demo that, vd "Exness-MT5Trial7" — xem trong MT5 terminal.
+  server: ""
+  # Mat khau demo: KHONG ghi vao file nay. Dat bien moi truong MT5_PASSWORD
+  # (khuyen dung) hoac them dong password: ... vao config.yaml local.
+  password_env: MT5_PASSWORD
+  # Khung nen lay tu MT5: M1, M5, M15, H1, D1 (mac dinh M15).
+  timeframe: M15
+  # Duong dan file terminal64.exe cua MT5. De trong thi quickstart
+  # tu tim (auto-scan moi lan chay); chi dien khi terminal cai o cho
+  # khac vi tri mac dinh. Co the ghi de bang bien moi truong
+  # MT5_TERMINAL_PATH. Duong dan Windows ghi bang dau / de YAML doc
+  # duoc (vd C:/Program Files/MetaTrader 5 EXNESS/terminal64.exe).
+  terminal_path: ""
+  # Hau to symbol cua server Exness: server TRIAL them "m" vao moi
+  # symbol (EURUSD -> EURUSDm), server REAL khong co hau to.
+  # "auto" (mac dinh): tu nhan theo ten server (chua "Trial" -> "m",
+  # "Real" -> ""); dat "m" hoac "" de ep buoc, khong theo server.
+  # Ten symbol chuan trong data.symbols KHONG doi — hau to chi ap
+  # dung khi noi voi MT5 (xem mt5_feed.build_symbol_map).
+  symbol_suffix: "auto"
+# Vong lap live (Phase D — xem docs/live-loop.md).
+# `live --once` chay 1 chu ky roi thoat (dung cho Task Scheduler/cron);
+# khong --once thi lap toi bien nen tiep theo toi khi Ctrl+C.
+# timeframe: khung nen moi chu ky (mac dinh M15).
+# interval_min: so phut giua 2 chu ky o che do lap (mac dinh 15).
+# stagger_step_seconds (muc 90, v55): lech pha giua cac symbol trong
+#   chu ky M15 — symbol thu i (thu tu desk trong capital.active_desks,
+#   roi thu tu symbol trong data.symbols) chay o bien nen + i*step.
+#   Mac dinh 60 -> 10 symbol o +0/+60/.../+540 giay. Moi desk 1
+#   process live rieng, can chinh theo dong ho tuong (khong troi).
+# symbol_offsets_seconds: ghi de offset tung symbol (giay) neu can.
+live:
+  timeframe: M15
+  interval_min: 15
+  stagger_step_seconds: 60
+# Che do khuyen nghi (xem docs/live-loop.md §6).
+# require_confirmation: true thi tool KHONG tu dat lenh khi co tin hieu:
+#   chi gui khuyen nghi Telegram kem nut "Dat lenh", cho bam nut moi dat
+#   (lenh telegram-listen nhan nut bam). Mac dinh false = tu dat lenh.
+trading:
+  require_confirmation: false
+# Tong hop Yuling (PTKT + PTCB — xem docs/trading-principles.md, muc 37).
+# verdict_max_age_hours: nhan dinh PTCB cu hon so gio nay thi coi nhu
+#   chua co PTCB moi (size 0.5 theo PTKT; neu require_fa thi chan).
+# require_fa: true thi bat buoc phai co PTCB moi moi cho vao lenh
+#   (thieu/qua han -> KHONG MUA, size 0, blocked).
+# fa_high_confidence: tin cay PTCB >= muc nay thi coi la cao
+#   (dong thuan -> size 1.0; mau thuan -> chan).
+synthesis:
+  verdict_max_age_hours: 24
+  require_fa: false
+  fa_high_confidence: 0.6
+# Canh bao Telegram (Phase D — xem docs/live-loop.md).
+# Mac dinh TAT (enabled: false): chi gui khi user bat len + co token/chat_id.
+# Token KHONG ghi vao file nay: dat bien moi truong ten trong
+# bot_token_env (mac dinh DIAMONDX10_TELEGRAM_TOKEN). chat_id la ID chat
+# nhan canh bao (chat rieng voi bot, hoac ID nhom).
+telegram:
+  enabled: false
+  chat_id: ""
+  bot_token_env: DIAMONDX10_TELEGRAM_TOKEN
+  # Lenh cho xac nhan qua nut Telegram (xem docs/live-loop.md §6).
+  # pending_order_ttl_min: lenh cho het han sau so phut nay (mac dinh 15).
+  # max_entry_deviation_pct: gia thi truong lech khoi gia khuyen nghi qua
+  #   so % nay thi listener tu choi dat lenh (mac dinh 1.0).
+  pending_order_ttl_min: 15
+  max_entry_deviation_pct: 1.0
+# Web UI (muc 82): dang nhap + tu khoi dong. Chi co tac dung khi mo
+# web UI qua quickstart.bat (server bind 127.0.0.1, chi local).
+webui:
+  # false = bo dang nhap OTP: mo web UI la vao thang tab Quan ly,
+  # khong can ma OTP. Chi an toan vi server chi bind 127.0.0.1
+  # (may nay, khong mo ra ngoai). Muon bat OTP lai: doi thanh true.
+  require_auth: false
+  # true = server tu khoi dong live + listener + verdict-watch
+  # (dung tap START ALL) ngay khi mo len.
+  auto_start: true
+# Trinh duyet Muse (xem docs/muse-browser.md).
+# dx10 dieu khien cua so Chromium (Playwright) de gui file briefing
+# cho Muse trong chat, tu dong hoa khau ban giao PTCB (muc 38).
+# Playwright la phu thuoc TU CHON (opt-in): cai bang lenh `muse-setup`,
+# KHONG nam trong luong mac dinh cua quickstart.py.
+# KHONG co token/mat khau o day: dang nhap Muse lam thu cong 1 lan
+# trong cua so trinh duyet, phien dang nhap luu local o profile_dir.
+muse:
+  # URL chat Muse mo trong trinh duyet (mac dinh https://muse.ai).
+  chat_url: https://muse.ai
+  # Thu muc profile trinh duyet giu phien dang nhap Muse cua user.
+  # File RUNTIME, da gitignore — KHONG commit, KHONG copy di dau.
+  profile_dir: data/muse-profile
+  # headless: false = mo cua so trinh duyet that de user thay va dang
+  #   nhap duoc; true = chay ngam (chi dung khi phien da luu san).
+  headless: false
+  # wait_min: so phut toi da doi Muse tra verdict JSON sau khi gui
+  #   briefing (mac dinh 10). Het gio ma chua co verdict thi lenh
+  #   thoat 1 — dung `verdict --file` nap tay sau.
+  wait_min: 10
+# Kho nen OHLC local (Phase A — xem docs/history-store.md).
+# Backfill keo nen tu MT5 demo vao SQLite de backtest tren du lieu that.
+# db_path tuong doi theo goc repo; file nay la file RUNTIME (da gitignore).
+history:
+  db_path: data/history.db
+  default_timeframe: M15
+  # backfill_days: 365 = 1 nam gan nhat (quy tac 72, doi tu 1460
+  # -> 730 -> 365 ngay 2026-11-30: M15 4 nam vuot tran 100.000
+  # bar cua terminal doi voi crypto). Backfill mac dinh keo 1 nam;
+  # log kiem dinh logs/backfill-validation.md ghi lai do phu +
+  # chat luong.
+  backfill_days: 365
+# Tin tuc thi truong (Phase merge DiamondX10 + ThaoResearch — xem docs/market-news.md).
+# Lay tin RSS cong khai, khong can credential. Tin chi la boi canh —
+# khong tu dong doi tin hieu hay dat lenh. Chu ky chay: truoc phien
+# giao dich + truoc gio tin lon (CPI/FOMC/Nonfarm).
+news:
+  max_age_days: 2
+  # Che do TEST: bat len thi MOI tin co verdict tac dong buy/sell deu
+  # duoc dang bai + gui khuyen nghi Telegram, bo qua nguong tin cay
+  # 0.6 / dong thuan tong hop / loai tier (xem docs/analysis-workflow.md
+  # muc 2d). Mac dinh TAT (false). Bat tam 1 lan ma khong doi config:
+  # `synthesize --publish --test-mode`. Bai test luon danh dau [TEST]
+  # (truong test_mode + tien to "[TEST] " trong tin Telegram) — khong
+  # bao gio nham voi khuyen nghi that.
+  test_mode: false
+  # Tu dong lay tin dinh ky (web UI / vong nen): bat len thi tool tu
+  # lay tin moi sau moi auto_fetch_interval_min phut. Mac dinh TAT.
+  auto_fetch_enabled: false
+  auto_fetch_interval_min: 5  # phut giua 2 lan tu lay tin (1–60)
+  filters:
+    # Tu khoa loai bo (quang cao, tai ban, tin cu).
+    blacklist_keywords: ["sponsored", "advertisement", "advertorial",
+                         "giveaway", "promo code"]
+    # Tu khoa khan (danh dau [KHAN] trong bao cao tin).
+    high_priority_keywords: ["Federal Reserve", "FOMC", "interest rate decision",
+                             "CPI", "Nonfarm", "rate cut", "rate hike",
+                             "earnings", "ECB rate decision"]
+  desks:
+    forex:
+      keywords: ["EURUSD", "euro", "ECB", "Federal Reserve", "Fed",
+                 "dollar index", "DXY", "CPI", "inflation", "interest rate"]
+    xauusd:
+      keywords: ["gold", "XAUUSD", "bullion", "COMEX", "central bank gold",
+                 "troy ounce", "LBMA"]
+    crypto:
+      keywords: ["Bitcoin", "BTC", "Ethereum", "ETH", "BNB", "Binance",
+                 "crypto", "cryptocurrency"]
+    us_securities:
+      keywords: ["NVDA", "Nvidia", "AMD", "Intel", "INTC", "Cadence",
+                 "CDNS", "Synopsys", "SNPS", "semiconductor", "AI chip",
+                 "earnings"]
+    oil:
+      keywords: ["UKOIL", "USOIL", "Brent", "WTI", "crude oil", "OPEC",
+                 "oil price", "oil prices", "EIA inventories"]
+  # Nguon tin: tier 2 (BAO CHI — feed RSS cong khai). Tier 1 CHINH THONG
+  # (Fed/ECB/SEC...) doc thu cong, khong co feed; tier 3 RO RI (x.com)
+  # Rich tim thu cong, khong co feed tu dong — xem docs/market-news.md.
+  # URL lay tu catalog cua ThaoResearch (da kiem chung); cac truy van
+  # Google News theo dung mau cua catalog do.
+  sources:
+    - {name: "Google News — Gold", tier: 2, desks: ["xauusd"],
+       url: "https://news.google.com/rss/search?q=gold+price+OR+%22gold+futures%22+OR+bullion+OR+%22central+bank+gold%22+when%3A30d&hl=en-US&gl=US&ceid=US:en"}
+    - {name: "Google News — Fed/ECB/CPI", tier: 2, desks: ["forex"],
+       url: "https://news.google.com/rss/search?q=%22Federal+Reserve%22+OR+ECB+OR+%22interest+rate+decision%22+OR+CPI+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
+    - {name: "Google News — Bitcoin", tier: 2, desks: ["crypto"],
+       url: "https://news.google.com/rss/search?q=Bitcoin+OR+Ethereum+OR+BNB+price+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
+    - {name: "Google News — Oil/OPEC", tier: 2, desks: ["oil"],
+       url: "https://news.google.com/rss/search?q=Brent+OR+WTI+OR+OPEC+OR+%22crude+oil%22+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
+    - {name: "Google News — AI chips/earnings", tier: 2, desks: ["us_securities"],
+       url: "https://news.google.com/rss/search?q=NVDA+OR+Nvidia+OR+AMD+OR+semiconductor+earnings+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
+    - {name: "Bloomberg — Markets", tier: 2, desks: ["forex", "us_securities"],
+       url: "https://feeds.bloomberg.com/markets/news.rss"}
+    - {name: "WSJ — Markets", tier: 2, desks: ["forex", "us_securities"],
+       url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"}
+    - {name: "FT — Commodities", tier: 2, desks: ["xauusd"],
+       url: "https://www.ft.com/commodities?format=rss"}
+    - {name: "Investing.com — Commodities", tier: 2, desks: ["xauusd"],
+       url: "https://www.investing.com/rss/news_11.rss"}
+    - {name: "Nasdaq — Commodities", tier: 2, desks: ["xauusd", "us_securities"],
+       url: "https://www.nasdaq.com/feed/rssoutbound?category=Commodities"}
+    - {name: "Mining.com", tier: 2, desks: ["xauusd"],
+       url: "https://www.mining.com/feed/"}
+    - {name: "OilPrice.com", tier: 2, desks: ["xauusd", "forex", "oil"],
+       url: "https://oilprice.com/rss/main"}
+    - {name: "Guardian — Commodities", tier: 2, desks: ["xauusd"],
+       url: "https://www.theguardian.com/business/commodities/rss"}
+# Snapshot vi mo cho macro edge (Yuling cung cap — xem docs/trading-principles.md,
+# quy tac 22). DE COMMENT khi co so that; khong co muc nay thi bao cao
+# khong in phan vi mo. Nguon du lieu live con cho Phu chot
+# (yfinance hay nhap tay — xem docs/merge-diamondx10-2026-11-27.md).
+# macro:
+#   dxy: 100.0
+#   us10y: 4.0
+#   vix: 18.0
+#   spx: 4500.0
+# Su kien cam mo lenh moi (Phase 4, Q4 — xem docs/phase0-desk-rules.md).
+# Mac dinh RONG: Phu/Kathy bo sung su kien cu the khi co lich.
+# Moi su kien: name, start (ISO datetime — GIO BAT DAU cua so cam,
+# vd 30 phut truoc gio tin), window_minutes, symbols (tuy chon: chi ap
+# cho cac symbol do; khong ghi thi ap cho moi symbol). Trong cua so cam
+# chi quan ly lenh cu, khong mo lenh moi.
+no_trade_events: []
+  # Vi du (de comment, bo dau # de dung — nho doi ngay gio that):
+  # - {name: "CPI My", start: "2026-12-10T20:00:00+07:00", window_minutes: 60}
+  # - {name: "FOMC", start: "2026-12-16T01:30:00+07:00", window_minutes: 60}
+  # - {name: "Nonfarm Payrolls", start: "2026-12-04T20:00:00+07:00", window_minutes: 60}
+  # - {name: "NVDA earnings", start: "2026-11-19T00:00:00+07:00",
+  #    window_minutes: 10080, symbols: ["NVDA"]}

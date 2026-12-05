@@ -236,3 +236,41 @@ def test_ta_review_htf_breakdown():
     assert htf["khong ap dung HTF"]["n"] == 1
     text = format_report(report)
     assert "THEO DONG THUAN HTF" in text
+
+
+# ---------------- ghi de trend theo symbol (muc 91, v56) ----------------
+
+def _cfg_tf_override_off():
+    cfg = load_config()
+    section = dict(TF_CFG_ON)
+    section["per_symbol"] = {"EURUSD": {"trend_enabled": False}}
+    cfg["timeframes"] = section
+    return cfg
+
+
+def test_process_symbol_per_symbol_override_skips_explicit_htf(
+        tmp_decisions, tmp_path):
+    """Bar H1 DOWN truyen vao tay + ghi de TAT cho symbol nay ->
+    loc bi bo qua, lenh van vao (khac test block o tren: cung bar
+    DOWN nhung khong ghi de thi bi HELD)."""
+    cfg = _cfg_tf_override_off()
+    mt5 = FakeMT5Live()
+    feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
+    outcome_path = tmp_path / "signal-outcomes.jsonl"
+    result = _call_process_symbol(cfg, mt5, feed, outcome_path, tmp_path,
+                                  htf_bars=_htf_down())
+    assert result["status"] == "TRADED"
+    assert "HTF" not in result["reason"]
+
+
+def test_process_symbol_per_symbol_override_skips_fetch(
+        tmp_decisions, tmp_path):
+    """Khong truyen htf_bars + ghi de TAT -> khong fetch bar trend
+    tu feed (feed co san bar DOWN cung khong dung), chay M15-only."""
+    cfg = _cfg_tf_override_off()
+    mt5 = FakeMT5Live()
+    feed = FakeMTFFeed(trend_bars(), 103.0, _htf_down(), mt5=mt5)
+    outcome_path = tmp_path / "signal-outcomes.jsonl"
+    result = _call_process_symbol(cfg, mt5, feed, outcome_path, tmp_path)
+    assert result["status"] == "TRADED"
+    assert "HTF" not in result["reason"]

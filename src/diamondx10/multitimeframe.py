@@ -51,6 +51,8 @@ from .models.quant import sma as _sma
 ALLOWED_TIMEFRAMES = {"M1", "M5", "M15", "H1", "D1"}
 
 # Mac dinh khi config THIEU muc `timeframes:`: M15-only, loc TAT.
+# per_symbol (muc 91): ghi de loc trend theo symbol — luon co mat
+# trong ban da resolve, mac dinh {} (khong ghi de).
 _MISSING_DEFAULTS = {
     "entry": "M15",
     "trend": "H1",
@@ -59,6 +61,7 @@ _MISSING_DEFAULTS = {
     "timing_enabled": False,
     "htf_adx_min": 20,
     "trend_bars": 60,
+    "per_symbol": {},
 }
 
 # Mac dinh tung khoa khi muc `timeframes:` CO nhung thieu khoa:
@@ -250,7 +253,64 @@ def resolve_timeframes(cfg):
             raise ValueError(
                 f"timeframes.{key} phai la so nguyen, nhan "
                 f"{out[key]!r}")
+    out["per_symbol"] = _resolve_tf_per_symbol(section.get("per_symbol"))
     return out
+
+
+def _resolve_tf_per_symbol(raw):
+    """Ghi de timeframes theo symbol (muc 91, v56): chi khoa
+    `trend_enabled` duoc phep — {SYMBOL: {trend_enabled: bool}}.
+    None / thieu -> {} (khong ghi de, moi symbol theo co global).
+    Sai cau truc / khoa la -> ValueError LOUD (giong cac khoa khac
+    cua muc timeframes)."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError(
+            f"timeframes.per_symbol phai la dict, nhan "
+            f"{type(raw).__name__}")
+    out = {}
+    for symbol, entry in raw.items():
+        if not isinstance(entry, dict):
+            raise ValueError(
+                f"timeframes.per_symbol.{symbol} phai la dict, "
+                f"nhan {type(entry).__name__}")
+        extra = set(entry) - {"trend_enabled"}
+        if extra:
+            raise ValueError(
+                f"timeframes.per_symbol.{symbol}: khoa khong biet: "
+                f"{', '.join(sorted(extra))} (chi co: trend_enabled)")
+        resolved = {}
+        if "trend_enabled" in entry:
+            resolved["trend_enabled"] = bool(entry["trend_enabled"])
+        out[str(symbol)] = resolved
+    return out
+
+
+def trend_enabled_for(tf_cfg, symbol):
+    """Loc trend HTF co BAT cho `symbol` nay khong (muc 91, v56).
+
+    Ghi de rieng o `timeframes.per_symbol.<SYMBOL>.trend_enabled`
+    thang co global `timeframes.trend_enabled`; khong co ghi de thi
+    theo global. tf_cfg la dict da qua resolve_timeframes (hoac dict
+    tho co 2 khoa tren — doc defensive, khong raise). Dung boi
+    backtest / live / CLI de NVDA tat loc H1 trong khi INTC (cung
+    desk us_securities) van bat — co global khong du chi tiet.
+    """
+    if not isinstance(tf_cfg, dict):
+        return False
+    per_symbol = tf_cfg.get("per_symbol") or {}
+    entry = per_symbol.get(symbol) or {}
+    if "trend_enabled" in entry:
+        return bool(entry["trend_enabled"])
+    return bool(tf_cfg.get("trend_enabled"))
+
+
+def any_trend_enabled(tf_cfg, symbols):
+    """True neu it nhat 1 symbol trong `symbols` bat loc trend
+    (theo trend_enabled_for) — caller dung de quyet co nap bar
+    trend hay khong."""
+    return any(trend_enabled_for(tf_cfg, s) for s in (symbols or []))
 
 
 def _sma_lengths(cfg, desk, symbol):

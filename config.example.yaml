@@ -26,8 +26,12 @@ fund:
 # USD/desk; XAUUSD la symbol duy nhat cua desk vang nen risk 10% =
 # 200 USD/lenh, thay vi 1.000 USD/lenh khi chi 1 desk chay). Risk %
 # theo bang per_symbol_pct KHONG doi. Symbol cua desk nhieu symbol
-# (crypto, us_securities, oil) chia tiep von desk deu cho tung
-# symbol. Von mo phong 10.000 USD o tren CHI dung cho
+# chia tiep von desk deu cho tung symbol DUOC LIVE (muc 91, v56 —
+# xem live.enabled_symbols): crypto chi BTCUSD live -> BTC nhan ca
+# 2.000 (risk 8% = 160 USD/lenh); us_securities INTC + NVDA ->
+# 1.000/symbol (risk 1% = 10 USD/lenh); oil chi USOIL live ->
+# 2.000 (risk 1% = 20 USD/lenh); EURUSD 2.000 (risk 3% = 60).
+# Von mo phong 10.000 USD o tren CHI dung cho
 # backtest/optimizer (co so mo phong khong doi). Khong doc duoc
 # so du -> live GIU (hold), khong phat khuyen nghi, khong bao gio
 # am tham roi ve von mo phong.
@@ -50,6 +54,11 @@ risk:
     EURUSD: 3.0
     XAUUSD: 10.0
     BTCUSD: 8.0
+    # 3 dong duoi = muc chung 1% ghi ro (rule P1 cua dot san
+    # per-symbol, muc 91): de bang risk tu chua du thong tin.
+    INTC: 1.0
+    NVDA: 1.0
+    USOIL: 1.0
   max_drawdown_pct: 10.0
   # Canh bao drawdown tung desk (Phase 4, Q1): cham 5% von desk (125 USD)
   # thi chi chan lenh moi cua desk do; gioi han quy 10% (1.000 USD) thi
@@ -79,13 +88,13 @@ risk:
   # Kich ban stress (shock theo %; vd -30 = -30% gia symbol do).
   # Symbol LA trong scenario -> bao loi LOUD khi load, khong bo qua.
   stress_scenarios:
-    - {name: "Crypto crash", shocks: {BTCUSD: -30, ETHUSD: -30, BNBUSD: -30}}
+    - {name: "Crypto crash", shocks: {BTCUSD: -30, ETHUSD: -30}}
     - {name: "Co phieu My crash", shocks: {AMD: -20, NVDA: -20, INTC: -20}}
     - {name: "Vang tang manh", shocks: {XAUUSD: 10}}
     - {name: "Vang giam manh", shocks: {XAUUSD: -10}}
     - {name: "USD manh len", shocks: {EURUSD: -2}}
-    - {name: "Tat ca rui ro giam", shocks: {EURUSD: -10, XAUUSD: -10, BTCUSD: -10, ETHUSD: -10, BNBUSD: -10, AMD: -10, INTC: -10, NVDA: -10}}
-    - {name: "Soc kieu 2020", shocks: {AMD: -30, NVDA: -30, INTC: -30, BTCUSD: -40, ETHUSD: -40, BNBUSD: -40, XAUUSD: 5, EURUSD: -3}}
+    - {name: "Tat ca rui ro giam", shocks: {EURUSD: -10, XAUUSD: -10, BTCUSD: -10, ETHUSD: -10, AMD: -10, INTC: -10, NVDA: -10}}
+    - {name: "Soc kieu 2020", shocks: {AMD: -30, NVDA: -30, INTC: -30, BTCUSD: -40, ETHUSD: -40, XAUUSD: 5, EURUSD: -3}}
   default_stop_loss_pct: 5.0
   default_take_profit_pct: 5.0
 # Toi uu hoa phan bo von (xem optimizer.py, quy tac 71): CHI DE XUAT
@@ -154,34 +163,52 @@ strategy:
   # Arconomy BTCUSD M15, TradingView EMA 9/21 + RSI + ADX,
   # AlertaChart BTC timing, TradePiko earnings, American Dream ORB).
   per_symbol:
-    # Slower cross (8/21) + ADX>=20 cuts M15 whipsaw on the lowest-vol pair; all else = global default.
-    EURUSD: {sma_fast: 8, sma_slow: 21, adx_min: 20, min_atr_pct: 0.0001}
+    # EU-P1 (muc 91, v56 — Phu duyet 2026-12-05): rule san duoc cua
+    # dot san per-symbol (hang #1/437.400 to hop, engine kiem chung
+    # 35 thang Dukascopy 2024-2026): SMA 8/21 + RSI mua 60-80 / ban
+    # 30-50 + ADX>=40 + ATR%>=0.001 + loc H1 BAT + trailing TAT,
+    # max hold 144. Gop: WR 55,2%, +612/1000 o risk 3%, 17/35 thang
+    # lai — mien tru tieu chi thang lai kieu R2 (xem muc 91).
+    EURUSD: {sma_fast: 8, sma_slow: 21, rsi_buy_low: 60, rsi_buy_high: 80, rsi_sell_low: 30, rsi_sell_high: 50, rsi_extreme_high: 80, rsi_extreme_low: 20, atr_sl_mult: 3.5, tp_mult: 1.5, trail_mult: 1.5, trailing_enabled: 0, max_hold_bars: 144, adx_min: 40, min_atr_pct: 0.001}
     # Slowest trend + widest stops/RSI window for 2-3x FX volatility; 85/15 veto stops fading a gold trend.
     XAUUSD: {sma_fast: 10, sma_slow: 30, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 3.0, tp_mult: 1.5, trail_mult: 2.0, trailing_enabled: 0, max_hold_bars: 72, adx_min: 30, min_atr_pct: 0.0003}
-    # Fast 9/21 momentum + ADX>=25 is the published M15 crypto pattern; 2.0xATR survives 24/7 spikes.
-    BTCUSD: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.0, trail_mult: 2.0, adx_min: 25, min_atr_pct: 0.0010}
+    # BTC-P1 (muc 91, v56 — Phu duyet 2026-12-05): pattern R2 chay
+    # duoc tren BTC — SMA 9/21 + RSI 55-70 / 25-45 + ADX>=50 +
+    # SL 2.5xATR / TP 1.25xSL + trailing TAT + 2 soft rule D1 o
+    # duoi (regime filter + persist >= 3 ngay). Gop: WR 55,2%,
+    # +2.629/1000 o risk 8%, 21/35 thang lai, 3/4 tieu chi moi nam —
+    # mien tru thang lai kieu R2 (xem muc 91).
+    BTCUSD: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 70, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.5, tp_mult: 1.25, trail_mult: 2.0, trailing_enabled: 0, max_hold_bars: 0, adx_min: 50, min_atr_pct: 0.0003}
     # Same momentum frame as BTC but higher hourly volatility, so shorter TP (1.5x).
     ETHUSD: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.0, tp_mult: 1.5, trail_mult: 2.0, adx_min: 25, min_atr_pct: 0.0015}
-    # Near-BTC volatility but no weekend drop-off and less trend persistence; slower cross (10/30), standard stops.
-    BNBUSD: {sma_fast: 10, sma_slow: 30, adx_min: 20, min_atr_pct: 0.0010}
+    # BNBUSD: DA BO khoi universe (Phu quyet 2026-12-05, muc 91)
+    # — khong con per_symbol / data.symbols / lich live nao nua.
     # High-beta semi momentum: wider RSI window lets winners run; 1.5xATR keeps stops inside the session.
     AMD: {sma_fast: 8, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, adx_min: 20, min_atr_pct: 0.0020}
-    # Highest-beta name: widest stop/trail + strongest ADX gate; earnings blackout is mandatory.
-    NVDA: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.0, trail_mult: 2.0, adx_min: 25, min_atr_pct: 0.0020}
-    # Mean-reversion-prone / weak-trend name: slowest cross, narrowest RSI window, shortest TP, widest trail.
-    INTC: {sma_fast: 10, sma_slow: 30, rsi_buy_high: 65, rsi_sell_low: 35, atr_sl_mult: 2.0, tp_mult: 1.5, trail_mult: 2.0, adx_min: 20, min_atr_pct: 0.0015}
-    # RESEARCH PLACEHOLDER (2026-12-05, per-symbol hunt — Phu order):
-    # UKOIL/USOIL have NO validated rule yet. These entries are the repo
-    # GLOBAL defaults (SHARED_DEFAULTS, strategies/base.py) written out
-    # explicitly — no gates, no opinion — so the hunt has a defined
-    # baseline to beat. The hunt replaces them when a hunted rule
-    # lands. Risk: 1% default (not in risk.per_symbol_pct);
-    # R:R 2:1 (tp_mult default 2.0). From v55 (rule 90) the oil desk
-    # IS in fund.desks / capital.active_desks and runs live
-    # (recommend-only) on these placeholder params until the hunt
-    # lands — Phu's explicit order, see rule 90.
+    # NVDA-P1 (muc 91, v56 — Phu duyet 2026-12-05): ung vien manh
+    # nhat dot san per-symbol — SMA 9/21 + RSI 55-80 / 30-45 +
+    # ADX>=35 + SL 3.0xATR / TP 1.5xSL + trailing TAT, max hold 96,
+    # loc H1 TAT rieng cho NVDA (timeframes.per_symbol o duoi).
+    # Gop: WR 47,0%, +614/1000 o risk 1% (+6.145 quy thang 10%),
+    # 26/35 thang lai, chi rot 1 o tieu chi trong 35 thang.
+    NVDA: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 80, rsi_sell_low: 30, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 3.0, tp_mult: 1.5, trail_mult: 2.0, trailing_enabled: 0, max_hold_bars: 96, adx_min: 35, min_atr_pct: 0.0003}
+    # INTC-P1 (muc 91, v56 — Phu duyet 2026-12-05): SMA 10/30 +
+    # RSI 55-75 / 30-45 + ADX>=45 + SL 3.0xATR / TP 1.5xSL +
+    # trailing TAT, max hold 72, loc H1 BAT + soft rule D1
+    # countertrend o duoi. Gop: WR 53,5%, +263/1000 o risk 1%
+    # (+2.627 quy thang 10%), 21/35 thang lai, 4/4 o 2025.
+    INTC: {sma_fast: 10, sma_slow: 30, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 30, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 3.0, tp_mult: 1.5, trail_mult: 2.0, trailing_enabled: 0, max_hold_bars: 72, adx_min: 45, min_atr_pct: 0.0003}
+    # UKOIL (Brent): UKOIL-P1 cua dot san per-symbol KHONG duoc
+    # Phu duyet (muc 91) — giu params placeholder nghien cuu nay
+    # va KHONG live (khong co trong live.enabled_symbols).
     UKOIL: {sma_fast: 5, sma_slow: 20, rsi_buy_low: 50, rsi_buy_high: 70, rsi_sell_low: 30, rsi_sell_high: 50, rsi_extreme_high: 80, rsi_extreme_low: 20, atr_sl_mult: 1.5, tp_mult: 2.0, trail_mult: 1.5, trailing_enabled: 1, max_hold_bars: 0, adx_min: 0, min_atr_pct: 0.0}
-    USOIL: {sma_fast: 5, sma_slow: 20, rsi_buy_low: 50, rsi_buy_high: 70, rsi_sell_low: 30, rsi_sell_high: 50, rsi_extreme_high: 80, rsi_extreme_low: 20, atr_sl_mult: 1.5, tp_mult: 2.0, trail_mult: 1.5, trailing_enabled: 1, max_hold_bars: 0, adx_min: 0, min_atr_pct: 0.0}
+    # USOIL-P1 (muc 91, v56 — Phu duyet 2026-12-05): SMA 10/30 +
+    # RSI mua 60-70 / ban 30-40 + ADX>=45 + ATR%>=0.0015 + loc H1
+    # BAT + SL 2.5xATR / TP 1.25xSL + trailing TAT, max hold 144,
+    # KHONG soft rule (ho D1 da bi loai tren dau khi san). Gop:
+    # WR 48,0%, +63/1000 o risk 1%, lai duong ca 3 nam, 3/4 tieu
+    # chi moi nam — mien tru thang lai kieu R2 (xem muc 91).
+    USOIL: {sma_fast: 10, sma_slow: 30, rsi_buy_low: 60, rsi_buy_high: 70, rsi_sell_low: 30, rsi_sell_high: 40, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.5, tp_mult: 1.25, trail_mult: 2.0, trailing_enabled: 0, max_hold_bars: 144, adx_min: 45, min_atr_pct: 0.0015}
   # Quy tac mem (soft rules — xem strategies/soft_rules.py). Bo comment
   # de dung. Moi rule: name (duy nhat, bat buoc), scope (bo qua = moi
   # symbol; {desk: ...} hoac {symbol: ...}), condition (type + tham so),
@@ -225,6 +252,25 @@ strategy:
       scope: {symbol: XAUUSD}
       effect: block
       condition: {type: d1_persist_min, days: 3}
+    # BTC-P1 (muc 91, v56 — Phu duyet 2026-12-05): 2 loc D1 nhu
+    # R2 cua vang — chan lenh nguoc trend D1 (SMA20) va chan khi
+    # trang thai D1 giu chua du 3 ngay. Engine kiem chung: pattern
+    # nay chay duoc tren BTC (gop +2.629/1000 o risk 8%).
+    - name: btcusd-d1-regime-filter
+      scope: {symbol: BTCUSD}
+      effect: block
+      condition: {type: d1_countertrend, sma_period: 20}
+    - name: btcusd-d1-persist-gate
+      scope: {symbol: BTCUSD}
+      effect: block
+      condition: {type: d1_persist_min, days: 3}
+    # INTC-P1 (muc 91, v56 — Phu duyet 2026-12-05): loc regime D1
+    # countertrend SMA20 (chi 1 rule — persist khong giup INTC khi
+    # san). Gop +263/1000 o risk 1%, 4/4 o 2025.
+    - name: intc-d1-regime-filter
+      scope: {symbol: INTC}
+      effect: block
+      condition: {type: d1_countertrend, sma_period: 20}
   #   # XAUUSD: bien dong dot bien — ATR% vuot 0.5% thi khong mo lenh moi.
   #   - {name: xauusd-vol-spike-block, scope: {symbol: XAUUSD},
   #      condition: {type: atr_pct_min, value: 0.005}, effect: block}
@@ -309,6 +355,13 @@ timeframes:
   timing_enabled: false  # bat loc timing M5 — NGOAI v1, de false
   htf_adx_min: 20  # ADX(14) H1 toi thieu moi tin trend (thap hon thi khong loc)
   trend_bars: 60  # so bar H1 gan nhat dung de tinh trend
+  # Ghi de loc trend theo symbol (muc 91, v56): chi khoa
+  # trend_enabled. NVDA-P1 kiem chung voi loc H1 TAT trong khi
+  # INTC-P1 (cung desk us_securities) can loc BAT — co global o
+  # tren khong du chi tiet nen ghi de rieng tai day; symbol khong
+  # co ghi de thi theo co global.
+  per_symbol:
+    NVDA: {trend_enabled: false}
 data:
   # provider: simulated | mt5
   #   simulated: du lieu mo phong (mac dinh, khong can MT5).
@@ -331,7 +384,7 @@ data:
     # USOIL/UKOIL; Trial server adds the 'm' suffix via
     # mt5_feed.build_symbol_map (tries suffixed first, then plain).
     oil: ["UKOIL", "USOIL"]
-    crypto: ["BTCUSD", "BNBUSD", "ETHUSD"]
+    crypto: ["BTCUSD", "ETHUSD"]
 # Backtest Phase 3 (docs/backtest.md): phi + truot gia GIA DINH, bao thu.
 # fee_pct: % tren notional (units x gia vao), tru 1 lan moi lenh tron.
 # slippage_pct: % tren gia vao, ap dung bat loi ca 2 chan (vao + ra).
@@ -370,14 +423,26 @@ mt5:
 # interval_min: so phut giua 2 chu ky o che do lap (mac dinh 15).
 # stagger_step_seconds (muc 90, v55): lech pha giua cac symbol trong
 #   chu ky M15 — symbol thu i (thu tu desk trong capital.active_desks,
-#   roi thu tu symbol trong data.symbols) chay o bien nen + i*step.
-#   Mac dinh 60 -> 10 symbol o +0/+60/.../+540 giay. Moi desk 1
-#   process live rieng, can chinh theo dong ho tuong (khong troi).
+#   roi thu tu symbol trong data.symbols, chi tinh symbol DUOC LIVE —
+#   muc 91) chay o bien nen + i*step. Mac dinh 60 -> 6 symbol live o
+#   XAUUSD +0, EURUSD +60, BTCUSD +120, INTC +180, NVDA +240,
+#   USOIL +300 giay. Moi desk 1 process live rieng, can chinh theo
+#   dong ho tuong (khong troi).
 # symbol_offsets_seconds: ghi de offset tung symbol (giay) neu can.
+# enabled_symbols (muc 91, v56): DANH SACH DUY NHAT duoc chay live
+#   (phat khuyen nghi + tinh von + co moc lech pha). 6 symbol co
+#   rule da duyet: XAUUSD (R2), EURUSD (EU-P1), BTCUSD (BTC-P1),
+#   INTC (INTC-P1), NVDA (NVDA-P1), USOIL (USOIL-P1). AMD / UKOIL /
+#   ETHUSD van o trong data.symbols (data + tin tuc + verdict)
+#   nhung KHONG live: chua co rule duoc duyet, params ship/
+#   placeholder cua chung da kiem chung la THUA tren Dukascopy
+#   2024-2026. Bo khoa nay (hoac de rong) thi moi symbol trong
+#   data.symbols deu live nhu cu.
 live:
   timeframe: M15
   interval_min: 15
   stagger_step_seconds: 60
+  enabled_symbols: ["XAUUSD", "EURUSD", "BTCUSD", "INTC", "NVDA", "USOIL"]
 # Che do khuyen nghi (xem docs/live-loop.md §6).
 # require_confirmation: true thi tool KHONG tu dat lenh khi co tin hieu:
 #   chi gui khuyen nghi Telegram kem nut "Dat lenh", cho bam nut moi dat

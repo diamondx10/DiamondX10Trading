@@ -7,12 +7,13 @@ May Windows cua Phu chay 2 lenh moi:
   `validate_verdict` roi nap vao kho
   `decisions/fundamental-verdicts.json` qua dung duong luu cua
   `verdict --file` (`save_verdict`). Khong can MT5.
-  Mac dinh (khong --desk/--symbol): keo verdict cua CA 10 symbol
-  (file verdicts/<symbol-thuong>-latest.json — muc 90, moi symbol
+  Mac dinh (khong --desk/--symbol): keo verdict cua MOI symbol
+  trong config data.symbols (9 symbol tu muc 91 — BNBUSD da bo;
+  file verdicts/<symbol-thuong>-latest.json — muc 90, moi symbol
   1 verdict rieng). --desk X thi keo kieu cu theo desk (file
   verdicts/<desk>-latest.json); --symbol Y thi chi keo 1 symbol.
 - `verdict-watch`: lap vo han. Mac dinh keo MO 30 phut (moi moc
-  :00/:30) cho ca 10 symbol — crypto giao dich 24/7 nen khong the
+  :00/:30) cho moi symbol trong config — crypto giao dich 24/7 nen khong the
   ngu theo gio thi truong nhu truoc. Truyen --desk thi giu hanh vi
   cu: chi keo tai cac slot dong bo gio thi truong XAUUSD (v52, muc
   88): pre-open Chu nhat 22:30 UTC (mua dong) / 21:30 UTC (mua he),

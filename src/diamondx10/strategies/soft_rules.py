@@ -159,8 +159,14 @@ def check_hard_rule_keys(obj, _path="strategy"):
 
 # --- Quy tac mem --------------------------------------------------------
 KNOWN_DESKS = ("forex", "xauusd", "crypto", "us_securities", "oil")
-KNOWN_SYMBOLS = ("EURUSD", "XAUUSD", "BTCUSD", "ETHUSD", "BNBUSD",
-                 "AMD", "INTC", "NVDA")
+# Universe hien tai: 9 symbol (muc 91, v56 — them UKOIL/USOIL, bo
+# BNBUSD theo quyet dinh cua Phu 2026-12-05). Day chi la MAC DINH khi
+# caller khong truyen known_symbols; resolve_soft_rules luon lay
+# symbol tu config data.symbols. TRUOC v56 danh sach nay thieu dau ->
+# Strategy.__init__ validate lai bang danh sach nay lam sup engine
+# voi moi soft rule scope UKOIL/USOIL (bug muc 91).
+KNOWN_SYMBOLS = ("EURUSD", "XAUUSD", "BTCUSD", "ETHUSD",
+                 "AMD", "INTC", "NVDA", "UKOIL", "USOIL")
 
 CONDITION_TYPES = ("rsi_range", "sma_cross", "adx_min", "adx_max",
                    "atr_pct_min", "atr_pct_max", "pattern", "hour_window",
@@ -358,7 +364,7 @@ def validate_soft_rules(rules, known_symbols=None):
     """Kiem tra + chuan hoa danh sach soft rule (fail LOUD).
 
     known_symbols: symbol hop le trong scope (lay tu config
-    data.symbols neu co; mac dinh 10 symbol cua dx10). Tra ve ban
+    data.symbols neu co; mac dinh 9 symbol cua dx10). Tra ve ban
     sao da chuan hoa (effect scale ve dict, cac dict con duoc copy)
     — sua ket qua khong anh huong config goc.
     Raise ValueError neu: khong phai list, rule khong phai dict,

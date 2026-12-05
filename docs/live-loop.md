@@ -27,9 +27,12 @@ Lỗi 1 symbol (mất kết nối, symbol không có, đặt lệnh lỗi) chỉ
 `errors[]` của chu kỳ, không crash chu kỳ hay vòng lặp. Lỗi lấy feed thì
 ghi log + bỏ symbol/chu kỳ đó.
 
-### Lệch pha đa symbol (mục 90, v55)
+### Lệch pha đa symbol (mục 90, v55; tập live rút gọn ở mục 91, v56)
 
-Live chạy 1 tiến trình cho MỖI desk active (5 desk, 10 symbol).
+Live chạy 1 tiến trình cho MỖI desk active (5 desk). Từ v56 chỉ
+các symbol trong `live.enabled_symbols` mới chạy live (6 symbol có
+rule đã duyệt) — AMD / UKOIL / ETHUSD không có mốc lệch pha vì
+không chạy; BNBUSD đã bỏ khỏi universe.
 Để các symbol không chạy cùng một instant trên cùng terminal MT5 /
 cùng file state, mọi chu kỳ được neo vào biên nến + offset riêng
 theo symbol (`live.symbol_schedule(cfg)`, cấu hình ở
@@ -38,11 +41,9 @@ bằng `live.symbol_offsets_seconds`):
 
 | Symbol | Offset | Symbol | Offset |
 |---|---|---|---|
-| XAUUSD | +0s | AMD | +300s |
-| EURUSD | +60s | INTC | +360s |
-| BTCUSD | +120s | NVDA | +420s |
-| BNBUSD | +180s | UKOIL | +480s |
-| ETHUSD | +240s | USOIL | +540s |
+| XAUUSD | +0s | INTC | +180s |
+| EURUSD | +60s | NVDA | +240s |
+| BTCUSD | +120s | USOIL | +300s |
 
 Tiến trình của 1 desk bắt đầu chu kỳ ở biên + offset của symbol đầu
 desk; bên trong chu kỳ, mỗi symbol chờ tới mốc của nó mới xử lý.

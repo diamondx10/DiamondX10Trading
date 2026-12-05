@@ -31,10 +31,15 @@ thi ghi ro o duoi.
    muc 82) va tu khoi dong ca live + listener + verdict-watch
    (START ALL) ngay khi server len — khong can bam gi them.
    Tu v55 (muc 90): live gom 5 tien trinh, moi desk active 1 tien
-   trinh (`live --desk <desk> --recommend-only`), chay 10 symbol
+   trinh (`live --desk <desk> --recommend-only`), chay cac symbol
    lech pha trong chu ky M15 (XAUUSD o bien nen, moi symbol sau
    cach 60 giay — xem `docs/live-loop.md`); verdict-watch keo
-   verdict PTCB rieng cho tung symbol. Muon bat OTP lai: doi `webui.require_auth: true` trong
+   verdict PTCB rieng cho tung symbol. Tu v56 (muc 91): chi 6
+   symbol DUOC live theo `live.enabled_symbols` — XAUUSD (R2),
+   EURUSD (EU-P1), BTCUSD (BTC-P1), INTC (INTC-P1), NVDA (NVDA-P1),
+   USOIL (USOIL-P1); AMD / UKOIL / ETHUSD chi con data + tin tuc +
+   verdict, khong phat khuyen nghi; BNBUSD da bo khoi universe
+   (con 9 symbol). Muon bat OTP lai: doi `webui.require_auth: true` trong
    config.yaml (khong can restart server — config doc moi moi
    request); muon tat tu khoi dong: `webui.auto_start: false`.
 5. Chi khi khong dung nut o tab Quan ly moi chay tay bang 2 cua

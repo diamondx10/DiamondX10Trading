@@ -114,7 +114,7 @@ DEFAULT_SYMBOLS = {
     "forex": ["EURUSD"],
     "us_securities": ["AMD", "INTC", "NVDA"],
     "xauusd": ["XAUUSD"],
-    "crypto": ["BTCUSD", "BNBUSD", "ETHUSD"],
+    "crypto": ["BTCUSD", "ETHUSD"],
 }
 
 # Ngon ngu giao dien web UI (quy tac 68): "vi" | "en", mac dinh "en".

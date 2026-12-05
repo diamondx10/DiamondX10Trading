@@ -37,7 +37,7 @@ from .killswitch import is_engaged, status as kill_switch_status
 from .i18n import term, tprint
 from .multitimeframe import (D1QuantitiesIndex, compute_htf_trend,
                              d1_regimes_for_periods, peer_symbols_for,
-                             resolve_timeframes)
+                             resolve_timeframes, trend_enabled_for)
 from .portfolio import Portfolio
 from .positions import new_position, realize_deals, reconcile_positions
 from .risk import (
@@ -320,14 +320,43 @@ def _fetch_peer_bars(feed, symbol, n=_AI_PEER_BARS):
     return out
 
 
+def live_enabled_symbols(cfg):
+    """Tap symbol DUOC chay live (muc 91, v56) — config
+    `live.enabled_symbols`. Tra None khi config khong khai bao khoa
+    nay (hoac de rong): khong loc — moi symbol trong data.symbols
+    deu chay live nhu cu (tuong thich nguoc). Co khai bao thi chi
+    symbol trong danh sach moi vao chu ky live (phat khuyen nghi +
+    tinh von); symbol ngoai danh sach van nam trong
+    data/news/verdict nhung KHONG chay live.
+    """
+    raw = _live_cfg(cfg).get("enabled_symbols")
+    if not raw:
+        return None
+    return {str(s) for s in raw}
+
+
+def _filter_live_symbols(cfg, symbols):
+    """Loc danh sach symbol theo live.enabled_symbols (muc 91);
+    khong khai bao thi tra nguyen danh sach."""
+    enabled = live_enabled_symbols(cfg)
+    if enabled is None:
+        return list(symbols)
+    return [s for s in symbols if s in enabled]
+
+
 def _desk_symbols(cfg, desk, symbol=None):
-    """Tat ca symbol cua desk; --symbol thi chi lay 1 symbol do."""
+    """Tat ca symbol LIVE cua desk; --symbol thi chi lay 1 symbol do.
+
+    Danh sach desk da loc qua live.enabled_symbols (muc 91) — symbol
+    khong duoc live thi khong vao chu ky. --symbol chi ro thi giu
+    nguyen (lenh tay cua nguoi van hanh).
+    """
     if symbol:
         return [symbol]
     symbols = (cfg.get("data", {}).get("symbols", {}) or {}).get(desk) or []
     if not symbols:
         raise ValueError(f"Chua cau hinh symbol cho desk {desk!r} trong config.yaml")
-    return list(symbols)
+    return _filter_live_symbols(cfg, list(symbols))
 
 
 def load_guard_and_positions(cfg, fund_total=None, desk_capitals=None):
@@ -564,11 +593,20 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     tf_cfg = resolve_timeframes(cfg)
     htf_trend = None
     htf_bars_used = htf_bars
+    # Ghi de rieng theo symbol (muc 91): NVDA tat loc thi ke ca khi
+    # htf_bars truyen vao cung khong tinh trend va khong fetch bar
+    # trend — chay M15-only cho symbol do. Khong co ghi de thi giu
+    # hanh vi cu: bar truyen vao la cu tinh, con duong fetch moi
+    # theo co trend_enabled (global hoac ghi de).
+    per_symbol_tf = tf_cfg.get("per_symbol") or {}
+    explicit_off = (per_symbol_tf.get(symbol) or {}).get(
+        "trend_enabled") is False
     if htf_bars is not None:
-        htf_trend = compute_htf_trend(
-            htf_bars, cfg, timeframe=tf_cfg["trend"], desk=desk,
-            symbol=symbol)
-    elif tf_cfg["trend_enabled"]:
+        if not explicit_off:
+            htf_trend = compute_htf_trend(
+                htf_bars, cfg, timeframe=tf_cfg["trend"], desk=desk,
+                symbol=symbol)
+    elif trend_enabled_for(tf_cfg, symbol):
         trend_bars = _fetch_trend_bars(
             feed, tf_cfg["trend"], tf_cfg["trend_bars"])
         if trend_bars is not None:
@@ -1178,29 +1216,32 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
         return None
 
 
-# --- Lich lech pha da symbol (muc 90 — live 10 symbol) ---
-# Moi desk chay 1 process live rieng; ca 10 symbol dung chung 1 MT5
-# terminal, 1 file decisions/equity-state.json (guard + vi the), 1
-# file decisions/pending-orders.json va cung day TA-sync len GitHub.
+# --- Lich lech pha da symbol (muc 90 — live da symbol; muc 91 —
+# chi tinh cac symbol DUOC live theo live.enabled_symbols) ---
+# Moi desk chay 1 process live rieng; cac symbol live dung chung 1
+# MT5 terminal, 1 file decisions/equity-state.json (guard + vi the),
+# 1 file decisions/pending-orders.json va cung day TA-sync len
+# GitHub.
 # De cac symbol KHONG bat dau cung 1 thoi diem (tranh dung nhau o
 # cac tai nguyen dung chung do), moi symbol co 1 offset co dinh
 # trong chu ky M15: symbol thu i (theo thu tu desk trong
-# capital.active_desks, roi thu tu symbol trong data.symbols) chay
-# o moc bien nen + i * live.stagger_step_seconds (mac dinh 60s ->
-# 10 symbol o +0, +60, ..., +540 giay; chu ky 900 giay nen symbol
-# cuoi van con 360 giay du truoc bien ke tiep). Offset la CO DINH
-# theo config — khong lech theo thoi gian chay (no drift): vong lap
-# luon can theo moc bien + offset tren dong ho tuong.
+# capital.active_desks, roi thu tu symbol trong data.symbols — chi
+# cac symbol duoc live, muc 91) chay o moc bien nen + i *
+# live.stagger_step_seconds (mac dinh 60s). Offset la CO DINH theo
+# config — khong lech theo thoi gian chay (no drift): vong lap luon
+# can theo moc bien + offset tren dong ho tuong.
 STAGGER_DEFAULT_STEP_SECONDS = 60
 
 
 def symbol_schedule(cfg, desks=None):
-    """Lich lech pha {symbol: offset_giay} (muc 90).
+    """Lich lech pha {symbol: offset_giay} (muc 90 + 91).
 
     Thu tu: desk theo `desks` (mac dinh capital.active_desks), symbol
-    theo data.symbols[desk]. Khoa live.symbol_offsets_seconds trong
-    config ghi de offset cua tung symbol. Offset am hoac >= chu ky
-    (live.interval_min) la loi cau hinh — raise ValueError LOUD.
+    theo data.symbols[desk] — chi cac symbol DUOC live
+    (live.enabled_symbols, muc 91) moi co moc. Khoa
+    live.symbol_offsets_seconds trong config ghi de offset cua tung
+    symbol. Offset am hoac >= chu ky (live.interval_min) la loi cau
+    hinh — raise ValueError LOUD.
     """
     live_cfg = _live_cfg(cfg)
     try:
@@ -1215,7 +1256,10 @@ def symbol_schedule(cfg, desks=None):
     schedule = {}
     idx = 0
     for desk in desks:
-        for symbol in data_symbols.get(desk) or []:
+        # Chi symbol DUOC live moi co moc lech pha (muc 91): symbol
+        # ngoai live.enabled_symbols khong chay nen khong chiem moc.
+        for symbol in _filter_live_symbols(
+                cfg, data_symbols.get(desk) or []):
             if symbol in schedule:
                 continue
             raw = overrides.get(symbol, idx * step)

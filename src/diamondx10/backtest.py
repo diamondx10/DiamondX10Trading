@@ -66,8 +66,9 @@ from .data.history import HistoryStore
 from .execution import CONTRACT_SIZES, DEFAULT_CONTRACT_SIZE
 from .models.quant import atr as _atr
 from .multitimeframe import (D1QuantitiesIndex, D1RegimeIndex,
-                             compute_htf_trend, resample_daily,
-                             resolve_timeframes)
+                             any_trend_enabled, compute_htf_trend,
+                             resample_daily, resolve_timeframes,
+                             trend_enabled_for)
 from .risk import expected_shortfall, position_size, value_at_risk
 from .signals import generate_signals
 from .strategies import STRATEGIES, build_strategies
@@ -265,10 +266,15 @@ def _resolve_mtf(cfg, symbols, trend_bars_by_symbol):
     """
     tf_cfg = resolve_timeframes(cfg)
     trend_map, missing = {}, []
-    if not tf_cfg["trend_enabled"]:
+    if not any_trend_enabled(tf_cfg, symbols):
         return tf_cfg, trend_map, missing
     supplied = trend_bars_by_symbol or {}
     for symbol in symbols:
+        if not trend_enabled_for(tf_cfg, symbol):
+            # Ghi de tat loc cho symbol nay (muc 91): khong nap vao
+            # trend_map, khong tinh la "missing" (tat co y, khong
+            # phai thieu du lieu).
+            continue
         bars = supplied.get(symbol)
         if bars:
             trend_map[symbol] = list(bars)
@@ -408,11 +414,13 @@ def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
     realized = 0.0
     skipped_zero_size = 0
     atr_period = strategy.params.get("atr_period", 14)
-    # Loc HTF (MTF v1): chi bat khi cfg bat trend_enabled VA co bar
-    # trend cho symbol nay. Thieu 1 trong 2 -> M15-only nhu cu.
+    # Loc HTF (MTF v1): chi bat khi cfg bat trend_enabled cho symbol
+    # nay (ghi de rieng timeframes.per_symbol thang co global — muc
+    # 91) VA co bar trend cho symbol nay. Thieu 1 trong 2 -> M15-only
+    # nhu cu.
     tf_cfg = resolve_timeframes(cfg) if cfg is not None else None
-    mtf_on = bool(tf_cfg and tf_cfg["trend_enabled"] and trend_bars
-                  and desk is not None)
+    mtf_on = bool(tf_cfg and trend_enabled_for(tf_cfg, symbol)
+                  and trend_bars and desk is not None)
     for i, bar in enumerate(bars):
         history = bars[:i + 1]
         if position is not None and i > position["entry_index"]:
@@ -1133,10 +1141,11 @@ def run_backtest_from_history(desk, cfg, *, symbols=None,
                                       start=start, end=end)
         # MTF v1: bar trend cung cua so (start/end) tu kho; symbol
         # nao khong co bar trend thi M15-only + canh bao o run_backtest
-        # (khong raise nhu bar entry).
+        # (khong raise nhu bar entry). Chi nap khi co symbol bat loc
+        # (ghi de rieng theo symbol — muc 91).
         tf_cfg = resolve_timeframes(cfg)
         trend_map = {}
-        if tf_cfg["trend_enabled"]:
+        if any_trend_enabled(tf_cfg, symbols):
             trend_map = _load_trend_bars(store, symbols, tf_cfg["trend"],
                                          start=start, end=end)
         # Regime D1 (muc 87 — A3): chi muc xay tu bar H1 voi cua so
@@ -1194,7 +1203,7 @@ def run_walk_forward_from_history(desk, cfg, *, symbols=None,
         # M15-only + canh bao o run_walk_forward, khong raise).
         tf_cfg = resolve_timeframes(cfg)
         trend_map = {}
-        if tf_cfg["trend_enabled"]:
+        if any_trend_enabled(tf_cfg, symbols):
             trend_map = _load_trend_bars(store, symbols, tf_cfg["trend"],
                                          start=start, end=end)
         # Regime D1 (muc 87 — A3): nhu run_backtest_from_history.
