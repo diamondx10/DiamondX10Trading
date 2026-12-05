@@ -1,0 +1,16 @@
+{
+  "desk": "crypto",
+  "analyst": "Rich",
+  "direction": "neutral",
+  "confidence": 0.5,
+  "drivers": [
+    "No clearly BNBUSD-positive headline in this window — no bullish driver from news."
+  ],
+  "risks": [
+    "No clearly BNBUSD-negative headline in this window — no bearish risk from news."
+  ],
+  "note": "Auto verdict (gen-verdict.py, rule 90) for symbol BNBUSD (desk crypto): neutral conf 0.50 from 1 headlines (news score +0.0, bull +0.0 / bear -0.0). News-only verdict — no price source wired for BNBUSD (price nudge 0). Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10); keyword set for BNBUSD is UNCALIBRATED (only the gold set was calibrated). FA direction only; entry prices still come from MT5.",
+  "created_utc": "2026-12-05T07:26:54.453635+00:00",
+  "news_impacts": [],
+  "symbol": "BNBUSD"
+}
