@@ -1,0 +1,16 @@
+{
+  "desk": "crypto",
+  "analyst": "Rich",
+  "direction": "neutral",
+  "confidence": 0.52,
+  "drivers": [
+    "No clearly ETHUSD-positive headline in this window — no bullish driver from news."
+  ],
+  "risks": [
+    "Can Ethereum Reach $22,000 if Bitcoin Falls Short of Tom Lee’s Forecast? - 24/7 Wall St. (Google News — Bitcoin)"
+  ],
+  "note": "Auto verdict (gen-verdict.py, rule 90) for symbol ETHUSD (desk crypto): neutral conf 0.52 from 5 headlines (news score -2.0, bull +0.0 / bear -2.0). News-only verdict — no price source wired for ETHUSD (price nudge 0). Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10); keyword set for ETHUSD is UNCALIBRATED (only the gold set was calibrated). FA direction only; entry prices still come from MT5.",
+  "created_utc": "2026-12-05T08:27:34.227185+00:00",
+  "news_impacts": [],
+  "symbol": "ETHUSD"
+}
