@@ -1,0 +1,991 @@
+==== 2024-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -6.66 | max DD 1.41% | VaR95 0.00% | CVaR95 0.00% | P&L -25.84 USD
+  Train (573 bars): return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -7.96 | max DD 1.41% | VaR95 0.00% | CVaR95 0.00% | P&L -25.84 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -6.66 | max DD 1.41% | VaR95 0.00% | CVaR95 0.00% | P&L -25.84 USD
+  Train (573 bars): return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -7.96 | max DD 1.41% | VaR95 0.00% | CVaR95 0.00% | P&L -25.84 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 48.4600 -> ra 47.8857 (SL) | units 43.53 (43.5323 lot) | P&L -25.84 USD (phi 0.42, truot gia 0.42)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-01-02 11:00..2024-01-31 20:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 778 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (544 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (544 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  Khong co lenh nao (toan HOLD, hoac size tinh ra = 0).
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-02-01 11:00..2024-02-29 20:30 UTC; so bar/symbol: {'INTC': 778}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 765 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.10% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.57 | Sharpe -3.32 | max DD 2.37% | VaR95 0.00% | CVaR95 0.00% | P&L -27.50 USD
+  Train (535 bars): return -2.05% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -12.82 | max DD 2.05% | VaR95 0.00% | CVaR95 0.00% | P&L -51.31 USD
+  Test (230 bars): return 0.95% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 2.89 | Sharpe 6.75 | max DD 0.62% | VaR95 0.00% | CVaR95 0.00% | P&L 23.81 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.10% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.57 | Sharpe -3.32 | max DD 2.37% | VaR95 0.00% | CVaR95 0.00% | P&L -27.50 USD
+  Train (535 bars): return -2.05% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -12.82 | max DD 2.05% | VaR95 0.00% | CVaR95 0.00% | P&L -51.31 USD
+  Test (230 bars): return 0.95% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 2.89 | Sharpe 6.75 | max DD 0.62% | VaR95 0.00% | CVaR95 0.00% | P&L 23.81 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 46.0700 -> ra 45.2107 (SL) | units 29.09 (29.0939 lot) | P&L -25.54 USD (phi 0.27, truot gia 0.27)
+  INTC SELL vao 43.3700 -> ra 43.9293 (SL) | units 44.70 (44.6999 lot) | P&L -25.78 USD (phi 0.39, truot gia 0.39)
+  INTC BUY vao 43.5000 -> ra 44.1139 (TP) | units 61.08 (61.0820 lot) | P&L 36.44 USD (phi 0.53, truot gia 0.53)
+  INTC BUY vao 44.2700 -> ra 43.9500 (end_of_data) | units 37.39 (37.3932 lot) | P&L -12.63 USD (phi 0.33, truot gia 0.33)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-03-01 11:00..2024-03-28 19:30 UTC; so bar/symbol: {'INTC': 765}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 856 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 4.86% | lenh: 5 (thang 5/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 10.01 | max DD 0.94% | VaR95 0.08% | CVaR95 0.20% | P&L 121.49 USD
+  Train (599 bars): return 4.41% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 12.20 | max DD 0.94% | VaR95 0.07% | CVaR95 0.21% | P&L 110.14 USD
+  Test (257 bars): return 0.45% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 3.72 | max DD 0.98% | VaR95 0.11% | CVaR95 0.18% | P&L 11.35 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 4.86% | lenh: 5 (thang 5/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 10.01 | max DD 0.94% | VaR95 0.08% | CVaR95 0.20% | P&L 121.49 USD
+  Train (599 bars): return 4.41% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 12.20 | max DD 0.94% | VaR95 0.07% | CVaR95 0.21% | P&L 110.14 USD
+  Test (257 bars): return 0.45% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 3.72 | max DD 0.98% | VaR95 0.11% | CVaR95 0.18% | P&L 11.35 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 40.3800 -> ra 39.7757 (TP) | units 62.06 (62.0567 lot) | P&L 36.50 USD (phi 0.50, truot gia 0.50)
+  INTC SELL vao 38.8700 -> ra 37.6839 (TP) | units 31.62 (31.6170 lot) | P&L 37.01 USD (phi 0.25, truot gia 0.25)
+  INTC SELL vao 35.6400 -> ra 35.0261 (TP) | units 61.08 (61.0820 lot) | P&L 36.63 USD (phi 0.44, truot gia 0.44)
+  INTC SELL vao 31.3400 -> ra 31.0200 (time_exit) | units 27.07 (27.0688 lot) | P&L 8.32 USD (phi 0.17, truot gia 0.17)
+  INTC SELL vao 30.5900 -> ra 30.5500 (end_of_data) | units 109.03 (109.0343 lot) | P&L 3.03 USD (phi 0.67, truot gia 0.67)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-04-01 10:00..2024-04-30 19:30 UTC; so bar/symbol: {'INTC': 856}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 856 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -3.12% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -9.02 | max DD 3.19% | VaR95 0.00% | CVaR95 0.00% | P&L -77.92 USD
+  Train (599 bars): return -2.08% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -9.11 | max DD 2.16% | VaR95 0.00% | CVaR95 0.00% | P&L -51.96 USD
+  Test (257 bars): return -1.04% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -8.96 | max DD 1.45% | VaR95 0.00% | CVaR95 0.00% | P&L -25.96 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -3.12% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -9.02 | max DD 3.19% | VaR95 0.00% | CVaR95 0.00% | P&L -77.92 USD
+  Train (599 bars): return -2.08% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -9.11 | max DD 2.16% | VaR95 0.00% | CVaR95 0.00% | P&L -51.96 USD
+  Test (257 bars): return -1.04% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -8.96 | max DD 1.45% | VaR95 0.00% | CVaR95 0.00% | P&L -25.96 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 29.7500 -> ra 30.1293 (SL) | units 65.91 (65.9134 lot) | P&L -25.78 USD (phi 0.39, truot gia 0.39)
+  INTC BUY vao 32.0000 -> ra 31.7279 (SL) | units 91.86 (91.8635 lot) | P&L -26.18 USD (phi 0.59, truot gia 0.59)
+  INTC SELL vao 30.1300 -> ra 30.4429 (SL) | units 79.91 (79.9087 lot) | P&L -25.96 USD (phi 0.48, truot gia 0.48)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-05-01 10:00..2024-05-31 19:30 UTC; so bar/symbol: {'INTC': 856}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 735 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.78 | max DD 1.03% | VaR95 0.00% | CVaR95 0.00% | P&L -25.79 USD
+  Train (514 bars): return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -6.91 | max DD 1.03% | VaR95 0.00% | CVaR95 0.00% | P&L -25.79 USD
+  Test (221 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.78 | max DD 1.03% | VaR95 0.00% | CVaR95 0.00% | P&L -25.79 USD
+  Train (514 bars): return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -6.91 | max DD 1.03% | VaR95 0.00% | CVaR95 0.00% | P&L -25.79 USD
+  Test (221 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 30.1200 -> ra 30.5036 (SL) | units 65.18 (65.1769 lot) | P&L -25.79 USD (phi 0.39, truot gia 0.39)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-06-03 10:00..2024-06-28 19:30 UTC; so bar/symbol: {'INTC': 735}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 840 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.34% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.44 | Sharpe 2.62 | max DD 2.38% | VaR95 0.00% | CVaR95 0.00% | P&L 33.49 USD
+  Train (588 bars): return 0.92% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.45 | Sharpe 2.47 | max DD 2.38% | VaR95 0.00% | CVaR95 0.00% | P&L 22.94 USD
+  Test (252 bars): return 0.42% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.41 | Sharpe 3.07 | max DD 1.24% | VaR95 0.00% | CVaR95 0.00% | P&L 10.55 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 1.34% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.44 | Sharpe 2.62 | max DD 2.38% | VaR95 0.00% | CVaR95 0.00% | P&L 33.49 USD
+  Train (588 bars): return 0.92% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.45 | Sharpe 2.47 | max DD 2.38% | VaR95 0.00% | CVaR95 0.00% | P&L 22.94 USD
+  Test (252 bars): return 0.42% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.41 | Sharpe 3.07 | max DD 1.24% | VaR95 0.00% | CVaR95 0.00% | P&L 10.55 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 32.0200 -> ra 32.8300 (TP) | units 46.30 (46.2963 lot) | P&L 36.91 USD (phi 0.30, truot gia 0.30)
+  INTC BUY vao 33.4600 -> ra 34.8004 (TP) | units 27.98 (27.9776 lot) | P&L 37.13 USD (phi 0.19, truot gia 0.19)
+  INTC BUY vao 34.5900 -> ra 33.9429 (SL) | units 38.63 (38.6313 lot) | P&L -25.53 USD (phi 0.27, truot gia 0.27)
+  INTC BUY vao 35.0100 -> ra 34.3864 (SL) | units 40.09 (40.0916 lot) | P&L -25.56 USD (phi 0.28, truot gia 0.28)
+  INTC SELL vao 30.5800 -> ra 30.1654 (TP) | units 90.44 (90.4393 lot) | P&L 36.39 USD (phi 0.55, truot gia 0.55)
+  INTC SELL vao 30.2000 -> ra 30.5600 (SL) | units 69.44 (69.4444 lot) | P&L -25.84 USD (phi 0.42, truot gia 0.42)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-07-01 10:15..2024-07-31 19:30 UTC; so bar/symbol: {'INTC': 840}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 852 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.46% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.71 | Sharpe 3.64 | max DD 1.54% | VaR95 0.02% | CVaR95 0.13% | P&L 36.38 USD
+  Train (596 bars): return 1.01% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 1.97 | Sharpe 3.28 | max DD 1.54% | VaR95 0.04% | CVaR95 0.14% | P&L 25.13 USD
+  Test (256 bars): return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -16.03 | max DD 1.21% | VaR95 0.00% | CVaR95 0.00% | P&L -25.75 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 1.46% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.71 | Sharpe 3.64 | max DD 1.54% | VaR95 0.02% | CVaR95 0.13% | P&L 36.38 USD
+  Train (596 bars): return 1.01% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 1.97 | Sharpe 3.28 | max DD 1.54% | VaR95 0.04% | CVaR95 0.14% | P&L 25.13 USD
+  Test (256 bars): return -1.03% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -16.03 | max DD 1.21% | VaR95 0.00% | CVaR95 0.00% | P&L -25.75 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 29.1600 -> ra 28.3886 (TP) | units 48.61 (48.6111 lot) | P&L 36.93 USD (phi 0.28, truot gia 0.28)
+  INTC SELL vao 21.0200 -> ra 20.2400 (time_exit) | units 18.12 (18.1159 lot) | P&L 13.98 USD (phi 0.08, truot gia 0.08)
+  INTC SELL vao 19.3800 -> ra 19.6286 (SL) | units 100.57 (100.5747 lot) | P&L -25.78 USD (phi 0.39, truot gia 0.39)
+  INTC SELL vao 20.7200 -> ra 20.0932 (TP) | units 59.83 (59.8291 lot) | P&L 37.00 USD (phi 0.25, truot gia 0.25)
+  INTC SELL vao 20.1700 -> ra 20.4379 (SL) | units 93.33 (93.3333 lot) | P&L -25.75 USD (phi 0.38, truot gia 0.38)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-08-01 10:00..2024-08-30 19:30 UTC; so bar/symbol: {'INTC': 852}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 779 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.04% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.03 | Sharpe 3.32 | max DD 1.91% | VaR95 0.04% | CVaR95 0.14% | P&L 26.02 USD
+  Train (545 bars): return 0.47% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.47 | Sharpe 1.91 | max DD 1.91% | VaR95 0.04% | CVaR95 0.17% | P&L 11.77 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 1.04% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.03 | Sharpe 3.32 | max DD 1.91% | VaR95 0.04% | CVaR95 0.14% | P&L 26.02 USD
+  Train (545 bars): return 0.47% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.47 | Sharpe 1.91 | max DD 1.91% | VaR95 0.04% | CVaR95 0.17% | P&L 11.77 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 19.7700 -> ra 19.1111 (TP) | units 56.91 (56.9106 lot) | P&L 37.05 USD (phi 0.23, truot gia 0.23)
+  INTC BUY vao 21.7200 -> ra 20.9379 (SL) | units 31.96 (31.9635 lot) | P&L -25.28 USD (phi 0.14, truot gia 0.14)
+  INTC BUY vao 21.8400 -> ra 22.7400 (time_exit) | units 15.98 (15.9817 lot) | P&L 14.24 USD (phi 0.07, truot gia 0.07)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-09-03 10:00..2024-09-30 19:30 UTC; so bar/symbol: {'INTC': 779}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 891 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.08% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 0.33 | max DD 0.93% | VaR95 0.00% | CVaR95 0.00% | P&L 1.95 USD
+  Train (623 bars): return 0.08% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 0.39 | max DD 0.93% | VaR95 0.00% | CVaR95 0.00% | P&L 1.95 USD
+  Test (268 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.08% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 0.33 | max DD 0.93% | VaR95 0.00% | CVaR95 0.00% | P&L 1.95 USD
+  Train (623 bars): return 0.08% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 0.39 | max DD 0.93% | VaR95 0.00% | CVaR95 0.00% | P&L 1.95 USD
+  Test (268 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 23.0700 -> ra 23.1100 (time_exit) | units 63.41 (63.4058 lot) | P&L 1.95 USD (phi 0.29, truot gia 0.29)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-10-01 10:00..2024-10-31 19:30 UTC; so bar/symbol: {'INTC': 891}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 766 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.37% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.16 | Sharpe 5.90 | max DD 1.59% | VaR95 0.07% | CVaR95 0.17% | P&L 59.19 USD
+  Train (536 bars): return 1.94% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.91 | Sharpe 6.84 | max DD 1.59% | VaR95 0.08% | CVaR95 0.18% | P&L 48.40 USD
+  Test (230 bars): return 0.43% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.42 | Sharpe 3.65 | max DD 1.01% | VaR95 0.00% | CVaR95 0.00% | P&L 10.79 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.37% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.16 | Sharpe 5.90 | max DD 1.59% | VaR95 0.07% | CVaR95 0.17% | P&L 59.19 USD
+  Train (536 bars): return 1.94% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.91 | Sharpe 6.84 | max DD 1.59% | VaR95 0.08% | CVaR95 0.18% | P&L 48.40 USD
+  Test (230 bars): return 0.43% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.42 | Sharpe 3.65 | max DD 1.01% | VaR95 0.00% | CVaR95 0.00% | P&L 10.79 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 24.7500 -> ra 26.0196 (TP) | units 29.54 (29.5359 lot) | P&L 37.21 USD (phi 0.15, truot gia 0.15)
+  INTC BUY vao 25.9300 -> ra 25.2314 (SL) | units 35.79 (35.7873 lot) | P&L -25.37 USD (phi 0.19, truot gia 0.19)
+  INTC BUY vao 25.0400 -> ra 25.4418 (TP) | units 93.33 (93.3333 lot) | P&L 36.57 USD (phi 0.47, truot gia 0.47)
+  INTC SELL vao 23.8500 -> ra 23.4868 (TP) | units 103.24 (103.2448 lot) | P&L 36.52 USD (phi 0.49, truot gia 0.49)
+  INTC SELL vao 23.2700 -> ra 23.5914 (SL) | units 77.78 (77.7778 lot) | P&L -25.72 USD (phi 0.36, truot gia 0.36)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-11-01 10:00..2024-11-29 17:45 UTC; so bar/symbol: {'INTC': 766}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-12 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 803 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 3.19% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 3.57 | Sharpe 5.51 | max DD 2.11% | VaR95 0.11% | CVaR95 0.27% | P&L 79.74 USD
+  Train (562 bars): return 3.19% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 3.57 | Sharpe 6.59 | max DD 2.11% | VaR95 0.14% | CVaR95 0.33% | P&L 79.74 USD
+  Test (241 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 3.19% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 3.57 | Sharpe 5.51 | max DD 2.11% | VaR95 0.11% | CVaR95 0.27% | P&L 79.74 USD
+  Train (562 bars): return 3.19% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 3.57 | Sharpe 6.59 | max DD 2.11% | VaR95 0.14% | CVaR95 0.33% | P&L 79.74 USD
+  Test (241 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 22.5200 -> ra 21.8418 (TP) | units 55.29 (55.2923 lot) | P&L 37.00 USD (phi 0.25, truot gia 0.25)
+  INTC SELL vao 21.9300 -> ra 21.3964 (TP) | units 70.28 (70.2811 lot) | P&L 36.88 USD (phi 0.31, truot gia 0.31)
+  INTC SELL vao 20.7800 -> ra 20.8700 (time_exit) | units 55.29 (55.2923 lot) | P&L -5.44 USD (phi 0.23, truot gia 0.23)
+  INTC SELL vao 20.2600 -> ra 20.5771 (SL) | units 78.83 (78.8288 lot) | P&L -25.64 USD (phi 0.32, truot gia 0.32)
+  INTC SELL vao 19.4800 -> ra 18.9721 (TP) | units 73.84 (73.8397 lot) | P&L 36.92 USD (phi 0.29, truot gia 0.29)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-12-02 11:00..2024-12-31 20:30 UTC; so bar/symbol: {'INTC': 803}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 774 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -3.11% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -8.58 | max DD 3.45% | VaR95 0.00% | CVaR95 0.00% | P&L -77.67 USD
+  Train (541 bars): return -3.11% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -10.27 | max DD 3.45% | VaR95 0.06% | CVaR95 0.27% | P&L -77.67 USD
+  Test (233 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -3.11% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -8.58 | max DD 3.45% | VaR95 0.00% | CVaR95 0.00% | P&L -77.67 USD
+  Train (541 bars): return -3.11% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -10.27 | max DD 3.45% | VaR95 0.06% | CVaR95 0.27% | P&L -77.67 USD
+  Test (233 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 20.7600 -> ra 20.5629 (SL) | units 126.81 (126.8116 lot) | P&L -26.05 USD (phi 0.53, truot gia 0.53)
+  INTC SELL vao 19.8800 -> ra 20.0750 (SL) | units 128.21 (128.2051 lot) | P&L -26.02 USD (phi 0.51, truot gia 0.51)
+  INTC SELL vao 19.0500 -> ra 19.3693 (SL) | units 78.30 (78.2998 lot) | P&L -25.60 USD (phi 0.30, truot gia 0.30)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-01-02 11:00..2025-01-31 20:30 UTC; so bar/symbol: {'INTC': 774}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 741 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.02% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -5.67 | max DD 2.31% | VaR95 0.00% | CVaR95 0.00% | P&L -50.58 USD
+  Train (518 bars): return -2.02% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -6.79 | max DD 2.31% | VaR95 0.00% | CVaR95 0.00% | P&L -50.58 USD
+  Test (223 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -2.02% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -5.67 | max DD 2.31% | VaR95 0.00% | CVaR95 0.00% | P&L -50.58 USD
+  Train (518 bars): return -2.02% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -6.79 | max DD 2.31% | VaR95 0.00% | CVaR95 0.00% | P&L -50.58 USD
+  Test (223 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 24.6600 -> ra 23.7814 (SL) | units 28.46 (28.4553 lot) | P&L -25.28 USD (phi 0.14, truot gia 0.14)
+  INTC BUY vao 27.1400 -> ra 26.2379 (SL) | units 27.71 (27.7118 lot) | P&L -25.30 USD (phi 0.15, truot gia 0.15)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-02-03 11:00..2025-02-28 20:30 UTC; so bar/symbol: {'INTC': 741}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.98% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 10.09 | max DD 0.85% | VaR95 0.00% | CVaR95 0.00% | P&L 74.39 USD
+  Train (573 bars): return 2.98% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 12.08 | max DD 0.85% | VaR95 0.00% | CVaR95 0.00% | P&L 74.39 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.98% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 10.09 | max DD 0.85% | VaR95 0.00% | CVaR95 0.00% | P&L 74.39 USD
+  Train (573 bars): return 2.98% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 12.08 | max DD 0.85% | VaR95 0.00% | CVaR95 0.00% | P&L 74.39 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 22.3600 -> ra 21.4246 (TP) | units 40.09 (40.0916 lot) | P&L 37.14 USD (phi 0.18, truot gia 0.18)
+  INTC SELL vao 21.4100 -> ra 20.1307 (TP) | units 29.31 (29.3132 lot) | P&L 37.25 USD (phi 0.13, truot gia 0.13)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-03-03 11:00..2025-03-31 19:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.46% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.46 | Sharpe 1.49 | max DD 1.86% | VaR95 0.00% | CVaR95 0.00% | P&L 11.57 USD
+  Train (573 bars): return 0.46% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.46 | Sharpe 1.78 | max DD 1.86% | VaR95 0.00% | CVaR95 0.00% | P&L 11.57 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.46% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.46 | Sharpe 1.49 | max DD 1.86% | VaR95 0.00% | CVaR95 0.00% | P&L 11.57 USD
+  Train (573 bars): return 0.46% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.46 | Sharpe 1.78 | max DD 1.86% | VaR95 0.00% | CVaR95 0.00% | P&L 11.57 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 17.6700 -> ra 18.4521 (SL) | units 31.96 (31.9635 lot) | P&L -25.23 USD (phi 0.11, truot gia 0.11)
+  INTC SELL vao 19.1200 -> ra 18.7150 (TP) | units 92.59 (92.5926 lot) | P&L 36.79 USD (phi 0.35, truot gia 0.35)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-04-01 10:00..2025-04-30 19:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.96% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 9.32 | max DD 0.82% | VaR95 0.00% | CVaR95 0.00% | P&L 73.94 USD
+  Train (573 bars): return 1.48% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 9.30 | max DD 0.67% | VaR95 0.00% | CVaR95 0.00% | P&L 37.09 USD
+  Test (246 bars): return 1.47% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 11.48 | max DD 0.67% | VaR95 0.00% | CVaR95 0.00% | P&L 36.84 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.96% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 9.32 | max DD 0.82% | VaR95 0.00% | CVaR95 0.00% | P&L 73.94 USD
+  Train (573 bars): return 1.48% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 9.30 | max DD 0.67% | VaR95 0.00% | CVaR95 0.00% | P&L 37.09 USD
+  Test (246 bars): return 1.47% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 11.48 | max DD 0.67% | VaR95 0.00% | CVaR95 0.00% | P&L 36.84 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 22.0100 -> ra 22.8071 (TP) | units 47.04 (47.0430 lot) | P&L 37.09 USD (phi 0.21, truot gia 0.21)
+  INTC SELL vao 20.7100 -> ra 20.2279 (TP) | units 77.78 (77.7778 lot) | P&L 36.86 USD (phi 0.32, truot gia 0.32)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-05-01 10:00..2025-05-30 19:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 780 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.12% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -7.33 | max DD 2.78% | VaR95 0.04% | CVaR95 0.16% | P&L -53.10 USD
+  Train (546 bars): return -2.04% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -9.99 | max DD 2.19% | VaR95 0.00% | CVaR95 0.00% | P&L -51.06 USD
+  Test (234 bars): return -0.08% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -0.94 | max DD 1.00% | VaR95 0.10% | CVaR95 0.16% | P&L -2.04 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -2.12% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -7.33 | max DD 2.78% | VaR95 0.04% | CVaR95 0.16% | P&L -53.10 USD
+  Train (546 bars): return -2.04% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -9.99 | max DD 2.19% | VaR95 0.00% | CVaR95 0.00% | P&L -51.06 USD
+  Test (234 bars): return -0.08% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -0.94 | max DD 1.00% | VaR95 0.10% | CVaR95 0.16% | P&L -2.04 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 21.7600 -> ra 21.0464 (SL) | units 35.04 (35.0350 lot) | P&L -25.30 USD (phi 0.15, truot gia 0.15)
+  INTC SELL vao 20.4600 -> ra 20.7300 (SL) | units 92.59 (92.5926 lot) | P&L -25.76 USD (phi 0.38, truot gia 0.38)
+  INTC BUY vao 22.4100 -> ra 22.3800 (time_exit) | units 52.32 (52.3169 lot) | P&L -2.04 USD (phi 0.23, truot gia 0.23)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-06-02 10:00..2025-06-30 19:30 UTC; so bar/symbol: {'INTC': 780}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 847 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.37% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 0.83 | Sharpe -0.68 | max DD 2.64% | VaR95 0.10% | CVaR95 0.24% | P&L -9.36 USD
+  Train (592 bars): return -1.68% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 0.18 | Sharpe -5.07 | max DD 2.14% | VaR95 0.11% | CVaR95 0.25% | P&L -42.03 USD
+  Test (255 bars): return 1.31% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 9.10 | Sharpe 8.04 | max DD 1.25% | VaR95 0.08% | CVaR95 0.21% | P&L 32.67 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -0.37% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 0.83 | Sharpe -0.68 | max DD 2.64% | VaR95 0.10% | CVaR95 0.24% | P&L -9.36 USD
+  Train (592 bars): return -1.68% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 0.18 | Sharpe -5.07 | max DD 2.14% | VaR95 0.11% | CVaR95 0.25% | P&L -42.03 USD
+  Test (255 bars): return 1.31% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 9.10 | Sharpe 8.04 | max DD 1.25% | VaR95 0.08% | CVaR95 0.21% | P&L 32.67 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 22.9200 -> ra 22.4721 (SL) | units 55.82 (55.8214 lot) | P&L -25.51 USD (phi 0.26, truot gia 0.26)
+  INTC BUY vao 23.5200 -> ra 23.6300 (time_exit) | units 50.51 (50.5051 lot) | P&L 5.08 USD (phi 0.24, truot gia 0.24)
+  INTC BUY vao 23.6300 -> ra 23.2143 (SL) | units 60.14 (60.1375 lot) | P&L -25.57 USD (phi 0.28, truot gia 0.28)
+  INTC BUY vao 23.2600 -> ra 23.3500 (time_exit) | units 49.23 (49.2264 lot) | P&L 3.97 USD (phi 0.23, truot gia 0.23)
+  INTC SELL vao 20.5800 -> ra 20.6800 (time_exit) | units 37.27 (37.2737 lot) | P&L -4.03 USD (phi 0.15, truot gia 0.15)
+  INTC SELL vao 19.9700 -> ra 19.6807 (TP) | units 129.63 (129.6296 lot) | P&L 36.46 USD (phi 0.52, truot gia 0.52)
+  INTC SELL vao 19.7600 -> ra 19.7500 (end_of_data) | units 114.38 (114.3791 lot) | P&L 0.24 USD (phi 0.45, truot gia 0.45)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-07-01 10:00..2025-07-31 19:30 UTC; so bar/symbol: {'INTC': 847}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.54% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.73 | Sharpe -1.56 | max DD 2.09% | VaR95 0.00% | CVaR95 0.00% | P&L -13.53 USD
+  Train (573 bars): return -2.02% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -9.47 | max DD 2.02% | VaR95 0.00% | CVaR95 0.00% | P&L -50.62 USD
+  Test (246 bars): return 1.48% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 11.28 | max DD 0.52% | VaR95 0.00% | CVaR95 0.00% | P&L 37.07 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -0.54% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.73 | Sharpe -1.56 | max DD 2.09% | VaR95 0.00% | CVaR95 0.00% | P&L -13.53 USD
+  Train (573 bars): return -2.02% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -9.47 | max DD 2.02% | VaR95 0.00% | CVaR95 0.00% | P&L -50.62 USD
+  Test (246 bars): return 1.48% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 11.28 | max DD 0.52% | VaR95 0.00% | CVaR95 0.00% | P&L 37.07 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 24.9100 -> ra 24.2350 (SL) | units 37.04 (37.0370 lot) | P&L -25.37 USD (phi 0.18, truot gia 0.18)
+  INTC BUY vao 24.8200 -> ra 23.8429 (SL) | units 25.58 (25.5848 lot) | P&L -25.25 USD (phi 0.13, truot gia 0.13)
+  INTC BUY vao 24.7400 -> ra 25.6561 (TP) | units 40.94 (40.9357 lot) | P&L 37.09 USD (phi 0.20, truot gia 0.20)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-08-01 10:00..2025-08-29 19:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.53% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -4.81 | max DD 2.28% | VaR95 0.01% | CVaR95 0.12% | P&L -38.19 USD
+  Train (573 bars): return -1.53% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -5.75 | max DD 2.28% | VaR95 0.03% | CVaR95 0.16% | P&L -38.19 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.53% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -4.81 | max DD 2.28% | VaR95 0.01% | CVaR95 0.12% | P&L -38.19 USD
+  Train (573 bars): return -1.53% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -5.75 | max DD 2.28% | VaR95 0.03% | CVaR95 0.16% | P&L -38.19 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 24.4300 -> ra 24.1471 (SL) | units 88.38 (88.3838 lot) | P&L -25.86 USD (phi 0.43, truot gia 0.43)
+  INTC BUY vao 31.0200 -> ra 29.1900 (time_exit) | units 6.69 (6.6896 lot) | P&L -12.32 USD (phi 0.04, truot gia 0.04)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-09-02 10:00..2025-09-30 19:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 897 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.93% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.46 | Sharpe 2.06 | max DD 3.05% | VaR95 0.05% | CVaR95 0.18% | P&L 23.34 USD
+  Train (627 bars): return 1.95% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.91 | Sharpe 5.61 | max DD 2.07% | VaR95 0.01% | CVaR95 0.16% | P&L 48.67 USD
+  Test (270 bars): return -1.01% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -8.84 | max DD 1.24% | VaR95 0.08% | CVaR95 0.20% | P&L -25.33 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.93% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.46 | Sharpe 2.06 | max DD 3.05% | VaR95 0.05% | CVaR95 0.18% | P&L 23.34 USD
+  Train (627 bars): return 1.95% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.91 | Sharpe 5.61 | max DD 2.07% | VaR95 0.01% | CVaR95 0.16% | P&L 48.67 USD
+  Test (270 bars): return -1.01% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -8.84 | max DD 1.24% | VaR95 0.08% | CVaR95 0.20% | P&L -25.33 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 34.3800 -> ra 35.4054 (TP) | units 36.57 (36.5726 lot) | P&L 37.00 USD (phi 0.25, truot gia 0.25)
+  INTC BUY vao 35.0900 -> ra 36.5557 (TP) | units 25.58 (25.5848 lot) | P&L 37.14 USD (phi 0.18, truot gia 0.18)
+  INTC BUY vao 36.8900 -> ra 36.1014 (SL) | units 31.70 (31.7029 lot) | P&L -25.47 USD (phi 0.23, truot gia 0.23)
+  INTC BUY vao 41.7500 -> ra 40.4964 (SL) | units 19.94 (19.9430 lot) | P&L -25.33 USD (phi 0.17, truot gia 0.17)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-10-01 10:00..2025-10-31 19:30 UTC; so bar/symbol: {'INTC': 897}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 730 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.58% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.48 | Sharpe -4.98 | max DD 2.04% | VaR95 0.00% | CVaR95 0.00% | P&L -39.51 USD
+  Train (510 bars): return -1.58% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.48 | Sharpe -5.96 | max DD 2.04% | VaR95 0.01% | CVaR95 0.20% | P&L -39.51 USD
+  Test (220 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.58% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.48 | Sharpe -4.98 | max DD 2.04% | VaR95 0.00% | CVaR95 0.00% | P&L -39.51 USD
+  Train (510 bars): return -1.58% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.48 | Sharpe -5.96 | max DD 2.04% | VaR95 0.01% | CVaR95 0.20% | P&L -39.51 USD
+  Test (220 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 36.7100 -> ra 37.5307 (SL) | units 30.46 (30.4613 lot) | P&L -25.45 USD (phi 0.22, truot gia 0.22)
+  INTC SELL vao 36.2700 -> ra 34.8846 (TP) | units 27.07 (27.0688 lot) | P&L 37.11 USD (phi 0.20, truot gia 0.20)
+  INTC SELL vao 34.5200 -> ra 35.4414 (SL) | units 27.13 (27.1318 lot) | P&L -25.37 USD (phi 0.19, truot gia 0.19)
+  INTC SELL vao 34.0100 -> ra 34.4364 (SL) | units 58.63 (58.6265 lot) | P&L -25.80 USD (phi 0.40, truot gia 0.40)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-11-03 11:00..2025-11-28 17:45 UTC; so bar/symbol: {'INTC': 730}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-12 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 847 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.80% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -3.70 | max DD 1.39% | VaR95 0.00% | CVaR95 0.00% | P&L -19.97 USD
+  Train (592 bars): return -0.80% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -4.43 | max DD 1.39% | VaR95 0.01% | CVaR95 0.12% | P&L -19.97 USD
+  Test (255 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -0.80% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -3.70 | max DD 1.39% | VaR95 0.00% | CVaR95 0.00% | P&L -19.97 USD
+  Train (592 bars): return -0.80% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -4.43 | max DD 1.39% | VaR95 0.01% | CVaR95 0.12% | P&L -19.97 USD
+  Test (255 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 42.9000 -> ra 41.7500 (time_exit) | units 17.11 (17.1065 lot) | P&L -19.97 USD (phi 0.15, truot gia 0.15)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-12-01 11:00..2025-12-31 20:30 UTC; so bar/symbol: {'INTC': 847}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 780 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.02% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -6.28 | max DD 2.02% | VaR95 0.03% | CVaR95 0.13% | P&L -50.44 USD
+  Train (546 bars): return -0.56% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 0.44 | Sharpe -3.63 | max DD 1.09% | VaR95 0.05% | CVaR95 0.12% | P&L -13.99 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -2.02% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -6.28 | max DD 2.02% | VaR95 0.03% | CVaR95 0.13% | P&L -50.44 USD
+  Train (546 bars): return -0.56% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 0.44 | Sharpe -3.63 | max DD 1.09% | VaR95 0.05% | CVaR95 0.12% | P&L -13.99 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 43.0200 -> ra 40.8150 (SL) | units 11.34 (11.3379 lot) | P&L -25.20 USD (phi 0.10, truot gia 0.10)
+  INTC BUY vao 52.9200 -> ra 50.7814 (SL) | units 11.69 (11.6900 lot) | P&L -25.25 USD (phi 0.12, truot gia 0.12)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-01-02 11:00..2026-01-30 20:30 UTC; so bar/symbol: {'INTC': 780}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 741 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.61% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.36 | Sharpe -5.42 | max DD 4.12% | VaR95 0.00% | CVaR95 0.00% | P&L -65.36 USD
+  Train (518 bars): return -2.61% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.36 | Sharpe -6.49 | max DD 4.12% | VaR95 0.00% | CVaR95 0.00% | P&L -65.36 USD
+  Test (223 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -2.61% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.36 | Sharpe -5.42 | max DD 4.12% | VaR95 0.00% | CVaR95 0.00% | P&L -65.36 USD
+  Train (518 bars): return -2.61% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.36 | Sharpe -6.49 | max DD 4.12% | VaR95 0.00% | CVaR95 0.00% | P&L -65.36 USD
+  Test (223 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 49.0500 -> ra 50.6443 (TP) | units 23.52 (23.5215 lot) | P&L 37.04 USD (phi 0.23, truot gia 0.23)
+  INTC BUY vao 50.6600 -> ra 49.3850 (SL) | units 19.61 (19.6078 lot) | P&L -25.40 USD (phi 0.20, truot gia 0.20)
+  INTC SELL vao 47.1300 -> ra 47.7407 (SL) | units 40.94 (40.9357 lot) | P&L -25.77 USD (phi 0.39, truot gia 0.39)
+  INTC SELL vao 45.7100 -> ra 46.6186 (SL) | units 27.52 (27.5157 lot) | P&L -25.50 USD (phi 0.25, truot gia 0.25)
+  INTC SELL vao 44.4300 -> ra 45.0429 (SL) | units 40.79 (40.7925 lot) | P&L -25.72 USD (phi 0.36, truot gia 0.36)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-02-02 11:00..2026-02-27 20:30 UTC; so bar/symbol: {'INTC': 741}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 858 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.10% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 0.97 | Sharpe -0.17 | max DD 2.04% | VaR95 0.05% | CVaR95 0.19% | P&L -2.50 USD
+  Train (600 bars): return -2.04% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -10.32 | max DD 2.04% | VaR95 0.00% | CVaR95 0.00% | P&L -51.12 USD
+  Test (258 bars): return 0.92% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.45 | Sharpe 4.18 | max DD 1.44% | VaR95 0.22% | CVaR95 0.32% | P&L 22.95 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -0.10% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 0.97 | Sharpe -0.17 | max DD 2.04% | VaR95 0.05% | CVaR95 0.19% | P&L -2.50 USD
+  Train (600 bars): return -2.04% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -10.32 | max DD 2.04% | VaR95 0.00% | CVaR95 0.00% | P&L -51.12 USD
+  Test (258 bars): return 0.92% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.45 | Sharpe 4.18 | max DD 1.44% | VaR95 0.22% | CVaR95 0.32% | P&L 22.95 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 45.3700 -> ra 46.0407 (SL) | units 37.27 (37.2737 lot) | P&L -25.68 USD (phi 0.34, truot gia 0.34)
+  INTC BUY vao 47.6600 -> ra 46.5800 (SL) | units 23.15 (23.1481 lot) | P&L -25.44 USD (phi 0.22, truot gia 0.22)
+  INTC SELL vao 43.9700 -> ra 42.9704 (TP) | units 37.51 (37.5134 lot) | P&L 36.84 USD (phi 0.33, truot gia 0.33)
+  INTC SELL vao 43.4600 -> ra 41.7693 (TP) | units 22.18 (22.1800 lot) | P&L 37.11 USD (phi 0.19, truot gia 0.19)
+  INTC SELL vao 40.9800 -> ra 42.1971 (SL) | units 20.54 (20.5399 lot) | P&L -25.34 USD (phi 0.17, truot gia 0.17)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-03-02 11:00..2026-03-31 19:30 UTC; so bar/symbol: {'INTC': 858}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 6.28% | lenh: 7 (thang 6/thua 1) | win rate 85.71% | profit factor 7.16 | Sharpe 9.58 | max DD 1.35% | VaR95 0.05% | CVaR95 0.17% | P&L 156.89 USD
+  Train (573 bars): return 6.03% | lenh: 6 (thang 5/thua 1) | win rate 83.33% | profit factor 6.92 | Sharpe 11.49 | max DD 1.35% | VaR95 0.06% | CVaR95 0.19% | P&L 150.70 USD
+  Test (246 bars): return 1.74% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 6.44 | max DD 1.21% | VaR95 0.06% | CVaR95 0.20% | P&L 43.38 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 6.28% | lenh: 7 (thang 6/thua 1) | win rate 85.71% | profit factor 7.16 | Sharpe 9.58 | max DD 1.35% | VaR95 0.05% | CVaR95 0.17% | P&L 156.89 USD
+  Train (573 bars): return 6.03% | lenh: 6 (thang 5/thua 1) | win rate 83.33% | profit factor 6.92 | Sharpe 11.49 | max DD 1.35% | VaR95 0.06% | CVaR95 0.19% | P&L 150.70 USD
+  Test (246 bars): return 1.74% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 6.44 | max DD 1.21% | VaR95 0.06% | CVaR95 0.20% | P&L 43.38 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 50.5600 -> ra 51.9325 (TP) | units 27.32 (27.3224 lot) | P&L 36.95 USD (phi 0.28, truot gia 0.28)
+  INTC BUY vao 51.5100 -> ra 50.4064 (SL) | units 22.65 (22.6537 lot) | P&L -25.47 USD (phi 0.23, truot gia 0.23)
+  INTC BUY vao 56.8400 -> ra 59.0096 (TP) | units 17.28 (17.2840 lot) | P&L 37.11 USD (phi 0.20, truot gia 0.20)
+  INTC BUY vao 58.2600 -> ra 59.9057 (TP) | units 22.79 (22.7865 lot) | P&L 36.97 USD (phi 0.27, truot gia 0.27)
+  INTC BUY vao 60.8800 -> ra 64.1000 (time_exit) | units 8.78 (8.7785 lot) | P&L 28.05 USD (phi 0.11, truot gia 0.11)
+  INTC BUY vao 67.5100 -> ra 69.9625 (TP) | units 15.29 (15.2905 lot) | P&L 37.09 USD (phi 0.21, truot gia 0.21)
+  INTC BUY vao 93.0200 -> ra 94.0100 (reversal) | units 6.50 (6.5032 lot) | P&L 6.20 USD (phi 0.12, truot gia 0.12)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-04-01 10:00..2026-04-30 19:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 780 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.36% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.23 | Sharpe -3.86 | max DD 3.23% | VaR95 0.12% | CVaR95 0.31% | P&L -58.90 USD
+  Train (546 bars): return -1.29% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 0.37 | Sharpe -2.53 | max DD 2.84% | VaR95 0.15% | CVaR95 0.35% | P&L -32.13 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -2.36% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.23 | Sharpe -3.86 | max DD 3.23% | VaR95 0.12% | CVaR95 0.31% | P&L -58.90 USD
+  Train (546 bars): return -1.29% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 0.37 | Sharpe -2.53 | max DD 2.84% | VaR95 0.15% | CVaR95 0.35% | P&L -32.13 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 99.5700 -> ra 97.8150 (SL) | units 14.25 (14.2450 lot) | P&L -25.57 USD (phi 0.28, truot gia 0.28)
+  INTC BUY vao 108.9600 -> ra 111.9800 (time_exit) | units 5.76 (5.7585 lot) | P&L 17.14 USD (phi 0.13, truot gia 0.13)
+  INTC BUY vao 124.1200 -> ra 117.3379 (SL) | units 3.69 (3.6862 lot) | P&L -25.18 USD (phi 0.09, truot gia 0.09)
+  INTC BUY vao 118.0800 -> ra 113.9871 (SL) | units 6.11 (6.1082 lot) | P&L -25.29 USD (phi 0.14, truot gia 0.14)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-05-01 10:00..2026-05-29 19:30 UTC; so bar/symbol: {'INTC': 780}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.18% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -4.97 | max DD 2.05% | VaR95 0.00% | CVaR95 0.00% | P&L -29.38 USD
+  Train (573 bars): return -1.01% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.26 | max DD 1.89% | VaR95 0.00% | CVaR95 0.00% | P&L -25.28 USD
+  Test (246 bars): return -0.16% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.33 | max DD 0.26% | VaR95 0.00% | CVaR95 0.00% | P&L -4.10 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.18% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -4.97 | max DD 2.05% | VaR95 0.00% | CVaR95 0.00% | P&L -29.38 USD
+  Train (573 bars): return -1.01% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.26 | max DD 1.89% | VaR95 0.00% | CVaR95 0.00% | P&L -25.28 USD
+  Test (246 bars): return -0.16% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.33 | max DD 0.26% | VaR95 0.00% | CVaR95 0.00% | P&L -4.10 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 102.8100 -> ra 106.4443 (SL) | units 6.88 (6.8789 lot) | P&L -25.28 USD (phi 0.14, truot gia 0.14)
+  INTC BUY vao 140.6100 -> ra 140.1400 (end_of_data) | units 7.78 (7.7830 lot) | P&L -4.10 USD (phi 0.22, truot gia 0.22)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-06-01 10:00..2026-06-30 19:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 858 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.26% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 6.57 | Sharpe 3.53 | max DD 2.08% | VaR95 0.00% | CVaR95 0.00% | P&L 31.53 USD
+  Train (600 bars): return -0.23% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -0.87 | max DD 2.08% | VaR95 0.02% | CVaR95 0.13% | P&L -5.66 USD
+  Test (258 bars): return 1.49% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 14.45 | max DD 0.55% | VaR95 0.00% | CVaR95 0.00% | P&L 37.23 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 1.26% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 6.57 | Sharpe 3.53 | max DD 2.08% | VaR95 0.00% | CVaR95 0.00% | P&L 31.53 USD
+  Train (600 bars): return -0.23% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -0.87 | max DD 2.08% | VaR95 0.02% | CVaR95 0.13% | P&L -5.66 USD
+  Test (258 bars): return 1.49% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 14.45 | max DD 0.55% | VaR95 0.00% | CVaR95 0.00% | P&L 37.23 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 111.6700 -> ra 112.8900 (time_exit) | units 4.48 (4.4751 lot) | P&L -5.66 USD (phi 0.10, truot gia 0.10)
+  INTC SELL vao 94.5300 -> ra 89.9271 (TP) | units 8.15 (8.1471 lot) | P&L 37.19 USD (phi 0.15, truot gia 0.15)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-07-01 10:00..2026-07-31 19:30 UTC; so bar/symbol: {'INTC': 858}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.02% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -6.73 | max DD 1.02% | VaR95 0.00% | CVaR95 0.00% | P&L -25.43 USD
+  Train (573 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.02% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -6.73 | max DD 1.02% | VaR95 0.00% | CVaR95 0.00% | P&L -25.43 USD
+  Train (573 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 86.1300 -> ra 88.1121 (SL) | units 12.61 (12.6126 lot) | P&L -25.43 USD (phi 0.22, truot gia 0.22)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-08-03 10:00..2026-08-31 19:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.02% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.83 | Sharpe 3.85 | max DD 2.02% | VaR95 0.07% | CVaR95 0.22% | P&L 50.44 USD
+  Train (573 bars): return 2.39% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 2.16 | Sharpe 5.81 | max DD 2.02% | VaR95 0.08% | CVaR95 0.23% | P&L 59.70 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.02% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.83 | Sharpe 3.85 | max DD 2.02% | VaR95 0.07% | CVaR95 0.22% | P&L 50.44 USD
+  Train (573 bars): return 2.39% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 2.16 | Sharpe 5.81 | max DD 2.02% | VaR95 0.08% | CVaR95 0.23% | P&L 59.70 USD
+  Test (246 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC BUY vao 100.5500 -> ra 104.3107 (TP) | units 9.97 (9.9715 lot) | P&L 37.10 USD (phi 0.20, truot gia 0.20)
+  INTC BUY vao 105.0000 -> ra 102.8250 (SL) | units 11.49 (11.4943 lot) | P&L -25.48 USD (phi 0.24, truot gia 0.24)
+  INTC BUY vao 101.6000 -> ra 105.7432 (TP) | units 9.05 (9.0509 lot) | P&L 37.13 USD (phi 0.18, truot gia 0.18)
+  INTC BUY vao 111.0200 -> ra 108.8557 (SL) | units 11.55 (11.5512 lot) | P&L -25.51 USD (phi 0.26, truot gia 0.26)
+  INTC BUY vao 116.1200 -> ra 120.1218 (TP) | units 9.37 (9.3708 lot) | P&L 37.06 USD (phi 0.22, truot gia 0.22)
+  INTC BUY vao 121.4400 -> ra 120.1900 (time_exit) | units 7.59 (7.5905 lot) | P&L -9.86 USD (phi 0.18, truot gia 0.18)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-09-01 10:00..2026-09-30 19:30 UTC; so bar/symbol: {'INTC': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 858 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.57% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.77 | Sharpe 3.86 | max DD 1.61% | VaR95 0.00% | CVaR95 0.00% | P&L 39.24 USD
+  Train (600 bars): return 0.91% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.44 | Sharpe 2.75 | max DD 1.61% | VaR95 0.00% | CVaR95 0.00% | P&L 22.73 USD
+  Test (258 bars): return 0.66% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 17.00 | max DD 0.11% | VaR95 0.00% | CVaR95 0.00% | P&L 16.51 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 1.57% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.77 | Sharpe 3.86 | max DD 1.61% | VaR95 0.00% | CVaR95 0.00% | P&L 39.24 USD
+  Train (600 bars): return 0.91% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.44 | Sharpe 2.75 | max DD 1.61% | VaR95 0.00% | CVaR95 0.00% | P&L 22.73 USD
+  Test (258 bars): return 0.66% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 17.00 | max DD 0.11% | VaR95 0.00% | CVaR95 0.00% | P&L 16.51 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 102.4300 -> ra 100.2893 (TP) | units 17.52 (17.5175 lot) | P&L 36.78 USD (phi 0.36, truot gia 0.36)
+  INTC SELL vao 99.7100 -> ra 100.9529 (SL) | units 20.11 (20.1149 lot) | P&L -25.80 USD (phi 0.40, truot gia 0.40)
+  INTC SELL vao 93.4800 -> ra 90.3461 (TP) | units 11.97 (11.9658 lot) | P&L 37.05 USD (phi 0.22, truot gia 0.22)
+  INTC SELL vao 91.5700 -> ra 94.6214 (SL) | units 8.19 (8.1929 lot) | P&L -25.30 USD (phi 0.15, truot gia 0.15)
+  INTC SELL vao 66.4700 -> ra 63.9800 (end_of_data) | units 6.70 (6.7011 lot) | P&L 16.51 USD (phi 0.09, truot gia 0.09)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-10-01 10:00..2026-10-30 19:30 UTC; so bar/symbol: {'INTC': 858}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 730 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: INTC
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.97% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 8.82 | max DD 0.89% | VaR95 0.00% | CVaR95 0.00% | P&L 74.32 USD
+  Train (510 bars): return 2.97% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 10.57 | max DD 0.89% | VaR95 0.02% | CVaR95 0.16% | P&L 74.32 USD
+  Test (220 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- INTC: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.97% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 8.82 | max DD 0.89% | VaR95 0.00% | CVaR95 0.00% | P&L 74.32 USD
+  Train (510 bars): return 2.97% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 10.57 | max DD 0.89% | VaR95 0.02% | CVaR95 0.16% | P&L 74.32 USD
+  Test (220 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  INTC SELL vao 61.1600 -> ra 58.3732 (TP) | units 13.46 (13.4564 lot) | P&L 37.17 USD (phi 0.16, truot gia 0.16)
+  INTC SELL vao 55.8100 -> ra 53.3929 (TP) | units 15.51 (15.5142 lot) | P&L 37.15 USD (phi 0.17, truot gia 0.17)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-11-02 11:00..2026-11-27 17:45 UTC; so bar/symbol: {'INTC': 730}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.

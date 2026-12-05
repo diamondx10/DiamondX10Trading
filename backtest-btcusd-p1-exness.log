@@ -1,0 +1,1022 @@
+==== 2024-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 806 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (564 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (242 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (564 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (242 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  Khong co lenh nao (toan HOLD, hoac size tinh ra = 0).
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-01-23 14:00..2024-01-31 23:45 UTC; so bar/symbol: {'BTCUSD': 806}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2784 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 42.15% | lenh: 8 (thang 6/thua 2) | win rate 75.00% | profit factor 3.59 | Sharpe 6.10 | max DD 9.33% | VaR95 0.00% | CVaR95 0.00% | P&L 1053.66 USD
+  Train (1948 bars): return 20.89% | lenh: 4 (thang 3/thua 1) | win rate 75.00% | profit factor 3.55 | Sharpe 4.78 | max DD 9.22% | VaR95 0.00% | CVaR95 0.00% | P&L 522.26 USD
+  Test (836 bars): return 21.26% | lenh: 4 (thang 3/thua 1) | win rate 75.00% | profit factor 3.62 | Sharpe 9.28 | max DD 6.26% | VaR95 0.00% | CVaR95 0.00% | P&L 531.40 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 42.15% | lenh: 8 (thang 6/thua 2) | win rate 75.00% | profit factor 3.59 | Sharpe 6.10 | max DD 9.33% | VaR95 0.00% | CVaR95 0.00% | P&L 1053.66 USD
+  Train (1948 bars): return 20.89% | lenh: 4 (thang 3/thua 1) | win rate 75.00% | profit factor 3.55 | Sharpe 4.78 | max DD 9.22% | VaR95 0.00% | CVaR95 0.00% | P&L 522.26 USD
+  Test (836 bars): return 21.26% | lenh: 4 (thang 3/thua 1) | win rate 75.00% | profit factor 3.62 | Sharpe 9.28 | max DD 6.26% | VaR95 0.00% | CVaR95 0.00% | P&L 531.40 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 44642.3600 -> ra 45115.2618 (TP) | units 0.53 (0.5287 lot) | P&L 240.56 USD (phi 4.72, truot gia 4.72)
+  BTCUSD BUY vao 46718.8300 -> ra 47230.8746 (TP) | units 0.49 (0.4882 lot) | P&L 240.88 USD (phi 4.56, truot gia 4.56)
+  BTCUSD BUY vao 47108.2100 -> ra 48174.7926 (TP) | units 0.23 (0.2344 lot) | P&L 245.58 USD (phi 2.21, truot gia 2.21)
+  BTCUSD BUY vao 49805.5900 -> ra 48967.5596 (SL) | units 0.24 (0.2387 lot) | P&L -204.75 USD (phi 2.38, truot gia 2.38)
+  BTCUSD BUY vao 54441.0800 -> ra 55346.7943 (TP) | units 0.28 (0.2760 lot) | P&L 243.99 USD (phi 3.01, truot gia 3.01)
+  BTCUSD BUY vao 55632.6700 -> ra 56958.6834 (TP) | units 0.19 (0.1885 lot) | P&L 245.80 USD (phi 2.10, truot gia 2.10)
+  BTCUSD BUY vao 59120.7200 -> ra 60124.4120 (TP) | units 0.25 (0.2491 lot) | P&L 244.11 USD (phi 2.95, truot gia 2.95)
+  BTCUSD BUY vao 61749.7900 -> ra 59776.8239 (SL) | units 0.10 (0.1014 lot) | P&L -202.50 USD (phi 1.25, truot gia 1.25)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-02-01 00:00..2024-02-29 23:45 UTC; so bar/symbol: {'BTCUSD': 2784}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.51% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.18 | Sharpe 0.51 | max DD 9.21% | VaR95 0.00% | CVaR95 0.00% | P&L 37.65 USD
+  Train (2083 bars): return 1.51% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.18 | Sharpe 0.61 | max DD 9.21% | VaR95 0.00% | CVaR95 0.00% | P&L 37.65 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 1.51% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.18 | Sharpe 0.51 | max DD 9.21% | VaR95 0.00% | CVaR95 0.00% | P&L 37.65 USD
+  Train (2083 bars): return 1.51% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.18 | Sharpe 0.61 | max DD 9.21% | VaR95 0.00% | CVaR95 0.00% | P&L 37.65 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 71419.0600 -> ra 72676.1024 (TP) | units 0.20 (0.1989 lot) | P&L 244.32 USD (phi 2.84, truot gia 2.84)
+  BTCUSD BUY vao 73241.4800 -> ra 72362.8943 (SL) | units 0.23 (0.2276 lot) | P&L -206.67 USD (phi 3.33, truot gia 3.33)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-03-01 00:00..2024-03-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -17.07% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.36 | Sharpe -1.80 | max DD 25.65% | VaR95 0.00% | CVaR95 0.00% | P&L -426.65 USD
+  Train (2015 bars): return -16.34% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -5.93 | max DD 16.70% | VaR95 0.00% | CVaR95 0.00% | P&L -408.54 USD
+  Test (865 bars): return -0.72% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.93 | Sharpe 0.31 | max DD 14.85% | VaR95 0.12% | CVaR95 1.47% | P&L -18.11 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -17.07% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.36 | Sharpe -1.80 | max DD 25.65% | VaR95 0.00% | CVaR95 0.00% | P&L -426.65 USD
+  Train (2015 bars): return -16.34% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -5.93 | max DD 16.70% | VaR95 0.00% | CVaR95 0.00% | P&L -408.54 USD
+  Test (865 bars): return -0.72% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.93 | Sharpe 0.31 | max DD 14.85% | VaR95 0.12% | CVaR95 1.47% | P&L -18.11 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 72227.9400 -> ra 71272.3114 (SL) | units 0.21 (0.2093 lot) | P&L -206.05 USD (phi 3.02, truot gia 3.02)
+  BTCUSD SELL vao 60651.6600 -> ra 62596.3136 (SL) | units 0.10 (0.1028 lot) | P&L -202.50 USD (phi 1.25, truot gia 1.25)
+  BTCUSD SELL vao 62519.1500 -> ra 63179.8857 (SL) | units 0.30 (0.3027 lot) | P&L -207.57 USD (phi 3.78, truot gia 3.78)
+  BTCUSD SELL vao 61197.4400 -> ra 60155.0695 (TP) | units 0.24 (0.2398 lot) | P&L 244.13 USD (phi 2.94, truot gia 2.94)
+  BTCUSD SELL vao 60333.0000 -> ra 60604.2900 (end_of_data) | units 0.19 (0.1851 lot) | P&L -54.67 USD (phi 2.23, truot gia 2.23)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-04-01 00:00..2024-04-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -6.51% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.60 | Sharpe -1.28 | max DD 12.53% | VaR95 0.00% | CVaR95 0.00% | P&L -162.66 USD
+  Train (2083 bars): return -6.51% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.60 | Sharpe -1.53 | max DD 12.53% | VaR95 0.00% | CVaR95 0.00% | P&L -162.66 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -6.51% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.60 | Sharpe -1.28 | max DD 12.53% | VaR95 0.00% | CVaR95 0.00% | P&L -162.66 USD
+  Train (2083 bars): return -6.51% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.60 | Sharpe -1.53 | max DD 12.53% | VaR95 0.00% | CVaR95 0.00% | P&L -162.66 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 57576.2500 -> ra 58929.9054 (SL) | units 0.15 (0.1477 lot) | P&L -203.40 USD (phi 1.70, truot gia 1.70)
+  BTCUSD BUY vao 69042.1500 -> ra 70523.4915 (TP) | units 0.17 (0.1688 lot) | P&L 245.34 USD (phi 2.33, truot gia 2.33)
+  BTCUSD BUY vao 71380.9000 -> ra 70139.2500 (SL) | units 0.16 (0.1611 lot) | P&L -204.60 USD (phi 2.30, truot gia 2.30)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-05-01 00:00..2024-05-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 4.49% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.18 | Sharpe 1.10 | max DD 13.53% | VaR95 0.00% | CVaR95 0.00% | P&L 112.34 USD
+  Train (2015 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (865 bars): return 4.49% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.18 | Sharpe 2.00 | max DD 13.53% | VaR95 0.00% | CVaR95 1.15% | P&L 112.34 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 4.49% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.18 | Sharpe 1.10 | max DD 13.53% | VaR95 0.00% | CVaR95 0.00% | P&L 112.34 USD
+  Train (2015 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (865 bars): return 4.49% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.18 | Sharpe 2.00 | max DD 13.53% | VaR95 0.00% | CVaR95 1.15% | P&L 112.34 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 63229.2000 -> ra 62613.0170 (TP) | units 0.41 (0.4057 lot) | P&L 239.74 USD (phi 5.13, truot gia 5.13)
+  BTCUSD SELL vao 62318.4600 -> ra 62841.4171 (SL) | units 0.38 (0.3824 lot) | P&L -209.53 USD (phi 4.77, truot gia 4.77)
+  BTCUSD SELL vao 61107.2200 -> ra 59792.4879 (TP) | units 0.19 (0.1902 lot) | P&L 245.35 USD (phi 2.32, truot gia 2.32)
+  BTCUSD SELL vao 60385.0600 -> ra 58986.0466 (TP) | units 0.18 (0.1787 lot) | P&L 245.68 USD (phi 2.16, truot gia 2.16)
+  BTCUSD SELL vao 58846.7900 -> ra 60004.6132 (SL) | units 0.17 (0.1727 lot) | P&L -204.07 USD (phi 2.03, truot gia 2.03)
+  BTCUSD SELL vao 60078.3700 -> ra 61071.7289 (SL) | units 0.20 (0.2013 lot) | P&L -204.84 USD (phi 2.42, truot gia 2.42)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-06-01 00:00..2024-06-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2974 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 40.47% | lenh: 6 (thang 5/thua 1) | win rate 83.33% | profit factor 5.98 | Sharpe 5.18 | max DD 10.62% | VaR95 0.00% | CVaR95 0.00% | P&L 1011.66 USD
+  Train (2081 bars): return 30.78% | lenh: 5 (thang 4/thua 1) | win rate 80.00% | profit factor 4.79 | Sharpe 5.21 | max DD 10.62% | VaR95 0.20% | CVaR95 0.92% | P&L 769.59 USD
+  Test (893 bars): return 9.68% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.91 | max DD 3.00% | VaR95 0.00% | CVaR95 0.00% | P&L 242.07 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 40.47% | lenh: 6 (thang 5/thua 1) | win rate 83.33% | profit factor 5.98 | Sharpe 5.18 | max DD 10.62% | VaR95 0.00% | CVaR95 0.00% | P&L 1011.66 USD
+  Train (2081 bars): return 30.78% | lenh: 5 (thang 4/thua 1) | win rate 80.00% | profit factor 4.79 | Sharpe 5.21 | max DD 10.62% | VaR95 0.20% | CVaR95 0.92% | P&L 769.59 USD
+  Test (893 bars): return 9.68% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.91 | max DD 3.00% | VaR95 0.00% | CVaR95 0.00% | P&L 242.07 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 60883.5500 -> ra 60223.1728 (TP) | units 0.38 (0.3786 lot) | P&L 240.78 USD (phi 4.61, truot gia 4.61)
+  BTCUSD SELL vao 60299.7200 -> ra 59513.8383 (TP) | units 0.32 (0.3181 lot) | P&L 242.33 USD (phi 3.84, truot gia 3.84)
+  BTCUSD SELL vao 57785.8200 -> ra 56458.1169 (TP) | units 0.19 (0.1883 lot) | P&L 245.65 USD (phi 2.18, truot gia 2.18)
+  BTCUSD SELL vao 54766.3600 -> ra 56219.3886 (SL) | units 0.14 (0.1376 lot) | P&L -203.02 USD (phi 1.51, truot gia 1.51)
+  BTCUSD BUY vao 66508.6100 -> ra 67590.0319 (TP) | units 0.23 (0.2312 lot) | P&L 243.85 USD (phi 3.08, truot gia 3.08)
+  BTCUSD BUY vao 66923.4800 -> ra 67767.8282 (TP) | units 0.30 (0.2961 lot) | P&L 242.07 USD (phi 3.96, truot gia 3.96)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-07-01 00:00..2024-07-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2974}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2971 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -5.92% | lenh: 8 (thang 3/thua 5) | win rate 37.50% | profit factor 0.83 | Sharpe -0.52 | max DD 26.03% | VaR95 0.02% | CVaR95 0.87% | P&L -148.03 USD
+  Train (2079 bars): return -15.70% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.56 | Sharpe -3.37 | max DD 23.18% | VaR95 0.00% | CVaR95 0.00% | P&L -392.38 USD
+  Test (892 bars): return 9.77% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 4.41 | max DD 6.89% | VaR95 0.55% | CVaR95 0.94% | P&L 244.35 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -5.92% | lenh: 8 (thang 3/thua 5) | win rate 37.50% | profit factor 0.83 | Sharpe -0.52 | max DD 26.03% | VaR95 0.02% | CVaR95 0.87% | P&L -148.03 USD
+  Train (2079 bars): return -15.70% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.56 | Sharpe -3.37 | max DD 23.18% | VaR95 0.00% | CVaR95 0.00% | P&L -392.38 USD
+  Test (892 bars): return 9.77% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 4.41 | max DD 6.89% | VaR95 0.55% | CVaR95 0.94% | P&L 244.35 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 61349.7500 -> ra 60388.4665 (TP) | units 0.26 (0.2601 lot) | P&L 243.62 USD (phi 3.19, truot gia 3.19)
+  BTCUSD SELL vao 61057.4900 -> ra 61867.7150 (SL) | units 0.25 (0.2468 lot) | P&L -206.03 USD (phi 3.01, truot gia 3.01)
+  BTCUSD SELL vao 58088.9800 -> ra 59351.5889 (SL) | units 0.16 (0.1584 lot) | P&L -203.68 USD (phi 1.84, truot gia 1.84)
+  BTCUSD SELL vao 54674.9300 -> ra 51074.7447 (TP) | units 0.07 (0.0694 lot) | P&L 248.48 USD (phi 0.76, truot gia 0.76)
+  BTCUSD SELL vao 51585.6800 -> ra 52405.1100 (reversal) | units 0.08 (0.0773 lot) | P&L -64.98 USD (phi 0.80, truot gia 0.80)
+  BTCUSD SELL vao 50921.5400 -> ra 52749.0811 (SL) | units 0.11 (0.1094 lot) | P&L -202.23 USD (phi 1.11, truot gia 1.11)
+  BTCUSD SELL vao 58023.7900 -> ra 58637.4507 (SL) | units 0.33 (0.3259 lot) | P&L -207.56 USD (phi 3.78, truot gia 3.78)
+  BTCUSD BUY vao 64008.7900 -> ra 65142.6293 (TP) | units 0.22 (0.2205 lot) | P&L 244.35 USD (phi 2.82, truot gia 2.82)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-08-01 00:00..2024-08-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2971}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 28.73% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.20 | max DD 6.76% | VaR95 0.00% | CVaR95 0.00% | P&L 718.16 USD
+  Train (2015 bars): return 28.73% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 6.22 | max DD 6.76% | VaR95 0.00% | CVaR95 0.00% | P&L 718.16 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 28.73% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.20 | max DD 6.76% | VaR95 0.00% | CVaR95 0.00% | P&L 718.16 USD
+  Train (2015 bars): return 28.73% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 6.22 | max DD 6.76% | VaR95 0.00% | CVaR95 0.00% | P&L 718.16 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 58835.4900 -> ra 59295.3918 (TP) | units 0.54 (0.5436 lot) | P&L 237.21 USD (phi 6.40, truot gia 6.40)
+  BTCUSD BUY vao 59124.7900 -> ra 59654.5110 (TP) | units 0.47 (0.4719 lot) | P&L 238.84 USD (phi 5.58, truot gia 5.58)
+  BTCUSD BUY vao 59759.4300 -> ra 60517.3117 (TP) | units 0.33 (0.3299 lot) | P&L 242.11 USD (phi 3.94, truot gia 3.94)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-09-01 00:00..2024-09-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 19.09% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 3.78 | max DD 9.48% | VaR95 0.00% | CVaR95 0.00% | P&L 477.19 USD
+  Train (2083 bars): return 9.71% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 2.98 | max DD 9.48% | VaR95 0.00% | CVaR95 0.00% | P&L 242.76 USD
+  Test (893 bars): return 9.38% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.54 | max DD 6.60% | VaR95 0.00% | CVaR95 0.00% | P&L 234.43 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 19.09% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 3.78 | max DD 9.48% | VaR95 0.00% | CVaR95 0.00% | P&L 477.19 USD
+  Train (2083 bars): return 9.71% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 2.98 | max DD 9.48% | VaR95 0.00% | CVaR95 0.00% | P&L 242.76 USD
+  Test (893 bars): return 9.38% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.54 | max DD 6.60% | VaR95 0.00% | CVaR95 0.00% | P&L 234.43 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 60754.3500 -> ra 59915.1781 (TP) | units 0.30 (0.2979 lot) | P&L 242.76 USD (phi 3.62, truot gia 3.62)
+  BTCUSD BUY vao 67626.0600 -> ra 68060.5287 (TP) | units 0.58 (0.5754 lot) | P&L 234.43 USD (phi 7.78, truot gia 7.78)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-10-01 00:00..2024-10-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 11.51% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.42 | Sharpe 3.35 | max DD 6.80% | VaR95 0.00% | CVaR95 0.00% | P&L 287.75 USD
+  Train (2015 bars): return 11.51% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.42 | Sharpe 4.01 | max DD 6.80% | VaR95 0.00% | CVaR95 0.00% | P&L 287.75 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 11.51% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.42 | Sharpe 3.35 | max DD 6.80% | VaR95 0.00% | CVaR95 0.00% | P&L 287.75 USD
+  Train (2015 bars): return 11.51% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.42 | Sharpe 4.01 | max DD 6.80% | VaR95 0.00% | CVaR95 0.00% | P&L 287.75 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 78698.2500 -> ra 80163.5580 (TP) | units 0.17 (0.1706 lot) | P&L 244.63 USD (phi 2.69, truot gia 2.69)
+  BTCUSD BUY vao 86940.5600 -> ra 89385.6292 (TP) | units 0.10 (0.1022 lot) | P&L 246.44 USD (phi 1.78, truot gia 1.78)
+  BTCUSD BUY vao 88963.1300 -> ra 86821.8639 (SL) | units 0.09 (0.0934 lot) | P&L -203.32 USD (phi 1.66, truot gia 1.66)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-11-01 00:00..2024-11-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-12 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -8.30% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -0.85 | max DD 13.99% | VaR95 0.00% | CVaR95 0.00% | P&L -207.44 USD
+  Train (2083 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (893 bars): return -8.30% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -1.56 | max DD 13.99% | VaR95 0.01% | CVaR95 1.68% | P&L -207.44 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -8.30% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -0.85 | max DD 13.99% | VaR95 0.00% | CVaR95 0.00% | P&L -207.44 USD
+  Train (2083 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (893 bars): return -8.30% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -1.56 | max DD 13.99% | VaR95 0.01% | CVaR95 1.68% | P&L -207.44 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 95623.8300 -> ra 96652.3068 (SL) | units 0.19 (0.1945 lot) | P&L -207.44 USD (phi 3.72, truot gia 3.72)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-12-01 00:00..2024-12-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.57% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.19 | Sharpe 0.54 | max DD 14.56% | VaR95 0.00% | CVaR95 0.00% | P&L 39.26 USD
+  Train (2083 bars): return 1.57% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.19 | Sharpe 0.64 | max DD 14.56% | VaR95 0.00% | CVaR95 0.00% | P&L 39.26 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 1.57% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.19 | Sharpe 0.54 | max DD 14.56% | VaR95 0.00% | CVaR95 0.00% | P&L 39.26 USD
+  Train (2083 bars): return 1.57% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.19 | Sharpe 0.64 | max DD 14.56% | VaR95 0.00% | CVaR95 0.00% | P&L 39.26 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 91328.2300 -> ra 89619.6318 (TP) | units 0.15 (0.1463 lot) | P&L 244.65 USD (phi 2.67, truot gia 2.67)
+  BTCUSD BUY vao 104108.7600 -> ra 102565.4350 (SL) | units 0.13 (0.1296 lot) | P&L -205.40 USD (phi 2.70, truot gia 2.70)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-01-01 00:00..2025-01-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2688 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -6.58% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.60 | Sharpe -0.82 | max DD 13.56% | VaR95 0.00% | CVaR95 0.00% | P&L -164.55 USD
+  Train (1881 bars): return -8.35% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -7.08 | max DD 8.35% | VaR95 0.00% | CVaR95 0.00% | P&L -208.77 USD
+  Test (807 bars): return 1.77% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.22 | Sharpe 1.03 | max DD 10.70% | VaR95 0.65% | CVaR95 1.58% | P&L 44.22 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -6.58% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.60 | Sharpe -0.82 | max DD 13.56% | VaR95 0.00% | CVaR95 0.00% | P&L -164.55 USD
+  Train (1881 bars): return -8.35% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -7.08 | max DD 8.35% | VaR95 0.00% | CVaR95 0.00% | P&L -208.77 USD
+  Test (807 bars): return 1.77% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.22 | Sharpe 1.03 | max DD 10.70% | VaR95 0.65% | CVaR95 1.58% | P&L 44.22 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 95058.3800 -> ra 95925.2943 (SL) | units 0.23 (0.2307 lot) | P&L -208.77 USD (phi 4.39, truot gia 4.39)
+  BTCUSD SELL vao 88029.4000 -> ra 85372.7304 (TP) | units 0.09 (0.0941 lot) | P&L 246.69 USD (phi 1.66, truot gia 1.66)
+  BTCUSD SELL vao 79795.2600 -> ra 82383.4582 (SL) | units 0.08 (0.0773 lot) | P&L -202.47 USD (phi 1.23, truot gia 1.23)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-02-01 00:00..2025-02-28 23:45 UTC; so bar/symbol: {'BTCUSD': 2688}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 9.74% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 2.47 | max DD 7.34% | VaR95 0.00% | CVaR95 0.00% | P&L 243.56 USD
+  Train (2083 bars): return 9.74% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 2.96 | max DD 7.34% | VaR95 0.00% | CVaR95 0.00% | P&L 243.56 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 9.74% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 2.47 | max DD 7.34% | VaR95 0.00% | CVaR95 0.00% | P&L 243.56 USD
+  Train (2083 bars): return 9.74% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 2.96 | max DD 7.34% | VaR95 0.00% | CVaR95 0.00% | P&L 243.56 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 83342.7700 -> ra 82049.4843 (TP) | units 0.19 (0.1933 lot) | P&L 243.56 USD (phi 3.22, truot gia 3.22)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-03-01 00:00..2025-03-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 48.91% | lenh: 5 (thang 5/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 7.15 | max DD 6.88% | VaR95 0.00% | CVaR95 0.00% | P&L 1222.80 USD
+  Train (2015 bars): return 29.37% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 6.47 | max DD 6.88% | VaR95 0.00% | CVaR95 0.00% | P&L 734.37 USD
+  Test (865 bars): return 19.54% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 8.98 | max DD 5.55% | VaR95 0.00% | CVaR95 0.00% | P&L 488.43 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 48.91% | lenh: 5 (thang 5/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 7.15 | max DD 6.88% | VaR95 0.00% | CVaR95 0.00% | P&L 1222.80 USD
+  Train (2015 bars): return 29.37% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 6.47 | max DD 6.88% | VaR95 0.00% | CVaR95 0.00% | P&L 734.37 USD
+  Test (865 bars): return 19.54% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 8.98 | max DD 5.55% | VaR95 0.00% | CVaR95 0.00% | P&L 488.43 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 79265.4000 -> ra 77126.2571 (TP) | units 0.12 (0.1169 lot) | P&L 246.29 USD (phi 1.85, truot gia 1.85)
+  BTCUSD SELL vao 78195.3900 -> ra 76001.9212 (TP) | units 0.11 (0.1140 lot) | P&L 246.44 USD (phi 1.78, truot gia 1.78)
+  BTCUSD BUY vao 87220.2800 -> ra 88263.1037 (TP) | units 0.24 (0.2397 lot) | P&L 241.64 USD (phi 4.18, truot gia 4.18)
+  BTCUSD BUY vao 90728.3500 -> ra 92420.7116 (TP) | units 0.15 (0.1477 lot) | P&L 244.64 USD (phi 2.68, truot gia 2.68)
+  BTCUSD BUY vao 93234.4300 -> ra 94736.3072 (TP) | units 0.17 (0.1665 lot) | P&L 243.79 USD (phi 3.10, truot gia 3.10)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-04-01 00:00..2025-04-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.40% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.14 | Sharpe 0.64 | max DD 13.52% | VaR95 0.00% | CVaR95 0.00% | P&L 59.92 USD
+  Train (2083 bars): return 2.40% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.14 | Sharpe 0.76 | max DD 13.52% | VaR95 0.25% | CVaR95 0.89% | P&L 59.92 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.40% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.14 | Sharpe 0.64 | max DD 13.52% | VaR95 0.00% | CVaR95 0.00% | P&L 59.92 USD
+  Train (2083 bars): return 2.40% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.14 | Sharpe 0.76 | max DD 13.52% | VaR95 0.25% | CVaR95 0.89% | P&L 59.92 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 94993.6500 -> ra 95546.1455 (TP) | units 0.45 (0.4525 lot) | P&L 232.81 USD (phi 8.60, truot gia 8.60)
+  BTCUSD BUY vao 96934.3400 -> ra 96052.6061 (SL) | units 0.23 (0.2268 lot) | P&L -208.79 USD (phi 4.40, truot gia 4.40)
+  BTCUSD BUY vao 102829.5000 -> ra 104873.7701 (TP) | units 0.12 (0.1223 lot) | P&L 244.97 USD (phi 2.52, truot gia 2.52)
+  BTCUSD BUY vao 105512.6200 -> ra 104581.1075 (SL) | units 0.21 (0.2147 lot) | P&L -209.06 USD (phi 4.53, truot gia 4.53)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-05-01 00:00..2025-05-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -16.50% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -4.56 | max DD 16.50% | VaR95 0.00% | CVaR95 0.00% | P&L -412.46 USD
+  Train (2015 bars): return -3.70% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 0.55 | Sharpe -2.06 | max DD 8.20% | VaR95 0.00% | CVaR95 0.00% | P&L -92.53 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -16.50% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -4.56 | max DD 16.50% | VaR95 0.00% | CVaR95 0.00% | P&L -412.46 USD
+  Train (2015 bars): return -3.70% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 0.55 | Sharpe -2.06 | max DD 8.20% | VaR95 0.00% | CVaR95 0.00% | P&L -92.53 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 101011.2600 -> ra 102665.2457 (SL) | units 0.12 (0.1209 lot) | P&L -204.89 USD (phi 2.44, truot gia 2.44)
+  BTCUSD SELL vao 101805.2400 -> ra 102879.8436 (SL) | units 0.19 (0.1861 lot) | P&L -207.58 USD (phi 3.79, truot gia 3.79)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-06-01 00:00..2025-06-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 16.96% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.40 | Sharpe 3.13 | max DD 9.39% | VaR95 0.00% | CVaR95 0.00% | P&L 424.06 USD
+  Train (2083 bars): return 16.96% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.40 | Sharpe 3.74 | max DD 9.39% | VaR95 0.00% | CVaR95 0.00% | P&L 424.06 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 16.96% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.40 | Sharpe 3.13 | max DD 9.39% | VaR95 0.00% | CVaR95 0.00% | P&L 424.06 USD
+  Train (2083 bars): return 16.96% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.40 | Sharpe 3.74 | max DD 9.39% | VaR95 0.00% | CVaR95 0.00% | P&L 424.06 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 109180.0700 -> ra 110543.0097 (TP) | units 0.18 (0.1834 lot) | P&L 241.99 USD (phi 4.01, truot gia 4.01)
+  BTCUSD BUY vao 115358.4100 -> ra 117503.9279 (TP) | units 0.12 (0.1165 lot) | P&L 244.62 USD (phi 2.69, truot gia 2.69)
+  BTCUSD BUY vao 117621.8300 -> ra 118865.8746 (TP) | units 0.20 (0.2010 lot) | P&L 240.55 USD (phi 4.73, truot gia 4.73)
+  BTCUSD BUY vao 118574.3000 -> ra 117706.2286 (SL) | units 0.23 (0.2304 lot) | P&L -210.93 USD (phi 5.46, truot gia 5.46)
+  BTCUSD BUY vao 122199.9700 -> ra 121718.0500 (reversal) | units 0.17 (0.1736 lot) | P&L -92.17 USD (phi 4.24, truot gia 4.24)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-07-01 00:00..2025-07-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (2083 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (2083 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  Khong co lenh nao (toan HOLD, hoac size tinh ra = 0).
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-08-01 00:00..2025-08-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (2015 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (2015 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  Khong co lenh nao (toan HOLD, hoac size tinh ra = 0).
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-09-01 00:00..2025-09-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 4.13% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.17 | Sharpe 0.90 | max DD 19.71% | VaR95 0.00% | CVaR95 0.00% | P&L 103.32 USD
+  Train (2083 bars): return 4.13% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.17 | Sharpe 1.08 | max DD 19.71% | VaR95 0.00% | CVaR95 0.00% | P&L 103.32 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 4.13% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.17 | Sharpe 0.90 | max DD 19.71% | VaR95 0.00% | CVaR95 0.00% | P&L 103.32 USD
+  Train (2083 bars): return 4.13% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.17 | Sharpe 1.08 | max DD 19.71% | VaR95 0.00% | CVaR95 0.00% | P&L 103.32 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 125010.4800 -> ra 123824.4104 (SL) | units 0.17 (0.1686 lot) | P&L -208.43 USD (phi 4.22, truot gia 4.22)
+  BTCUSD SELL vao 112167.7500 -> ra 110673.3929 (TP) | units 0.17 (0.1673 lot) | P&L 242.49 USD (phi 3.75, truot gia 3.75)
+  BTCUSD SELL vao 111416.0000 -> ra 109996.3884 (TP) | units 0.18 (0.1761 lot) | P&L 242.15 USD (phi 3.92, truot gia 3.92)
+  BTCUSD SELL vao 104406.7500 -> ra 106016.9179 (SL) | units 0.12 (0.1242 lot) | P&L -205.19 USD (phi 2.59, truot gia 2.59)
+  BTCUSD SELL vao 108069.8800 -> ra 109138.1907 (SL) | units 0.19 (0.1872 lot) | P&L -208.09 USD (phi 4.05, truot gia 4.05)
+  BTCUSD SELL vao 108067.9600 -> ra 106944.3975 (TP) | units 0.22 (0.2225 lot) | P&L 240.38 USD (phi 4.81, truot gia 4.81)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-10-01 00:00..2025-10-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2879 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 18.40% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 1.88 | Sharpe 3.19 | max DD 21.83% | VaR95 0.00% | CVaR95 0.00% | P&L 459.93 USD
+  Train (2015 bars): return 18.40% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 1.88 | Sharpe 3.82 | max DD 21.83% | VaR95 0.00% | CVaR95 0.00% | P&L 459.93 USD
+  Test (864 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 18.40% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 1.88 | Sharpe 3.19 | max DD 21.83% | VaR95 0.00% | CVaR95 0.00% | P&L 459.93 USD
+  Train (2015 bars): return 18.40% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 1.88 | Sharpe 3.82 | max DD 21.83% | VaR95 0.00% | CVaR95 0.00% | P&L 459.93 USD
+  Test (864 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 97014.5900 -> ra 95118.9896 (TP) | units 0.13 (0.1319 lot) | P&L 244.88 USD (phi 2.56, truot gia 2.56)
+  BTCUSD SELL vao 95289.8500 -> ra 96667.1661 (SL) | units 0.15 (0.1452 lot) | P&L -205.53 USD (phi 2.77, truot gia 2.77)
+  BTCUSD SELL vao 90107.6200 -> ra 91619.3611 (SL) | units 0.13 (0.1323 lot) | P&L -204.77 USD (phi 2.38, truot gia 2.38)
+  BTCUSD SELL vao 86810.0500 -> ra 84193.2710 (TP) | units 0.10 (0.0955 lot) | P&L 246.68 USD (phi 1.66, truot gia 1.66)
+  BTCUSD SELL vao 84380.8800 -> ra 82281.5831 (TP) | units 0.12 (0.1191 lot) | P&L 245.98 USD (phi 2.01, truot gia 2.01)
+  BTCUSD SELL vao 82978.4100 -> ra 80864.5060 (TP) | units 0.12 (0.1183 lot) | P&L 246.07 USD (phi 1.96, truot gia 1.96)
+  BTCUSD SELL vao 82880.0200 -> ra 84017.8700 (reversal) | units 0.10 (0.0968 lot) | P&L -113.39 USD (phi 1.61, truot gia 1.61)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-11-01 00:00..2025-11-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2879}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-12 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -21.76% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -4.90 | max DD 23.43% | VaR95 0.00% | CVaR95 0.00% | P&L -544.12 USD
+  Train (2083 bars): return -13.34% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -4.12 | max DD 15.19% | VaR95 0.00% | CVaR95 0.00% | P&L -333.45 USD
+  Test (893 bars): return -8.43% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -6.64 | max DD 8.43% | VaR95 0.00% | CVaR95 0.00% | P&L -210.67 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -21.76% | lenh: 3 (thang 0/thua 3) | win rate 0.00% | profit factor 0.00 | Sharpe -4.90 | max DD 23.43% | VaR95 0.00% | CVaR95 0.00% | P&L -544.12 USD
+  Train (2083 bars): return -13.34% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -4.12 | max DD 15.19% | VaR95 0.00% | CVaR95 0.00% | P&L -333.45 USD
+  Test (893 bars): return -8.43% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -6.64 | max DD 8.43% | VaR95 0.00% | CVaR95 0.00% | P&L -210.67 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 86001.0100 -> ra 86535.2800 (reversal) | units 0.23 (0.2250 lot) | P&L -127.96 USD (phi 3.87, truot gia 3.87)
+  BTCUSD SELL vao 86171.0000 -> ra 87428.3161 (SL) | units 0.16 (0.1591 lot) | P&L -205.48 USD (phi 2.74, truot gia 2.74)
+  BTCUSD SELL vao 87318.8400 -> ra 87973.4061 (SL) | units 0.31 (0.3055 lot) | P&L -210.67 USD (phi 5.34, truot gia 5.34)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-12-01 00:00..2025-12-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 38.47% | lenh: 9 (thang 6/thua 3) | win rate 66.67% | profit factor 2.95 | Sharpe 4.51 | max DD 8.88% | VaR95 0.00% | CVaR95 0.00% | P&L 961.64 USD
+  Train (2083 bars): return 28.92% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.40 | max DD 7.91% | VaR95 0.00% | CVaR95 0.00% | P&L 722.91 USD
+  Test (893 bars): return 9.55% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.48 | Sharpe 3.04 | max DD 11.42% | VaR95 0.04% | CVaR95 1.16% | P&L 238.73 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 38.47% | lenh: 9 (thang 6/thua 3) | win rate 66.67% | profit factor 2.95 | Sharpe 4.51 | max DD 8.88% | VaR95 0.00% | CVaR95 0.00% | P&L 961.64 USD
+  Train (2083 bars): return 28.92% | lenh: 3 (thang 3/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.40 | max DD 7.91% | VaR95 0.00% | CVaR95 0.00% | P&L 722.91 USD
+  Test (893 bars): return 9.55% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.48 | Sharpe 3.04 | max DD 11.42% | VaR95 0.04% | CVaR95 1.16% | P&L 238.73 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 91083.4500 -> ra 91860.1866 (TP) | units 0.32 (0.3219 lot) | P&L 238.27 USD (phi 5.86, truot gia 5.86)
+  BTCUSD BUY vao 92722.0500 -> ra 93709.5902 (TP) | units 0.25 (0.2532 lot) | P&L 240.61 USD (phi 4.69, truot gia 4.69)
+  BTCUSD BUY vao 95354.2000 -> ra 96951.5862 (TP) | units 0.16 (0.1565 lot) | P&L 244.03 USD (phi 2.98, truot gia 2.98)
+  BTCUSD SELL vao 88221.1600 -> ra 88629.5636 (SL) | units 0.49 (0.4897 lot) | P&L -217.28 USD (phi 8.64, truot gia 8.64)
+  BTCUSD SELL vao 87288.9300 -> ra 86053.9523 (TP) | units 0.20 (0.2024 lot) | P&L 242.93 USD (phi 3.53, truot gia 3.53)
+  BTCUSD SELL vao 86298.4200 -> ra 87229.9611 (SL) | units 0.21 (0.2147 lot) | P&L -207.41 USD (phi 3.71, truot gia 3.71)
+  BTCUSD SELL vao 83873.8300 -> ra 81814.4572 (TP) | units 0.12 (0.1214 lot) | P&L 245.93 USD (phi 2.04, truot gia 2.04)
+  BTCUSD SELL vao 81360.1900 -> ra 80097.6074 (TP) | units 0.20 (0.1980 lot) | P&L 243.56 USD (phi 3.22, truot gia 3.22)
+  BTCUSD SELL vao 77408.5000 -> ra 78131.4800 (reversal) | units 0.09 (0.0915 lot) | P&L -68.99 USD (phi 1.42, truot gia 1.42)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-01-01 00:00..2026-01-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2688 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -23.07% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.30 | Sharpe -2.81 | max DD 27.51% | VaR95 0.00% | CVaR95 0.00% | P&L -576.68 USD
+  Train (1881 bars): return -14.88% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.40 | Sharpe -1.94 | max DD 19.79% | VaR95 0.00% | CVaR95 0.00% | P&L -371.94 USD
+  Test (807 bars): return -8.19% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -11.36 | max DD 8.55% | VaR95 0.00% | CVaR95 0.00% | P&L -204.74 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -23.07% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.30 | Sharpe -2.81 | max DD 27.51% | VaR95 0.00% | CVaR95 0.00% | P&L -576.68 USD
+  Train (1881 bars): return -14.88% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.40 | Sharpe -1.94 | max DD 19.79% | VaR95 0.00% | CVaR95 0.00% | P&L -371.94 USD
+  Test (807 bars): return -8.19% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -11.36 | max DD 8.55% | VaR95 0.00% | CVaR95 0.00% | P&L -204.74 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 74486.3300 -> ra 76383.5568 (SL) | units 0.11 (0.1054 lot) | P&L -203.14 USD (phi 1.57, truot gia 1.57)
+  BTCUSD SELL vao 73506.7500 -> ra 70829.2054 (TP) | units 0.09 (0.0934 lot) | P&L 247.25 USD (phi 1.37, truot gia 1.37)
+  BTCUSD SELL vao 66935.9800 -> ra 67730.8854 (SL) | units 0.25 (0.2516 lot) | P&L -206.74 USD (phi 3.37, truot gia 3.37)
+  BTCUSD SELL vao 68638.6200 -> ra 69227.8111 (SL) | units 0.34 (0.3394 lot) | P&L -209.32 USD (phi 4.66, truot gia 4.66)
+  BTCUSD SELL vao 64752.5000 -> ra 65845.6768 (SL) | units 0.18 (0.1830 lot) | P&L -204.74 USD (phi 2.37, truot gia 2.37)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-02-01 00:00..2026-02-28 23:45 UTC; so bar/symbol: {'BTCUSD': 2688}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (2083 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (2083 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  Khong co lenh nao (toan HOLD, hoac size tinh ra = 0).
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-03-01 00:00..2026-03-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 11.33% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.33 | Sharpe 2.24 | max DD 11.77% | VaR95 0.00% | CVaR95 0.00% | P&L 283.22 USD
+  Train (2015 bars): return 10.12% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 57.84 | Sharpe 3.22 | max DD 7.23% | VaR95 0.00% | CVaR95 0.00% | P&L 252.89 USD
+  Test (865 bars): return 1.23% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.15 | Sharpe 0.87 | max DD 12.79% | VaR95 0.00% | CVaR95 0.00% | P&L 30.72 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 11.33% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.33 | Sharpe 2.24 | max DD 11.77% | VaR95 0.00% | CVaR95 0.00% | P&L 283.22 USD
+  Train (2015 bars): return 10.12% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 57.84 | Sharpe 3.22 | max DD 7.23% | VaR95 0.00% | CVaR95 0.00% | P&L 252.89 USD
+  Test (865 bars): return 1.23% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 1.15 | Sharpe 0.87 | max DD 12.79% | VaR95 0.00% | CVaR95 0.00% | P&L 30.72 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 71474.6300 -> ra 71473.0900 (reversal) | units 0.15 (0.1477 lot) | P&L -4.45 USD (phi 2.11, truot gia 2.11)
+  BTCUSD BUY vao 71726.4100 -> ra 72239.7471 (TP) | units 0.49 (0.4870 lot) | P&L 236.03 USD (phi 6.99, truot gia 6.99)
+  BTCUSD BUY vao 74182.8700 -> ra 74312.1800 (reversal) | units 0.21 (0.2139 lot) | P&L 21.31 USD (phi 3.17, truot gia 3.17)
+  BTCUSD BUY vao 78103.6100 -> ra 78824.6502 (TP) | units 0.35 (0.3467 lot) | P&L 239.17 USD (phi 5.42, truot gia 5.42)
+  BTCUSD BUY vao 78736.3200 -> ra 78023.5754 (SL) | units 0.28 (0.2806 lot) | P&L -208.84 USD (phi 4.42, truot gia 4.42)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-04-01 00:00..2026-04-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.00% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.12 | Sharpe 0.57 | max DD 14.73% | VaR95 0.17% | CVaR95 0.77% | P&L 50.04 USD
+  Train (2083 bars): return 9.70% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 3.18 | max DD 7.25% | VaR95 0.04% | CVaR95 0.51% | P&L 242.51 USD
+  Test (893 bars): return -7.66% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.55 | Sharpe -1.77 | max DD 16.02% | VaR95 0.57% | CVaR95 1.38% | P&L -191.43 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.00% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.12 | Sharpe 0.57 | max DD 14.73% | VaR95 0.17% | CVaR95 0.77% | P&L 50.04 USD
+  Train (2083 bars): return 9.70% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 3.18 | max DD 7.25% | VaR95 0.04% | CVaR95 0.51% | P&L 242.51 USD
+  Test (893 bars): return -7.66% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.55 | Sharpe -1.77 | max DD 16.02% | VaR95 0.57% | CVaR95 1.38% | P&L -191.43 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 78182.8100 -> ra 79226.0734 (TP) | units 0.24 (0.2396 lot) | P&L 242.51 USD (phi 3.75, truot gia 3.75)
+  BTCUSD SELL vao 75392.5500 -> ra 74833.4473 (TP) | units 0.45 (0.4471 lot) | P&L 236.52 USD (phi 6.74, truot gia 6.74)
+  BTCUSD SELL vao 74659.5000 -> ra 74651.0700 (reversal) | units 0.36 (0.3647 lot) | P&L -7.82 USD (phi 5.45, truot gia 5.45)
+  BTCUSD SELL vao 76570.2700 -> ra 77074.6521 (SL) | units 0.40 (0.3965 lot) | P&L -212.14 USD (phi 6.07, truot gia 6.07)
+  BTCUSD SELL vao 73077.6400 -> ra 73725.6936 (SL) | units 0.31 (0.3086 lot) | P&L -209.02 USD (phi 4.51, truot gia 4.51)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-05-01 00:00..2026-05-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 42.76% | lenh: 9 (thang 7/thua 2) | win rate 77.78% | profit factor 3.58 | Sharpe 6.24 | max DD 12.95% | VaR95 0.00% | CVaR95 0.00% | P&L 1068.89 USD
+  Train (2015 bars): return 41.69% | lenh: 8 (thang 6/thua 2) | win rate 75.00% | profit factor 3.52 | Sharpe 7.86 | max DD 10.47% | VaR95 0.00% | CVaR95 0.00% | P&L 1042.29 USD
+  Test (865 bars): return 1.06% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 0.85 | max DD 7.00% | VaR95 0.00% | CVaR95 0.00% | P&L 26.60 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 42.76% | lenh: 9 (thang 7/thua 2) | win rate 77.78% | profit factor 3.58 | Sharpe 6.24 | max DD 12.95% | VaR95 0.00% | CVaR95 0.00% | P&L 1068.89 USD
+  Train (2015 bars): return 41.69% | lenh: 8 (thang 6/thua 2) | win rate 75.00% | profit factor 3.52 | Sharpe 7.86 | max DD 10.47% | VaR95 0.00% | CVaR95 0.00% | P&L 1042.29 USD
+  Test (865 bars): return 1.06% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 0.85 | max DD 7.00% | VaR95 0.00% | CVaR95 0.00% | P&L 26.60 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 72137.0600 -> ra 71435.6671 (TP) | units 0.36 (0.3564 lot) | P&L 239.72 USD (phi 5.14, truot gia 5.14)
+  BTCUSD SELL vao 71165.4100 -> ra 70050.2850 (TP) | units 0.22 (0.2242 lot) | P&L 243.62 USD (phi 3.19, truot gia 3.19)
+  BTCUSD SELL vao 70114.2300 -> ra 69209.4867 (TP) | units 0.28 (0.2763 lot) | P&L 242.25 USD (phi 3.87, truot gia 3.87)
+  BTCUSD SELL vao 69382.5500 -> ra 68487.9362 (TP) | units 0.28 (0.2795 lot) | P&L 242.24 USD (phi 3.88, truot gia 3.88)
+  BTCUSD SELL vao 67800.3500 -> ra 66440.2004 (TP) | units 0.18 (0.1838 lot) | P&L 245.02 USD (phi 2.49, truot gia 2.49)
+  BTCUSD SELL vao 67213.7200 -> ra 66134.3963 (TP) | units 0.23 (0.2316 lot) | P&L 243.77 USD (phi 3.11, truot gia 3.11)
+  BTCUSD SELL vao 62925.4300 -> ra 64468.0961 (SL) | units 0.13 (0.1296 lot) | P&L -203.26 USD (phi 1.63, truot gia 1.63)
+  BTCUSD SELL vao 64745.9600 -> ra 65214.1439 (SL) | units 0.43 (0.4272 lot) | P&L -211.06 USD (phi 5.53, truot gia 5.53)
+  BTCUSD SELL vao 58642.4600 -> ra 58538.7100 (end_of_data) | units 0.33 (0.3313 lot) | P&L 26.60 USD (phi 3.89, truot gia 3.89)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-06-01 00:00..2026-06-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 7.80% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.71 | Sharpe 1.71 | max DD 8.76% | VaR95 0.00% | CVaR95 0.00% | P&L 194.88 USD
+  Train (2083 bars): return 7.80% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.71 | Sharpe 2.05 | max DD 8.76% | VaR95 0.00% | CVaR95 0.00% | P&L 194.88 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 7.80% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.71 | Sharpe 1.71 | max DD 8.76% | VaR95 0.00% | CVaR95 0.00% | P&L 194.88 USD
+  Train (2083 bars): return 7.80% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 1.71 | Sharpe 2.05 | max DD 8.76% | VaR95 0.00% | CVaR95 0.00% | P&L 194.88 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 64683.8900 -> ra 64623.7800 (reversal) | units 0.75 (0.7522 lot) | P&L -64.68 USD (phi 9.73, truot gia 9.73)
+  BTCUSD BUY vao 66143.8200 -> ra 66598.9807 (TP) | units 0.55 (0.5493 lot) | P&L 235.47 USD (phi 7.27, truot gia 7.27)
+  BTCUSD BUY vao 66393.8400 -> ra 66839.4159 (TP) | units 0.56 (0.5611 lot) | P&L 235.10 USD (phi 7.45, truot gia 7.45)
+  BTCUSD BUY vao 66693.8300 -> ra 66209.1157 (SL) | units 0.41 (0.4126 lot) | P&L -211.01 USD (phi 5.50, truot gia 5.50)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-07-01 00:00..2026-07-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -7.24% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.73 | Sharpe -0.86 | max DD 21.65% | VaR95 0.00% | CVaR95 0.00% | P&L -180.97 USD
+  Train (2083 bars): return -7.24% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.73 | Sharpe -1.03 | max DD 21.65% | VaR95 0.00% | CVaR95 0.00% | P&L -180.97 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -7.24% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.73 | Sharpe -0.86 | max DD 21.65% | VaR95 0.00% | CVaR95 0.00% | P&L -180.97 USD
+  Train (2083 bars): return -7.24% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.73 | Sharpe -1.03 | max DD 21.65% | VaR95 0.00% | CVaR95 0.00% | P&L -180.97 USD
+  Test (893 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 62455.0400 -> ra 62764.5079 (SL) | units 0.65 (0.6463 lot) | P&L -216.15 USD (phi 8.07, truot gia 8.07)
+  BTCUSD SELL vao 62583.3100 -> ra 62900.9993 (SL) | units 0.63 (0.6295 lot) | P&L -215.76 USD (phi 7.88, truot gia 7.88)
+  BTCUSD BUY vao 69525.0500 -> ra 70915.1013 (TP) | units 0.18 (0.1798 lot) | P&L 245.00 USD (phi 2.50, truot gia 2.50)
+  BTCUSD BUY vao 72090.9700 -> ra 71113.9807 (SL) | units 0.20 (0.2047 lot) | P&L -205.90 USD (phi 2.95, truot gia 2.95)
+  BTCUSD BUY vao 74413.1400 -> ra 75983.5239 (TP) | units 0.16 (0.1592 lot) | P&L 245.26 USD (phi 2.37, truot gia 2.37)
+  BTCUSD BUY vao 77686.8900 -> ra 77397.4400 (reversal) | units 0.10 (0.1043 lot) | P&L -33.42 USD (phi 1.62, truot gia 1.62)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-08-01 00:00..2026-08-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2880 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 18.72% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 1.96 | Sharpe 2.84 | max DD 13.99% | VaR95 0.00% | CVaR95 0.00% | P&L 468.02 USD
+  Train (2015 bars): return 25.31% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 2.95 | Sharpe 4.45 | max DD 13.99% | VaR95 0.00% | CVaR95 0.00% | P&L 632.75 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 18.72% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 1.96 | Sharpe 2.84 | max DD 13.99% | VaR95 0.00% | CVaR95 0.00% | P&L 468.02 USD
+  Train (2015 bars): return 25.31% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 2.95 | Sharpe 4.45 | max DD 13.99% | VaR95 0.00% | CVaR95 0.00% | P&L 632.75 USD
+  Test (865 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 80949.4500 -> ra 82041.9478 (TP) | units 0.23 (0.2288 lot) | P&L 242.59 USD (phi 3.70, truot gia 3.70)
+  BTCUSD BUY vao 81528.5500 -> ra 81282.2500 (reversal) | units 0.23 (0.2316 lot) | P&L -64.60 USD (phi 3.78, truot gia 3.78)
+  BTCUSD SELL vao 76635.4700 -> ra 77017.6593 (SL) | units 0.52 (0.5233 lot) | P&L -216.04 USD (phi 8.02, truot gia 8.02)
+  BTCUSD SELL vao 77436.5400 -> ra 76961.6918 (TP) | units 0.53 (0.5265 lot) | P&L 233.69 USD (phi 8.15, truot gia 8.15)
+  BTCUSD SELL vao 76823.9100 -> ra 76175.8386 (TP) | units 0.39 (0.3858 lot) | P&L 238.15 USD (phi 5.93, truot gia 5.93)
+  BTCUSD BUY vao 85294.2200 -> ra 86510.4499 (TP) | units 0.21 (0.2056 lot) | P&L 242.99 USD (phi 3.51, truot gia 3.51)
+  BTCUSD BUY vao 86573.9100 -> ra 85782.7850 (SL) | units 0.25 (0.2528 lot) | P&L -208.75 USD (phi 4.38, truot gia 4.38)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-09-01 00:00..2026-09-30 23:45 UTC; so bar/symbol: {'BTCUSD': 2880}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2976 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -3.16% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.73 | Sharpe -0.61 | max DD 16.15% | VaR95 0.00% | CVaR95 0.00% | P&L -79.08 USD
+  Train (2083 bars): return 5.02% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 2.37 | Sharpe 1.71 | max DD 9.06% | VaR95 0.00% | CVaR95 0.00% | P&L 125.61 USD
+  Test (893 bars): return -8.19% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -9.05 | max DD 8.19% | VaR95 0.00% | CVaR95 0.00% | P&L -204.69 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -3.16% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.73 | Sharpe -0.61 | max DD 16.15% | VaR95 0.00% | CVaR95 0.00% | P&L -79.08 USD
+  Train (2083 bars): return 5.02% | lenh: 2 (thang 1/thua 1) | win rate 50.00% | profit factor 2.37 | Sharpe 1.71 | max DD 9.06% | VaR95 0.00% | CVaR95 0.00% | P&L 125.61 USD
+  Test (893 bars): return -8.19% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -9.05 | max DD 8.19% | VaR95 0.00% | CVaR95 0.00% | P&L -204.69 USD
+
+== LENH DA DONG ==
+  BTCUSD BUY vao 85458.8800 -> ra 85721.1233 (TP) | units 0.95 (0.9533 lot) | P&L 217.41 USD (phi 16.29, truot gia 16.29)
+  BTCUSD BUY vao 86337.4600 -> ra 86060.4400 (reversal) | units 0.29 (0.2947 lot) | P&L -91.80 USD (phi 5.09, truot gia 5.09)
+  BTCUSD SELL vao 77138.6000 -> ra 78453.5661 (SL) | units 0.15 (0.1521 lot) | P&L -204.69 USD (phi 2.35, truot gia 2.35)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-10-01 00:00..2026-10-31 23:45 UTC; so bar/symbol: {'BTCUSD': 2976}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: crypto (CryptoMomentum (Rich — Crypto)) | von desk: 2500 USD | bars: 2819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: BTCUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 19.42% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.93 | Sharpe 3.33 | max DD 10.43% | VaR95 0.00% | CVaR95 0.00% | P&L 485.40 USD
+  Train (1973 bars): return 27.93% | lenh: 4 (thang 3/thua 1) | win rate 75.00% | profit factor 19.12 | Sharpe 5.85 | max DD 6.09% | VaR95 0.00% | CVaR95 0.00% | P&L 698.16 USD
+  Test (846 bars): return -8.51% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.37 | max DD 13.19% | VaR95 0.00% | CVaR95 0.00% | P&L -212.76 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- BTCUSD: von 2500 USD, risk 8%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 19.42% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 2.93 | Sharpe 3.33 | max DD 10.43% | VaR95 0.00% | CVaR95 0.00% | P&L 485.40 USD
+  Train (1973 bars): return 27.93% | lenh: 4 (thang 3/thua 1) | win rate 75.00% | profit factor 19.12 | Sharpe 5.85 | max DD 6.09% | VaR95 0.00% | CVaR95 0.00% | P&L 698.16 USD
+  Test (846 bars): return -8.51% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -5.37 | max DD 13.19% | VaR95 0.00% | CVaR95 0.00% | P&L -212.76 USD
+
+== LENH DA DONG ==
+  BTCUSD SELL vao 71611.9900 -> ra 70335.9029 (TP) | units 0.20 (0.1959 lot) | P&L 244.39 USD (phi 2.81, truot gia 2.81)
+  BTCUSD SELL vao 68670.1500 -> ra 68894.3100 (reversal) | units 0.15 (0.1531 lot) | P&L -38.54 USD (phi 2.10, truot gia 2.10)
+  BTCUSD SELL vao 65560.2600 -> ra 63927.5792 (TP) | units 0.15 (0.1531 lot) | P&L 245.98 USD (phi 2.01, truot gia 2.01)
+  BTCUSD SELL vao 58089.6500 -> ra 56507.7080 (TP) | units 0.16 (0.1580 lot) | P&L 246.33 USD (phi 1.84, truot gia 1.84)
+  BTCUSD SELL vao 59242.1900 -> ra 59613.5454 (SL) | units 0.54 (0.5386 lot) | P&L -212.76 USD (phi 6.38, truot gia 6.38)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-11-01 00:00..2026-11-30 08:30 UTC; so bar/symbol: {'BTCUSD': 2819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.

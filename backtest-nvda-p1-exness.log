@@ -1,0 +1,1357 @@
+==== 2024-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.25% | lenh: 11 (thang 4/thua 7) | win rate 36.36% | profit factor 0.80 | Sharpe -1.92 | max DD 5.64% | VaR95 0.14% | CVaR95 0.31% | P&L -31.26 USD
+  Train (573 bars): return 0.82% | lenh: 9 (thang 4/thua 5) | win rate 44.44% | profit factor 1.20 | Sharpe 1.86 | max DD 3.66% | VaR95 0.15% | CVaR95 0.31% | P&L 20.54 USD
+  Test (246 bars): return -2.07% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -13.13 | max DD 2.07% | VaR95 0.11% | CVaR95 0.32% | P&L -51.80 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.25% | lenh: 11 (thang 4/thua 7) | win rate 36.36% | profit factor 0.80 | Sharpe -1.92 | max DD 5.64% | VaR95 0.14% | CVaR95 0.31% | P&L -31.26 USD
+  Train (573 bars): return 0.82% | lenh: 9 (thang 4/thua 5) | win rate 44.44% | profit factor 1.20 | Sharpe 1.86 | max DD 3.66% | VaR95 0.15% | CVaR95 0.31% | P&L 20.54 USD
+  Test (246 bars): return -2.07% | lenh: 2 (thang 0/thua 2) | win rate 0.00% | profit factor 0.00 | Sharpe -13.13 | max DD 2.07% | VaR95 0.11% | CVaR95 0.32% | P&L -51.80 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 49.0400 -> ra 50.0011 (TP) | units 39.02 (39.0190 lot) | P&L 36.73 USD (phi 0.38, truot gia 0.38)
+  NVDA BUY vao 51.2600 -> ra 52.7804 (TP) | units 24.67 (24.6653 lot) | P&L 36.99 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 52.4000 -> ra 51.8750 (SL) | units 47.62 (47.6190 lot) | P&L -26.00 USD (phi 0.50, truot gia 0.50)
+  NVDA BUY vao 52.4400 -> ra 53.6711 (TP) | units 30.46 (30.4613 lot) | P&L 36.86 USD (phi 0.32, truot gia 0.32)
+  NVDA BUY vao 53.7700 -> ra 54.3800 (time_exit) | units 23.57 (23.5690 lot) | P&L 13.87 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 56.4100 -> ra 56.1800 (reversal) | units 25.42 (25.4176 lot) | P&L -6.42 USD (phi 0.29, truot gia 0.29)
+  NVDA SELL vao 56.1800 -> ra 56.6400 (reversal) | units 39.95 (39.9543 lot) | P&L -19.28 USD (phi 0.45, truot gia 0.45)
+  NVDA BUY vao 56.6400 -> ra 56.1964 (SL) | units 56.36 (56.3607 lot) | P&L -26.28 USD (phi 0.64, truot gia 0.64)
+  NVDA BUY vao 59.7600 -> ra 59.1279 (SL) | units 39.55 (39.5480 lot) | P&L -25.95 USD (phi 0.47, truot gia 0.47)
+  NVDA BUY vao 62.6300 -> ra 61.5907 (SL) | units 24.05 (24.0550 lot) | P&L -25.60 USD (phi 0.30, truot gia 0.30)
+  NVDA BUY vao 62.8300 -> ra 62.3071 (SL) | units 47.81 (47.8142 lot) | P&L -26.20 USD (phi 0.60, truot gia 0.60)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-01-02 11:00..2024-01-31 20:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 780 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 5.91% | lenh: 17 (thang 10/thua 7) | win rate 58.82% | profit factor 1.89 | Sharpe 7.83 | max DD 2.89% | VaR95 0.17% | CVaR95 0.32% | P&L 147.73 USD
+  Train (546 bars): return 4.23% | lenh: 11 (thang 6/thua 5) | win rate 54.55% | profit factor 1.92 | Sharpe 7.80 | max DD 2.89% | VaR95 0.21% | CVaR95 0.33% | P&L 105.63 USD
+  Test (234 bars): return 0.19% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.09 | Sharpe 1.05 | max DD 2.41% | VaR95 0.15% | CVaR95 0.30% | P&L 4.81 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 5.91% | lenh: 17 (thang 10/thua 7) | win rate 58.82% | profit factor 1.89 | Sharpe 7.83 | max DD 2.89% | VaR95 0.17% | CVaR95 0.32% | P&L 147.73 USD
+  Train (546 bars): return 4.23% | lenh: 11 (thang 6/thua 5) | win rate 54.55% | profit factor 1.92 | Sharpe 7.80 | max DD 2.89% | VaR95 0.21% | CVaR95 0.33% | P&L 105.63 USD
+  Test (234 bars): return 0.19% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.09 | Sharpe 1.05 | max DD 2.41% | VaR95 0.15% | CVaR95 0.30% | P&L 4.81 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 64.1000 -> ra 65.0450 (TP) | units 39.68 (39.6825 lot) | P&L 36.48 USD (phi 0.51, truot gia 0.51)
+  NVDA BUY vao 65.1500 -> ra 66.4357 (TP) | units 29.17 (29.1667 lot) | P&L 36.74 USD (phi 0.38, truot gia 0.38)
+  NVDA BUY vao 66.2600 -> ra 68.2432 (TP) | units 18.91 (18.9087 lot) | P&L 37.00 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 68.6900 -> ra 67.6293 (SL) | units 23.57 (23.5690 lot) | P&L -25.65 USD (phi 0.32, truot gia 0.32)
+  NVDA BUY vao 68.7500 -> ra 67.0250 (SL) | units 14.49 (14.4928 lot) | P&L -25.40 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 70.3700 -> ra 72.2375 (TP) | units 20.08 (20.0803 lot) | P&L 36.93 USD (phi 0.28, truot gia 0.28)
+  NVDA BUY vao 72.7100 -> ra 73.6229 (TP) | units 41.08 (41.0798 lot) | P&L 36.31 USD (phi 0.60, truot gia 0.60)
+  NVDA BUY vao 73.6200 -> ra 72.4800 (SL) | units 21.93 (21.9298 lot) | P&L -25.65 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 72.3100 -> ra 69.9539 (TP) | units 15.92 (15.9163 lot) | P&L 37.04 USD (phi 0.23, truot gia 0.23)
+  NVDA SELL vao 68.1300 -> ra 69.1100 (reversal) | units 12.60 (12.5990 lot) | P&L -12.69 USD (phi 0.17, truot gia 0.17)
+  NVDA BUY vao 69.1100 -> ra 67.6914 (SL) | units 17.62 (17.6234 lot) | P&L -25.49 USD (phi 0.24, truot gia 0.24)
+  NVDA BUY vao 74.9800 -> ra 80.3864 (TP) | units 6.94 (6.9362 lot) | P&L 37.29 USD (phi 0.10, truot gia 0.10)
+  NVDA BUY vao 80.1700 -> ra 82.0761 (TP) | units 19.67 (19.6740 lot) | P&L 36.87 USD (phi 0.32, truot gia 0.32)
+  NVDA BUY vao 81.8200 -> ra 80.5579 (SL) | units 19.81 (19.8076 lot) | P&L -25.65 USD (phi 0.32, truot gia 0.32)
+  NVDA BUY vao 80.6500 -> ra 79.0771 (SL) | units 15.89 (15.8946 lot) | P&L -25.51 USD (phi 0.26, truot gia 0.26)
+  NVDA SELL vao 79.0900 -> ra 77.7200 (time_exit) | units 9.21 (9.2081 lot) | P&L 12.32 USD (phi 0.15, truot gia 0.15)
+  NVDA BUY vao 79.2300 -> ra 79.6300 (end_of_data) | units 18.40 (18.4017 lot) | P&L 6.78 USD (phi 0.29, truot gia 0.29)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-02-01 11:00..2024-02-29 20:30 UTC; so bar/symbol: {'NVDA': 780}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 769 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.92% | lenh: 13 (thang 6/thua 7) | win rate 46.15% | profit factor 1.50 | Sharpe 3.73 | max DD 2.88% | VaR95 0.24% | CVaR95 0.39% | P&L 73.04 USD
+  Train (538 bars): return 1.13% | lenh: 9 (thang 4/thua 5) | win rate 44.44% | profit factor 1.24 | Sharpe 2.28 | max DD 2.75% | VaR95 0.21% | CVaR95 0.41% | P&L 28.34 USD
+  Test (231 bars): return 0.32% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 1.28 | Sharpe 1.43 | max DD 2.12% | VaR95 0.20% | CVaR95 0.32% | P&L 7.93 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.92% | lenh: 13 (thang 6/thua 7) | win rate 46.15% | profit factor 1.50 | Sharpe 3.73 | max DD 2.88% | VaR95 0.24% | CVaR95 0.39% | P&L 73.04 USD
+  Train (538 bars): return 1.13% | lenh: 9 (thang 4/thua 5) | win rate 44.44% | profit factor 1.24 | Sharpe 2.28 | max DD 2.75% | VaR95 0.21% | CVaR95 0.41% | P&L 28.34 USD
+  Test (231 bars): return 0.32% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 1.28 | Sharpe 1.43 | max DD 2.12% | VaR95 0.20% | CVaR95 0.32% | P&L 7.93 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 83.2400 -> ra 84.5707 (TP) | units 28.18 (28.1804 lot) | P&L 36.56 USD (phi 0.47, truot gia 0.47)
+  NVDA BUY vao 84.4300 -> ra 86.1014 (TP) | units 22.44 (22.4359 lot) | P&L 36.74 USD (phi 0.38, truot gia 0.38)
+  NVDA BUY vao 86.0000 -> ra 84.8800 (reversal) | units 15.15 (15.1515 lot) | P&L -17.49 USD (phi 0.26, truot gia 0.26)
+  NVDA SELL vao 84.8800 -> ra 86.5514 (SL) | units 14.96 (14.9573 lot) | P&L -25.51 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 91.7900 -> ra 94.3229 (TP) | units 14.81 (14.8054 lot) | P&L 36.96 USD (phi 0.27, truot gia 0.27)
+  NVDA BUY vao 94.8100 -> ra 93.0229 (SL) | units 13.99 (13.9888 lot) | P&L -25.53 USD (phi 0.27, truot gia 0.27)
+  NVDA SELL vao 91.3100 -> ra 84.9200 (TP) | units 5.87 (5.8685 lot) | P&L 37.29 USD (phi 0.11, truot gia 0.11)
+  NVDA SELL vao 86.5800 -> ra 89.7386 (SL) | units 7.91 (7.9150 lot) | P&L -25.27 USD (phi 0.14, truot gia 0.14)
+  NVDA SELL vao 87.1500 -> ra 89.2971 (SL) | units 11.64 (11.6434 lot) | P&L -25.41 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 91.0200 -> ra 92.9036 (TP) | units 19.91 (19.9090 lot) | P&L 36.78 USD (phi 0.36, truot gia 0.36)
+  NVDA BUY vao 94.4700 -> ra 92.7600 (SL) | units 14.62 (14.6199 lot) | P&L -25.55 USD (phi 0.28, truot gia 0.28)
+  NVDA SELL vao 93.0500 -> ra 92.1821 (TP) | units 43.21 (43.2099 lot) | P&L 35.89 USD (phi 0.80, truot gia 0.80)
+  NVDA SELL vao 90.1000 -> ra 90.2500 (end_of_data) | units 12.95 (12.9486 lot) | P&L -2.41 USD (phi 0.23, truot gia 0.23)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-03-01 11:00..2024-03-28 19:30 UTC; so bar/symbol: {'NVDA': 769}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 858 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 3.23% | lenh: 19 (thang 9/thua 10) | win rate 47.37% | profit factor 1.42 | Sharpe 3.53 | max DD 3.60% | VaR95 0.19% | CVaR95 0.41% | P&L 80.67 USD
+  Train (600 bars): return 5.73% | lenh: 12 (thang 7/thua 5) | win rate 58.33% | profit factor 2.82 | Sharpe 8.09 | max DD 3.60% | VaR95 0.19% | CVaR95 0.40% | P&L 143.15 USD
+  Test (258 bars): return -2.95% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.16 | Sharpe -14.62 | max DD 3.03% | VaR95 0.20% | CVaR95 0.41% | P&L -73.86 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 3.23% | lenh: 19 (thang 9/thua 10) | win rate 47.37% | profit factor 1.42 | Sharpe 3.53 | max DD 3.60% | VaR95 0.19% | CVaR95 0.41% | P&L 80.67 USD
+  Train (600 bars): return 5.73% | lenh: 12 (thang 7/thua 5) | win rate 58.33% | profit factor 2.82 | Sharpe 8.09 | max DD 3.60% | VaR95 0.19% | CVaR95 0.40% | P&L 143.15 USD
+  Test (258 bars): return -2.95% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.16 | Sharpe -14.62 | max DD 3.03% | VaR95 0.20% | CVaR95 0.41% | P&L -73.86 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 88.7000 -> ra 90.0886 (SL) | units 18.00 (18.0041 lot) | P&L -25.64 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 86.9300 -> ra 87.3500 (reversal) | units 22.83 (22.8311 lot) | P&L -10.38 USD (phi 0.40, truot gia 0.40)
+  NVDA BUY vao 87.3500 -> ra 86.1307 (SL) | units 20.50 (20.5038 lot) | P&L -25.72 USD (phi 0.36, truot gia 0.36)
+  NVDA SELL vao 84.5600 -> ra 84.4900 (reversal) | units 12.17 (12.1655 lot) | P&L 0.44 USD (phi 0.21, truot gia 0.21)
+  NVDA BUY vao 84.4900 -> ra 86.2289 (TP) | units 21.57 (21.5650 lot) | P&L 36.77 USD (phi 0.36, truot gia 0.36)
+  NVDA BUY vao 88.0000 -> ra 90.4011 (TP) | units 15.62 (15.6180 lot) | P&L 36.95 USD (phi 0.27, truot gia 0.27)
+  NVDA BUY vao 90.1400 -> ra 89.6400 (reversal) | units 26.94 (26.9438 lot) | P&L -14.44 USD (phi 0.49, truot gia 0.49)
+  NVDA SELL vao 89.6400 -> ra 88.4604 (TP) | units 31.79 (31.7893 lot) | P&L 36.36 USD (phi 0.57, truot gia 0.57)
+  NVDA SELL vao 89.2300 -> ra 87.0121 (TP) | units 16.91 (16.9082 lot) | P&L 36.90 USD (phi 0.30, truot gia 0.30)
+  NVDA SELL vao 85.0500 -> ra 82.3854 (TP) | units 14.07 (14.0732 lot) | P&L 37.02 USD (phi 0.24, truot gia 0.24)
+  NVDA SELL vao 80.9200 -> ra 76.7896 (TP) | units 9.08 (9.0791 lot) | P&L 37.21 USD (phi 0.15, truot gia 0.15)
+  NVDA SELL vao 78.2800 -> ra 78.6000 (reversal) | units 7.69 (7.6856 lot) | P&L -2.70 USD (phi 0.12, truot gia 0.12)
+  NVDA BUY vao 78.6000 -> ra 76.8471 (SL) | units 14.26 (14.2624 lot) | P&L -25.45 USD (phi 0.22, truot gia 0.22)
+  NVDA BUY vao 77.8000 -> ra 81.8339 (TP) | units 9.30 (9.2961 lot) | P&L 37.21 USD (phi 0.14, truot gia 0.14)
+  NVDA BUY vao 83.9500 -> ra 82.9021 (SL) | units 23.86 (23.8582 lot) | P&L -25.80 USD (phi 0.40, truot gia 0.40)
+  NVDA SELL vao 80.0100 -> ra 82.0714 (SL) | units 12.13 (12.1275 lot) | P&L -25.39 USD (phi 0.19, truot gia 0.19)
+  NVDA BUY vao 86.3500 -> ra 87.4800 (reversal) | units 13.27 (13.2727 lot) | P&L 14.54 USD (phi 0.23, truot gia 0.23)
+  NVDA SELL vao 87.4800 -> ra 88.0900 (reversal) | units 17.89 (17.8937 lot) | P&L -11.54 USD (phi 0.31, truot gia 0.31)
+  NVDA BUY vao 88.0900 -> ra 86.7636 (SL) | units 18.85 (18.8476 lot) | P&L -25.66 USD (phi 0.33, truot gia 0.33)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-04-01 10:00..2024-04-30 19:30 UTC; so bar/symbol: {'NVDA': 858}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 858 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.39% | lenh: 12 (thang 5/thua 7) | win rate 41.67% | profit factor 1.48 | Sharpe 3.03 | max DD 2.65% | VaR95 0.17% | CVaR95 0.36% | P&L 59.67 USD
+  Train (600 bars): return 2.45% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 2.26 | Sharpe 4.66 | max DD 2.11% | VaR95 0.12% | CVaR95 0.29% | P&L 61.35 USD
+  Test (258 bars): return -0.07% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.98 | Sharpe -0.11 | max DD 2.09% | VaR95 0.30% | CVaR95 0.45% | P&L -1.68 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.39% | lenh: 12 (thang 5/thua 7) | win rate 41.67% | profit factor 1.48 | Sharpe 3.03 | max DD 2.65% | VaR95 0.17% | CVaR95 0.36% | P&L 59.67 USD
+  Train (600 bars): return 2.45% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 2.26 | Sharpe 4.66 | max DD 2.11% | VaR95 0.12% | CVaR95 0.29% | P&L 61.35 USD
+  Test (258 bars): return -0.07% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 0.98 | Sharpe -0.11 | max DD 2.09% | VaR95 0.30% | CVaR95 0.45% | P&L -1.68 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 86.2000 -> ra 87.5757 (TP) | units 27.26 (27.2586 lot) | P&L 36.56 USD (phi 0.47, truot gia 0.47)
+  NVDA BUY vao 87.7000 -> ra 90.0271 (TP) | units 16.11 (16.1142 lot) | P&L 36.93 USD (phi 0.28, truot gia 0.28)
+  NVDA BUY vao 91.0800 -> ra 90.7000 (reversal) | units 21.60 (21.6049 lot) | P&L -9.00 USD (phi 0.39, truot gia 0.39)
+  NVDA SELL vao 90.7000 -> ra 89.1668 (TP) | units 24.46 (24.4584 lot) | P&L 36.61 USD (phi 0.44, truot gia 0.44)
+  NVDA BUY vao 94.3400 -> ra 93.4100 (reversal) | units 14.51 (14.5108 lot) | P&L -14.04 USD (phi 0.27, truot gia 0.27)
+  NVDA SELL vao 93.4100 -> ra 94.7107 (SL) | units 19.22 (19.2202 lot) | P&L -25.72 USD (phi 0.36, truot gia 0.36)
+  NVDA BUY vao 103.5800 -> ra 106.0936 (TP) | units 14.92 (14.9190 lot) | P&L 36.88 USD (phi 0.31, truot gia 0.31)
+  NVDA BUY vao 105.5200 -> ra 103.6343 (SL) | units 13.26 (13.2576 lot) | P&L -25.56 USD (phi 0.28, truot gia 0.28)
+  NVDA SELL vao 103.6900 -> ra 106.2079 (SL) | units 9.93 (9.9291 lot) | P&L -25.41 USD (phi 0.21, truot gia 0.21)
+  NVDA BUY vao 111.0600 -> ra 113.0143 (TP) | units 19.19 (19.1886 lot) | P&L 36.65 USD (phi 0.43, truot gia 0.43)
+  NVDA BUY vao 112.5500 -> ra 111.0500 (time_exit) | units 10.54 (10.5390 lot) | P&L -16.28 USD (phi 0.24, truot gia 0.24)
+  NVDA SELL vao 108.8900 -> ra 109.8200 (end_of_data) | units 8.18 (8.1757 lot) | P&L -7.96 USD (phi 0.18, truot gia 0.18)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-05-01 10:00..2024-05-31 19:30 UTC; so bar/symbol: {'NVDA': 858}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 741 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 4.38% | lenh: 13 (thang 6/thua 7) | win rate 46.15% | profit factor 1.98 | Sharpe 6.24 | max DD 2.28% | VaR95 0.15% | CVaR95 0.33% | P&L 109.45 USD
+  Train (518 bars): return 3.69% | lenh: 8 (thang 5/thua 3) | win rate 62.50% | profit factor 2.64 | Sharpe 7.21 | max DD 2.28% | VaR95 0.15% | CVaR95 0.32% | P&L 92.24 USD
+  Test (223 bars): return 0.34% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 1.30 | Sharpe 2.38 | max DD 1.01% | VaR95 0.09% | CVaR95 0.24% | P&L 8.49 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 4.38% | lenh: 13 (thang 6/thua 7) | win rate 46.15% | profit factor 1.98 | Sharpe 6.24 | max DD 2.28% | VaR95 0.15% | CVaR95 0.33% | P&L 109.45 USD
+  Train (518 bars): return 3.69% | lenh: 8 (thang 5/thua 3) | win rate 62.50% | profit factor 2.64 | Sharpe 7.21 | max DD 2.28% | VaR95 0.15% | CVaR95 0.32% | P&L 92.24 USD
+  Test (223 bars): return 0.34% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 1.30 | Sharpe 2.38 | max DD 1.01% | VaR95 0.09% | CVaR95 0.24% | P&L 8.49 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 120.9700 -> ra 122.7218 (TP) | units 21.41 (21.4067 lot) | P&L 36.46 USD (phi 0.52, truot gia 0.52)
+  NVDA BUY vao 123.7700 -> ra 122.0771 (SL) | units 14.77 (14.7679 lot) | P&L -25.73 USD (phi 0.37, truot gia 0.37)
+  NVDA SELL vao 120.7900 -> ra 121.4800 (time_exit) | units 6.74 (6.7437 lot) | P&L -4.98 USD (phi 0.16, truot gia 0.16)
+  NVDA BUY vao 125.6000 -> ra 129.4443 (TP) | units 9.75 (9.7547 lot) | P&L 37.01 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 135.8000 -> ra 138.9500 (TP) | units 11.90 (11.9048 lot) | P&L 36.85 USD (phi 0.32, truot gia 0.32)
+  NVDA BUY vao 139.1700 -> ra 136.5793 (SL) | units 9.65 (9.6498 lot) | P&L -25.54 USD (phi 0.27, truot gia 0.27)
+  NVDA SELL vao 138.9000 -> ra 133.7089 (TP) | units 7.22 (7.2239 lot) | P&L 37.10 USD (phi 0.20, truot gia 0.20)
+  NVDA SELL vao 128.7400 -> ra 129.0200 (reversal) | units 5.95 (5.9493 lot) | P&L -1.97 USD (phi 0.15, truot gia 0.15)
+  NVDA BUY vao 129.0200 -> ra 124.3400 (SL) | units 5.34 (5.3419 lot) | P&L -25.28 USD (phi 0.14, truot gia 0.14)
+  NVDA SELL vao 123.9500 -> ra 119.9964 (TP) | units 9.49 (9.4851 lot) | P&L 37.03 USD (phi 0.24, truot gia 0.24)
+  NVDA SELL vao 120.3700 -> ra 120.8400 (reversal) | units 5.72 (5.7190 lot) | P&L -2.96 USD (phi 0.14, truot gia 0.14)
+  NVDA BUY vao 120.8400 -> ra 125.0346 (TP) | units 8.94 (8.9400 lot) | P&L 37.07 USD (phi 0.22, truot gia 0.22)
+  NVDA BUY vao 128.3300 -> ra 126.2279 (SL) | units 11.89 (11.8926 lot) | P&L -25.61 USD (phi 0.31, truot gia 0.31)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-06-03 10:00..2024-06-28 19:30 UTC; so bar/symbol: {'NVDA': 741}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 847 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 3.77% | lenh: 13 (thang 7/thua 6) | win rate 53.85% | profit factor 1.67 | Sharpe 5.20 | max DD 2.57% | VaR95 0.14% | CVaR95 0.31% | P&L 94.20 USD
+  Train (592 bars): return 0.85% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 1.24 | Sharpe 1.90 | max DD 2.57% | VaR95 0.14% | CVaR95 0.30% | P&L 21.18 USD
+  Test (255 bars): return 2.92% | lenh: 6 (thang 4/thua 2) | win rate 66.67% | profit factor 2.45 | Sharpe 11.45 | max DD 2.46% | VaR95 0.13% | CVaR95 0.35% | P&L 73.03 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 3.77% | lenh: 13 (thang 7/thua 6) | win rate 53.85% | profit factor 1.67 | Sharpe 5.20 | max DD 2.57% | VaR95 0.14% | CVaR95 0.31% | P&L 94.20 USD
+  Train (592 bars): return 0.85% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 1.24 | Sharpe 1.90 | max DD 2.57% | VaR95 0.14% | CVaR95 0.30% | P&L 21.18 USD
+  Test (255 bars): return 2.92% | lenh: 6 (thang 4/thua 2) | win rate 66.67% | profit factor 2.45 | Sharpe 11.45 | max DD 2.46% | VaR95 0.13% | CVaR95 0.35% | P&L 73.03 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 126.7300 -> ra 131.7539 (TP) | units 7.46 (7.4643 lot) | P&L 37.12 USD (phi 0.19, truot gia 0.19)
+  NVDA BUY vao 131.8900 -> ra 129.6721 (SL) | units 11.27 (11.2721 lot) | P&L -25.59 USD (phi 0.30, truot gia 0.30)
+  NVDA SELL vao 130.1100 -> ra 133.2900 (SL) | units 7.86 (7.8616 lot) | P&L -25.41 USD (phi 0.20, truot gia 0.20)
+  NVDA SELL vao 125.8800 -> ra 120.7757 (TP) | units 7.35 (7.3468 lot) | P&L 37.13 USD (phi 0.18, truot gia 0.18)
+  NVDA SELL vao 120.8100 -> ra 117.9493 (TP) | units 13.11 (13.1086 lot) | P&L 36.87 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 117.9800 -> ra 119.7900 (reversal) | units 7.26 (7.2599 lot) | P&L -13.48 USD (phi 0.17, truot gia 0.17)
+  NVDA BUY vao 119.7900 -> ra 117.1629 (SL) | units 9.52 (9.5160 lot) | P&L -25.46 USD (phi 0.23, truot gia 0.23)
+  NVDA SELL vao 118.6200 -> ra 115.2836 (TP) | units 11.24 (11.2396 lot) | P&L 36.97 USD (phi 0.27, truot gia 0.27)
+  NVDA SELL vao 114.9700 -> ra 111.1418 (TP) | units 9.80 (9.7957 lot) | P&L 37.05 USD (phi 0.23, truot gia 0.23)
+  NVDA SELL vao 109.7100 -> ra 113.4493 (SL) | units 6.69 (6.6858 lot) | P&L -25.29 USD (phi 0.15, truot gia 0.15)
+  NVDA SELL vao 104.6500 -> ra 109.2807 (SL) | units 5.40 (5.3987 lot) | P&L -25.23 USD (phi 0.11, truot gia 0.11)
+  NVDA BUY vao 109.3100 -> ra 115.7868 (TP) | units 5.79 (5.7899 lot) | P&L 37.25 USD (phi 0.13, truot gia 0.13)
+  NVDA BUY vao 115.3600 -> ra 117.3900 (end_of_data) | units 6.19 (6.1925 lot) | P&L 12.29 USD (phi 0.14, truot gia 0.14)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-07-01 10:00..2024-07-31 19:30 UTC; so bar/symbol: {'NVDA': 847}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 858 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.06% | lenh: 10 (thang 3/thua 7) | win rate 30.00% | profit factor 0.65 | Sharpe -2.37 | max DD 5.92% | VaR95 0.22% | CVaR95 0.40% | P&L -51.38 USD
+  Train (600 bars): return -3.33% | lenh: 7 (thang 1/thua 6) | win rate 14.29% | profit factor 0.31 | Sharpe -5.57 | max DD 4.67% | VaR95 0.22% | CVaR95 0.44% | P&L -83.13 USD
+  Test (258 bars): return 1.27% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.24 | Sharpe 5.60 | max DD 1.37% | VaR95 0.17% | CVaR95 0.28% | P&L 31.66 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -2.06% | lenh: 10 (thang 3/thua 7) | win rate 30.00% | profit factor 0.65 | Sharpe -2.37 | max DD 5.92% | VaR95 0.22% | CVaR95 0.40% | P&L -51.38 USD
+  Train (600 bars): return -3.33% | lenh: 7 (thang 1/thua 6) | win rate 14.29% | profit factor 0.31 | Sharpe -5.57 | max DD 4.67% | VaR95 0.22% | CVaR95 0.44% | P&L -83.13 USD
+  Test (258 bars): return 1.27% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 2.24 | Sharpe 5.60 | max DD 1.37% | VaR95 0.17% | CVaR95 0.28% | P&L 31.66 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 107.8600 -> ra 108.3100 (reversal) | units 5.44 (5.4365 lot) | P&L -2.68 USD (phi 0.12, truot gia 0.12)
+  NVDA BUY vao 108.3100 -> ra 100.9150 (SL) | units 3.38 (3.3807 lot) | P&L -25.15 USD (phi 0.07, truot gia 0.07)
+  NVDA SELL vao 99.1100 -> ra 102.1186 (SL) | units 8.31 (8.3096 lot) | P&L -25.33 USD (phi 0.16, truot gia 0.16)
+  NVDA BUY vao 109.1400 -> ra 114.5304 (TP) | units 6.96 (6.9569 lot) | P&L 37.20 USD (phi 0.15, truot gia 0.15)
+  NVDA BUY vao 117.7100 -> ra 115.9829 (SL) | units 14.47 (14.4748 lot) | P&L -25.68 USD (phi 0.34, truot gia 0.34)
+  NVDA BUY vao 128.9400 -> ra 127.9600 (reversal) | units 15.35 (15.3509 lot) | P&L -15.84 USD (phi 0.40, truot gia 0.40)
+  NVDA SELL vao 127.9600 -> ra 129.9357 (SL) | units 12.65 (12.6537 lot) | P&L -25.65 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 124.8100 -> ra 128.1764 (SL) | units 7.43 (7.4263 lot) | P&L -25.37 USD (phi 0.19, truot gia 0.19)
+  NVDA SELL vao 125.4500 -> ra 120.9532 (TP) | units 8.34 (8.3393 lot) | P&L 37.08 USD (phi 0.21, truot gia 0.21)
+  NVDA SELL vao 121.3000 -> ra 118.5300 (end_of_data) | units 7.36 (7.3607 lot) | P&L 20.03 USD (phi 0.18, truot gia 0.18)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-08-01 10:00..2024-08-30 19:30 UTC; so bar/symbol: {'NVDA': 858}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 780 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.26% | lenh: 17 (thang 5/thua 12) | win rate 29.41% | profit factor 0.77 | Sharpe -2.68 | max DD 6.63% | VaR95 0.22% | CVaR95 0.40% | P&L -56.56 USD
+  Train (546 bars): return -4.15% | lenh: 12 (thang 3/thua 9) | win rate 25.00% | profit factor 0.52 | Sharpe -7.95 | max DD 6.34% | VaR95 0.23% | CVaR95 0.40% | P&L -103.63 USD
+  Test (234 bars): return 1.88% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 2.74 | Sharpe 6.99 | max DD 1.68% | VaR95 0.18% | CVaR95 0.36% | P&L 47.07 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -2.26% | lenh: 17 (thang 5/thua 12) | win rate 29.41% | profit factor 0.77 | Sharpe -2.68 | max DD 6.63% | VaR95 0.22% | CVaR95 0.40% | P&L -56.56 USD
+  Train (546 bars): return -4.15% | lenh: 12 (thang 3/thua 9) | win rate 25.00% | profit factor 0.52 | Sharpe -7.95 | max DD 6.34% | VaR95 0.23% | CVaR95 0.40% | P&L -103.63 USD
+  Test (234 bars): return 1.88% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 2.74 | Sharpe 6.99 | max DD 1.68% | VaR95 0.18% | CVaR95 0.36% | P&L 47.07 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 110.4200 -> ra 106.0679 (TP) | units 8.62 (8.6164 lot) | P&L 37.12 USD (phi 0.19, truot gia 0.19)
+  NVDA SELL vao 106.5400 -> ra 108.5221 (SL) | units 12.61 (12.6126 lot) | P&L -25.54 USD (phi 0.27, truot gia 0.27)
+  NVDA BUY vao 108.9000 -> ra 105.5036 (SL) | units 7.36 (7.3607 lot) | P&L -25.32 USD (phi 0.16, truot gia 0.16)
+  NVDA SELL vao 104.7100 -> ra 106.5829 (SL) | units 13.35 (13.3486 lot) | P&L -25.56 USD (phi 0.28, truot gia 0.28)
+  NVDA BUY vao 109.0000 -> ra 105.4771 (SL) | units 7.10 (7.0965 lot) | P&L -25.31 USD (phi 0.15, truot gia 0.15)
+  NVDA BUY vao 107.2300 -> ra 106.5000 (reversal) | units 14.40 (14.4033 lot) | P&L -11.13 USD (phi 0.31, truot gia 0.31)
+  NVDA SELL vao 106.5000 -> ra 109.1871 (SL) | units 9.30 (9.3036 lot) | P&L -25.40 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 113.7800 -> ra 118.7171 (TP) | units 7.60 (7.5955 lot) | P&L 37.15 USD (phi 0.17, truot gia 0.17)
+  NVDA BUY vao 118.9100 -> ra 115.9871 (SL) | units 8.55 (8.5533 lot) | P&L -25.41 USD (phi 0.20, truot gia 0.20)
+  NVDA SELL vao 116.7100 -> ra 113.7175 (TP) | units 12.53 (12.5313 lot) | P&L 36.91 USD (phi 0.29, truot gia 0.29)
+  NVDA SELL vao 113.8300 -> ra 115.8100 (SL) | units 12.63 (12.6263 lot) | P&L -25.57 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 119.2500 -> ra 117.2100 (SL) | units 12.25 (12.2549 lot) | P&L -25.58 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 121.2300 -> ra 125.4568 (TP) | units 8.87 (8.8720 lot) | P&L 37.07 USD (phi 0.22, truot gia 0.22)
+  NVDA BUY vao 126.8100 -> ra 125.1750 (SL) | units 15.29 (15.2905 lot) | P&L -25.78 USD (phi 0.39, truot gia 0.39)
+  NVDA SELL vao 123.8700 -> ra 119.2061 (TP) | units 8.04 (8.0404 lot) | P&L 37.10 USD (phi 0.20, truot gia 0.20)
+  NVDA SELL vao 120.0400 -> ra 120.0200 (reversal) | units 13.61 (13.6134 lot) | P&L -0.38 USD (phi 0.33, truot gia 0.33)
+  NVDA BUY vao 120.0200 -> ra 119.9800 (end_of_data) | units 10.68 (10.6838 lot) | P&L -0.94 USD (phi 0.26, truot gia 0.26)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-09-03 10:00..2024-09-30 19:30 UTC; so bar/symbol: {'NVDA': 780}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 897 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.49% | lenh: 18 (thang 7/thua 11) | win rate 38.89% | profit factor 1.06 | Sharpe 0.64 | max DD 7.13% | VaR95 0.22% | CVaR95 0.42% | P&L 12.34 USD
+  Train (627 bars): return 2.13% | lenh: 11 (thang 6/thua 5) | win rate 54.55% | profit factor 1.52 | Sharpe 3.31 | max DD 3.18% | VaR95 0.20% | CVaR95 0.40% | P&L 53.19 USD
+  Test (270 bars): return -1.08% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.73 | Sharpe -3.86 | max DD 4.74% | VaR95 0.22% | CVaR95 0.39% | P&L -27.06 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.49% | lenh: 18 (thang 7/thua 11) | win rate 38.89% | profit factor 1.06 | Sharpe 0.64 | max DD 7.13% | VaR95 0.22% | CVaR95 0.42% | P&L 12.34 USD
+  Train (627 bars): return 2.13% | lenh: 11 (thang 6/thua 5) | win rate 54.55% | profit factor 1.52 | Sharpe 3.31 | max DD 3.18% | VaR95 0.20% | CVaR95 0.40% | P&L 53.19 USD
+  Test (270 bars): return -1.08% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.73 | Sharpe -3.86 | max DD 4.74% | VaR95 0.22% | CVaR95 0.39% | P&L -27.06 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 116.6800 -> ra 119.5943 (SL) | units 8.58 (8.5784 lot) | P&L -25.40 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 120.5600 -> ra 122.5271 (TP) | units 19.06 (19.0632 lot) | P&L 36.58 USD (phi 0.46, truot gia 0.46)
+  NVDA BUY vao 122.1900 -> ra 125.7482 (TP) | units 10.54 (10.5390 lot) | P&L 36.98 USD (phi 0.26, truot gia 0.26)
+  NVDA BUY vao 128.5200 -> ra 132.6504 (TP) | units 9.08 (9.0791 lot) | P&L 37.03 USD (phi 0.23, truot gia 0.23)
+  NVDA BUY vao 132.1100 -> ra 132.2900 (reversal) | units 11.63 (11.6318 lot) | P&L 1.48 USD (phi 0.31, truot gia 0.31)
+  NVDA SELL vao 132.2900 -> ra 134.2914 (SL) | units 12.49 (12.4911 lot) | P&L -25.66 USD (phi 0.33, truot gia 0.33)
+  NVDA BUY vao 138.3500 -> ra 136.3743 (SL) | units 12.65 (12.6537 lot) | P&L -25.70 USD (phi 0.35, truot gia 0.35)
+  NVDA SELL vao 131.1200 -> ra 131.1100 (reversal) | units 6.92 (6.9238 lot) | P&L -0.29 USD (phi 0.18, truot gia 0.18)
+  NVDA BUY vao 131.1100 -> ra 134.0189 (TP) | units 12.89 (12.8913 lot) | P&L 36.82 USD (phi 0.34, truot gia 0.34)
+  NVDA BUY vao 139.4100 -> ra 137.4193 (SL) | units 12.56 (12.5583 lot) | P&L -25.70 USD (phi 0.35, truot gia 0.35)
+  NVDA BUY vao 141.0700 -> ra 138.2521 (SL) | units 8.87 (8.8720 lot) | P&L -25.50 USD (phi 0.25, truot gia 0.25)
+  NVDA SELL vao 140.6600 -> ra 140.8300 (reversal) | units 10.15 (10.1538 lot) | P&L -2.30 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 140.8300 -> ra 138.6143 (SL) | units 11.28 (11.2830 lot) | P&L -25.64 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 139.3500 -> ra 142.1486 (SL) | units 8.93 (8.9331 lot) | P&L -25.50 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 143.2600 -> ra 141.5843 (SL) | units 14.92 (14.9190 lot) | P&L -25.85 USD (phi 0.43, truot gia 0.43)
+  NVDA SELL vao 141.8700 -> ra 139.1411 (TP) | units 13.74 (13.7417 lot) | P&L 36.72 USD (phi 0.39, truot gia 0.39)
+  NVDA SELL vao 137.4900 -> ra 134.8125 (TP) | units 14.01 (14.0056 lot) | P&L 36.73 USD (phi 0.39, truot gia 0.39)
+  NVDA SELL vao 133.8800 -> ra 134.0800 (end_of_data) | units 9.73 (9.7303 lot) | P&L -2.47 USD (phi 0.26, truot gia 0.26)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-10-01 10:00..2024-10-31 19:30 UTC; so bar/symbol: {'NVDA': 897}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 769 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 10.51% | lenh: 14 (thang 10/thua 4) | win rate 71.43% | profit factor 4.05 | Sharpe 12.23 | max DD 1.99% | VaR95 0.16% | CVaR95 0.33% | P&L 262.63 USD
+  Train (538 bars): return 5.15% | lenh: 9 (thang 6/thua 3) | win rate 66.67% | profit factor 2.85 | Sharpe 9.31 | max DD 1.99% | VaR95 0.18% | CVaR95 0.37% | P&L 128.82 USD
+  Test (231 bars): return 4.47% | lenh: 5 (thang 4/thua 1) | win rate 80.00% | profit factor 7.75 | Sharpe 18.45 | max DD 0.87% | VaR95 0.15% | CVaR95 0.22% | P&L 111.71 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 10.51% | lenh: 14 (thang 10/thua 4) | win rate 71.43% | profit factor 4.05 | Sharpe 12.23 | max DD 1.99% | VaR95 0.16% | CVaR95 0.33% | P&L 262.63 USD
+  Train (538 bars): return 5.15% | lenh: 9 (thang 6/thua 3) | win rate 66.67% | profit factor 2.85 | Sharpe 9.31 | max DD 1.99% | VaR95 0.18% | CVaR95 0.37% | P&L 128.82 USD
+  Test (231 bars): return 4.47% | lenh: 5 (thang 4/thua 1) | win rate 80.00% | profit factor 7.75 | Sharpe 18.45 | max DD 0.87% | VaR95 0.15% | CVaR95 0.22% | P&L 111.71 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 139.4700 -> ra 142.2793 (TP) | units 13.35 (13.3486 lot) | P&L 36.76 USD (phi 0.37, truot gia 0.37)
+  NVDA BUY vao 146.1100 -> ra 149.2086 (TP) | units 12.10 (12.1024 lot) | P&L 36.79 USD (phi 0.35, truot gia 0.35)
+  NVDA SELL vao 145.7900 -> ra 143.8518 (TP) | units 19.35 (19.3477 lot) | P&L 36.37 USD (phi 0.56, truot gia 0.56)
+  NVDA SELL vao 140.9300 -> ra 137.3686 (TP) | units 10.53 (10.5295 lot) | P&L 36.91 USD (phi 0.30, truot gia 0.30)
+  NVDA SELL vao 136.9000 -> ra 139.7564 (SL) | units 8.75 (8.7522 lot) | P&L -25.48 USD (phi 0.24, truot gia 0.24)
+  NVDA SELL vao 138.0600 -> ra 140.0100 (reversal) | units 9.11 (9.1075 lot) | P&L -18.26 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 140.0100 -> ra 144.1596 (TP) | units 9.04 (9.0369 lot) | P&L 36.99 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 145.9700 -> ra 144.3886 (SL) | units 15.81 (15.8085 lot) | P&L -25.92 USD (phi 0.46, truot gia 0.46)
+  NVDA SELL vao 145.7900 -> ra 141.8975 (TP) | units 9.63 (9.6339 lot) | P&L 36.94 USD (phi 0.28, truot gia 0.28)
+  NVDA SELL vao 141.8700 -> ra 138.9418 (TP) | units 12.81 (12.8064 lot) | P&L 36.77 USD (phi 0.36, truot gia 0.36)
+  NVDA SELL vao 138.2100 -> ra 133.0704 (TP) | units 7.30 (7.2962 lot) | P&L 37.10 USD (phi 0.20, truot gia 0.20)
+  NVDA SELL vao 132.9600 -> ra 134.4300 (reversal) | units 10.87 (10.8729 lot) | P&L -16.56 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 134.4300 -> ra 136.6993 (TP) | units 16.53 (16.5250 lot) | P&L 36.61 USD (phi 0.44, truot gia 0.44)
+  NVDA BUY vao 136.8400 -> ra 138.1900 (end_of_data) | units 13.60 (13.5975 lot) | P&L 17.61 USD (phi 0.37, truot gia 0.37)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-11-01 10:00..2024-11-29 17:45 UTC; so bar/symbol: {'NVDA': 769}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2024-12 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 808 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -6.78% | lenh: 21 (thang 6/thua 15) | win rate 28.57% | profit factor 0.47 | Sharpe -8.03 | max DD 9.85% | VaR95 0.25% | CVaR95 0.44% | P&L -169.54 USD
+  Train (565 bars): return -7.03% | lenh: 15 (thang 4/thua 11) | win rate 26.67% | profit factor 0.31 | Sharpe -13.52 | max DD 9.60% | VaR95 0.24% | CVaR95 0.43% | P&L -175.75 USD
+  Test (243 bars): return 0.25% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 1.09 | Sharpe 0.99 | max DD 2.98% | VaR95 0.24% | CVaR95 0.42% | P&L 6.21 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -6.78% | lenh: 21 (thang 6/thua 15) | win rate 28.57% | profit factor 0.47 | Sharpe -8.03 | max DD 9.85% | VaR95 0.25% | CVaR95 0.44% | P&L -169.54 USD
+  Train (565 bars): return -7.03% | lenh: 15 (thang 4/thua 11) | win rate 26.67% | profit factor 0.31 | Sharpe -13.52 | max DD 9.60% | VaR95 0.24% | CVaR95 0.43% | P&L -175.75 USD
+  Test (243 bars): return 0.25% | lenh: 6 (thang 2/thua 4) | win rate 33.33% | profit factor 1.09 | Sharpe 0.99 | max DD 2.98% | VaR95 0.24% | CVaR95 0.42% | P&L 6.21 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 141.2200 -> ra 142.8143 (TP) | units 23.52 (23.5215 lot) | P&L 36.17 USD (phi 0.66, truot gia 0.66)
+  NVDA BUY vao 142.8600 -> ra 144.3900 (reversal) | units 12.99 (12.9918 lot) | P&L 19.14 USD (phi 0.37, truot gia 0.37)
+  NVDA SELL vao 144.3900 -> ra 145.6457 (SL) | units 19.91 (19.9090 lot) | P&L -26.15 USD (phi 0.57, truot gia 0.57)
+  NVDA BUY vao 145.8700 -> ra 143.6093 (SL) | units 11.06 (11.0585 lot) | P&L -25.65 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 139.3000 -> ra 139.5600 (reversal) | units 11.88 (11.8805 lot) | P&L -3.75 USD (phi 0.33, truot gia 0.33)
+  NVDA BUY vao 139.5600 -> ra 137.5179 (SL) | units 12.24 (12.2420 lot) | P&L -25.68 USD (phi 0.34, truot gia 0.34)
+  NVDA SELL vao 134.2400 -> ra 131.8200 (reversal) | units 9.07 (9.0721 lot) | P&L 21.47 USD (phi 0.24, truot gia 0.24)
+  NVDA BUY vao 131.8200 -> ra 129.9600 (SL) | units 13.44 (13.4409 lot) | P&L -25.71 USD (phi 0.35, truot gia 0.35)
+  NVDA SELL vao 128.6700 -> ra 131.1943 (SL) | units 9.90 (9.9038 lot) | P&L -25.51 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 135.9600 -> ra 133.1271 (SL) | units 8.83 (8.8250 lot) | P&L -25.48 USD (phi 0.24, truot gia 0.24)
+  NVDA SELL vao 132.1000 -> ra 131.9400 (reversal) | units 6.48 (6.4815 lot) | P&L 0.69 USD (phi 0.17, truot gia 0.17)
+  NVDA BUY vao 131.9400 -> ra 130.1500 (reversal) | units 10.32 (10.3154 lot) | P&L -19.01 USD (phi 0.27, truot gia 0.27)
+  NVDA SELL vao 130.1500 -> ra 132.8971 (SL) | units 9.10 (9.1004 lot) | P&L -25.47 USD (phi 0.24, truot gia 0.24)
+  NVDA BUY vao 132.9800 -> ra 129.3479 (SL) | units 6.88 (6.8830 lot) | P&L -25.37 USD (phi 0.18, truot gia 0.18)
+  NVDA SELL vao 129.6500 -> ra 132.5921 (SL) | units 8.50 (8.4972 lot) | P&L -25.44 USD (phi 0.22, truot gia 0.22)
+  NVDA BUY vao 138.8800 -> ra 141.2586 (TP) | units 15.77 (15.7658 lot) | P&L 36.62 USD (phi 0.44, truot gia 0.44)
+  NVDA BUY vao 141.1000 -> ra 139.6321 (SL) | units 17.03 (17.0316 lot) | P&L -25.96 USD (phi 0.48, truot gia 0.48)
+  NVDA SELL vao 138.6100 -> ra 135.2671 (TP) | units 11.22 (11.2179 lot) | P&L 36.88 USD (phi 0.31, truot gia 0.31)
+  NVDA SELL vao 136.7800 -> ra 137.9600 (reversal) | units 10.74 (10.7428 lot) | P&L -13.26 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 137.9600 -> ra 134.5229 (SL) | units 7.27 (7.2735 lot) | P&L -25.40 USD (phi 0.20, truot gia 0.20)
+  NVDA SELL vao 134.6900 -> ra 134.8800 (end_of_data) | units 10.94 (10.9443 lot) | P&L -2.67 USD (phi 0.29, truot gia 0.29)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2024-12-02 11:00..2024-12-31 20:30 UTC; so bar/symbol: {'NVDA': 808}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 778 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.02% | lenh: 14 (thang 5/thua 9) | win rate 35.71% | profit factor 1.00 | Sharpe 0.08 | max DD 3.09% | VaR95 0.18% | CVaR95 0.37% | P&L -0.55 USD
+  Train (544 bars): return 1.52% | lenh: 10 (thang 4/thua 6) | win rate 40.00% | profit factor 1.35 | Sharpe 3.15 | max DD 2.53% | VaR95 0.16% | CVaR95 0.35% | P&L 38.07 USD
+  Test (234 bars): return -1.54% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.49 | Sharpe -7.41 | max DD 3.02% | VaR95 0.25% | CVaR95 0.40% | P&L -38.62 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -0.02% | lenh: 14 (thang 5/thua 9) | win rate 35.71% | profit factor 1.00 | Sharpe 0.08 | max DD 3.09% | VaR95 0.18% | CVaR95 0.37% | P&L -0.55 USD
+  Train (544 bars): return 1.52% | lenh: 10 (thang 4/thua 6) | win rate 40.00% | profit factor 1.35 | Sharpe 3.15 | max DD 2.53% | VaR95 0.16% | CVaR95 0.35% | P&L 38.07 USD
+  Test (234 bars): return -1.54% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.49 | Sharpe -7.41 | max DD 3.02% | VaR95 0.25% | CVaR95 0.40% | P&L -38.62 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 143.1100 -> ra 147.1311 (TP) | units 9.33 (9.3259 lot) | P&L 36.97 USD (phi 0.27, truot gia 0.27)
+  NVDA BUY vao 147.0800 -> ra 150.0596 (TP) | units 12.59 (12.5854 lot) | P&L 36.76 USD (phi 0.37, truot gia 0.37)
+  NVDA BUY vao 151.0100 -> ra 150.3800 (reversal) | units 9.52 (9.5238 lot) | P&L -6.58 USD (phi 0.29, truot gia 0.29)
+  NVDA SELL vao 150.3800 -> ra 152.5250 (SL) | units 11.66 (11.6550 lot) | P&L -25.70 USD (phi 0.35, truot gia 0.35)
+  NVDA SELL vao 143.0400 -> ra 143.0000 (reversal) | units 5.65 (5.6470 lot) | P&L -0.10 USD (phi 0.16, truot gia 0.16)
+  NVDA BUY vao 143.0000 -> ra 139.7600 (SL) | units 7.72 (7.7160 lot) | P&L -25.44 USD (phi 0.22, truot gia 0.22)
+  NVDA SELL vao 140.3000 -> ra 134.0546 (TP) | units 6.00 (6.0045 lot) | P&L 37.16 USD (phi 0.17, truot gia 0.17)
+  NVDA BUY vao 137.7400 -> ra 136.1093 (SL) | units 15.33 (15.3307 lot) | P&L -25.84 USD (phi 0.42, truot gia 0.42)
+  NVDA BUY vao 144.8200 -> ra 147.5361 (TP) | units 13.81 (13.8067 lot) | P&L 36.70 USD (phi 0.40, truot gia 0.40)
+  NVDA BUY vao 147.3300 -> ra 145.6221 (SL) | units 14.64 (14.6382 lot) | P&L -25.86 USD (phi 0.43, truot gia 0.43)
+  NVDA SELL vao 124.4900 -> ra 116.9461 (TP) | units 4.97 (4.9709 lot) | P&L 37.25 USD (phi 0.12, truot gia 0.12)
+  NVDA SELL vao 117.8300 -> ra 122.6986 (SL) | units 5.13 (5.1350 lot) | P&L -25.24 USD (phi 0.12, truot gia 0.12)
+  NVDA BUY vao 124.0400 -> ra 119.1693 (SL) | units 5.13 (5.1327 lot) | P&L -25.25 USD (phi 0.13, truot gia 0.13)
+  NVDA SELL vao 120.8400 -> ra 124.0607 (SL) | units 7.76 (7.7623 lot) | P&L -25.38 USD (phi 0.19, truot gia 0.19)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-01-02 11:00..2025-01-31 20:30 UTC; so bar/symbol: {'NVDA': 778}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 741 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.44% | lenh: 14 (thang 5/thua 9) | win rate 35.71% | profit factor 0.93 | Sharpe -0.54 | max DD 2.81% | VaR95 0.21% | CVaR95 0.39% | P&L -10.98 USD
+  Train (518 bars): return 0.07% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 1.02 | Sharpe 0.27 | max DD 1.84% | VaR95 0.20% | CVaR95 0.36% | P&L 1.75 USD
+  Test (223 bars): return -0.51% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.85 | Sharpe -1.89 | max DD 2.18% | VaR95 0.22% | CVaR95 0.44% | P&L -12.76 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -0.44% | lenh: 14 (thang 5/thua 9) | win rate 35.71% | profit factor 0.93 | Sharpe -0.54 | max DD 2.81% | VaR95 0.21% | CVaR95 0.39% | P&L -10.98 USD
+  Train (518 bars): return 0.07% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 1.02 | Sharpe 0.27 | max DD 1.84% | VaR95 0.20% | CVaR95 0.36% | P&L 1.75 USD
+  Test (223 bars): return -0.51% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.85 | Sharpe -1.89 | max DD 2.18% | VaR95 0.22% | CVaR95 0.44% | P&L -12.76 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 123.8900 -> ra 123.6600 (reversal) | units 9.31 (9.3110 lot) | P&L -2.60 USD (phi 0.23, truot gia 0.23)
+  NVDA SELL vao 123.6600 -> ra 125.4300 (reversal) | units 13.99 (13.9888 lot) | P&L -25.45 USD (phi 0.35, truot gia 0.35)
+  NVDA BUY vao 125.4300 -> ra 128.4771 (TP) | units 12.31 (12.3066 lot) | P&L 36.88 USD (phi 0.31, truot gia 0.31)
+  NVDA BUY vao 134.3300 -> ra 133.0336 (SL) | units 19.28 (19.2837 lot) | P&L -26.04 USD (phi 0.52, truot gia 0.52)
+  NVDA BUY vao 135.4300 -> ra 139.5732 (TP) | units 9.05 (9.0509 lot) | P&L 37.01 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 141.2100 -> ra 139.2493 (SL) | units 12.75 (12.7505 lot) | P&L -25.72 USD (phi 0.36, truot gia 0.36)
+  NVDA SELL vao 140.2000 -> ra 139.2600 (time_exit) | units 8.68 (8.6806 lot) | P&L 7.67 USD (phi 0.24, truot gia 0.24)
+  NVDA SELL vao 135.9200 -> ra 136.7800 (reversal) | units 8.13 (8.1301 lot) | P&L -7.43 USD (phi 0.22, truot gia 0.22)
+  NVDA BUY vao 136.7800 -> ra 135.0207 (SL) | units 14.21 (14.2103 lot) | P&L -25.78 USD (phi 0.39, truot gia 0.39)
+  NVDA SELL vao 131.9400 -> ra 125.8554 (TP) | units 6.16 (6.1631 lot) | P&L 37.17 USD (phi 0.16, truot gia 0.16)
+  NVDA SELL vao 126.5500 -> ra 130.6171 (SL) | units 6.15 (6.1468 lot) | P&L -25.31 USD (phi 0.16, truot gia 0.16)
+  NVDA SELL vao 126.6800 -> ra 116.5164 (TP) | units 3.69 (3.6896 lot) | P&L 37.31 USD (phi 0.09, truot gia 0.09)
+  NVDA SELL vao 119.0600 -> ra 122.5550 (SL) | units 7.15 (7.1531 lot) | P&L -25.34 USD (phi 0.17, truot gia 0.17)
+  NVDA BUY vao 122.9000 -> ra 122.2500 (end_of_data) | units 4.81 (4.8051 lot) | P&L -3.36 USD (phi 0.12, truot gia 0.12)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-02-03 11:00..2025-02-28 20:30 UTC; so bar/symbol: {'NVDA': 741}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.91% | lenh: 16 (thang 6/thua 10) | win rate 37.50% | profit factor 0.91 | Sharpe -1.04 | max DD 3.96% | VaR95 0.25% | CVaR95 0.41% | P&L -22.66 USD
+  Train (573 bars): return 1.28% | lenh: 9 (thang 4/thua 5) | win rate 44.44% | profit factor 1.27 | Sharpe 2.37 | max DD 3.29% | VaR95 0.25% | CVaR95 0.40% | P&L 31.88 USD
+  Test (246 bars): return -2.18% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.57 | Sharpe -9.71 | max DD 4.01% | VaR95 0.23% | CVaR95 0.44% | P&L -54.54 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -0.91% | lenh: 16 (thang 6/thua 10) | win rate 37.50% | profit factor 0.91 | Sharpe -1.04 | max DD 3.96% | VaR95 0.25% | CVaR95 0.41% | P&L -22.66 USD
+  Train (573 bars): return 1.28% | lenh: 9 (thang 4/thua 5) | win rate 44.44% | profit factor 1.27 | Sharpe 2.37 | max DD 3.29% | VaR95 0.25% | CVaR95 0.40% | P&L 31.88 USD
+  Test (246 bars): return -2.18% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.57 | Sharpe -9.71 | max DD 4.01% | VaR95 0.23% | CVaR95 0.44% | P&L -54.54 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 115.6900 -> ra 110.4893 (TP) | units 7.21 (7.2105 lot) | P&L 37.17 USD (phi 0.17, truot gia 0.17)
+  NVDA SELL vao 110.2000 -> ra 113.3157 (SL) | units 8.02 (8.0238 lot) | P&L -25.35 USD (phi 0.18, truot gia 0.18)
+  NVDA SELL vao 111.8100 -> ra 116.4986 (SL) | units 5.33 (5.3321 lot) | P&L -25.24 USD (phi 0.12, truot gia 0.12)
+  NVDA BUY vao 118.8200 -> ra 115.0593 (SL) | units 6.65 (6.6477 lot) | P&L -25.32 USD (phi 0.16, truot gia 0.16)
+  NVDA SELL vao 111.6000 -> ra 107.0164 (TP) | units 8.18 (8.1814 lot) | P&L 37.13 USD (phi 0.18, truot gia 0.18)
+  NVDA BUY vao 113.6400 -> ra 118.6961 (TP) | units 7.42 (7.4168 lot) | P&L 37.16 USD (phi 0.17, truot gia 0.17)
+  NVDA BUY vao 121.6600 -> ra 120.0900 (reversal) | units 9.43 (9.4314 lot) | P&L -15.27 USD (phi 0.23, truot gia 0.23)
+  NVDA SELL vao 120.0900 -> ra 116.4354 (TP) | units 10.26 (10.2609 lot) | P&L 37.01 USD (phi 0.25, truot gia 0.25)
+  NVDA SELL vao 116.4900 -> ra 119.3186 (SL) | units 8.84 (8.8384 lot) | P&L -25.41 USD (phi 0.21, truot gia 0.21)
+  NVDA BUY vao 120.0700 -> ra 121.8668 (TP) | units 20.87 (20.8706 lot) | P&L 36.50 USD (phi 0.50, truot gia 0.50)
+  NVDA BUY vao 121.4200 -> ra 119.5771 (SL) | units 13.57 (13.5659 lot) | P&L -25.66 USD (phi 0.33, truot gia 0.33)
+  NVDA SELL vao 113.1900 -> ra 110.5832 (TP) | units 14.39 (14.3855 lot) | P&L 36.85 USD (phi 0.33, truot gia 0.33)
+  NVDA SELL vao 111.5900 -> ra 113.1050 (SL) | units 16.50 (16.5017 lot) | P&L -25.74 USD (phi 0.37, truot gia 0.37)
+  NVDA BUY vao 113.9900 -> ra 111.7121 (SL) | units 10.98 (10.9752 lot) | P&L -25.50 USD (phi 0.25, truot gia 0.25)
+  NVDA SELL vao 103.7700 -> ra 105.5571 (SL) | units 13.99 (13.9888 lot) | P&L -25.58 USD (phi 0.29, truot gia 0.29)
+  NVDA SELL vao 103.8100 -> ra 106.3214 (SL) | units 9.95 (9.9545 lot) | P&L -25.41 USD (phi 0.21, truot gia 0.21)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-03-03 11:00..2025-03-31 19:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.31% | lenh: 11 (thang 5/thua 6) | win rate 45.45% | profit factor 1.25 | Sharpe 1.89 | max DD 4.21% | VaR95 0.17% | CVaR95 0.34% | P&L 32.64 USD
+  Train (573 bars): return 2.89% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 2.35 | Sharpe 5.55 | max DD 2.32% | VaR95 0.13% | CVaR95 0.33% | P&L 72.22 USD
+  Test (246 bars): return -1.58% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.48 | Sharpe -7.54 | max DD 4.33% | VaR95 0.22% | CVaR95 0.35% | P&L -39.59 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 1.31% | lenh: 11 (thang 5/thua 6) | win rate 45.45% | profit factor 1.25 | Sharpe 1.89 | max DD 4.21% | VaR95 0.17% | CVaR95 0.34% | P&L 32.64 USD
+  Train (573 bars): return 2.89% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 2.35 | Sharpe 5.55 | max DD 2.32% | VaR95 0.13% | CVaR95 0.33% | P&L 72.22 USD
+  Test (246 bars): return -1.58% | lenh: 4 (thang 1/thua 3) | win rate 25.00% | profit factor 0.48 | Sharpe -7.54 | max DD 4.33% | VaR95 0.22% | CVaR95 0.35% | P&L -39.59 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 97.1300 -> ra 90.7143 (TP) | units 5.85 (5.8450 lot) | P&L 37.27 USD (phi 0.11, truot gia 0.11)
+  NVDA SELL vao 88.6900 -> ra 94.3429 (SL) | units 4.42 (4.4225 lot) | P&L -25.16 USD (phi 0.08, truot gia 0.08)
+  NVDA BUY vao 94.3200 -> ra 99.6700 (reversal) | units 2.63 (2.6276 lot) | P&L 13.96 USD (phi 0.05, truot gia 0.05)
+  NVDA SELL vao 99.6700 -> ra 104.0307 (SL) | units 5.73 (5.7330 lot) | P&L -25.23 USD (phi 0.11, truot gia 0.11)
+  NVDA BUY vao 110.7400 -> ra 109.7800 (reversal) | units 2.91 (2.9079 lot) | P&L -2.92 USD (phi 0.06, truot gia 0.06)
+  NVDA SELL vao 109.7800 -> ra 104.3768 (TP) | units 6.94 (6.9403 lot) | P&L 37.20 USD (phi 0.15, truot gia 0.15)
+  NVDA SELL vao 104.2700 -> ra 100.3518 (TP) | units 9.57 (9.5707 lot) | P&L 37.10 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 105.7600 -> ra 108.6657 (TP) | units 12.91 (12.9056 lot) | P&L 36.95 USD (phi 0.27, truot gia 0.27)
+  NVDA BUY vao 108.5800 -> ra 106.2829 (SL) | units 10.88 (10.8831 lot) | P&L -25.47 USD (phi 0.24, truot gia 0.24)
+  NVDA SELL vao 106.5600 -> ra 108.5486 (SL) | units 12.57 (12.5718 lot) | P&L -25.54 USD (phi 0.27, truot gia 0.27)
+  NVDA SELL vao 105.6900 -> ra 107.6807 (SL) | units 12.56 (12.5583 lot) | P&L -25.53 USD (phi 0.27, truot gia 0.27)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-04-01 10:00..2025-04-30 19:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.16% | lenh: 10 (thang 4/thua 6) | win rate 40.00% | profit factor 1.03 | Sharpe 0.36 | max DD 3.95% | VaR95 0.14% | CVaR95 0.31% | P&L 4.03 USD
+  Train (573 bars): return 0.72% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 1.20 | Sharpe 1.83 | max DD 3.95% | VaR95 0.14% | CVaR95 0.29% | P&L 18.10 USD
+  Test (246 bars): return -1.02% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -11.40 | max DD 1.16% | VaR95 0.07% | CVaR95 0.18% | P&L -25.41 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.16% | lenh: 10 (thang 4/thua 6) | win rate 40.00% | profit factor 1.03 | Sharpe 0.36 | max DD 3.95% | VaR95 0.14% | CVaR95 0.31% | P&L 4.03 USD
+  Train (573 bars): return 0.72% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 1.20 | Sharpe 1.83 | max DD 3.95% | VaR95 0.14% | CVaR95 0.29% | P&L 18.10 USD
+  Test (246 bars): return -1.02% | lenh: 1 (thang 0/thua 1) | win rate 0.00% | profit factor 0.00 | Sharpe -11.40 | max DD 1.16% | VaR95 0.07% | CVaR95 0.18% | P&L -25.41 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 114.6700 -> ra 112.6300 (SL) | units 12.25 (12.2549 lot) | P&L -25.56 USD (phi 0.28, truot gia 0.28)
+  NVDA SELL vao 111.0200 -> ra 112.2671 (SL) | units 20.05 (20.0458 lot) | P&L -25.89 USD (phi 0.45, truot gia 0.45)
+  NVDA BUY vao 118.3600 -> ra 115.8871 (SL) | units 10.11 (10.1098 lot) | P&L -25.48 USD (phi 0.24, truot gia 0.24)
+  NVDA SELL vao 121.1900 -> ra 122.3600 (reversal) | units 12.85 (12.8488 lot) | P&L -15.66 USD (phi 0.31, truot gia 0.31)
+  NVDA BUY vao 122.3600 -> ra 125.5518 (TP) | units 11.75 (11.7489 lot) | P&L 36.92 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 130.7600 -> ra 134.0900 (TP) | units 11.26 (11.2613 lot) | P&L 36.91 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 133.5400 -> ra 136.6257 (TP) | units 12.15 (12.1528 lot) | P&L 36.85 USD (phi 0.32, truot gia 0.32)
+  NVDA BUY vao 136.3600 -> ra 134.3671 (SL) | units 12.54 (12.5448 lot) | P&L -25.68 USD (phi 0.34, truot gia 0.34)
+  NVDA SELL vao 132.7500 -> ra 128.5425 (TP) | units 8.91 (8.9127 lot) | P&L 37.03 USD (phi 0.24, truot gia 0.24)
+  NVDA BUY vao 141.9100 -> ra 138.4836 (SL) | units 7.30 (7.2962 lot) | P&L -25.41 USD (phi 0.21, truot gia 0.21)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-05-01 10:00..2025-05-30 19:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 780 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.03% | lenh: 9 (thang 3/thua 6) | win rate 33.33% | profit factor 1.01 | Sharpe 0.15 | max DD 3.74% | VaR95 0.15% | CVaR95 0.29% | P&L 0.87 USD
+  Train (546 bars): return -1.76% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.46 | Sharpe -4.15 | max DD 3.74% | VaR95 0.13% | CVaR95 0.31% | P&L -44.01 USD
+  Test (234 bars): return 1.80% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 2.59 | Sharpe 8.97 | max DD 1.69% | VaR95 0.16% | CVaR95 0.24% | P&L 44.88 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 0.03% | lenh: 9 (thang 3/thua 6) | win rate 33.33% | profit factor 1.01 | Sharpe 0.15 | max DD 3.74% | VaR95 0.15% | CVaR95 0.29% | P&L 0.87 USD
+  Train (546 bars): return -1.76% | lenh: 5 (thang 1/thua 4) | win rate 20.00% | profit factor 0.46 | Sharpe -4.15 | max DD 3.74% | VaR95 0.13% | CVaR95 0.31% | P&L -44.01 USD
+  Test (234 bars): return 1.80% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 2.59 | Sharpe 8.97 | max DD 1.69% | VaR95 0.16% | CVaR95 0.24% | P&L 44.88 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 136.4400 -> ra 139.4486 (TP) | units 12.46 (12.4644 lot) | P&L 36.82 USD (phi 0.34, truot gia 0.34)
+  NVDA BUY vao 141.4900 -> ra 141.3400 (reversal) | units 14.84 (14.8431 lot) | P&L -3.07 USD (phi 0.42, truot gia 0.42)
+  NVDA SELL vao 141.3400 -> ra 142.6236 (SL) | units 19.48 (19.4769 lot) | P&L -26.10 USD (phi 0.55, truot gia 0.55)
+  NVDA SELL vao 140.7100 -> ra 142.4671 (SL) | units 14.23 (14.2276 lot) | P&L -25.80 USD (phi 0.40, truot gia 0.40)
+  NVDA BUY vao 143.1900 -> ra 141.5314 (SL) | units 15.07 (15.0732 lot) | P&L -25.86 USD (phi 0.43, truot gia 0.43)
+  NVDA BUY vao 148.9500 -> ra 150.8271 (TP) | units 19.98 (19.9772 lot) | P&L 36.31 USD (phi 0.60, truot gia 0.60)
+  NVDA BUY vao 151.4800 -> ra 155.0093 (TP) | units 10.63 (10.6254 lot) | P&L 36.86 USD (phi 0.32, truot gia 0.32)
+  NVDA BUY vao 155.5600 -> ra 155.4200 (reversal) | units 12.64 (12.6399 lot) | P&L -2.56 USD (phi 0.39, truot gia 0.39)
+  NVDA SELL vao 155.4200 -> ra 157.5500 (SL) | units 11.74 (11.7371 lot) | P&L -25.73 USD (phi 0.36, truot gia 0.36)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-06-02 10:00..2025-06-30 19:30 UTC; so bar/symbol: {'NVDA': 780}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 847 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.62% | lenh: 19 (thang 7/thua 12) | win rate 36.84% | profit factor 0.93 | Sharpe -0.60 | max DD 4.72% | VaR95 0.19% | CVaR95 0.38% | P&L -15.41 USD
+  Train (592 bars): return -0.01% | lenh: 12 (thang 5/thua 7) | win rate 41.67% | profit factor 1.00 | Sharpe 0.10 | max DD 4.72% | VaR95 0.17% | CVaR95 0.33% | P&L -0.24 USD
+  Test (255 bars): return -0.61% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.83 | Sharpe -2.04 | max DD 2.45% | VaR95 0.22% | CVaR95 0.48% | P&L -15.17 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -0.62% | lenh: 19 (thang 7/thua 12) | win rate 36.84% | profit factor 0.93 | Sharpe -0.60 | max DD 4.72% | VaR95 0.19% | CVaR95 0.38% | P&L -15.41 USD
+  Train (592 bars): return -0.01% | lenh: 12 (thang 5/thua 7) | win rate 41.67% | profit factor 1.00 | Sharpe 0.10 | max DD 4.72% | VaR95 0.17% | CVaR95 0.33% | P&L -0.24 USD
+  Test (255 bars): return -0.61% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.83 | Sharpe -2.04 | max DD 2.45% | VaR95 0.22% | CVaR95 0.48% | P&L -15.17 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 153.3100 -> ra 156.0100 (reversal) | units 8.41 (8.4054 lot) | P&L -23.21 USD (phi 0.26, truot gia 0.26)
+  NVDA BUY vao 156.0100 -> ra 156.3400 (reversal) | units 11.03 (11.0271 lot) | P&L 2.95 USD (phi 0.34, truot gia 0.34)
+  NVDA SELL vao 156.3400 -> ra 157.5636 (SL) | units 20.43 (20.4320 lot) | P&L -26.28 USD (phi 0.64, truot gia 0.64)
+  NVDA BUY vao 157.7200 -> ra 159.3207 (TP) | units 23.43 (23.4270 lot) | P&L 36.02 USD (phi 0.74, truot gia 0.74)
+  NVDA BUY vao 159.6500 -> ra 158.0300 (reversal) | units 13.08 (13.0792 lot) | P&L -22.02 USD (phi 0.42, truot gia 0.42)
+  NVDA SELL vao 158.0300 -> ra 159.9693 (SL) | units 12.89 (12.8913 lot) | P&L -25.81 USD (phi 0.41, truot gia 0.41)
+  NVDA BUY vao 162.9800 -> ra 162.3200 (reversal) | units 13.82 (13.8231 lot) | P&L -10.02 USD (phi 0.45, truot gia 0.45)
+  NVDA SELL vao 162.3200 -> ra 163.9164 (SL) | units 15.66 (15.6600 lot) | P&L -26.02 USD (phi 0.51, truot gia 0.51)
+  NVDA SELL vao 170.5100 -> ra 168.2471 (TP) | units 16.57 (16.5720 lot) | P&L 36.37 USD (phi 0.57, truot gia 0.57)
+  NVDA SELL vao 168.0400 -> ra 165.4011 (TP) | units 14.21 (14.2103 lot) | P&L 36.54 USD (phi 0.48, truot gia 0.48)
+  NVDA SELL vao 166.7700 -> ra 168.3400 (reversal) | units 9.06 (9.0580 lot) | P&L -14.83 USD (phi 0.30, truot gia 0.30)
+  NVDA BUY vao 168.3400 -> ra 170.0982 (TP) | units 21.33 (21.3285 lot) | P&L 36.06 USD (phi 0.72, truot gia 0.72)
+  NVDA BUY vao 172.3500 -> ra 174.4746 (TP) | units 17.65 (17.6500 lot) | P&L 36.28 USD (phi 0.61, truot gia 0.61)
+  NVDA BUY vao 178.6800 -> ra 177.0857 (SL) | units 15.68 (15.6810 lot) | P&L -26.12 USD (phi 0.56, truot gia 0.56)
+  NVDA SELL vao 176.1400 -> ra 176.4800 (reversal) | units 8.47 (8.4725 lot) | P&L -3.48 USD (phi 0.30, truot gia 0.30)
+  NVDA BUY vao 176.4800 -> ra 178.5789 (TP) | units 17.87 (17.8663 lot) | P&L 36.24 USD (phi 0.63, truot gia 0.63)
+  NVDA BUY vao 179.5000 -> ra 178.1971 (SL) | units 19.19 (19.1886 lot) | P&L -26.38 USD (phi 0.69, truot gia 0.69)
+  NVDA BUY vao 182.8400 -> ra 180.1721 (SL) | units 9.37 (9.3708 lot) | P&L -25.69 USD (phi 0.34, truot gia 0.34)
+  NVDA SELL vao 177.3000 -> ra 177.9300 (end_of_data) | units 8.60 (8.5974 lot) | P&L -6.03 USD (phi 0.30, truot gia 0.30)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-07-01 10:00..2025-07-31 19:30 UTC; so bar/symbol: {'NVDA': 847}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -4.63% | lenh: 13 (thang 3/thua 10) | win rate 23.08% | profit factor 0.46 | Sharpe -6.91 | max DD 6.87% | VaR95 0.16% | CVaR95 0.34% | P&L -115.73 USD
+  Train (573 bars): return -5.41% | lenh: 13 (thang 3/thua 10) | win rate 23.08% | profit factor 0.37 | Sharpe -10.44 | max DD 6.87% | VaR95 0.19% | CVaR95 0.39% | P&L -135.21 USD
+  Test (246 bars): return 1.48% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 15.73 | max DD 0.41% | VaR95 0.02% | CVaR95 0.11% | P&L 36.93 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -4.63% | lenh: 13 (thang 3/thua 10) | win rate 23.08% | profit factor 0.46 | Sharpe -6.91 | max DD 6.87% | VaR95 0.16% | CVaR95 0.34% | P&L -115.73 USD
+  Train (573 bars): return -5.41% | lenh: 13 (thang 3/thua 10) | win rate 23.08% | profit factor 0.37 | Sharpe -10.44 | max DD 6.87% | VaR95 0.19% | CVaR95 0.39% | P&L -135.21 USD
+  Test (246 bars): return 1.48% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 15.73 | max DD 0.41% | VaR95 0.02% | CVaR95 0.11% | P&L 36.93 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 181.0800 -> ra 179.8264 (SL) | units 19.94 (19.9430 lot) | P&L -26.44 USD (phi 0.72, truot gia 0.72)
+  NVDA SELL vao 177.7600 -> ra 181.0471 (SL) | units 7.61 (7.6054 lot) | P&L -25.54 USD (phi 0.27, truot gia 0.27)
+  NVDA BUY vao 181.2700 -> ra 182.9768 (TP) | units 21.97 (21.9711 lot) | P&L 35.91 USD (phi 0.80, truot gia 0.80)
+  NVDA BUY vao 182.9200 -> ra 181.5357 (SL) | units 18.06 (18.0599 lot) | P&L -26.32 USD (phi 0.66, truot gia 0.66)
+  NVDA SELL vao 181.7400 -> ra 183.2721 (SL) | units 16.32 (16.3170 lot) | P&L -26.19 USD (phi 0.59, truot gia 0.59)
+  NVDA SELL vao 180.8500 -> ra 183.7107 (SL) | units 8.74 (8.7391 lot) | P&L -25.63 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 178.8500 -> ra 180.0900 (reversal) | units 9.27 (9.2740 lot) | P&L -12.16 USD (phi 0.33, truot gia 0.33)
+  NVDA BUY vao 180.0900 -> ra 179.3700 (reversal) | units 15.74 (15.7445 lot) | P&L -12.47 USD (phi 0.57, truot gia 0.57)
+  NVDA SELL vao 179.3700 -> ra 180.3729 (SL) | units 24.93 (24.9288 lot) | P&L -26.79 USD (phi 0.89, truot gia 0.89)
+  NVDA BUY vao 181.3400 -> ra 179.5100 (SL) | units 13.66 (13.6612 lot) | P&L -25.99 USD (phi 0.50, truot gia 0.50)
+  NVDA SELL vao 177.0400 -> ra 172.8582 (TP) | units 8.97 (8.9675 lot) | P&L 36.86 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 172.3500 -> ra 173.3800 (reversal) | units 6.31 (6.3131 lot) | P&L -6.94 USD (phi 0.22, truot gia 0.22)
+  NVDA BUY vao 173.3800 -> ra 177.5300 (time_exit) | units 6.36 (6.3648 lot) | P&L 25.97 USD (phi 0.22, truot gia 0.22)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-08-01 10:00..2025-08-29 19:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 6.15% | lenh: 18 (thang 9/thua 9) | win rate 50.00% | profit factor 2.09 | Sharpe 8.05 | max DD 2.60% | VaR95 0.16% | CVaR95 0.29% | P&L 153.71 USD
+  Train (573 bars): return 3.24% | lenh: 10 (thang 5/thua 5) | win rate 50.00% | profit factor 2.22 | Sharpe 6.28 | max DD 2.04% | VaR95 0.15% | CVaR95 0.27% | P&L 81.01 USD
+  Test (246 bars): return -0.48% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 0.86 | Sharpe -2.28 | max DD 3.12% | VaR95 0.20% | CVaR95 0.32% | P&L -12.04 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 6.15% | lenh: 18 (thang 9/thua 9) | win rate 50.00% | profit factor 2.09 | Sharpe 8.05 | max DD 2.60% | VaR95 0.16% | CVaR95 0.29% | P&L 153.71 USD
+  Train (573 bars): return 3.24% | lenh: 10 (thang 5/thua 5) | win rate 50.00% | profit factor 2.22 | Sharpe 6.28 | max DD 2.04% | VaR95 0.15% | CVaR95 0.27% | P&L 81.01 USD
+  Test (246 bars): return -0.48% | lenh: 7 (thang 3/thua 4) | win rate 42.86% | profit factor 0.86 | Sharpe -2.28 | max DD 3.12% | VaR95 0.20% | CVaR95 0.32% | P&L -12.04 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 166.0000 -> ra 166.3900 (reversal) | units 5.93 (5.9342 lot) | P&L -2.71 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 166.3900 -> ra 169.9161 (TP) | units 10.64 (10.6351 lot) | P&L 36.79 USD (phi 0.35, truot gia 0.35)
+  NVDA SELL vao 167.6800 -> ra 169.8057 (SL) | units 11.76 (11.7608 lot) | P&L -25.79 USD (phi 0.39, truot gia 0.39)
+  NVDA BUY vao 177.1100 -> ra 177.2800 (reversal) | units 10.52 (10.5200 lot) | P&L 1.04 USD (phi 0.37, truot gia 0.37)
+  NVDA SELL vao 177.2800 -> ra 179.1250 (SL) | units 13.55 (13.5501 lot) | P&L -25.96 USD (phi 0.48, truot gia 0.48)
+  NVDA SELL vao 175.2200 -> ra 172.8221 (TP) | units 15.64 (15.6390 lot) | P&L 36.40 USD (phi 0.55, truot gia 0.55)
+  NVDA SELL vao 173.2200 -> ra 170.5457 (TP) | units 14.02 (14.0224 lot) | P&L 36.53 USD (phi 0.49, truot gia 0.49)
+  NVDA SELL vao 170.2500 -> ra 171.1000 (reversal) | units 12.37 (12.3719 lot) | P&L -11.36 USD (phi 0.42, truot gia 0.42)
+  NVDA BUY vao 171.1000 -> ra 175.5036 (TP) | units 8.52 (8.5158 lot) | P&L 36.92 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 175.4800 -> ra 175.4200 (time_exit) | units 6.59 (6.5876 lot) | P&L -0.86 USD (phi 0.23, truot gia 0.23)
+  NVDA BUY vao 182.8800 -> ra 181.4600 (reversal) | units 8.38 (8.3812 lot) | P&L -12.51 USD (phi 0.31, truot gia 0.31)
+  NVDA SELL vao 181.4600 -> ra 178.7857 (TP) | units 14.02 (14.0224 lot) | P&L 36.48 USD (phi 0.51, truot gia 0.51)
+  NVDA SELL vao 178.5700 -> ra 175.8154 (TP) | units 13.61 (13.6134 lot) | P&L 36.53 USD (phi 0.49, truot gia 0.49)
+  NVDA SELL vao 176.8600 -> ra 173.1250 (TP) | units 10.04 (10.0402 lot) | P&L 36.79 USD (phi 0.36, truot gia 0.36)
+  NVDA SELL vao 174.8700 -> ra 177.1929 (SL) | units 10.76 (10.7626 lot) | P&L -25.75 USD (phi 0.38, truot gia 0.38)
+  NVDA BUY vao 179.5100 -> ra 176.0193 (SL) | units 7.16 (7.1619 lot) | P&L -25.51 USD (phi 0.26, truot gia 0.26)
+  NVDA BUY vao 182.7100 -> ra 186.5736 (TP) | units 9.71 (9.7060 lot) | P&L 36.79 USD (phi 0.35, truot gia 0.35)
+  NVDA BUY vao 186.5200 -> ra 185.2900 (end_of_data) | units 7.75 (7.7519 lot) | P&L -10.11 USD (phi 0.29, truot gia 0.29)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-09-02 10:00..2025-09-30 19:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 897 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 6.08% | lenh: 16 (thang 9/thua 7) | win rate 56.25% | profit factor 2.01 | Sharpe 5.97 | max DD 4.12% | VaR95 0.20% | CVaR95 0.39% | P&L 151.95 USD
+  Train (627 bars): return -0.72% | lenh: 9 (thang 3/thua 6) | win rate 33.33% | profit factor 0.86 | Sharpe -1.03 | max DD 2.99% | VaR95 0.19% | CVaR95 0.37% | P&L -17.93 USD
+  Test (270 bars): return 8.70% | lenh: 8 (thang 7/thua 1) | win rate 87.50% | profit factor 19.54 | Sharpe 22.19 | max DD 1.64% | VaR95 0.22% | CVaR95 0.40% | P&L 217.41 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 6.08% | lenh: 16 (thang 9/thua 7) | win rate 56.25% | profit factor 2.01 | Sharpe 5.97 | max DD 4.12% | VaR95 0.20% | CVaR95 0.39% | P&L 151.95 USD
+  Train (627 bars): return -0.72% | lenh: 9 (thang 3/thua 6) | win rate 33.33% | profit factor 0.86 | Sharpe -1.03 | max DD 2.99% | VaR95 0.19% | CVaR95 0.37% | P&L -17.93 USD
+  Test (270 bars): return 8.70% | lenh: 8 (thang 7/thua 1) | win rate 87.50% | profit factor 19.54 | Sharpe 22.19 | max DD 1.64% | VaR95 0.22% | CVaR95 0.40% | P&L 217.41 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 187.3300 -> ra 189.8629 (TP) | units 14.81 (14.8054 lot) | P&L 36.39 USD (phi 0.55, truot gia 0.55)
+  NVDA BUY vao 190.0100 -> ra 188.2614 (SL) | units 14.30 (14.2974 lot) | P&L -26.09 USD (phi 0.54, truot gia 0.54)
+  NVDA BUY vao 191.9300 -> ra 194.9064 (TP) | units 12.60 (12.5990 lot) | P&L 36.53 USD (phi 0.48, truot gia 0.48)
+  NVDA BUY vao 194.3100 -> ra 191.8993 (SL) | units 10.37 (10.3704 lot) | P&L -25.81 USD (phi 0.40, truot gia 0.40)
+  NVDA SELL vao 186.9000 -> ra 188.3400 (reversal) | units 6.79 (6.7908 lot) | P&L -10.29 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 188.3400 -> ra 185.1086 (SL) | units 7.74 (7.7365 lot) | P&L -25.58 USD (phi 0.29, truot gia 0.29)
+  NVDA SELL vao 184.7400 -> ra 180.5004 (TP) | units 8.85 (8.8451 lot) | P&L 36.85 USD (phi 0.33, truot gia 0.33)
+  NVDA SELL vao 181.0700 -> ra 184.4579 (SL) | units 7.38 (7.3793 lot) | P&L -25.53 USD (phi 0.27, truot gia 0.27)
+  NVDA SELL vao 178.3100 -> ra 181.3679 (SL) | units 8.18 (8.1757 lot) | P&L -25.58 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 185.5900 -> ra 187.7757 (TP) | units 17.16 (17.1569 lot) | P&L 36.23 USD (phi 0.64, truot gia 0.64)
+  NVDA BUY vao 189.7100 -> ra 192.2911 (TP) | units 14.53 (14.5289 lot) | P&L 36.40 USD (phi 0.55, truot gia 0.55)
+  NVDA BUY vao 193.5400 -> ra 196.8186 (TP) | units 11.44 (11.4379 lot) | P&L 36.61 USD (phi 0.44, truot gia 0.44)
+  NVDA BUY vao 197.0700 -> ra 202.8429 (TP) | units 6.50 (6.4959 lot) | P&L 36.99 USD (phi 0.26, truot gia 0.26)
+  NVDA BUY vao 201.4900 -> ra 208.7414 (TP) | units 5.17 (5.1714 lot) | P&L 37.08 USD (phi 0.21, truot gia 0.21)
+  NVDA BUY vao 207.7900 -> ra 206.1700 (reversal) | units 6.89 (6.8871 lot) | P&L -11.73 USD (phi 0.29, truot gia 0.29)
+  NVDA SELL vao 206.1700 -> ra 204.0600 (end_of_data) | units 4.68 (4.6779 lot) | P&L 9.48 USD (phi 0.19, truot gia 0.19)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-10-01 10:00..2025-10-31 19:30 UTC; so bar/symbol: {'NVDA': 897}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 730 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 7.14% | lenh: 15 (thang 8/thua 7) | win rate 53.33% | profit factor 2.52 | Sharpe 10.91 | max DD 1.95% | VaR95 0.17% | CVaR95 0.27% | P&L 178.53 USD
+  Train (510 bars): return 5.19% | lenh: 12 (thang 6/thua 6) | win rate 50.00% | profit factor 2.42 | Sharpe 10.41 | max DD 1.95% | VaR95 0.18% | CVaR95 0.28% | P&L 129.68 USD
+  Test (220 bars): return -0.54% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.73 | Sharpe -3.85 | max DD 2.00% | VaR95 0.12% | CVaR95 0.29% | P&L -13.49 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 7.14% | lenh: 15 (thang 8/thua 7) | win rate 53.33% | profit factor 2.52 | Sharpe 10.91 | max DD 1.95% | VaR95 0.17% | CVaR95 0.27% | P&L 178.53 USD
+  Train (510 bars): return 5.19% | lenh: 12 (thang 6/thua 6) | win rate 50.00% | profit factor 2.42 | Sharpe 10.41 | max DD 1.95% | VaR95 0.18% | CVaR95 0.28% | P&L 129.68 USD
+  Test (220 bars): return -0.54% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 0.73 | Sharpe -3.85 | max DD 2.00% | VaR95 0.12% | CVaR95 0.29% | P&L -13.49 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 208.0300 -> ra 206.9900 (reversal) | units 8.44 (8.4419 lot) | P&L -9.48 USD (phi 0.35, truot gia 0.35)
+  NVDA SELL vao 206.9900 -> ra 203.0268 (TP) | units 9.46 (9.4620 lot) | P&L 36.72 USD (phi 0.39, truot gia 0.39)
+  NVDA SELL vao 201.5700 -> ra 196.9639 (TP) | units 8.14 (8.1414 lot) | P&L 36.84 USD (phi 0.33, truot gia 0.33)
+  NVDA SELL vao 196.5300 -> ra 199.7336 (SL) | units 7.80 (7.8038 lot) | P&L -25.61 USD (phi 0.31, truot gia 0.31)
+  NVDA SELL vao 189.1300 -> ra 181.1393 (TP) | units 4.69 (4.6929 lot) | P&L 37.14 USD (phi 0.18, truot gia 0.18)
+  NVDA SELL vao 181.2200 -> ra 184.4100 (reversal) | units 5.63 (5.6306 lot) | P&L -18.37 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 184.4100 -> ra 190.3854 (TP) | units 6.28 (6.2758 lot) | P&L 37.04 USD (phi 0.23, truot gia 0.23)
+  NVDA BUY vao 194.5200 -> ra 198.5700 (TP) | units 9.26 (9.2593 lot) | P&L 36.78 USD (phi 0.36, truot gia 0.36)
+  NVDA SELL vao 186.8400 -> ra 186.8700 (reversal) | units 5.44 (5.4365 lot) | P&L -0.57 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 186.8700 -> ra 184.6800 (reversal) | units 5.33 (5.3346 lot) | P&L -12.08 USD (phi 0.20, truot gia 0.20)
+  NVDA SELL vao 184.6800 -> ra 180.7843 (TP) | units 9.63 (9.6260 lot) | P&L 36.79 USD (phi 0.36, truot gia 0.36)
+  NVDA SELL vao 181.1000 -> ra 184.5886 (SL) | units 7.17 (7.1663 lot) | P&L -25.52 USD (phi 0.26, truot gia 0.26)
+  NVDA SELL vao 192.2700 -> ra 185.3593 (TP) | units 5.43 (5.4264 lot) | P&L 37.08 USD (phi 0.21, truot gia 0.21)
+  NVDA SELL vao 183.5300 -> ra 173.3086 (TP) | units 3.67 (3.6688 lot) | P&L 37.23 USD (phi 0.13, truot gia 0.13)
+  NVDA SELL vao 172.2600 -> ra 176.0036 (SL) | units 6.68 (6.6781 lot) | P&L -25.46 USD (phi 0.23, truot gia 0.23)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-11-03 11:00..2025-11-28 17:45 UTC; so bar/symbol: {'NVDA': 730}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2025-12 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 847 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 4.60% | lenh: 14 (thang 7/thua 7) | win rate 50.00% | profit factor 1.92 | Sharpe 5.43 | max DD 2.27% | VaR95 0.18% | CVaR95 0.35% | P&L 115.12 USD
+  Train (592 bars): return 2.99% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.88 | Sharpe 5.44 | max DD 1.77% | VaR95 0.15% | CVaR95 0.32% | P&L 74.64 USD
+  Test (255 bars): return 1.24% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.76 | Sharpe 4.47 | max DD 2.34% | VaR95 0.22% | CVaR95 0.43% | P&L 30.92 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 4.60% | lenh: 14 (thang 7/thua 7) | win rate 50.00% | profit factor 1.92 | Sharpe 5.43 | max DD 2.27% | VaR95 0.18% | CVaR95 0.35% | P&L 115.12 USD
+  Train (592 bars): return 2.99% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.88 | Sharpe 5.44 | max DD 1.77% | VaR95 0.15% | CVaR95 0.32% | P&L 74.64 USD
+  Test (255 bars): return 1.24% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.76 | Sharpe 4.47 | max DD 2.34% | VaR95 0.22% | CVaR95 0.43% | P&L 30.92 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 179.3100 -> ra 184.2054 (TP) | units 7.66 (7.6603 lot) | P&L 36.95 USD (phi 0.27, truot gia 0.27)
+  NVDA BUY vao 184.6800 -> ra 182.4686 (SL) | units 11.30 (11.3049 lot) | P&L -25.84 USD (phi 0.42, truot gia 0.42)
+  NVDA BUY vao 183.4600 -> ra 187.0100 (time_exit) | units 6.18 (6.1761 lot) | P&L 21.47 USD (phi 0.23, truot gia 0.23)
+  NVDA BUY vao 187.0100 -> ra 184.5736 (SL) | units 10.26 (10.2609 lot) | P&L -25.77 USD (phi 0.38, truot gia 0.38)
+  NVDA SELL vao 183.1500 -> ra 179.7493 (TP) | units 11.03 (11.0271 lot) | P&L 36.69 USD (phi 0.40, truot gia 0.40)
+  NVDA SELL vao 178.2300 -> ra 181.3779 (SL) | units 7.94 (7.9419 lot) | P&L -25.57 USD (phi 0.28, truot gia 0.28)
+  NVDA SELL vao 171.8100 -> ra 172.7200 (reversal) | units 7.60 (7.5955 lot) | P&L -7.43 USD (phi 0.26, truot gia 0.26)
+  NVDA BUY vao 172.7200 -> ra 176.1432 (TP) | units 10.95 (10.9546 lot) | P&L 36.74 USD (phi 0.38, truot gia 0.38)
+  NVDA BUY vao 180.4400 -> ra 185.3257 (TP) | units 7.68 (7.6754 lot) | P&L 36.95 USD (phi 0.28, truot gia 0.28)
+  NVDA BUY vao 188.4900 -> ra 188.2900 (reversal) | units 14.18 (14.1758 lot) | P&L -3.90 USD (phi 0.53, truot gia 0.53)
+  NVDA SELL vao 188.2900 -> ra 186.8757 (TP) | units 26.52 (26.5152 lot) | P&L 35.50 USD (phi 1.00, truot gia 1.00)
+  NVDA BUY vao 191.1400 -> ra 189.4321 (SL) | units 14.64 (14.6382 lot) | P&L -26.12 USD (phi 0.56, truot gia 0.56)
+  NVDA SELL vao 186.5600 -> ra 187.2900 (reversal) | units 13.17 (13.1678 lot) | P&L -10.60 USD (phi 0.49, truot gia 0.49)
+  NVDA BUY vao 187.2900 -> ra 189.2121 (TP) | units 19.51 (19.5095 lot) | P&L 36.04 USD (phi 0.73, truot gia 0.73)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-12-01 11:00..2025-12-31 20:30 UTC; so bar/symbol: {'NVDA': 847}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-01 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 780 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 1.60% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.46 | Sharpe 2.25 | max DD 2.85% | VaR95 0.15% | CVaR95 0.32% | P&L 39.92 USD
+  Train (546 bars): return -1.03% | lenh: 8 (thang 3/thua 5) | win rate 37.50% | profit factor 0.74 | Sharpe -2.08 | max DD 2.85% | VaR95 0.18% | CVaR95 0.33% | P&L -25.69 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 1.60% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.46 | Sharpe 2.25 | max DD 2.85% | VaR95 0.15% | CVaR95 0.32% | P&L 39.92 USD
+  Train (546 bars): return -1.03% | lenh: 8 (thang 3/thua 5) | win rate 37.50% | profit factor 0.74 | Sharpe -2.08 | max DD 2.85% | VaR95 0.18% | CVaR95 0.33% | P&L -25.69 USD
+  Test (234 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 184.2100 -> ra 185.3100 (reversal) | units 8.12 (8.1244 lot) | P&L -9.54 USD (phi 0.30, truot gia 0.30)
+  NVDA BUY vao 185.3100 -> ra 183.8100 (SL) | units 16.67 (16.6667 lot) | P&L -26.24 USD (phi 0.62, truot gia 0.62)
+  NVDA BUY vao 186.8800 -> ra 185.0286 (SL) | units 13.50 (13.5031 lot) | P&L -26.01 USD (phi 0.50, truot gia 0.50)
+  NVDA SELL vao 181.8600 -> ra 181.7300 (reversal) | units 9.32 (9.3184 lot) | P&L 0.53 USD (phi 0.34, truot gia 0.34)
+  NVDA BUY vao 181.7300 -> ra 184.1279 (TP) | units 15.64 (15.6390 lot) | P&L 36.36 USD (phi 0.57, truot gia 0.57)
+  NVDA BUY vao 185.9100 -> ra 189.7543 (TP) | units 9.75 (9.7547 lot) | P&L 36.77 USD (phi 0.36, truot gia 0.36)
+  NVDA SELL vao 180.6000 -> ra 182.6700 (SL) | units 12.08 (12.0773 lot) | P&L -25.87 USD (phi 0.44, truot gia 0.44)
+  NVDA BUY vao 185.0200 -> ra 188.0768 (TP) | units 12.27 (12.2678 lot) | P&L 36.59 USD (phi 0.45, truot gia 0.45)
+  NVDA BUY vao 187.7200 -> ra 189.3900 (time_exit) | units 10.85 (10.8527 lot) | P&L 17.31 USD (phi 0.41, truot gia 0.41)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-01-02 11:00..2026-01-30 20:30 UTC; so bar/symbol: {'NVDA': 780}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-02 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 741 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.05% | lenh: 14 (thang 6/thua 8) | win rate 42.86% | profit factor 0.86 | Sharpe -1.32 | max DD 5.25% | VaR95 0.20% | CVaR95 0.36% | P&L -26.30 USD
+  Train (518 bars): return -2.02% | lenh: 11 (thang 4/thua 7) | win rate 36.36% | profit factor 0.69 | Sharpe -3.37 | max DD 5.25% | VaR95 0.24% | CVaR95 0.39% | P&L -50.42 USD
+  Test (223 bars): return 0.97% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 1.93 | Sharpe 7.59 | max DD 1.61% | VaR95 0.12% | CVaR95 0.24% | P&L 24.13 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.05% | lenh: 14 (thang 6/thua 8) | win rate 42.86% | profit factor 0.86 | Sharpe -1.32 | max DD 5.25% | VaR95 0.20% | CVaR95 0.36% | P&L -26.30 USD
+  Train (518 bars): return -2.02% | lenh: 11 (thang 4/thua 7) | win rate 36.36% | profit factor 0.69 | Sharpe -3.37 | max DD 5.25% | VaR95 0.24% | CVaR95 0.39% | P&L -50.42 USD
+  Test (223 bars): return 0.97% | lenh: 3 (thang 2/thua 1) | win rate 66.67% | profit factor 1.93 | Sharpe 7.59 | max DD 1.61% | VaR95 0.12% | CVaR95 0.24% | P&L 24.13 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 179.0800 -> ra 181.1700 (reversal) | units 8.20 (8.1986 lot) | P&L -17.72 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 181.1700 -> ra 178.2986 (SL) | units 8.71 (8.7065 lot) | P&L -25.63 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 174.0600 -> ra 177.0200 (reversal) | units 5.79 (5.7870 lot) | P&L -17.53 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 177.0200 -> ra 173.3986 (SL) | units 6.90 (6.9034 lot) | P&L -25.49 USD (phi 0.24, truot gia 0.24)
+  NVDA SELL vao 173.8200 -> ra 177.4071 (SL) | units 6.97 (6.9693 lot) | P&L -25.48 USD (phi 0.24, truot gia 0.24)
+  NVDA BUY vao 183.5700 -> ra 190.6029 (TP) | units 5.33 (5.3321 lot) | P&L 37.11 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 190.5900 -> ra 191.0800 (reversal) | units 6.12 (6.1242 lot) | P&L 2.53 USD (phi 0.23, truot gia 0.23)
+  NVDA SELL vao 191.0800 -> ra 188.4089 (TP) | units 14.04 (14.0393 lot) | P&L 36.43 USD (phi 0.54, truot gia 0.54)
+  NVDA SELL vao 187.5100 -> ra 184.0000 (TP) | units 10.68 (10.6838 lot) | P&L 36.70 USD (phi 0.40, truot gia 0.40)
+  NVDA SELL vao 182.3500 -> ra 186.1386 (SL) | units 6.60 (6.5988 lot) | P&L -25.48 USD (phi 0.24, truot gia 0.24)
+  NVDA BUY vao 188.3800 -> ra 186.1600 (SL) | units 11.26 (11.2613 lot) | P&L -25.85 USD (phi 0.42, truot gia 0.42)
+  NVDA BUY vao 197.2700 -> ra 195.0864 (SL) | units 11.45 (11.4491 lot) | P&L -25.90 USD (phi 0.45, truot gia 0.45)
+  NVDA SELL vao 185.0800 -> ra 178.5839 (TP) | units 5.77 (5.7727 lot) | P&L 37.07 USD (phi 0.21, truot gia 0.21)
+  NVDA SELL vao 179.2900 -> ra 178.0800 (end_of_data) | units 11.38 (11.3821 lot) | P&L 12.96 USD (phi 0.41, truot gia 0.41)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-02-02 11:00..2026-02-27 20:30 UTC; so bar/symbol: {'NVDA': 741}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-03 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 858 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.04% | lenh: 13 (thang 7/thua 6) | win rate 53.85% | profit factor 1.33 | Sharpe 2.86 | max DD 5.19% | VaR95 0.20% | CVaR95 0.36% | P&L 51.11 USD
+  Train (600 bars): return -4.64% | lenh: 8 (thang 2/thua 6) | win rate 25.00% | profit factor 0.25 | Sharpe -10.42 | max DD 4.78% | VaR95 0.19% | CVaR95 0.37% | P&L -116.06 USD
+  Test (258 bars): return 5.16% | lenh: 6 (thang 5/thua 1) | win rate 83.33% | profit factor 6.03 | Sharpe 20.69 | max DD 1.07% | VaR95 0.14% | CVaR95 0.35% | P&L 128.99 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.04% | lenh: 13 (thang 7/thua 6) | win rate 53.85% | profit factor 1.33 | Sharpe 2.86 | max DD 5.19% | VaR95 0.20% | CVaR95 0.36% | P&L 51.11 USD
+  Train (600 bars): return -4.64% | lenh: 8 (thang 2/thua 6) | win rate 25.00% | profit factor 0.25 | Sharpe -10.42 | max DD 4.78% | VaR95 0.19% | CVaR95 0.37% | P&L -116.06 USD
+  Test (258 bars): return 5.16% | lenh: 6 (thang 5/thua 1) | win rate 83.33% | profit factor 6.03 | Sharpe 20.69 | max DD 1.07% | VaR95 0.14% | CVaR95 0.35% | P&L 128.99 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 182.5000 -> ra 179.4464 (SL) | units 8.19 (8.1871 lot) | P&L -25.60 USD (phi 0.30, truot gia 0.30)
+  NVDA SELL vao 177.8400 -> ra 181.0414 (SL) | units 7.81 (7.8090 lot) | P&L -25.56 USD (phi 0.28, truot gia 0.28)
+  NVDA SELL vao 176.3400 -> ra 178.2793 (SL) | units 12.89 (12.8913 lot) | P&L -25.91 USD (phi 0.45, truot gia 0.45)
+  NVDA BUY vao 182.2800 -> ra 185.9668 (TP) | units 10.17 (10.1715 lot) | P&L 36.76 USD (phi 0.37, truot gia 0.37)
+  NVDA BUY vao 185.4300 -> ra 182.8821 (SL) | units 9.81 (9.8122 lot) | P&L -25.73 USD (phi 0.36, truot gia 0.36)
+  NVDA SELL vao 182.8100 -> ra 185.0921 (SL) | units 10.95 (10.9546 lot) | P&L -25.80 USD (phi 0.40, truot gia 0.40)
+  NVDA SELL vao 177.5700 -> ra 179.7000 (SL) | units 11.74 (11.7371 lot) | P&L -25.83 USD (phi 0.42, truot gia 0.42)
+  NVDA BUY vao 176.1300 -> ra 178.8500 (time_exit) | units 5.35 (5.3468 lot) | P&L 14.17 USD (phi 0.19, truot gia 0.19)
+  NVDA SELL vao 175.8900 -> ra 173.8811 (TP) | units 18.67 (18.6667 lot) | P&L 36.19 USD (phi 0.66, truot gia 0.66)
+  NVDA SELL vao 174.5700 -> ra 171.4200 (TP) | units 11.90 (11.9048 lot) | P&L 36.67 USD (phi 0.42, truot gia 0.42)
+  NVDA SELL vao 170.7200 -> ra 168.3575 (TP) | units 15.87 (15.8730 lot) | P&L 36.42 USD (phi 0.54, truot gia 0.54)
+  NVDA SELL vao 168.7700 -> ra 164.7136 (TP) | units 9.24 (9.2446 lot) | P&L 36.88 USD (phi 0.31, truot gia 0.31)
+  NVDA BUY vao 172.8400 -> ra 174.1400 (end_of_data) | units 6.88 (6.8789 lot) | P&L 8.47 USD (phi 0.24, truot gia 0.24)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-03-02 11:00..2026-03-31 19:30 UTC; so bar/symbol: {'NVDA': 858}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-04 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 3.27% | lenh: 14 (thang 7/thua 7) | win rate 50.00% | profit factor 1.59 | Sharpe 4.60 | max DD 2.25% | VaR95 0.13% | CVaR95 0.32% | P&L 81.66 USD
+  Train (573 bars): return 1.90% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.48 | Sharpe 3.74 | max DD 2.25% | VaR95 0.14% | CVaR95 0.35% | P&L 47.39 USD
+  Test (246 bars): return 1.37% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.87 | Sharpe 6.87 | max DD 1.63% | VaR95 0.11% | CVaR95 0.26% | P&L 34.27 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 3.27% | lenh: 14 (thang 7/thua 7) | win rate 50.00% | profit factor 1.59 | Sharpe 4.60 | max DD 2.25% | VaR95 0.13% | CVaR95 0.32% | P&L 81.66 USD
+  Train (573 bars): return 1.90% | lenh: 9 (thang 5/thua 4) | win rate 55.56% | profit factor 1.48 | Sharpe 3.74 | max DD 2.25% | VaR95 0.14% | CVaR95 0.35% | P&L 47.39 USD
+  Test (246 bars): return 1.37% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.87 | Sharpe 6.87 | max DD 1.63% | VaR95 0.11% | CVaR95 0.26% | P&L 34.27 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 176.6900 -> ra 176.9500 (reversal) | units 8.61 (8.6101 lot) | P&L 1.63 USD (phi 0.30, truot gia 0.30)
+  NVDA SELL vao 176.9500 -> ra 174.0025 (TP) | units 12.72 (12.7226 lot) | P&L 36.60 USD (phi 0.45, truot gia 0.45)
+  NVDA BUY vao 188.0700 -> ra 185.7500 (reversal) | units 8.60 (8.6037 lot) | P&L -20.61 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 185.7500 -> ra 187.7107 (SL) | units 12.75 (12.7505 lot) | P&L -25.95 USD (phi 0.47, truot gia 0.47)
+  NVDA BUY vao 190.0300 -> ra 191.7496 (TP) | units 21.81 (21.8069 lot) | P&L 35.84 USD (phi 0.83, truot gia 0.83)
+  NVDA BUY vao 194.5000 -> ra 196.4157 (TP) | units 19.57 (19.5749 lot) | P&L 35.98 USD (phi 0.76, truot gia 0.76)
+  NVDA BUY vao 199.1400 -> ra 196.7936 (SL) | units 10.65 (10.6545 lot) | P&L -25.85 USD (phi 0.42, truot gia 0.42)
+  NVDA BUY vao 196.9900 -> ra 201.4354 (TP) | units 8.44 (8.4358 lot) | P&L 36.84 USD (phi 0.33, truot gia 0.33)
+  NVDA BUY vao 202.2400 -> ra 201.2736 (SL) | units 25.87 (25.8684 lot) | P&L -27.09 USD (phi 1.05, truot gia 1.05)
+  NVDA BUY vao 209.2600 -> ra 215.8782 (TP) | units 5.67 (5.6662 lot) | P&L 37.03 USD (phi 0.24, truot gia 0.24)
+  NVDA BUY vao 215.6800 -> ra 212.7936 (SL) | units 8.66 (8.6612 lot) | P&L -25.75 USD (phi 0.37, truot gia 0.37)
+  NVDA SELL vao 208.8800 -> ra 204.6789 (TP) | units 8.93 (8.9263 lot) | P&L 36.75 USD (phi 0.37, truot gia 0.37)
+  NVDA SELL vao 200.4300 -> ra 201.3800 (reversal) | units 6.44 (6.4350 lot) | P&L -6.63 USD (phi 0.26, truot gia 0.26)
+  NVDA BUY vao 201.3800 -> ra 200.6900 (end_of_data) | units 9.25 (9.2519 lot) | P&L -7.13 USD (phi 0.37, truot gia 0.37)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-04-01 10:00..2026-04-30 19:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-05 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 780 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 2.35% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 1.77 | Sharpe 2.98 | max DD 2.57% | VaR95 0.18% | CVaR95 0.37% | P&L 58.86 USD
+  Train (546 bars): return 1.38% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.45 | Sharpe 2.32 | max DD 2.57% | VaR95 0.20% | CVaR95 0.41% | P&L 34.57 USD
+  Test (234 bars): return 0.97% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.68 | max DD 0.97% | VaR95 0.10% | CVaR95 0.26% | P&L 24.29 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 2.35% | lenh: 7 (thang 4/thua 3) | win rate 57.14% | profit factor 1.77 | Sharpe 2.98 | max DD 2.57% | VaR95 0.18% | CVaR95 0.37% | P&L 58.86 USD
+  Train (546 bars): return 1.38% | lenh: 6 (thang 3/thua 3) | win rate 50.00% | profit factor 1.45 | Sharpe 2.32 | max DD 2.57% | VaR95 0.20% | CVaR95 0.41% | P&L 34.57 USD
+  Test (234 bars): return 0.97% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 5.68 | max DD 0.97% | VaR95 0.10% | CVaR95 0.26% | P&L 24.29 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 205.5500 -> ra 213.8429 (TP) | units 4.52 (4.5220 lot) | P&L 37.13 USD (phi 0.19, truot gia 0.19)
+  NVDA BUY vao 213.0400 -> ra 219.5586 (TP) | units 5.75 (5.7528 lot) | P&L 37.01 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 221.0300 -> ra 215.5057 (SL) | units 4.53 (4.5255 lot) | P&L -25.40 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 231.6500 -> ra 228.0950 (SL) | units 7.03 (7.0323 lot) | P&L -25.65 USD (phi 0.33, truot gia 0.33)
+  NVDA SELL vao 230.5300 -> ra 223.8796 (TP) | units 5.64 (5.6388 lot) | P&L 36.98 USD (phi 0.26, truot gia 0.26)
+  NVDA SELL vao 219.9800 -> ra 224.4564 (SL) | units 5.58 (5.5848 lot) | P&L -25.49 USD (phi 0.25, truot gia 0.25)
+  NVDA BUY vao 214.2100 -> ra 216.9000 (end_of_data) | units 9.33 (9.3259 lot) | P&L 24.29 USD (phi 0.40, truot gia 0.40)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-05-01 10:00..2026-05-29 19:30 UTC; so bar/symbol: {'NVDA': 780}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-06 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -0.88% | lenh: 10 (thang 4/thua 6) | win rate 40.00% | profit factor 0.84 | Sharpe -1.22 | max DD 4.64% | VaR95 0.16% | CVaR95 0.32% | P&L -21.89 USD
+  Train (573 bars): return -2.63% | lenh: 8 (thang 2/thua 6) | win rate 25.00% | profit factor 0.53 | Sharpe -5.92 | max DD 4.12% | VaR95 0.16% | CVaR95 0.33% | P&L -65.71 USD
+  Test (246 bars): return 1.75% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 8.23 | max DD 1.38% | VaR95 0.11% | CVaR95 0.29% | P&L 43.82 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -0.88% | lenh: 10 (thang 4/thua 6) | win rate 40.00% | profit factor 0.84 | Sharpe -1.22 | max DD 4.64% | VaR95 0.16% | CVaR95 0.32% | P&L -21.89 USD
+  Train (573 bars): return -2.63% | lenh: 8 (thang 2/thua 6) | win rate 25.00% | profit factor 0.53 | Sharpe -5.92 | max DD 4.12% | VaR95 0.16% | CVaR95 0.33% | P&L -65.71 USD
+  Test (246 bars): return 1.75% | lenh: 2 (thang 2/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 8.23 | max DD 1.38% | VaR95 0.11% | CVaR95 0.29% | P&L 43.82 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 221.2100 -> ra 228.9789 (TP) | units 4.83 (4.8269 lot) | P&L 37.07 USD (phi 0.21, truot gia 0.21)
+  NVDA BUY vao 231.1400 -> ra 227.3536 (SL) | units 6.60 (6.6025 lot) | P&L -25.61 USD (phi 0.31, truot gia 0.31)
+  NVDA SELL vao 215.0400 -> ra 218.4750 (SL) | units 7.28 (7.2780 lot) | P&L -25.63 USD (phi 0.31, truot gia 0.31)
+  NVDA BUY vao 220.1400 -> ra 217.4871 (SL) | units 9.42 (9.4238 lot) | P&L -25.83 USD (phi 0.41, truot gia 0.41)
+  NVDA SELL vao 215.5900 -> ra 211.1993 (TP) | units 8.54 (8.5408 lot) | P&L 36.76 USD (phi 0.37, truot gia 0.37)
+  NVDA SELL vao 207.8900 -> ra 209.4200 (reversal) | units 6.72 (6.7166 lot) | P&L -10.83 USD (phi 0.28, truot gia 0.28)
+  NVDA BUY vao 209.4200 -> ra 205.9250 (SL) | units 7.15 (7.1531 lot) | P&L -25.60 USD (phi 0.30, truot gia 0.30)
+  NVDA BUY vao 211.7500 -> ra 209.7229 (SL) | units 12.33 (12.3326 lot) | P&L -26.04 USD (phi 0.52, truot gia 0.52)
+  NVDA SELL vao 201.0100 -> ra 196.1596 (TP) | units 7.73 (7.7314 lot) | P&L 36.88 USD (phi 0.31, truot gia 0.31)
+  NVDA BUY vao 197.9700 -> ra 199.0900 (end_of_data) | units 6.67 (6.6667 lot) | P&L 6.94 USD (phi 0.26, truot gia 0.26)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-06-01 10:00..2026-06-30 19:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-07 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 858 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -2.00% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.53 | Sharpe -4.02 | max DD 4.58% | VaR95 0.10% | CVaR95 0.25% | P&L -50.08 USD
+  Train (600 bars): return -2.79% | lenh: 6 (thang 1/thua 5) | win rate 16.67% | profit factor 0.35 | Sharpe -9.58 | max DD 4.21% | VaR95 0.07% | CVaR95 0.23% | P&L -69.86 USD
+  Test (258 bars): return 0.79% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 4.34 | max DD 1.18% | VaR95 0.13% | CVaR95 0.26% | P&L 19.78 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -2.00% | lenh: 7 (thang 2/thua 5) | win rate 28.57% | profit factor 0.53 | Sharpe -4.02 | max DD 4.58% | VaR95 0.10% | CVaR95 0.25% | P&L -50.08 USD
+  Train (600 bars): return -2.79% | lenh: 6 (thang 1/thua 5) | win rate 16.67% | profit factor 0.35 | Sharpe -9.58 | max DD 4.21% | VaR95 0.07% | CVaR95 0.23% | P&L -69.86 USD
+  Test (258 bars): return 0.79% | lenh: 1 (thang 1/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 4.34 | max DD 1.18% | VaR95 0.13% | CVaR95 0.26% | P&L 19.78 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 198.6000 -> ra 205.6296 (TP) | units 5.33 (5.3346 lot) | P&L 37.08 USD (phi 0.21, truot gia 0.21)
+  NVDA BUY vao 205.4800 -> ra 203.6114 (SL) | units 13.38 (13.3792 lot) | P&L -26.10 USD (phi 0.55, truot gia 0.55)
+  NVDA BUY vao 207.9300 -> ra 207.3600 (reversal) | units 5.39 (5.3937 lot) | P&L -3.52 USD (phi 0.22, truot gia 0.22)
+  NVDA SELL vao 207.3600 -> ra 209.5350 (SL) | units 11.49 (11.4943 lot) | P&L -25.95 USD (phi 0.48, truot gia 0.48)
+  NVDA BUY vao 212.2400 -> ra 209.7800 (SL) | units 10.16 (10.1626 lot) | P&L -25.86 USD (phi 0.43, truot gia 0.43)
+  NVDA BUY vao 213.4100 -> ra 209.1264 (SL) | units 5.84 (5.8363 lot) | P&L -25.50 USD (phi 0.25, truot gia 0.25)
+  NVDA SELL vao 196.7100 -> ra 193.3500 (time_exit) | units 6.03 (6.0293 lot) | P&L 19.78 USD (phi 0.24, truot gia 0.24)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-07-01 10:00..2026-07-31 19:30 UTC; so bar/symbol: {'NVDA': 858}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-08 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 4.83% | lenh: 12 (thang 7/thua 5) | win rate 58.33% | profit factor 2.09 | Sharpe 6.97 | max DD 2.59% | VaR95 0.18% | CVaR95 0.30% | P&L 120.71 USD
+  Train (573 bars): return 4.21% | lenh: 7 (thang 5/thua 2) | win rate 71.43% | profit factor 3.04 | Sharpe 9.12 | max DD 1.57% | VaR95 0.17% | CVaR95 0.27% | P&L 105.27 USD
+  Test (246 bars): return 0.62% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.26 | Sharpe 2.71 | max DD 1.50% | VaR95 0.23% | CVaR95 0.38% | P&L 15.44 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 4.83% | lenh: 12 (thang 7/thua 5) | win rate 58.33% | profit factor 2.09 | Sharpe 6.97 | max DD 2.59% | VaR95 0.18% | CVaR95 0.30% | P&L 120.71 USD
+  Train (573 bars): return 4.21% | lenh: 7 (thang 5/thua 2) | win rate 71.43% | profit factor 3.04 | Sharpe 9.12 | max DD 1.57% | VaR95 0.17% | CVaR95 0.27% | P&L 105.27 USD
+  Test (246 bars): return 0.62% | lenh: 5 (thang 2/thua 3) | win rate 40.00% | profit factor 1.26 | Sharpe 2.71 | max DD 1.50% | VaR95 0.23% | CVaR95 0.38% | P&L 15.44 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 208.0400 -> ra 211.8746 (TP) | units 9.78 (9.7793 lot) | P&L 36.69 USD (phi 0.41, truot gia 0.41)
+  NVDA BUY vao 209.9000 -> ra 213.7796 (TP) | units 9.67 (9.6658 lot) | P&L 36.69 USD (phi 0.41, truot gia 0.41)
+  NVDA BUY vao 215.3900 -> ra 219.1604 (TP) | units 9.95 (9.9460 lot) | P&L 36.64 USD (phi 0.43, truot gia 0.43)
+  NVDA BUY vao 219.7900 -> ra 224.5246 (TP) | units 7.92 (7.9203 lot) | P&L 36.80 USD (phi 0.35, truot gia 0.35)
+  NVDA SELL vao 218.2300 -> ra 221.2643 (SL) | units 8.24 (8.2392 lot) | P&L -25.72 USD (phi 0.36, truot gia 0.36)
+  NVDA BUY vao 223.3500 -> ra 224.9800 (time_exit) | units 6.59 (6.5876 lot) | P&L 10.15 USD (phi 0.29, truot gia 0.29)
+  NVDA SELL vao 218.9300 -> ra 221.1586 (SL) | units 11.22 (11.2179 lot) | P&L -25.98 USD (phi 0.49, truot gia 0.49)
+  NVDA SELL vao 210.0900 -> ra 213.7671 (SL) | units 6.80 (6.7988 lot) | P&L -25.57 USD (phi 0.29, truot gia 0.29)
+  NVDA BUY vao 221.9700 -> ra 230.1311 (TP) | units 4.59 (4.5950 lot) | P&L 37.09 USD (phi 0.20, truot gia 0.20)
+  NVDA BUY vao 229.1200 -> ra 225.7200 (reversal) | units 5.09 (5.0946 lot) | P&L -17.79 USD (phi 0.23, truot gia 0.23)
+  NVDA SELL vao 225.7200 -> ra 219.8668 (TP) | units 6.41 (6.4067 lot) | P&L 36.92 USD (phi 0.29, truot gia 0.29)
+  NVDA SELL vao 218.1300 -> ra 219.8000 (end_of_data) | units 8.65 (8.6548 lot) | P&L -15.21 USD (phi 0.38, truot gia 0.38)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-08-03 10:00..2026-08-31 19:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-09 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 819 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -4.91% | lenh: 17 (thang 4/thua 13) | win rate 23.53% | profit factor 0.54 | Sharpe -6.55 | max DD 6.49% | VaR95 0.20% | CVaR95 0.39% | P&L -122.65 USD
+  Train (573 bars): return -2.62% | lenh: 15 (thang 5/thua 10) | win rate 33.33% | profit factor 0.70 | Sharpe -4.50 | max DD 3.75% | VaR95 0.23% | CVaR95 0.43% | P&L -65.56 USD
+  Test (246 bars): return 0.37% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 1.34 | Sharpe 1.88 | max DD 2.10% | VaR95 0.15% | CVaR95 0.23% | P&L 9.24 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -4.91% | lenh: 17 (thang 4/thua 13) | win rate 23.53% | profit factor 0.54 | Sharpe -6.55 | max DD 6.49% | VaR95 0.20% | CVaR95 0.39% | P&L -122.65 USD
+  Train (573 bars): return -2.62% | lenh: 15 (thang 5/thua 10) | win rate 33.33% | profit factor 0.70 | Sharpe -4.50 | max DD 3.75% | VaR95 0.23% | CVaR95 0.43% | P&L -65.56 USD
+  Test (246 bars): return 0.37% | lenh: 3 (thang 1/thua 2) | win rate 33.33% | profit factor 1.34 | Sharpe 1.88 | max DD 2.10% | VaR95 0.15% | CVaR95 0.23% | P&L 9.24 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 225.0200 -> ra 224.2900 (reversal) | units 6.02 (6.0168 lot) | P&L -4.93 USD (phi 0.27, truot gia 0.27)
+  NVDA SELL vao 224.2900 -> ra 227.0221 (SL) | units 9.15 (9.1503 lot) | P&L -25.82 USD (phi 0.41, truot gia 0.41)
+  NVDA BUY vao 231.3100 -> ra 234.3796 (TP) | units 12.22 (12.2164 lot) | P&L 36.37 USD (phi 0.57, truot gia 0.57)
+  NVDA BUY vao 234.5100 -> ra 231.1843 (SL) | units 7.52 (7.5172 lot) | P&L -25.71 USD (phi 0.35, truot gia 0.35)
+  NVDA SELL vao 225.5900 -> ra 222.5911 (TP) | units 12.50 (12.5045 lot) | P&L 36.37 USD (phi 0.56, truot gia 0.56)
+  NVDA SELL vao 218.7100 -> ra 219.7000 (reversal) | units 8.36 (8.3572 lot) | P&L -9.00 USD (phi 0.37, truot gia 0.37)
+  NVDA BUY vao 219.7000 -> ra 218.1550 (SL) | units 16.18 (16.1812 lot) | P&L -26.42 USD (phi 0.71, truot gia 0.71)
+  NVDA SELL vao 209.7800 -> ra 212.1736 (SL) | units 10.44 (10.4446 lot) | P&L -25.88 USD (phi 0.44, truot gia 0.44)
+  NVDA BUY vao 212.0300 -> ra 216.4271 (TP) | units 8.53 (8.5283 lot) | P&L 36.78 USD (phi 0.36, truot gia 0.36)
+  NVDA BUY vao 215.9700 -> ra 213.7907 (SL) | units 11.47 (11.4716 lot) | P&L -25.99 USD (phi 0.50, truot gia 0.50)
+  NVDA SELL vao 213.7900 -> ra 216.1214 (SL) | units 10.72 (10.7230 lot) | P&L -25.92 USD (phi 0.46, truot gia 0.46)
+  NVDA BUY vao 223.1500 -> ra 226.1361 (TP) | units 12.56 (12.5583 lot) | P&L 36.38 USD (phi 0.56, truot gia 0.56)
+  NVDA BUY vao 227.6000 -> ra 226.3800 (reversal) | units 14.68 (14.6751 lot) | P&L -19.24 USD (phi 0.67, truot gia 0.67)
+  NVDA SELL vao 226.3800 -> ra 227.8007 (SL) | units 17.60 (17.5968 lot) | P&L -26.59 USD (phi 0.80, truot gia 0.80)
+  NVDA BUY vao 228.2100 -> ra 225.7500 (SL) | units 10.16 (10.1626 lot) | P&L -25.93 USD (phi 0.46, truot gia 0.46)
+  NVDA SELL vao 221.4900 -> ra 223.8793 (SL) | units 10.46 (10.4634 lot) | P&L -25.93 USD (phi 0.46, truot gia 0.46)
+  NVDA BUY vao 230.7600 -> ra 230.6100 (time_exit) | units 4.92 (4.9206 lot) | P&L -1.19 USD (phi 0.23, truot gia 0.23)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-09-01 10:00..2026-09-30 19:30 UTC; so bar/symbol: {'NVDA': 819}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-10 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 858 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 5.11% | lenh: 20 (thang 10/thua 10) | win rate 50.00% | profit factor 1.63 | Sharpe 5.58 | max DD 3.53% | VaR95 0.23% | CVaR95 0.39% | P&L 127.63 USD
+  Train (600 bars): return 3.95% | lenh: 15 (thang 7/thua 8) | win rate 46.67% | profit factor 1.63 | Sharpe 6.09 | max DD 3.22% | VaR95 0.23% | CVaR95 0.40% | P&L 98.70 USD
+  Test (258 bars): return 1.16% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.62 | Sharpe 4.35 | max DD 2.66% | VaR95 0.23% | CVaR95 0.39% | P&L 28.93 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return 5.11% | lenh: 20 (thang 10/thua 10) | win rate 50.00% | profit factor 1.63 | Sharpe 5.58 | max DD 3.53% | VaR95 0.23% | CVaR95 0.39% | P&L 127.63 USD
+  Train (600 bars): return 3.95% | lenh: 15 (thang 7/thua 8) | win rate 46.67% | profit factor 1.63 | Sharpe 6.09 | max DD 3.22% | VaR95 0.23% | CVaR95 0.40% | P&L 98.70 USD
+  Test (258 bars): return 1.16% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 1.62 | Sharpe 4.35 | max DD 2.66% | VaR95 0.23% | CVaR95 0.39% | P&L 28.93 USD
+
+== LENH DA DONG ==
+  NVDA BUY vao 234.7900 -> ra 237.8532 (TP) | units 12.24 (12.2420 lot) | P&L 36.35 USD (phi 0.57, truot gia 0.57)
+  NVDA BUY vao 239.5600 -> ra 242.0125 (TP) | units 15.29 (15.2905 lot) | P&L 36.03 USD (phi 0.73, truot gia 0.73)
+  NVDA BUY vao 241.6800 -> ra 240.4900 (reversal) | units 15.05 (15.0538 lot) | P&L -19.37 USD (phi 0.73, truot gia 0.73)
+  NVDA SELL vao 240.4900 -> ra 236.8450 (TP) | units 10.29 (10.2881 lot) | P&L 36.51 USD (phi 0.49, truot gia 0.49)
+  NVDA SELL vao 237.9800 -> ra 234.8236 (TP) | units 11.88 (11.8805 lot) | P&L 36.37 USD (phi 0.57, truot gia 0.57)
+  NVDA SELL vao 234.2000 -> ra 235.6486 (SL) | units 17.26 (17.2584 lot) | P&L -26.62 USD (phi 0.81, truot gia 0.81)
+  NVDA SELL vao 227.7900 -> ra 225.7039 (TP) | units 17.98 (17.9764 lot) | P&L 35.86 USD (phi 0.82, truot gia 0.82)
+  NVDA SELL vao 226.4600 -> ra 226.4700 (reversal) | units 10.00 (9.9971 lot) | P&L -1.01 USD (phi 0.45, truot gia 0.45)
+  NVDA BUY vao 226.4700 -> ra 225.1929 (SL) | units 19.57 (19.5749 lot) | P&L -26.77 USD (phi 0.89, truot gia 0.89)
+  NVDA SELL vao 224.3500 -> ra 226.0943 (SL) | units 14.33 (14.3325 lot) | P&L -26.29 USD (phi 0.64, truot gia 0.64)
+  NVDA BUY vao 228.1200 -> ra 226.5021 (SL) | units 15.45 (15.4525 lot) | P&L -26.41 USD (phi 0.71, truot gia 0.71)
+  NVDA SELL vao 221.0300 -> ra 217.6904 (TP) | units 11.23 (11.2287 lot) | P&L 36.51 USD (phi 0.50, truot gia 0.50)
+  NVDA SELL vao 217.7700 -> ra 213.3054 (TP) | units 8.40 (8.3993 lot) | P&L 36.77 USD (phi 0.37, truot gia 0.37)
+  NVDA SELL vao 215.4700 -> ra 217.2900 (reversal) | units 8.93 (8.9263 lot) | P&L -17.02 USD (phi 0.38, truot gia 0.38)
+  NVDA BUY vao 217.2900 -> ra 215.2800 (time_exit) | units 5.83 (5.8304 lot) | P&L -12.23 USD (phi 0.25, truot gia 0.25)
+  NVDA SELL vao 211.6700 -> ra 213.5150 (SL) | units 13.55 (13.5501 lot) | P&L -26.15 USD (phi 0.57, truot gia 0.57)
+  NVDA BUY vao 216.2000 -> ra 213.4500 (time_exit) | units 7.35 (7.3514 lot) | P&L -20.85 USD (phi 0.32, truot gia 0.32)
+  NVDA SELL vao 214.0100 -> ra 211.1782 (TP) | units 13.24 (13.2425 lot) | P&L 36.37 USD (phi 0.57, truot gia 0.57)
+  NVDA SELL vao 208.4700 -> ra 204.0375 (TP) | units 8.46 (8.4602 lot) | P&L 36.79 USD (phi 0.35, truot gia 0.35)
+  NVDA SELL vao 203.2900 -> ra 202.8700 (end_of_data) | units 8.17 (8.1699 lot) | P&L 2.77 USD (phi 0.33, truot gia 0.33)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-10-01 10:00..2026-10-30 19:30 UTC; so bar/symbol: {'NVDA': 858}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+==== 2026-11 ==== 
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: us_securities (USSecTrend (Kathy — US AI/chip/EDA)) | von desk: 2500 USD | bars: 730 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: NVDA
+
+== TONG DESK (gop moi symbol) ==
+  Full: return -1.28% | lenh: 12 (thang 4/thua 8) | win rate 33.33% | profit factor 0.82 | Sharpe -1.81 | max DD 6.13% | VaR95 0.16% | CVaR95 0.34% | P&L -32.04 USD
+  Train (510 bars): return -4.58% | lenh: 7 (thang 1/thua 6) | win rate 14.29% | profit factor 0.24 | Sharpe -12.28 | max DD 6.13% | VaR95 0.16% | CVaR95 0.35% | P&L -114.58 USD
+  Test (220 bars): return 3.30% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 3.85 | Sharpe 12.79 | max DD 1.75% | VaR95 0.14% | CVaR95 0.29% | P&L 82.54 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- NVDA: von 2500 USD, risk 1%/lenh, contract size 1, bo qua 0 tin hieu vi size = 0
+  Full: return -1.28% | lenh: 12 (thang 4/thua 8) | win rate 33.33% | profit factor 0.82 | Sharpe -1.81 | max DD 6.13% | VaR95 0.16% | CVaR95 0.34% | P&L -32.04 USD
+  Train (510 bars): return -4.58% | lenh: 7 (thang 1/thua 6) | win rate 14.29% | profit factor 0.24 | Sharpe -12.28 | max DD 6.13% | VaR95 0.16% | CVaR95 0.35% | P&L -114.58 USD
+  Test (220 bars): return 3.30% | lenh: 5 (thang 3/thua 2) | win rate 60.00% | profit factor 3.85 | Sharpe 12.79 | max DD 1.75% | VaR95 0.14% | CVaR95 0.29% | P&L 82.54 USD
+
+== LENH DA DONG ==
+  NVDA SELL vao 203.6700 -> ra 195.0557 (TP) | units 4.35 (4.3532 lot) | P&L 37.15 USD (phi 0.18, truot gia 0.18)
+  NVDA SELL vao 182.7100 -> ra 188.9264 (SL) | units 4.02 (4.0216 lot) | P&L -25.29 USD (phi 0.15, truot gia 0.15)
+  NVDA BUY vao 189.3600 -> ra 184.0093 (SL) | units 4.67 (4.6723 lot) | P&L -25.35 USD (phi 0.18, truot gia 0.18)
+  NVDA BUY vao 177.7700 -> ra 170.8443 (SL) | units 3.61 (3.6097 lot) | P&L -25.26 USD (phi 0.13, truot gia 0.13)
+  NVDA SELL vao 167.6200 -> ra 172.7650 (SL) | units 4.86 (4.8591 lot) | P&L -25.33 USD (phi 0.16, truot gia 0.16)
+  NVDA BUY vao 176.8000 -> ra 171.6036 (SL) | units 4.81 (4.8110 lot) | P&L -25.34 USD (phi 0.17, truot gia 0.17)
+  NVDA BUY vao 165.9600 -> ra 155.3657 (SL) | units 2.36 (2.3598 lot) | P&L -25.16 USD (phi 0.08, truot gia 0.08)
+  NVDA SELL vao 143.3200 -> ra 138.2575 (TP) | units 7.41 (7.4074 lot) | P&L 37.08 USD (phi 0.21, truot gia 0.21)
+  NVDA SELL vao 138.5900 -> ra 131.9429 (TP) | units 5.64 (5.6415 lot) | P&L 37.19 USD (phi 0.16, truot gia 0.16)
+  NVDA BUY vao 166.3300 -> ra 164.2300 (reversal) | units 1.67 (1.6731 lot) | P&L -3.62 USD (phi 0.06, truot gia 0.06)
+  NVDA SELL vao 164.2300 -> ra 156.0625 (TP) | units 4.59 (4.5914 lot) | P&L 37.20 USD (phi 0.15, truot gia 0.15)
+  NVDA SELL vao 145.4700 -> ra 150.4629 (SL) | units 5.01 (5.0072 lot) | P&L -25.29 USD (phi 0.15, truot gia 0.15)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-11-02 11:00..2026-11-27 17:45 UTC; so bar/symbol: {'NVDA': 730}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
