@@ -155,6 +155,128 @@ def _webui_settings(cfg):
             auto_start if isinstance(auto_start, bool) else False)
 
 
+def _live_proc_name(desk):
+    """Ten tien trinh live cua 1 desk (muc 90): "live-<desk>" —
+    moi desk chay 1 process live rieng, lech pha theo lich
+    symbol_schedule (live.py)."""
+    return f"live-{desk}"
+
+
+def _live_status():
+    """Trang thai live GOM cac desk (muc 90).
+
+    Tra {running, mode, started, desks}: running = co it nhat 1
+    desk dang chay (ke ca tien trinh "live" kieu cu neu con);
+    mode/started lay tu desk dang chay co started som nhat (giu
+    dang LiveState cu {running, mode, started} cho frontend);
+    desks = {desk: bool} tung desk active.
+    """
+    try:
+        desks = active_live_desks(_load_cfg())
+    except Exception:  # noqa: BLE001 — config hong thi coi nhu khong desk
+        desks = []
+    per_desk = {}
+    running = False
+    mode = None
+    started = None
+    for desk in desks:
+        st = _proc_status(_live_proc_name(desk))
+        per_desk[desk] = st["running"]
+        if st["running"]:
+            running = True
+            if mode is None:
+                mode = st["mode"]
+            if started is None or (st["started"] and st["started"] < started):
+                started = st["started"]
+    legacy = _proc_status("live")
+    if legacy["running"] and not running:
+        running = True
+        mode = legacy["mode"]
+        started = legacy["started"]
+    return {"running": running, "mode": mode, "started": started,
+            "desks": per_desk}
+
+
+def _all_live_proc_names():
+    """Moi ten tien trinh live co the co (muc 90): "live" kieu cu +
+    "live-<desk>" cho moi desk trong fund.desks / data.symbols /
+    active_desks — dung cho Stop Live (dung tat ca)."""
+    cfg = _load_cfg()
+    names = {"live"}
+    desks = set()
+    try:
+        desks |= set(active_live_desks(cfg))
+    except Exception:  # noqa: BLE001
+        pass
+    desks |= set(((cfg.get("fund") or {}).get("desks") or {}).keys())
+    desks |= set(((cfg.get("data") or {}).get("symbols") or {}).keys())
+    for desk in desks:
+        names.add(_live_proc_name(desk))
+    # Ca tien trinh live da dang ky that (ke ca khi config hien tai
+    # khong con liet ke desk do) — Stop phai dung duoc het.
+    try:
+        registered = list(_PROCS) + _MANAGER.names()
+    except Exception:  # noqa: BLE001
+        registered = []
+    for name in registered:
+        if name == "live" or name.startswith("live-"):
+            names.add(name)
+    return sorted(names)
+
+
+def _resolve_log_process(process):
+    """Anh xa ten process cua /api/logs sang tien trinh quan ly
+    that (muc 90). Tra ten that, hoac None neu khong hop le.
+
+    "live" (ten cu, frontend LogViewer dung) -> tien trinh live
+    dang co that dau tien theo thu tu: "live" kieu cu, roi
+    "live-<desk>" theo thu tu desk active; chua co tien trinh nao
+    thi ve desk mac dinh. "live-<desk>" cua desk da biet thi dung
+    thang. Ten trong MANAGED_PROCESSES giu nguyen.
+    """
+    if process != "live" and not process.startswith("live-"):
+        return process if process in MANAGED_PROCESSES else None
+    if process.startswith("live-"):
+        desk = process[len("live-"):]
+        known = set()
+        cfg = _load_cfg()
+        try:
+            known |= set(active_live_desks(cfg))
+        except Exception:  # noqa: BLE001
+            pass
+        known |= set(((cfg.get("fund") or {}).get("desks") or {}).keys())
+        known |= set(((cfg.get("data") or {}).get("symbols") or {}).keys())
+        # Desk cua tien trinh da dang ky that cung duoc chap nhan.
+        try:
+            known |= {n[len("live-"):] for n in _MANAGER.names()
+                      if n.startswith("live-")}
+        except Exception:  # noqa: BLE001
+            pass
+        return process if desk in known else None
+    # process == "live"
+    ordered = ["live"]
+    try:
+        ordered += [_live_proc_name(d)
+                    for d in active_live_desks(_load_cfg())]
+    except Exception:  # noqa: BLE001
+        pass
+    ordered += [n for n in _all_live_proc_names() if n not in ordered]
+    # 1) Tien trinh live dang chay dau tien theo thu tu desk active.
+    for name in ordered:
+        if _proc_status(name)["running"]:
+            return name
+    # 2) Khong co cai dang chay: tien trinh bat dau gan nhat (buffer
+    # log cua lan chay vua dung — Stop khong xoa log).
+    best, best_started = None, None
+    for name in ordered:
+        started = _MANAGER.status(name)["started_utc"]
+        if started and (best_started is None or started > best_started):
+            best, best_started = name, started
+    if best is not None:
+        return best
+    return _live_proc_name(_default_live_desk())
+
+
 def _default_live_desk():
     """Desk mac dinh khi khoi dong live (muc 77).
 
@@ -461,13 +583,28 @@ def _set_verdict_news_last_seen(value):
 
 
 def _latest_verdict_created_utc(desk="xauusd"):
-    """created_utc cua verdict moi nhat cua desk; None neu chua co."""
+    """created_utc cua verdict moi nhat cua desk; None neu chua co.
+
+    Muc 90: kho khoa theo symbol — verdict cap desk (khong mang
+    symbol) duoc uu tien nhu hanh vi cu; khong co thi lay verdict
+    theo symbol moi nhat cua desk do."""
     try:
         verdicts = load_verdicts()
     except Exception:  # noqa: BLE001 — kho hong thi coi nhu chua co
         return None
-    verdict = (verdicts or {}).get(desk) or {}
-    created = verdict.get("created_utc")
+    if not verdicts:
+        return None
+    desk_level = verdicts.get(desk)
+    if desk_level is not None and not desk_level.get("symbol"):
+        created = desk_level.get("created_utc")
+        return str(created) if created else None
+    candidates = [v for v in verdicts.values()
+                  if isinstance(v, dict) and v.get("desk") == desk]
+    if not candidates:
+        return None
+    newest = max(candidates,
+                 key=lambda v: str(v.get("created_utc") or ""))
+    created = newest.get("created_utc")
     return str(created) if created else None
 
 
@@ -991,20 +1128,40 @@ def _empty_portfolio_risk_report(cfg):
 # --- App ---
 
 def _start_all():
-    """Khoi dong ca Live (che do recommend), Telegram listener va
-    verdict-watch (keo verdict PTCB tu kho GitHub, muc 80) — dung
+    """Khoi dong Live cho MOI desk active (che do recommend, muc
+    90 — moi desk 1 tien trinh "live-<desk>" rieng, lech pha theo
+    lich trong live.py), Telegram listener va verdict-watch (keo
+    verdict PTCB cua ca 10 symbol tu kho GitHub, muc 80+90) — dung
     tap START ALL cua tab Quan ly.
 
     Moi thanh phan khoi dong doc lap qua cung helper _start_proc
     nhu nut rieng: 1 cai loi thi cai kia van thu, ca ba ket qua
     deu duoc tra ve. Thanh phan da chay thi ok:true (khong phai
-    loi) — ly do (reason) lay nguyen tu helper.
+    loi) — ly do (reason) lay nguyen tu helper. Live ok chi khi
+    MOI desk deu chay (hoac da chay); reason ghep theo tung desk.
     """
-    live_argv = [sys.executable, "-m", "diamondx10", "live",
-                 "--desk", _default_live_desk(), "--recommend-only"]
-    live_ok, live_reason = _start_proc("live", live_argv, "recommend")
-    if not live_ok and _proc_status("live")["running"]:
-        live_ok = True  # da chay: idempotent, khong phai loi
+    try:
+        desks = active_live_desks(_load_cfg())
+    except Exception:  # noqa: BLE001 — config hong thi ve desk mac dinh
+        desks = []
+    if not desks:
+        desks = [_default_live_desk()]
+    live_ok = True
+    live_parts = []
+    for desk in desks:
+        name = _live_proc_name(desk)
+        argv = [sys.executable, "-m", "diamondx10", "live",
+                "--desk", desk, "--recommend-only"]
+        ok, reason = _start_proc(name, argv, "recommend")
+        if not ok and _proc_status(name)["running"]:
+            ok = True  # da chay: idempotent, khong phai loi
+        live_ok = live_ok and ok
+        live_parts.append((desk, reason))
+    if len(live_parts) == 1:
+        # 1 desk: giu nguyen ly do cua helper (hop dong cu).
+        live_reason = live_parts[0][1]
+    else:
+        live_reason = "; ".join(f"{d}: {r}" for d, r in live_parts)
     listener_argv = [sys.executable, "-m", "diamondx10",
                      "telegram-listen"]
     listener_ok, listener_reason = _start_proc(
@@ -1203,6 +1360,7 @@ def create_app(static_dir=None):
             tg_ready = bool(telegram.setup_status(cfg).get("ready"))
         except Exception:  # noqa: BLE001 — telegram loi thi coi nhu chua san
             tg_ready = False
+        live = _live_status()
         return {
             "equity": fund["equity"],
             "capital": fund["capital"],
@@ -1210,7 +1368,8 @@ def create_app(static_dir=None):
             "kill_switch_on": killswitch.is_engaged(),
             "mt5_ok": _mt5_ok(cfg),
             "telegram_ready": tg_ready,
-            "live_running": _proc_status("live")["running"],
+            "live_running": live["running"],
+            "live_desks": live["desks"],
             "listener_running": _proc_status("listener")["running"],
             "verdict_watch_running": _proc_status(
                 "verdict-watch")["running"],
@@ -1469,6 +1628,7 @@ def create_app(static_dir=None):
         for verdict in verdicts.values():
             items.append({
                 "desk": verdict.get("desk"),
+                "symbol": verdict.get("symbol"),
                 "analyst": verdict.get("analyst"),
                 "direction": verdict.get("direction"),
                 "confidence": verdict.get("confidence"),
@@ -1626,14 +1786,12 @@ def create_app(static_dir=None):
         except Exception as exc:  # noqa: BLE001 — thu muc loi thi rong
             print(f"LOI webapi team-news briefings: {exc}")
             briefings_by_desk = {}
-        try:
-            verdicts = load_verdicts()
-        except Exception as exc:  # noqa: BLE001 — kho hong thi rong
-            print(f"LOI webapi team-news verdicts: {exc}")
-            verdicts = {}
         verdicts_out = {}
         for desk in BRIEFING_DESKS:
-            verdict = verdicts.get(desk)
+            try:
+                verdict = load_verdict(None, desk)
+            except Exception:  # noqa: BLE001 — kho hong thi coi nhu chua co
+                verdict = None
             if verdict:
                 verdicts_out[desk] = {
                     "direction": verdict.get("direction"),
@@ -1926,7 +2084,7 @@ def create_app(static_dir=None):
 
     @app.get("/api/live")
     def api_live():
-        return _proc_status("live")
+        return _live_status()
 
     @app.post("/api/live/start")
     def api_live_start(payload: dict):
@@ -1940,12 +2098,15 @@ def create_app(static_dir=None):
                 "--desk", desk]
         if mode == "recommend":
             argv.append("--recommend-only")
-        ok, reason = _start_proc("live", argv, mode, lang=lang)
+        ok, reason = _start_proc(_live_proc_name(desk), argv, mode,
+                                 lang=lang)
         return {"ok": ok, "reason": reason}
 
     @app.post("/api/live/stop")
     def api_live_stop():
-        _stop_proc("live")
+        # Dung MOI tien trinh live (muc 90: moi desk 1 tien trinh).
+        for name in _all_live_proc_names():
+            _stop_proc(name)
         return {"ok": True}
 
     @app.get("/api/listener")
@@ -1994,17 +2155,20 @@ def create_app(static_dir=None):
     def api_logs(process: str = "live", after: int = 0):
         """Log da bat cua 1 tien trinh duoc quan ly.
 
-        ?process=live|listener|diagnostics &after=N (cursor: so dong
-        da doc; tra chi cac dong moi hon + total de poll tang dan).
+        ?process=live|listener|diagnostics|verdict-watch|live-<desk>
+        &after=N (cursor: so dong da doc; tra chi cac dong moi hon +
+        total de poll tang dan). "live" anh xa sang tien trinh live
+        that dang co (muc 90 — moi desk 1 tien trinh live-<desk>).
         Ten tien trinh la thi 400.
         """
-        if process not in MANAGED_PROCESSES:
+        resolved = _resolve_log_process(process)
+        if resolved is None:
             raise HTTPException(
                 status_code=400,
                 detail=_i18n_t(
                     "mgr.logs_bad_process",
                     _resolve_language(_load_cfg()), process=process))
-        return _proc_lines(process, after=after)
+        return _proc_lines(resolved, after=after)
 
     @app.post("/api/diagnostics")
     def api_diagnostics_start():

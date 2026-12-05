@@ -110,7 +110,8 @@ KNOWN_DESKS = {"EURUSD": "forex", "XAUUSD": "xauusd",
                "BTCUSD": "crypto", "ETHUSD": "crypto",
                "BNBUSD": "crypto", "AMD": "us_securities",
                "CDNS": "us_securities", "SNPS": "us_securities",
-               "INTC": "us_securities", "NVDA": "us_securities"}
+               "INTC": "us_securities", "NVDA": "us_securities",
+               "UKOIL": "oil", "USOIL": "oil"}
 
 
 class InsufficientHistoryError(ValueError):

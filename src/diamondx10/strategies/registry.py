@@ -20,6 +20,7 @@ from .base import SHARED_DEFAULTS, Strategy
 from .breakout import DonchianBreakout
 from .crypto import CryptoMomentum
 from .forex import ForexTrend
+from .oil import OilTrend
 from .soft_rules import (
     HARD_RULE_KEYS,
     check_hard_rule_keys,
@@ -35,6 +36,7 @@ DESK_STRATEGY_CLASSES = {
     "us_securities": USSecTrend,
     "xauusd": XauusdTrend,
     "crypto": CryptoMomentum,
+    "oil": OilTrend,
 }
 
 STRATEGY_REGISTRY = {

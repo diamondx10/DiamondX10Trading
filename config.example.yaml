@@ -13,21 +13,27 @@ fund:
     us_securities: {manager: "Kathy", capital_usd: 2500}
     xauusd: {manager: "Yumi", capital_usd: 2500}
     crypto: {manager: "Rich", capital_usd: 2500}
+    # Desk dau (muc 90, v55): UKOIL + USOIL, Rich phu trach (dau tu
+    # quoc te). Von mo phong 2.500 nhu cac desk khac — tong von mo
+    # phong cac desk thanh 12.500; live KHONG dung cac so nay khi
+    # capital.use_demo_balance bat (chia theo so du demo that).
+    oil: {manager: "Rich", capital_usd: 2500}
 # Von LIVE (xem docs/trading-principles.md, muc 75 — Phu chot
-# phuong an A ngay 2026-12-03, dinh chinh cung ngay: chi co 1 desk
-# xauusd chay live): live tinh size theo SO DU DEMO MT5 THAT
-# (account_info().balance) chia deu cho cac desk DANG CHAY LIVE
-# (active_desks) — hien chi [xauusd] nen von desk vang = TOAN BO so du
-# demo (2.000 USD), thay cho von mo phong 2.500/desk trong fund.desks
-# o tren. Risk % theo bang per_symbol_pct KHONG doi (XAUUSD 10% ->
-# 200 USD/lenh thay vi 250). Bat them desk thi them ten vao danh sach
-# nay, so du tu chia lai. Von mo phong 10.000 USD o tren CHI dung
-# cho backtest/optimizer (co so mo phong khong doi). Khong doc duoc
+# phuong an A ngay 2026-12-03; mo rong 5 desk o muc 90, v55): live
+# tinh size theo SO DU DEMO MT5 THAT (account_info().balance) chia
+# deu cho cac desk DANG CHAY LIVE (active_desks) — ca 5 desk chay
+# live nen moi desk nhan balance/5 (balance 10.000 USD -> 2.000
+# USD/desk; XAUUSD la symbol duy nhat cua desk vang nen risk 10% =
+# 200 USD/lenh, thay vi 1.000 USD/lenh khi chi 1 desk chay). Risk %
+# theo bang per_symbol_pct KHONG doi. Symbol cua desk nhieu symbol
+# (crypto, us_securities, oil) chia tiep von desk deu cho tung
+# symbol. Von mo phong 10.000 USD o tren CHI dung cho
+# backtest/optimizer (co so mo phong khong doi). Khong doc duoc
 # so du -> live GIU (hold), khong phat khuyen nghi, khong bao gio
 # am tham roi ve von mo phong.
 capital:
   use_demo_balance: true
-  active_desks: [xauusd]
+  active_desks: [xauusd, forex, crypto, us_securities, oil]
 risk:
   max_risk_per_trade_pct: 1.0
   # Rui ro RIENG theo symbol (% von cua symbol do). Chi nhung symbol can
@@ -164,6 +170,18 @@ strategy:
     NVDA: {sma_fast: 9, sma_slow: 21, rsi_buy_low: 55, rsi_buy_high: 75, rsi_sell_low: 25, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 2.0, trail_mult: 2.0, adx_min: 25, min_atr_pct: 0.0020}
     # Mean-reversion-prone / weak-trend name: slowest cross, narrowest RSI window, shortest TP, widest trail.
     INTC: {sma_fast: 10, sma_slow: 30, rsi_buy_high: 65, rsi_sell_low: 35, atr_sl_mult: 2.0, tp_mult: 1.5, trail_mult: 2.0, adx_min: 20, min_atr_pct: 0.0015}
+    # RESEARCH PLACEHOLDER (2026-12-05, per-symbol hunt — Phu order):
+    # UKOIL/USOIL have NO validated rule yet. These entries are the repo
+    # GLOBAL defaults (SHARED_DEFAULTS, strategies/base.py) written out
+    # explicitly — no gates, no opinion — so the hunt has a defined
+    # baseline to beat. The hunt replaces them when a hunted rule
+    # lands. Risk: 1% default (not in risk.per_symbol_pct);
+    # R:R 2:1 (tp_mult default 2.0). From v55 (rule 90) the oil desk
+    # IS in fund.desks / capital.active_desks and runs live
+    # (recommend-only) on these placeholder params until the hunt
+    # lands — Phu's explicit order, see rule 90.
+    UKOIL: {sma_fast: 5, sma_slow: 20, rsi_buy_low: 50, rsi_buy_high: 70, rsi_sell_low: 30, rsi_sell_high: 50, rsi_extreme_high: 80, rsi_extreme_low: 20, atr_sl_mult: 1.5, tp_mult: 2.0, trail_mult: 1.5, trailing_enabled: 1, max_hold_bars: 0, adx_min: 0, min_atr_pct: 0.0}
+    USOIL: {sma_fast: 5, sma_slow: 20, rsi_buy_low: 50, rsi_buy_high: 70, rsi_sell_low: 30, rsi_sell_high: 50, rsi_extreme_high: 80, rsi_extreme_low: 20, atr_sl_mult: 1.5, tp_mult: 2.0, trail_mult: 1.5, trailing_enabled: 1, max_hold_bars: 0, adx_min: 0, min_atr_pct: 0.0}
   # Quy tac mem (soft rules — xem strategies/soft_rules.py). Bo comment
   # de dung. Moi rule: name (duy nhat, bat buoc), scope (bo qua = moi
   # symbol; {desk: ...} hoac {symbol: ...}), condition (type + tham so),
@@ -306,6 +324,13 @@ data:
     #   canh bao khi thieu symbol, chi loi khi khong tim thay symbol nao.
     us_securities: ["AMD", "INTC", "NVDA"]
     xauusd: ["XAUUSD"]
+    # Oil desk (2026-12-05, per-symbol hunt — Phu order): UKOIL (Brent)
+    # + USOIL (WTI). In fund.desks / capital.active_desks from v55
+    # (rule 90) — runs live recommend-only on placeholder params
+    # until the hunt lands. Exness names oil
+    # USOIL/UKOIL; Trial server adds the 'm' suffix via
+    # mt5_feed.build_symbol_map (tries suffixed first, then plain).
+    oil: ["UKOIL", "USOIL"]
     crypto: ["BTCUSD", "BNBUSD", "ETHUSD"]
 # Backtest Phase 3 (docs/backtest.md): phi + truot gia GIA DINH, bao thu.
 # fee_pct: % tren notional (units x gia vao), tru 1 lan moi lenh tron.
@@ -343,9 +368,16 @@ mt5:
 # khong --once thi lap toi bien nen tiep theo toi khi Ctrl+C.
 # timeframe: khung nen moi chu ky (mac dinh M15).
 # interval_min: so phut giua 2 chu ky o che do lap (mac dinh 15).
+# stagger_step_seconds (muc 90, v55): lech pha giua cac symbol trong
+#   chu ky M15 — symbol thu i (thu tu desk trong capital.active_desks,
+#   roi thu tu symbol trong data.symbols) chay o bien nen + i*step.
+#   Mac dinh 60 -> 10 symbol o +0/+60/.../+540 giay. Moi desk 1
+#   process live rieng, can chinh theo dong ho tuong (khong troi).
+# symbol_offsets_seconds: ghi de offset tung symbol (giay) neu can.
 live:
   timeframe: M15
   interval_min: 15
+  stagger_step_seconds: 60
 # Che do khuyen nghi (xem docs/live-loop.md §6).
 # require_confirmation: true thi tool KHONG tu dat lenh khi co tin hieu:
 #   chi gui khuyen nghi Telegram kem nut "Dat lenh", cho bam nut moi dat
@@ -460,6 +492,9 @@ news:
       keywords: ["NVDA", "Nvidia", "AMD", "Intel", "INTC", "Cadence",
                  "CDNS", "Synopsys", "SNPS", "semiconductor", "AI chip",
                  "earnings"]
+    oil:
+      keywords: ["UKOIL", "USOIL", "Brent", "WTI", "crude oil", "OPEC",
+                 "oil price", "oil prices", "EIA inventories"]
   # Nguon tin: tier 2 (BAO CHI — feed RSS cong khai). Tier 1 CHINH THONG
   # (Fed/ECB/SEC...) doc thu cong, khong co feed; tier 3 RO RI (x.com)
   # Rich tim thu cong, khong co feed tu dong — xem docs/market-news.md.
@@ -472,6 +507,8 @@ news:
        url: "https://news.google.com/rss/search?q=%22Federal+Reserve%22+OR+ECB+OR+%22interest+rate+decision%22+OR+CPI+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
     - {name: "Google News — Bitcoin", tier: 2, desks: ["crypto"],
        url: "https://news.google.com/rss/search?q=Bitcoin+OR+Ethereum+OR+BNB+price+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
+    - {name: "Google News — Oil/OPEC", tier: 2, desks: ["oil"],
+       url: "https://news.google.com/rss/search?q=Brent+OR+WTI+OR+OPEC+OR+%22crude+oil%22+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
     - {name: "Google News — AI chips/earnings", tier: 2, desks: ["us_securities"],
        url: "https://news.google.com/rss/search?q=NVDA+OR+Nvidia+OR+AMD+OR+semiconductor+earnings+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
     - {name: "Bloomberg — Markets", tier: 2, desks: ["forex", "us_securities"],
@@ -486,7 +523,7 @@ news:
        url: "https://www.nasdaq.com/feed/rssoutbound?category=Commodities"}
     - {name: "Mining.com", tier: 2, desks: ["xauusd"],
        url: "https://www.mining.com/feed/"}
-    - {name: "OilPrice.com", tier: 2, desks: ["xauusd", "forex"],
+    - {name: "OilPrice.com", tier: 2, desks: ["xauusd", "forex", "oil"],
        url: "https://oilprice.com/rss/main"}
     - {name: "Guardian — Commodities", tier: 2, desks: ["xauusd"],
        url: "https://www.theguardian.com/business/commodities/rss"}

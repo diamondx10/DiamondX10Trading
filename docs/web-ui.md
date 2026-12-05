@@ -515,15 +515,19 @@ tu backend.
 
 **Nut Khoi dong tat ca — START ALL (quy tac 57, 82).** Dau tab Quan
 ly, muc Dieu khien co nut **Khoi dong tat ca (Live + Listener +
-Verdict)** (`POST /api/start-all`): 1 lan bam khoi dong ca vong Live (che do
-recommend, desk active dau tien trong `capital.active_desks` — hien
-xauusd, muc 77), Telegram listener va verdict-watch (muc 80) qua
-dung helper nhu nut rieng. Tu v43 (muc 82,
+Verdict)** (`POST /api/start-all`): 1 lan bam khoi dong vong Live (che do
+recommend — tu v55/muc 90 la 1 tien trinh `live-<desk>` cho MOI desk
+active trong `capital.active_desks`, hien ca 5 desk; truoc v55 chi
+desk active dau tien, muc 77), Telegram listener va verdict-watch (muc 80) qua
+dung helper nhu nut rieng. `GET /api/live` tra trang thai gop
+(`running` = co bat ky desk nao chay) kem truong `desks` (tung desk
+chay hay khong); Stop Live dung moi tien trinh live. Tu v43 (muc 82,
 `webui.auto_start: true`): server tu chay dung tap nay ngay khi
 len, khong can bam nut. Moi thanh phan khoi dong doc lap — 1 cai
 loi thi cai kia van duoc thu, ca ba ket qua deu tra ve dang
 `{"live": {"ok","reason"}, "listener": {"ok","reason"},
-"verdict-watch": {"ok","reason"}}`; giao
+"verdict-watch": {"ok","reason"}}` (reason cua live ghep theo tung
+desk khi co nhieu desk); giao
 dien hien ca ba ly do (`Live: ... · Listener: ... · Verdict: ...`). Goi lai
 khi da chay la **idempotent**: thanh phan da chay tra `ok: true`
 (ly do "dang chay"), khong khoi dong lai, van tra 200. Nut tu

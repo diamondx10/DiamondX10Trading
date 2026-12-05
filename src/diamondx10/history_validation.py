@@ -61,7 +61,7 @@ MAX_GAP_HOURS_DEFAULT = 96.0
 # phu so voi cua so yeu cau): crypto 24/7 = 1.0, forex 5/7 ngay,
 # co phieu My 6.5 gio x 5 ngay / tuan.
 MARKET_FACTOR = {"crypto": 1.0, "forex": 5.0 / 7.0,
-                 "xauusd": 5.0 / 7.0,
+                 "xauusd": 5.0 / 7.0, "oil": 5.0 / 7.0,
                  "us_securities": (6.5 / 24.0) * (5.0 / 7.0)}
 DEFAULT_MARKET_FACTOR = 5.0 / 7.0
 
@@ -70,6 +70,7 @@ _DESK_OF_SYMBOL = {
     "BTCUSD": "crypto", "ETHUSD": "crypto", "BNBUSD": "crypto",
     "AMD": "us_securities", "INTC": "us_securities",
     "NVDA": "us_securities",
+    "UKOIL": "oil", "USOIL": "oil",
 }
 
 

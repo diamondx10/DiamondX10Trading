@@ -288,7 +288,7 @@ def test_team_news_empty_data(base, tmp_path, monkeypatch):
     assert body["items"] == []
     assert body["briefings"] == []
     assert set(body["verdicts"]) == {"forex", "xauusd", "crypto",
-                                     "us_securities"}
+                                     "us_securities", "oil"}
     assert all(v is None for v in body["verdicts"].values())
 
 

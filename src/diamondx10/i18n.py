@@ -1312,6 +1312,10 @@ PROC_DISPLAY_KEYS = {
 
 def proc_display_name(name, lang="en"):
     """Ten hien thi cua tien trinh `name`; ten la tra nguyen."""
+    # Rule 90: live chay theo tung desk voi ten noi bo "live-<desk>" —
+    # hien thi van la "Live" (ten noi bo khong lo ra UI).
+    if isinstance(name, str) and name.startswith("live-"):
+        name = "live"
     key = PROC_DISPLAY_KEYS.get(name)
     if key is None:
         return name

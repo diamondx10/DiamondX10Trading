@@ -158,7 +158,7 @@ def check_hard_rule_keys(obj, _path="strategy"):
 
 
 # --- Quy tac mem --------------------------------------------------------
-KNOWN_DESKS = ("forex", "xauusd", "crypto", "us_securities")
+KNOWN_DESKS = ("forex", "xauusd", "crypto", "us_securities", "oil")
 KNOWN_SYMBOLS = ("EURUSD", "XAUUSD", "BTCUSD", "ETHUSD", "BNBUSD",
                  "AMD", "INTC", "NVDA")
 

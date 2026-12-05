@@ -36,7 +36,7 @@ from .newsfeed import (
     news_qualifies,
 )
 
-DESKS = ("forex", "xauusd", "crypto", "us_securities")
+DESKS = ("forex", "xauusd", "crypto", "us_securities", "oil")
 ACTIONS = ("BUY", "SELL", "NEUTRAL")
 SOURCES = ("synthesis", "manual")
 

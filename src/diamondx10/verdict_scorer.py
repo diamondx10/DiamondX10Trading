@@ -30,7 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .data.news import run_news
-from .synthesis import load_verdicts, validate_verdict
+from .synthesis import load_verdict_for_symbol, validate_verdict
 
 PRICE_URL = "https://api.gold-api.com/price/XAU"
 
@@ -245,11 +245,11 @@ def load_prev_direction(store_path=None):
     NEVER raises — a bad store must never fail scoring (storing
     itself may still fail loudly at the caller)."""
     try:
-        verdicts = load_verdicts(store_path)
+        verdict = load_verdict_for_symbol(store_path, "XAUUSD", DESK)
     except Exception as exc:  # noqa: BLE001
         return None, (f"no prev verdict ({type(exc).__name__}: {exc}) "
                       "— plain band")
-    verdict = (verdicts or {}).get(DESK) or {}
+    verdict = verdict or {}
     prev = verdict.get("direction")
     if prev not in ("buy", "sell", "neutral"):
         return None, f"prev direction unreadable ({prev!r}) — plain band"
@@ -322,6 +322,7 @@ def build_verdict(scored, direction, confidence, price, price_err,
     )
     return {
         "desk": DESK,
+        "symbol": "XAUUSD",
         "analyst": ANALYST,
         "direction": direction,
         "confidence": confidence,

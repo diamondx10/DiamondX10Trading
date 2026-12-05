@@ -286,7 +286,8 @@ def test_watch_once_pulls_once(tmp_path):
     store = tmp_path / "fundamental-verdicts.json"
     _write_verdict(tmp_path / "verdicts" / "xauusd-latest.json",
                    _verdict())
-    rc = cmd_verdict_watch({}, repo=tmp_path, once=True, store_path=store)
+    rc = cmd_verdict_watch({}, repo=tmp_path, once=True, store_path=store,
+                           desk="xauusd")
     assert rc == 0
     assert load_verdicts(store)["xauusd"]["direction"] == "neutral"
 
@@ -312,7 +313,7 @@ def test_watch_loop_sleeps_until_next_slot_then_pulls(monkeypatch):
 
     monkeypatch.setattr(va, "cmd_verdict_pull", _fake_pull)
     with pytest.raises(_BreakLoop):
-        cmd_verdict_watch({}, sleep_fn=_fake_sleep,
+        cmd_verdict_watch({}, desk="xauusd", sleep_fn=_fake_sleep,
                           now_fn=lambda: next(times))
     assert waits[0] == pytest.approx(30 * 60)  # 06:30 -> 07:00
     assert waits[1] == pytest.approx(15 * 60)  # 06:45 -> 07:00

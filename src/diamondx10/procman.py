@@ -190,6 +190,11 @@ class ProcessManager:
         with self._lock:
             return self._procs.get(name)
 
+    def names(self):
+        """Ten moi tien trinh da dang ky (ke ca da dung)."""
+        with self._lock:
+            return list(self._procs)
+
     def status(self, name):
         """Trang thai: {"running","started_utc","exit_code"}.
 

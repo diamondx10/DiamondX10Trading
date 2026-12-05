@@ -30,7 +30,11 @@ thi ghi ro o duoi.
 4. Web UI mo thang tab **Quan ly** (khong can dang nhap OTP,
    muc 82) va tu khoi dong ca live + listener + verdict-watch
    (START ALL) ngay khi server len — khong can bam gi them.
-   Muon bat OTP lai: doi `webui.require_auth: true` trong
+   Tu v55 (muc 90): live gom 5 tien trinh, moi desk active 1 tien
+   trinh (`live --desk <desk> --recommend-only`), chay 10 symbol
+   lech pha trong chu ky M15 (XAUUSD o bien nen, moi symbol sau
+   cach 60 giay — xem `docs/live-loop.md`); verdict-watch keo
+   verdict PTCB rieng cho tung symbol. Muon bat OTP lai: doi `webui.require_auth: true` trong
    config.yaml (khong can restart server — config doc moi moi
    request); muon tat tu khoi dong: `webui.auto_start: false`.
 5. Chi khi khong dung nut o tab Quan ly moi chay tay bang 2 cua

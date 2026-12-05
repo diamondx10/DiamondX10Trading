@@ -34,13 +34,14 @@ from .models.macro import macro_edge
 from .newsfeed import NewsCardStore
 from .signals import generate_signals
 
-DESKS = ["forex", "xauusd", "crypto", "us_securities"]
+DESKS = ["forex", "xauusd", "crypto", "us_securities", "oil"]
 
 DESK_ANALYSTS = {
     "forex": "Yuling Pan",
     "xauusd": "Yumi",
     "crypto": "Rich",
     "us_securities": "Kathy",
+    "oil": "Rich",
 }
 
 MISSING_NEWS_MESSAGE = (

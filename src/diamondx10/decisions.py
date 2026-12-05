@@ -2,6 +2,7 @@
 Moi quyet dinh deu duoc thong bao — file nay la ban ghi chinh thuc."""
 import csv
 import json
+import os
 from datetime import date
 from pathlib import Path
 
@@ -36,9 +37,16 @@ def load_equity_state(path=None):
 
 
 def save_equity_state(state, path=None):
-    """Ghi trang thai von/vi the (Phase 4) xuong JSON."""
+    """Ghi trang thai von/vi the (Phase 4) xuong JSON.
+
+    Ghi kieu atomic-ish (file tam cung thu muc roi os.replace —
+    muc 90): nhieu process desk live ghi chung file nay; ghi thang
+    co the bi process khac doc phai ban do dang khi ghi do dang.
+    """
     path = Path(path) if path is not None else EQUITY_STATE
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    tmp_path = path.with_name(path.name + ".tmp")
+    with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, path)
     return path

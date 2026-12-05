@@ -90,6 +90,10 @@ def _cfg(active_desks=("xauusd",)):
 
 def _patch_all(monkeypatch, tmp_path):
     """LOG + equity state + kill switch + audit tam (khong cham file that)."""
+    # Test quickstart co the de lai DIAMONDX10_TEST_MODE=1 trong
+    # environ (thu tu chay test) — xoa de cac test "normal mode"
+    # khong bi nhiem che do test.
+    monkeypatch.delenv("DIAMONDX10_TEST_MODE", raising=False)
     monkeypatch.setattr(decisions, "LOG", tmp_path / "decisions-log.csv")
     monkeypatch.setattr(decisions, "EQUITY_STATE",
                         tmp_path / "equity-state.json")

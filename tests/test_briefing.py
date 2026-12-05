@@ -105,6 +105,7 @@ def base_cfg(news=True, macro=None, provider="simulated"):
             "us_securities": ["AMD", "CDNS", "SNPS", "INTC", "NVDA"],
             "xauusd": ["XAUUSD"],
             "crypto": ["BTCUSD", "BNBUSD", "ETHUSD"],
+            "oil": ["UKOIL", "USOIL"],
         },
     }
     if news:
@@ -262,13 +263,13 @@ def test_cmd_briefing_all_desks(tmp_path, capsys):
     assert rc == 0
     out = capsys.readouterr().out
     mds = sorted(tmp_path.glob("briefing-*.md"))
-    assert len(mds) == 4
-    assert len(list(tmp_path.glob("briefing-*.json"))) == 4
+    assert len(mds) == 5
+    assert len(list(tmp_path.glob("briefing-*.json"))) == 5
     all_md = "".join(p.read_text(encoding="utf-8") for p in mds)
     for analyst in ("Yuling Pan", "Yumi", "Rich", "Kathy"):
         assert analyst in all_md
         assert analyst in out
-    for desk in ("forex", "xauusd", "crypto", "us_securities"):
+    for desk in ("forex", "xauusd", "crypto", "us_securities", "oil"):
         assert any(f"briefing-{desk}-" in p.name for p in mds)
 
 

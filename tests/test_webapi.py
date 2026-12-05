@@ -660,7 +660,8 @@ def _stop_all(base):
 
 
 def test_start_all_both_stopped(base, monkeypatch):
-    """Ca ba deu dung -> start-all khoi dong ca ba, ok=true."""
+    """START ALL (muc 90): khoi dong live cho MOI desk active (moi
+    desk 1 tien trinh rieng) + listener + verdict-watch, ok=true."""
     spawned = []
 
     def _fake_spawn(argv):
@@ -668,6 +669,11 @@ def test_start_all_both_stopped(base, monkeypatch):
         return FakeProc()
 
     monkeypatch.setattr(webapi, "_spawn_proc", _fake_spawn)
+    monkeypatch.setattr(webapi, "_load_cfg", lambda: {
+        "language": "en",
+        "capital": {"active_desks": ["xauusd", "forex"]},
+        "telegram": {"enabled": True, "chat_id": "1234567890"},
+        "mt5": {"demo_only": True}})
     _stop_all(base)
     try:
         status, body = _post(base, "/api/start-all")
@@ -678,12 +684,20 @@ def test_start_all_both_stopped(base, monkeypatch):
         assert body["verdict-watch"]["ok"] is True
         assert body["live"]["reason"] and body["listener"]["reason"] \
             and body["verdict-watch"]["reason"]
-        assert len(spawned) == 3
-        assert any("--recommend-only" in a for a in spawned)
+        # 2 live (xauusd + forex) + listener + verdict-watch.
+        assert len(spawned) == 4
+        live_argvs = [a for a in spawned
+                      if "telegram-listen" not in a
+                      and "verdict-watch" not in a]
+        assert len(live_argvs) == 2
+        assert all("--recommend-only" in a for a in live_argvs)
+        assert any("--desk" in a and "xauusd" in a for a in live_argvs)
+        assert any("--desk" in a and "forex" in a for a in live_argvs)
         assert any("telegram-listen" in a for a in spawned)
         assert any("verdict-watch" in a for a in spawned)
         status, body = _get(base, "/api/live")
         assert body["running"] is True
+        assert body["desks"] == {"xauusd": True, "forex": True}
         status, body = _get(base, "/api/listener")
         assert body["running"] is True
         status, body = _get(base, "/api/verdict-watch")
@@ -733,10 +747,15 @@ def test_start_all_one_already_running(base, monkeypatch):
         return FakeProc()
 
     monkeypatch.setattr(webapi, "_spawn_proc", _fake_spawn)
+    monkeypatch.setattr(webapi, "_load_cfg", lambda: {
+        "language": "en",
+        "capital": {"active_desks": ["xauusd"]},
+        "telegram": {"enabled": True, "chat_id": "1234567890"},
+        "mt5": {"demo_only": True}})
     _stop_all(base)
     try:
         status, body = _post(base, "/api/live/start",
-                             {"mode": "recommend", "desk": "forex"})
+                             {"mode": "recommend", "desk": "xauusd"})
         assert status == 200 and body["ok"] is True
         spawned.clear()
         status, body = _post(base, "/api/start-all")

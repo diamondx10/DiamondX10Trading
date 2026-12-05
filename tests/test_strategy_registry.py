@@ -36,7 +36,7 @@ def test_list_strategies_metadata():
         assert set(s) == {"name", "display_name", "desks", "description",
                           "backtest_only"}
         assert set(s["desks"]) == {"forex", "xauusd", "crypto",
-                                   "us_securities"}
+                                   "us_securities", "oil"}
     assert "SMA" in by_name["default"]["display_name"]
     assert "Donchian" in by_name["donchian"]["display_name"]
 
@@ -85,7 +85,7 @@ def test_get_strategy_params_override():
 def test_legacy_api_unchanged():
     # STRATEGIES + build_strategies giu nguyen de test cu khong vo.
     assert set(STRATEGIES) == {"forex", "xauusd", "crypto",
-                               "us_securities"}
+                               "us_securities", "oil"}
     assert STRATEGIES["crypto"].params["atr_sl_mult"] == 2.0
     built = build_strategies({"atr_sl_mult": 1.0,
                               "desks": {"crypto": {"atr_sl_mult": 2.5}}})

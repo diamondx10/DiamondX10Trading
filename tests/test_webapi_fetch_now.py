@@ -26,7 +26,7 @@ import uvicorn
 from diamondx10 import verdict_scorer, webapi
 from diamondx10.data.news import NewsArticle
 from diamondx10.newsfeed import NewsCardStore
-from diamondx10.synthesis import load_verdicts, save_verdict
+from diamondx10.synthesis import load_verdict, load_verdicts, save_verdict
 from diamondx10.webapi import create_app
 
 
@@ -249,10 +249,12 @@ def test_fetch_now_happy_path(base, stores):
     assert body["cards_created"] == len(CARD_ARTICLES)
     assert body["errors"] == []
     # Verdict da luu vao kho (cung duong POST /api/verdicts).
+    # Rule 90: verdict Fetch now mang symbol XAUUSD -> kho khoa theo
+    # symbol; doc qua load_verdict (uu tien ban ghi theo desk).
     assert store_path.is_file()
-    verdicts = load_verdicts(store_path)
-    assert verdicts["xauusd"]["direction"] == "buy"
-    assert verdicts["xauusd"]["confidence"] == body["confidence"]
+    stored = load_verdict(store_path, "xauusd")
+    assert stored["direction"] == "buy"
+    assert stored["confidence"] == body["confidence"]
     # The tin da dang len feed.
     assert cards_path.is_file()
     cards = NewsCardStore(cards_path).list_cards(limit=None)
@@ -260,7 +262,7 @@ def test_fetch_now_happy_path(base, stores):
     assert all(c["impact"] is None for c in cards)  # cho phan tich
     # Vong rule 84 da duoc cap nhat last_seen -> khong lay lai.
     assert (webapi._verdict_news_last_seen()
-            == verdicts["xauusd"]["created_utc"])
+            == stored["created_utc"])
 
 
 def test_fetch_now_price_failure_is_news_only(base, stores, monkeypatch):
@@ -272,7 +274,7 @@ def test_fetch_now_price_failure_is_news_only(base, stores, monkeypatch):
     assert body["direction"] == "buy"  # chi tin van quyet dinh duoc
     assert body["price"] is None
     assert body["verdict_stored"] is True
-    assert load_verdicts(store_path)["xauusd"]["direction"] == "buy"
+    assert load_verdict(store_path, "xauusd")["direction"] == "buy"
 
 
 def test_fetch_now_invalid_verdict_500_nothing_stored(

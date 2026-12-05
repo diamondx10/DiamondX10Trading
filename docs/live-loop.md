@@ -27,6 +27,32 @@ Lỗi 1 symbol (mất kết nối, symbol không có, đặt lệnh lỗi) chỉ
 `errors[]` của chu kỳ, không crash chu kỳ hay vòng lặp. Lỗi lấy feed thì
 ghi log + bỏ symbol/chu kỳ đó.
 
+### Lệch pha đa symbol (mục 90, v55)
+
+Live chạy 1 tiến trình cho MỖI desk active (5 desk, 10 symbol).
+Để các symbol không chạy cùng một instant trên cùng terminal MT5 /
+cùng file state, mọi chu kỳ được neo vào biên nến + offset riêng
+theo symbol (`live.symbol_schedule(cfg)`, cấu hình ở
+`live.stagger_step_seconds`, mặc định 60 giây; ghi đè từng symbol
+bằng `live.symbol_offsets_seconds`):
+
+| Symbol | Offset | Symbol | Offset |
+|---|---|---|---|
+| XAUUSD | +0s | AMD | +300s |
+| EURUSD | +60s | INTC | +360s |
+| BTCUSD | +120s | NVDA | +420s |
+| BNBUSD | +180s | UKOIL | +480s |
+| ETHUSD | +240s | USOIL | +540s |
+
+Tiến trình của 1 desk bắt đầu chu kỳ ở biên + offset của symbol đầu
+desk; bên trong chu kỳ, mỗi symbol chờ tới mốc của nó mới xử lý.
+Mốc chu kỳ tính lại từ đồng hồ tường mỗi vòng — không drift. Offset
+ngoài [0, 900) giây là lỗi cấu hình (ValueError). Vì các tiến trình
+dùng chung `decisions/equity-state.json`, state được nạp lại ngay
+trước khi xử lý từng symbol và lưu atomic (ghi file tạm + thay
+thế); `decisions/pending-orders.json` cũng nạp lại trước mỗi thao
+tác (mục 78).
+
 Lệnh `mt5-trade` dùng **chung** `process_symbol()` với vòng lặp live, nên
 chạy tay 1 lần và chạy vòng lặp cho cùng một kết quả với cùng một trạng
 thái. `mt5-dry-run` giữ nguyên như cũ: chỉ đối chiếu + in tín hiệu,

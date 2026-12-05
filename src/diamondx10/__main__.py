@@ -71,6 +71,8 @@ from .live import (
     run_live_loop,
     save_guard_and_positions,
     split_desk_capital,
+    symbol_schedule,
+    desk_start_offset,
     test_mode_enabled,
     use_demo_balance,
 )
@@ -81,7 +83,11 @@ from .signals import generate_signals
 from .strategies import STRATEGIES, build_strategies, build_strategy
 from .synthesis import cmd_synthesize, cmd_verdict
 from .dpapi import cmd_forget_github_token, cmd_forget_password
-from .verdict_auto import cmd_verdict_pull, cmd_verdict_watch
+from .verdict_auto import (
+    cmd_verdict_pull,
+    cmd_verdict_pull_all,
+    cmd_verdict_watch,
+)
 
 
 def _mt5_context(cfg, desk, symbol=None, mt5_module=None):
@@ -1538,17 +1544,24 @@ def main(argv=None):
     vp = sub.add_parser("verdict-pull",
                         help="keo verdict PTCB moi nhat tu kho GitHub "
                              "(verdicts/) ve kho local")
-    vp.add_argument("--desk", default="xauusd",
-                    help="desk can keo verdict (mac dinh xauusd)")
+    vp.add_argument("--desk", default=None,
+                    help="desk can keo verdict kieu cu (file cap desk); "
+                         "khong truyen thi keo verdict cua CA 10 symbol "
+                         "(muc 90)")
+    vp.add_argument("--symbol", default=None,
+                    help="chi keo verdict cua 1 symbol (vd BTCUSD)")
     vp.add_argument("--repo", default=None,
                     help="thu muc repo (mac dinh thu muc repo cua tool)")
     vp.add_argument("--no-git", action="store_true",
                     help="bo qua git pull, chi dung file verdict local")
     vw = sub.add_parser("verdict-watch",
-                        help="lap vo han: keo verdict truoc moi phien "
-                             "15 phut va moi 15 phut trong phien (UTC)")
-    vw.add_argument("--desk", default="xauusd",
-                    help="desk can keo verdict (mac dinh xauusd)")
+                        help="lap vo han: keo verdict moi 30 phut cho "
+                             "ca 10 symbol (muc 90); --desk thi giu "
+                             "nhip slot gio thi truong cua desk do")
+    vw.add_argument("--desk", default=None,
+                    help="chi theo doi 1 desk (nhip slot gio thi "
+                         "truong); khong truyen thi theo doi ca 10 "
+                         "symbol moi 30 phut")
     vw.add_argument("--repo", default=None,
                     help="thu muc repo (mac dinh thu muc repo cua tool)")
     vw.add_argument("--no-git", action="store_true",
@@ -2010,11 +2023,23 @@ def main(argv=None):
                     tprint("term.cli.live_cycle_failed", cfg)
                     return 1
                 return 0
+            # Lich lech pha (muc 90): offset cua desk nay trong chu
+            # ky M15 + offset tuong doi cua tung symbol — vong lap
+            # can chinh theo dong ho tuong, cac desk khong dung nhau.
+            try:
+                schedule = symbol_schedule(cfg)
+            except ValueError as exc:
+                tprint("term.cli.error", cfg, exc=exc)
+                return 1
+            loop_offset = desk_start_offset(cfg, args.desk, schedule)
+            rel_offsets = {s: schedule[s] - loop_offset
+                           for s in symbols if s in schedule}
             summaries = run_live_loop(
                 cfg, args.desk, symbols=symbols, timeframe=timeframe,
                 interval_min=interval_min, max_cycles=args.max_cycles,
                 recommend_only=args.recommend_only,
-                test_mode=test_mode)
+                test_mode=test_mode,
+                offset_seconds=loop_offset, symbol_offsets=rel_offsets)
             tprint("term.cli.live_loop_done", cfg, n=len(summaries))
             return 0
         except KeyboardInterrupt:
@@ -2075,8 +2100,15 @@ def main(argv=None):
     elif args.cmd == "verdict":
         return cmd_verdict(cfg, args.file)
     elif args.cmd == "verdict-pull":
-        return cmd_verdict_pull(cfg, desk=args.desk, repo=args.repo,
-                                no_git=args.no_git)
+        if args.symbol:
+            return cmd_verdict_pull(cfg, repo=args.repo,
+                                    no_git=args.no_git,
+                                    symbol=args.symbol)
+        if args.desk:
+            return cmd_verdict_pull(cfg, desk=args.desk, repo=args.repo,
+                                    no_git=args.no_git)
+        return cmd_verdict_pull_all(cfg, repo=args.repo,
+                                    no_git=args.no_git)
     elif args.cmd == "verdict-watch":
         return cmd_verdict_watch(cfg, desk=args.desk, repo=args.repo,
                                  no_git=args.no_git, once=args.once)

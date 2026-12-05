@@ -43,7 +43,7 @@ from pathlib import Path
 NEWS_CARD_STORE = (Path(__file__).resolve().parents[2] / "decisions"
                    / "news-cards.json")
 
-DESKS = ("forex", "xauusd", "crypto", "us_securities")
+DESKS = ("forex", "xauusd", "crypto", "us_securities", "oil")
 
 CARD_FIELDS = ("id", "title", "link", "source", "summary", "tier",
                "desk", "analyst", "published_utc", "created_utc",

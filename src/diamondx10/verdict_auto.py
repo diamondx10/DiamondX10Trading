@@ -1,24 +1,33 @@
-"""Tu dong keo verdict PTCB tu kho GitHub (verdicts/) — muc 80.
+"""Tu dong keo verdict PTCB tu kho GitHub (verdicts/) — muc 80,
+mo rong theo symbol o muc 90.
 
 May Windows cua Phu chay 2 lenh moi:
 - `verdict-pull`: git pull trong thu muc repo (loi thi van dung file
-  local + canh bao), chon file verdict moi nhat cua desk, kiem tra
-  bang `validate_verdict` roi nap vao kho
+  local + canh bao), chon file verdict moi nhat, kiem tra bang
+  `validate_verdict` roi nap vao kho
   `decisions/fundamental-verdicts.json` qua dung duong luu cua
   `verdict --file` (`save_verdict`). Khong can MT5.
-- `verdict-watch`: lap vo han; chay `verdict-pull` tai cac slot
-  dong bo gio thi truong XAUUSD (v52, muc 88): pre-open Chu nhat
-  22:30 UTC (mua dong) / 21:30 UTC (mua he), trong phien moi 30
-  phut tu Chu nhat 23:30 UTC (dong) / 22:30 UTC (he) den Thu sau
-  21:30 UTC (dong) / 20:30 UTC (he), post-close Thu sau 22:30 UTC
-  (dong) / 21:30 UTC (he) — 239/tuan; ngoai slot thi ngu yen toi
-  slot ke tiep. Cua DST My tu dong (EDT bat dau 14/03/2027).
+  Mac dinh (khong --desk/--symbol): keo verdict cua CA 10 symbol
+  (file verdicts/<symbol-thuong>-latest.json — muc 90, moi symbol
+  1 verdict rieng). --desk X thi keo kieu cu theo desk (file
+  verdicts/<desk>-latest.json); --symbol Y thi chi keo 1 symbol.
+- `verdict-watch`: lap vo han. Mac dinh keo MO 30 phut (moi moc
+  :00/:30) cho ca 10 symbol — crypto giao dich 24/7 nen khong the
+  ngu theo gio thi truong nhu truoc. Truyen --desk thi giu hanh vi
+  cu: chi keo tai cac slot dong bo gio thi truong XAUUSD (v52, muc
+  88): pre-open Chu nhat 22:30 UTC (mua dong) / 21:30 UTC (mua he),
+  trong phien moi 30 phut tu Chu nhat 23:30 UTC (dong) / 22:30 UTC
+  (he) den Thu sau 21:30 UTC (dong) / 20:30 UTC (he), post-close
+  Thu sau 22:30 UTC (dong) / 21:30 UTC (he) — 239/tuan; ngoai slot
+  thi ngu yen toi slot ke tiep. Cua DST My tu dong (EDT bat dau
+  14/03/2027).
   Kho verdict tren GitHub do script `gen-verdict.py` tren
   VM cap nhat (xem docs/verdict-auto.md).
 
 Thu tu uu tien khi chon file (desk xauusd): `xauusd-latest.json`
 neu co; khong thi file dated `xauusd-YYYYMMDD-HHMM.json` moi nhat
-cua hom nay (UTC); khong thi file dated moi nhat noi chung.
+cua hom nay (UTC); khong thi file dated moi nhat noi chung. File
+theo symbol cung thu tu do voi stem = symbol viet thuong.
 `save_verdict` chi ghi de khi verdict keo ve moi hon ban da luu
 nen verdict cu trong kho khong bao gio bi ghi de bang ban cu hon.
 """
@@ -37,6 +46,8 @@ VERDICT_DIRNAME = "verdicts"
 GIT_PULL_TIMEOUT_SECONDS = 60
 
 _DATED_RE = re.compile(r"^(?P<desk>[a-z_]+)-(?P<stamp>\d{8}-\d{4})\.json$")
+_SYMBOL_DATED_RE = re.compile(
+    r"^(?P<stem>[a-z0-9]+)-(?P<stamp>\d{8}-\d{4})\.json$")
 
 # Slot keo verdict — dong bo voi gio thi truong XAUUSD (v52, muc 88;
 # thay ke hoach 18 slot va 27 slot). Quy tac noi bang gio dia phuong
@@ -162,6 +173,58 @@ def pick_verdict_file(repo_dir, desk="xauusd", now=None):
     return max(pool, key=lambda item: item[0])[1]
 
 
+def symbol_stem(symbol):
+    """Stem ten file verdict cua 1 symbol: viet thuong (XAUUSD ->
+    xauusd, UKOIL -> ukoil). File tren GitHub: verdicts/<stem>-
+    latest.json + verdicts/<stem>-YYYYMMDD-HHMM.json (muc 90)."""
+    return str(symbol).strip().lower()
+
+
+def pick_symbol_verdict_file(repo_dir, symbol, now=None):
+    """File verdict moi nhat cua 1 SYMBOL, hoac None.
+
+    Cung thu tu uu tien nhu pick_verdict_file: <stem>-latest.json
+    -> dated moi nhat hom nay (UTC) -> dated moi nhat noi chung.
+    """
+    stem = symbol_stem(symbol)
+    vdir = _verdict_dir(repo_dir)
+    latest = vdir / f"{stem}-latest.json"
+    if latest.is_file():
+        return latest
+    if not vdir.is_dir():
+        return None
+    dated = []
+    for path in vdir.iterdir():
+        match = _SYMBOL_DATED_RE.fullmatch(path.name)
+        if match is None or match.group("stem") != stem:
+            continue
+        stamp = _parse_stamp(match.group("stamp"))
+        if stamp is not None and path.is_file():
+            dated.append((stamp, path))
+    if not dated:
+        return None
+    today = (now or datetime.now(timezone.utc)).date()
+    today_files = [(s, p) for (s, p) in dated if s.date() == today]
+    pool = today_files or dated
+    return max(pool, key=lambda item: item[0])[1]
+
+
+def configured_symbols(cfg, desk=None):
+    """Danh sach (desk, symbol) theo config data.symbols — thu tu
+    desk theo fund.desks truoc, cac desk con lai theo thu tu trong
+    data.symbols. desk != None thi chi lay symbol cua desk do."""
+    data_symbols = (cfg.get("data") or {}).get("symbols") or {}
+    if desk is not None:
+        return [(desk, s) for s in data_symbols.get(desk) or []]
+    fund_desks = list(((cfg.get("fund") or {}).get("desks") or {}).keys())
+    ordered = [d for d in fund_desks if d in data_symbols]
+    ordered += [d for d in data_symbols if d not in ordered]
+    out = []
+    for d in ordered:
+        out.extend((d, s) for s in data_symbols.get(d) or [])
+    return out
+
+
 def next_verdict_slot(now):
     """Slot keo tiep theo (datetime UTC), luon > now.
 
@@ -204,24 +267,9 @@ def _git_pull(repo_dir, run=None):
     return True, lines[-1] if lines else "up to date"
 
 
-def cmd_verdict_pull(cfg, desk="xauusd", repo=None, no_git=False, run=None,
-                     store_path=None, now=None):
-    """Keo 1 verdict moi nhat ve kho local. Tra 0 neu nap duoc, 1 neu loi.
-
-    repo: thu muc repo (mac dinh REPO_ROOT). run: ham chay git pull
-    (diem tiem cho test). store_path: kho verdict local (mac dinh
-    decisions/fundamental-verdicts.json).
-    """
-    repo_dir = Path(repo) if repo is not None else REPO_ROOT
-    if not no_git:
-        ok, detail = _git_pull(repo_dir, run=run)
-        if not ok:
-            tprint("term.cli.verdict_pull_git_failed", cfg, detail=detail)
-    path = pick_verdict_file(repo_dir, desk=desk, now=now)
-    if path is None:
-        tprint("term.cli.verdict_pull_none", cfg, desk=desk,
-               dir=str(_verdict_dir(repo_dir)))
-        return 1
+def _store_verdict_file(cfg, path, store_path):
+    """Doc + validate + luu 1 file verdict vao kho. Tra 0 neu nap
+    duoc (ke ca truong hop kho da co ban moi hon), 1 neu loi."""
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -240,21 +288,97 @@ def cmd_verdict_pull(cfg, desk="xauusd", repo=None, no_git=False, run=None,
         tprint("term.cli.verdict_pull_kept_newer", cfg,
                stored=stored["created_utc"], source=str(path))
         return 0
-    tprint("term.cli.verdict_pull_ok", cfg, desk=verdict["desk"],
+    label = verdict.get("symbol") or verdict["desk"]
+    tprint("term.cli.verdict_pull_ok", cfg, desk=label,
            direction=verdict["direction"],
            confidence=f"{verdict['confidence']:g}", source=str(path))
     return 0
 
 
-def cmd_verdict_watch(cfg, desk="xauusd", repo=None, once=False,
+def cmd_verdict_pull(cfg, desk="xauusd", repo=None, no_git=False, run=None,
+                     store_path=None, now=None, symbol=None):
+    """Keo 1 verdict moi nhat ve kho local. Tra 0 neu nap duoc, 1 neu loi.
+
+    repo: thu muc repo (mac dinh REPO_ROOT). run: ham chay git pull
+    (diem tiem cho test). store_path: kho verdict local (mac dinh
+    decisions/fundamental-verdicts.json). symbol (muc 90): keo file
+    verdict cua dung symbol do (verdicts/<stem>-latest.json) thay
+    vi file cap desk.
+    """
+    repo_dir = Path(repo) if repo is not None else REPO_ROOT
+    if not no_git:
+        ok, detail = _git_pull(repo_dir, run=run)
+        if not ok:
+            tprint("term.cli.verdict_pull_git_failed", cfg, detail=detail)
+    if symbol:
+        path = pick_symbol_verdict_file(repo_dir, symbol, now=now)
+        label = symbol_stem(symbol)
+    else:
+        path = pick_verdict_file(repo_dir, desk=desk, now=now)
+        label = desk
+    if path is None:
+        tprint("term.cli.verdict_pull_none", cfg, desk=label,
+               dir=str(_verdict_dir(repo_dir)))
+        return 1
+    return _store_verdict_file(cfg, path, store_path)
+
+
+def cmd_verdict_pull_all(cfg, repo=None, no_git=False, run=None,
+                         store_path=None, now=None, desk=None):
+    """Keo verdict cua MOI symbol (muc 90) — git pull 1 lan, roi
+    tung symbol chon file rieng + luu vao kho (khoa theo symbol).
+    desk != None thi chi keo cac symbol cua desk do.
+
+    Tra 0 neu it nhat 1 symbol nap duoc; 1 neu khong symbol nao co
+    file. Loi 1 symbol khong chan cac symbol con lai."""
+    repo_dir = Path(repo) if repo is not None else REPO_ROOT
+    if not no_git:
+        ok, detail = _git_pull(repo_dir, run=run)
+        if not ok:
+            tprint("term.cli.verdict_pull_git_failed", cfg, detail=detail)
+    pairs = configured_symbols(cfg, desk=desk)
+    stored = 0
+    for _desk, symbol in pairs:
+        path = pick_symbol_verdict_file(repo_dir, symbol, now=now)
+        if path is None:
+            tprint("term.cli.verdict_pull_none", cfg,
+                   desk=symbol_stem(symbol),
+                   dir=str(_verdict_dir(repo_dir)))
+            continue
+        if _store_verdict_file(cfg, path, store_path) == 0:
+            stored += 1
+    return 0 if stored else 1
+
+
+def _next_half_hour(now):
+    """Moc :00/:30 UTC tiep theo, luon > now (ham thuan de test)."""
+    base = now.replace(second=0, microsecond=0)
+    minutes = base.hour * 60 + base.minute
+    boundary = ((minutes // 30) + 1) * 30
+    day = base.date()
+    if boundary >= 24 * 60:
+        boundary -= 24 * 60
+        day = day + timedelta(days=1)
+    return datetime.combine(day, dtime(boundary // 60, boundary % 60),
+                            tzinfo=timezone.utc)
+
+
+def cmd_verdict_watch(cfg, desk=None, repo=None, once=False,
                       no_git=False, sleep_fn=None, now_fn=None,
                       store_path=None):
     """Vong lap verdict-watch. Tra 0 khi dung (Ctrl+C / --once).
 
+    desk = None (mac dinh, muc 90): che do MOI SYMBOL — moi moc
+    :00/:30 (24/7, vi crypto giao dich ca tuan) keo verdict cua ca
+    10 symbol. desk cu the: hanh vi cu — ngu toi slot gio thi
+    truong XAUUSD (next_verdict_slot) roi keo file cap desk.
     sleep_fn / now_fn: diem tiem cho test (mac dinh time.sleep /
-    datetime.now UTC). Moi vong: ngu toi slot ke tiep roi keo 1 lan.
+    datetime.now UTC).
     """
     if once:
+        if desk is None:
+            return cmd_verdict_pull_all(cfg, repo=repo, no_git=no_git,
+                                        store_path=store_path)
         return cmd_verdict_pull(cfg, desk=desk, repo=repo, no_git=no_git,
                                 store_path=store_path)
     sleep = sleep_fn or time.sleep
@@ -263,14 +387,21 @@ def cmd_verdict_watch(cfg, desk="xauusd", repo=None, once=False,
     try:
         while True:
             current = now()
-            slot = next_verdict_slot(current)
+            if desk is None:
+                slot = _next_half_hour(current)
+            else:
+                slot = next_verdict_slot(current)
             wait = (slot - current).total_seconds()
             tprint("term.cli.verdict_watch_slot", cfg,
                    slot=slot.strftime("%Y-%m-%d %H:%M"))
             if wait > 0:
                 sleep(wait)
-            cmd_verdict_pull(cfg, desk=desk, repo=repo, no_git=no_git,
-                             store_path=store_path)
+            if desk is None:
+                cmd_verdict_pull_all(cfg, repo=repo, no_git=no_git,
+                                     store_path=store_path)
+            else:
+                cmd_verdict_pull(cfg, desk=desk, repo=repo,
+                                 no_git=no_git, store_path=store_path)
     except KeyboardInterrupt:
         tprint("term.cli.verdict_watch_stopped", cfg)
         return 0

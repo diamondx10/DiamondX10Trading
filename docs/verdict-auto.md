@@ -1,16 +1,17 @@
-# Verdict PTCB tự động qua GitHub (v41–v44, mục 80)
+# Verdict PTCB tự động qua GitHub (v41–v44, mục 80; đa symbol v55, mục 90)
 
-Verdict FA cho desk vàng không nạp tay nữa: máy VM tạo verdict mới
-liên tục → push lên GitHub → máy Windows tự kéo về trước và trong
-mỗi phiên. Live đọc verdict đã nạp như cũ (ma trận Yuling, mục 39).
+Verdict FA không nạp tay nữa: máy VM tạo verdict mới liên tục →
+push lên GitHub → máy Windows tự kéo về trước và trong mỗi phiên.
+Live đọc verdict đã nạp như cũ (ma trận Yuling, mục 39). Từ v55
+(mục 90) verdict là RIÊNG TỪNG SYMBOL — xem mục "Đa symbol" ở cuối.
 
 ## 3 mảnh
 
 | Mảnh | Ở đâu | Làm gì |
 |---|---|---|
-| `gen-verdict.py` | VM (`~/workspace/dx10-gold-analysis/`) | Lấy tin vàng mới + giá spot live, chấm điểm xác định → verdict JSON → push lên GitHub |
-| Kho `verdicts/` | GitHub `diamondx10/DiamondX10Trading`, branch `main` | `verdicts/xauusd-YYYYMMDD-HHMM.json` (giờ UTC) + `verdicts/xauusd-latest.json` (luôn mới nhất) |
-| `verdict-pull` / `verdict-watch` | Máy Windows (code trong repo) | `verdict-pull`: git pull + chọn file mới nhất + validate + nạp vào `decisions/fundamental-verdicts.json`. `verdict-watch`: lặp theo lịch dưới, khởi động cùng live/listener khi bấm START ALL |
+| `gen-verdict.py` | VM (`~/workspace/dx10-gold-analysis/`) | Lấy tin mới theo desk + (chỉ XAUUSD) giá spot live, chấm điểm xác định → verdict JSON từng symbol → push lên GitHub |
+| Kho `verdicts/` | GitHub `diamondx10/DiamondX10Trading`, branch `main` | `verdicts/<symbol>-YYYYMMDD-HHMM.json` (giờ UTC) + `verdicts/<symbol>-latest.json` (luôn mới nhất) cho mỗi symbol |
+| `verdict-pull` / `verdict-watch` | Máy Windows (code trong repo) | `verdict-pull`: git pull + chọn file mới nhất + validate + nạp vào `decisions/fundamental-verdicts.json` (khóa theo symbol). `verdict-watch` không truyền `--desk`: kéo verdict của MỌI symbol, thức ở mọi biên :00/:30 (crypto chạy 24/7); truyền `--desk` thì giữ lịch giờ thị trường như cũ. Khởi động cùng live/listener khi bấm START ALL |
 
 ## Đẩy lên GitHub (v44 — không cần bấm duyệt)
 
@@ -89,7 +90,9 @@ Replay trên log 2 ngày (live runs, chuỗi liên tục): 2026-12-03 lật
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m diamondx10 verdict-pull            # kéo 1 lần ngay
+python -m diamondx10 verdict-pull            # kéo 1 lần ngay (mọi symbol)
+python -m diamondx10 verdict-pull --symbol BTCUSD   # chỉ 1 symbol
+python -m diamondx10 verdict-pull --desk crypto     # chỉ 1 desk (cách cũ)
 python -m diamondx10 verdict-watch --once    # như trên (dạng vòng lặp)
 python -m diamondx10 verdict-pull --no-git   # bỏ qua git pull, chỉ dùng file local
 ```
@@ -115,10 +118,37 @@ tự động lại.
 
 ## Lưu trữ
 
-File dated giữ 7 ngày: generator tự xóa file `verdicts/xauusd-*.json`
+File dated giữ 7 ngày: generator tự xóa file `verdicts/<symbol>-*.json`
 cũ hơn 7 ngày trên GitHub mỗi lượt chạy (không bao giờ xóa
-`xauusd-latest.json`). Ở trạng thái ổn định kho có ~239 file dated
-(239 lượt/tuần) + 1 file latest, mỗi file ~1,7 KB.
+file `*-latest.json`). Ở trạng thái ổn định kho vàng có ~239 file dated
+(239 lượt/tuần) + 1 file latest, mỗi file ~1,7 KB; các symbol khác
+cộng thêm theo lịch slot của chúng (crypto 336 lượt/tuần).
+
+## Đa symbol (v55, mục 90)
+
+Generator sinh verdict cho cả 10 symbol trong cùng một lượt chạy
+cron 30 phút, lệch pha TRONG slot theo offset cố định: XAUUSD +0
+phút, EURUSD +2, UKOIL +4, USOIL +6, BTCUSD +8, ETHUSD +10,
+BNBUSD +12, AMD +14, INTC +16, NVDA +18. Cửa slot theo loại symbol:
+XAUUSD/EURUSD/UKOIL/USOIL theo lưới giờ thị trường ở trên (239
+lượt/tuần); crypto ở MỌI slot (24/7, 336 lượt/tuần); cổ phiếu Mỹ
+theo giờ sàn Mỹ (Thứ hai–Thứ sáu, biên :00/:30 trong 08:30–17:00
+ET). Chạy 1 symbol: `gen-verdict.py --symbol BTCUSD` trên VM.
+
+Mỗi symbol chấm điểm bằng bộ từ khóa riêng (vàng giữ nguyên bộ đã
+hiệu chuẩn; EURUSD/dầu/crypto/cổ phiếu dùng bộ riêng — CHƯA hiệu
+chuẩn, dải trung tính ±10 giữ verdict ở neutral trừ khi tin một
+chiều). Bài tin của desk được lọc theo symbol: bài nêu tên symbol
+anh em (vd tin Bitcoin) không tính cho symbol còn lại (Ethereum);
+tin chung của desk tính cho mọi symbol của desk. Hysteresis (mục
+86) áp riêng từng symbol theo mirror `verdict-auto/<symbol>-latest.json`
+trên VM. Nudge giá chỉ có ở XAUUSD — 9 symbol còn lại là verdict
+news-only (nudge 0) cho tới khi nối được nguồn giá riêng.
+
+Phía Windows: kho `decisions/fundamental-verdicts.json` khóa theo
+symbol (verdict không mang `symbol` thì khóa theo desk như cũ);
+live đọc verdict riêng của symbol trước, thiếu thì lùi về verdict
+cấp desk, thiếu nữa thì hệ số 0,5 + cảnh báo như mục 39.
 
 ## Giới hạn trung thực
 

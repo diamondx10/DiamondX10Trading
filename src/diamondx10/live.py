@@ -48,7 +48,12 @@ from .risk import (
 )
 from .signals import generate_signals
 from .strategies import build_strategy, build_strategies
-from .synthesis import _verdict_age_hours, load_verdict, synthesize
+from .synthesis import (
+    _verdict_age_hours,
+    load_verdict,
+    load_verdict_for_symbol,
+    synthesize,
+)
 
 # Khung nen ho tro (giong __main__.SUPPORTED_TIMEFRAMES).
 SUPPORTED_TIMEFRAMES = {"M1", "M5", "M15", "H1", "D1"}
@@ -400,8 +405,9 @@ def reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
         tprint("term.live.position_closed", cfg, symbol=item['position']['symbol'], cause=item['cause'], pnl=f"{item['pnl']:.2f}")
 
 
-def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None):
-    """Doc nhan dinh PTCB moi nhat cua desk va tong hop voi PTKT.
+def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None, symbol=None):
+    """Doc nhan dinh PTCB cho symbol (muc 90: verdict rieng cua
+    symbol truoc, roi ve verdict cap desk) va tong hop voi PTKT.
 
     Tra (synthesis_dict, fa_note, verdict). synthesis_dict la ket qua
     cua synthesize(); fa_note la chuoi ngan ghi vao ket qua/log:
@@ -411,7 +417,10 @@ def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None):
     gio crash vong live vi loi PTCB.
     """
     try:
-        verdict = load_verdict(verdict_store, desk)
+        if symbol:
+            verdict = load_verdict_for_symbol(verdict_store, symbol, desk)
+        else:
+            verdict = load_verdict(verdict_store, desk)
     except (ValueError, OSError) as exc:
         tprint("term.live.fa_store_warn", cfg, desk=desk, exc=exc)
         verdict = None
@@ -775,11 +784,14 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                 "status": "BLOCKED-VOLUME-ZERO",
                 "reason": "computed volume = 0 (check risk/entry/SL)",
                 "price": entry, "sl": sl, "tp": tp})
-    # (5b) Hop nhat PTCB (Yuling): nhan dinh co ban moi nhat cua desk.
-    # Chan khi tong hop bao KHONG MUA (size 0); thieu/cu thi van chay
-    # nhung ghi ro vao ket qua de log thay.
+    # (5b) Hop nhat PTCB (Yuling): nhan dinh co ban cua SYMBOL nay
+    # (muc 90 — moi symbol an verdict rieng; thieu verdict symbol thi
+    # roi ve verdict cap desk nhu cu). Chan khi tong hop bao KHONG
+    # MUA (size 0); thieu/cu thi van chay nhung ghi ro vao ket qua
+    # de log thay.
     synth, fa_note, verdict = _apply_fa_gate(cfg, desk, sig["action"],
-                                             verdict_store=verdict_store)
+                                             verdict_store=verdict_store,
+                                             symbol=symbol)
     # TA sync (muc 83): huong/do tin cay PTCB + he so tong hop.
     _ta["fa"] = {
         "direction": verdict.get("direction") if verdict else None,
@@ -1166,11 +1178,79 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
         return None
 
 
+# --- Lich lech pha da symbol (muc 90 — live 10 symbol) ---
+# Moi desk chay 1 process live rieng; ca 10 symbol dung chung 1 MT5
+# terminal, 1 file decisions/equity-state.json (guard + vi the), 1
+# file decisions/pending-orders.json va cung day TA-sync len GitHub.
+# De cac symbol KHONG bat dau cung 1 thoi diem (tranh dung nhau o
+# cac tai nguyen dung chung do), moi symbol co 1 offset co dinh
+# trong chu ky M15: symbol thu i (theo thu tu desk trong
+# capital.active_desks, roi thu tu symbol trong data.symbols) chay
+# o moc bien nen + i * live.stagger_step_seconds (mac dinh 60s ->
+# 10 symbol o +0, +60, ..., +540 giay; chu ky 900 giay nen symbol
+# cuoi van con 360 giay du truoc bien ke tiep). Offset la CO DINH
+# theo config — khong lech theo thoi gian chay (no drift): vong lap
+# luon can theo moc bien + offset tren dong ho tuong.
+STAGGER_DEFAULT_STEP_SECONDS = 60
+
+
+def symbol_schedule(cfg, desks=None):
+    """Lich lech pha {symbol: offset_giay} (muc 90).
+
+    Thu tu: desk theo `desks` (mac dinh capital.active_desks), symbol
+    theo data.symbols[desk]. Khoa live.symbol_offsets_seconds trong
+    config ghi de offset cua tung symbol. Offset am hoac >= chu ky
+    (live.interval_min) la loi cau hinh — raise ValueError LOUD.
+    """
+    live_cfg = _live_cfg(cfg)
+    try:
+        step = int(live_cfg.get("stagger_step_seconds",
+                                STAGGER_DEFAULT_STEP_SECONDS))
+    except (TypeError, ValueError):
+        step = STAGGER_DEFAULT_STEP_SECONDS
+    overrides = live_cfg.get("symbol_offsets_seconds") or {}
+    if desks is None:
+        desks = active_live_desks(cfg)
+    data_symbols = (cfg.get("data") or {}).get("symbols") or {}
+    schedule = {}
+    idx = 0
+    for desk in desks:
+        for symbol in data_symbols.get(desk) or []:
+            if symbol in schedule:
+                continue
+            raw = overrides.get(symbol, idx * step)
+            try:
+                schedule[symbol] = int(raw)
+            except (TypeError, ValueError):
+                raise ValueError(
+                    f"live.symbol_offsets_seconds[{symbol!r}] khong "
+                    f"phai so giay: {raw!r}")
+            idx += 1
+    interval_s = int(live_cfg.get("interval_min", 15)) * 60
+    for symbol, offset in schedule.items():
+        if offset < 0 or offset >= interval_s:
+            raise ValueError(
+                f"Offset lech pha cua {symbol} la {offset}s — phai "
+                f"nam trong [0, {interval_s}) giay cua chu ky "
+                f"{live_cfg.get('interval_min', 15)} phut (muc 90)")
+    return schedule
+
+
+def desk_start_offset(cfg, desk, schedule=None):
+    """Offset bat dau cua 1 desk = offset nho nhat trong cac symbol
+    cua desk (0 neu desk khong co symbol trong lich)."""
+    schedule = symbol_schedule(cfg) if schedule is None else schedule
+    symbols = (cfg.get("data") or {}).get("symbols", {}).get(desk) or []
+    offsets = [schedule[s] for s in symbols if s in schedule]
+    return min(offsets) if offsets else 0
+
+
 def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                    mt5_module=None, telegram=None, feed_factory=None,
                    volume=None, now=None, verdict_store=None,
                    recommend_only=False, pending_store=None,
-                   test_mode=False):
+                   test_mode=False, symbol_offsets=None,
+                   cycle_epoch=None, sleep_fn=None, now_fn=None):
     """Chay 1 chu ky live: moi symbol cua desk, 60 nen M15.
 
     Tra tong ket {desk, timeframe, started_at, results[], n_traded,
@@ -1188,6 +1268,12 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     test_mode: True thi gui 1 khuyen nghi THU cho XAUUSD o dau chu ky
     (xem send_test_recommendation); ket qua o khoa "test_recommendation"
     cua tong ket (None neu khong gui duoc).
+    symbol_offsets / cycle_epoch (muc 90): lich lech pha — neu
+    cycle_epoch (epoch giay cua moc bat dau chu ky da can chinh) va
+    symbol_offsets {symbol: giay} duoc truyen, moi symbol cho toi
+    cycle_epoch + offset cua no roi moi bat dau (sleep_fn / now_fn
+    la diem tiem cho test; mac dinh time.sleep / time.time). Khong
+    truyen thi chay ngay nhu cu.
     """
     timeframe = timeframe or _live_cfg(cfg).get("timeframe", "M15")
     if timeframe not in SUPPORTED_TIMEFRAMES:
@@ -1212,8 +1298,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     guard = positions = None
     per_symbol_cap = None
     capital_resolved = False
+    resolved_total = resolved_caps = None
     if not use_demo_balance(cfg):
-        guard, positions = load_guard_and_positions(cfg)
         desk_cap = Portfolio.from_config(cfg).desks[desk].capital_usd
         per_symbol_cap = split_desk_capital(desk_cap, len(symbols))
         capital_resolved = True
@@ -1240,6 +1326,15 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
         pass
     results, errors = [], []
     for symbol in symbols:
+        # Lech pha theo symbol (muc 90): cho toi moc cua symbol nay
+        # trong chu ky (cycle_epoch + offset) neu chua toi — cac
+        # symbol/desk khac nhau khong bat dau cung 1 thoi diem,
+        # tranh dung nhau o MT5 va cac file state dung chung.
+        if cycle_epoch is not None and symbol_offsets:
+            target = cycle_epoch + float(symbol_offsets.get(symbol, 0))
+            now_s = (now_fn or time.time)()
+            if now_s < target:
+                (sleep_fn or time.sleep)(target - now_s)
         tprint("term.live.symbol_header", cfg, symbol=symbol, risk=f"{risk_pct_for_symbol(cfg, symbol):g}")
         try:
             feed, mt5, account, server = _open_mt5_feed(
@@ -1269,9 +1364,6 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                         "error": ("khong doc duoc so du tai khoan MT5 — "
                                   "giu, khong phat khuyen nghi")})
                     continue
-                guard, positions = load_guard_and_positions(
-                    cfg, fund_total=resolved_total,
-                    desk_capitals=resolved_caps)
                 desk_cap = resolved_caps.get(
                     desk, resolved_total / max(1, len(resolved_caps)))
                 per_symbol_cap = split_desk_capital(desk_cap, len(symbols))
@@ -1279,6 +1371,17 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                 tprint("term.live.demo_balance", cfg,
                        balance=f"{resolved_total:.0f}",
                        desk_cap=f"{desk_cap:.0f}", n=len(resolved_caps))
+            # State von/vi the MO NHAT truoc moi symbol (muc 90):
+            # nhieu process desk chay song song cung ghi
+            # decisions/equity-state.json — doc lai ngay truoc khi xu
+            # ly de thay thay doi process khac vua luu, thay vi ghi
+            # de len no bang snapshot tu dau chu ky khi save.
+            if use_demo_balance(cfg):
+                guard, positions = load_guard_and_positions(
+                    cfg, fund_total=resolved_total,
+                    desk_capitals=resolved_caps)
+            else:
+                guard, positions = load_guard_and_positions(cfg)
             result = process_symbol(
                 cfg, desk, symbol, feed=feed, mt5=mt5, account=account,
                 server=server, manager=manager, guard=guard,
@@ -1334,23 +1437,39 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     return summary
 
 
-def _seconds_until_next_boundary(interval_min, now=None):
+def _seconds_until_next_boundary(interval_min, now=None, offset_seconds=0):
     """So giay toi bien nen tiep theo (moc :00/:15/:30/:45 voi M15).
 
     Tinh theo dong ho: neu dang dung dung bien thi cho tron 1 khoang,
-    tranh chay 2 chu ky lien nhau.
+    tranh chay 2 chu ky lien nhau. offset_seconds (muc 90): bien duoc
+    lech di offset giay (moc la bien + offset); mac dinh 0 = hanh vi
+    cu.
     """
     now = now or datetime.now()
     step = int(interval_min) * 60
-    elapsed = now.timestamp() % step
+    elapsed = (now.timestamp() - float(offset_seconds)) % step
     return step - elapsed if elapsed else step
+
+
+def _aligned_start_epoch(interval_min, offset_seconds, now_s):
+    """Moc bat dau chu ky da can chinh (epoch giay, muc 90): thoi
+    diem nho nhat >= now_s sao cho (moc - offset) la boi cua
+    interval. now_s dung ngay tren moc thi tra chinh now_s (bat dau
+    ngay, khong cho them 1 chu ky)."""
+    step = int(interval_min) * 60
+    base = float(now_s) - float(offset_seconds)
+    rem = base % step
+    if rem == 0:
+        return float(now_s)
+    return float(now_s) + (step - rem)
 
 
 def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                   interval_min=15, max_cycles=None, mt5_module=None,
                   telegram=None, feed_factory=None, volume=None,
                   sleep_fn=None, recommend_only=False, pending_store=None,
-                  test_mode=False):
+                  test_mode=False, offset_seconds=0, symbol_offsets=None,
+                  now_fn=None):
     """Lap chu ky live toi bien nen tiep theo, cho toi khi dung.
 
     interval_min: so phut giua 2 chu ky (mac dinh 15 — bien nen M15).
@@ -1359,6 +1478,14 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
     Loi lay feed o 1 chu ky thi bo chu ky do, khong crash vong lap.
     recommend_only / pending_store: chuyen thang xuong run_live_cycle
     (xem docstring o do).
+    offset_seconds / symbol_offsets (muc 90 — lich lech pha): khi
+    offset_seconds > 0 hoac symbol_offsets duoc truyen, vong lap chay
+    che do CAN CHINH: moi chu ky bat dau tai moc bien nen +
+    offset_seconds tren dong ho tuong (chu ky 1 cung cho toi moc
+    dau tien, khong chay ngay), va run_live_cycle nhan cycle_epoch
+    + symbol_offsets (offset TUONG DOI theo desk) de tung symbol
+    cho toi moc cua no. Khong truyen (mac dinh) thi giu hanh vi cu:
+    chu ky 1 chay ngay, cac chu ky sau can bien nen.
     test_mode: True thi gui 1 khuyen nghi THU cho XAUUSD DUY NHAT 1
     lan luc khoi dong vong lap (xem send_test_recommendation) — cac
     chu ky sau chay binh thuong; ket qua gan vao tong ket chu ky dau.
@@ -1381,8 +1508,22 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
             pending_store=pending_store, telegram=telegram)
     summaries = []
     cycle_no = 0
+    aligned = bool(offset_seconds) or bool(symbol_offsets)
     while max_cycles is None or cycle_no < int(max_cycles):
         cycle_no += 1
+        cycle_epoch = None
+        if aligned:
+            # Can chinh (muc 90): cho toi moc bien + offset cua desk
+            # nay roi moi chay chu ky; moc do la cycle_epoch de
+            # run_live_cycle lech pha tung symbol ben trong.
+            now_s = (now_fn or time.time)()
+            cycle_epoch = _aligned_start_epoch(
+                interval_min, offset_seconds, now_s)
+            if cycle_epoch > now_s:
+                tprint("term.live.wait_next", cfg,
+                       wait=f"{cycle_epoch - now_s:.0f}",
+                       timeframe=timeframe)
+                sleep(cycle_epoch - now_s)
         tprint("term.live.cycle_header", cfg, cycle=cycle_no, desk=desk)
         try:
             summary = run_live_cycle(
@@ -1390,7 +1531,11 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                 mt5_module=mt5_module, telegram=telegram,
                 feed_factory=feed_factory, volume=volume,
                 recommend_only=recommend_only,
-                pending_store=pending_store)
+                pending_store=pending_store,
+                symbol_offsets=symbol_offsets if aligned else None,
+                cycle_epoch=cycle_epoch,
+                sleep_fn=sleep if aligned else None,
+                now_fn=now_fn if aligned else None)
         except Exception as exc:  # noqa: BLE001 — chu ky loi thi bo, chay chu ky sau
             tprint("term.live.cycle_error", cfg, cycle=cycle_no, desk=desk, exc=exc)
             summary = {"desk": desk, "timeframe": timeframe,
@@ -1404,6 +1549,10 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
         summaries.append(summary)
         if max_cycles is not None and cycle_no >= int(max_cycles):
             break
+        if aligned:
+            # Moc chu ky sau tinh lai tu dong ho tuong o dau vong —
+            # khong cong don thoi gian chay (no drift).
+            continue
         wait = _seconds_until_next_boundary(interval_min)
         tprint("term.live.wait_next", cfg, wait=f"{wait:.0f}", timeframe=timeframe)
         sleep(wait)

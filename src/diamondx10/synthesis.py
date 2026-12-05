@@ -25,7 +25,7 @@ from pathlib import Path
 
 from .i18n import tprint
 
-DESKS = ("forex", "xauusd", "crypto", "us_securities")
+DESKS = ("forex", "xauusd", "crypto", "us_securities", "oil")
 DIRECTIONS = ("buy", "sell", "neutral")
 TA_ACTIONS = ("BUY", "SELL", "HOLD")
 
@@ -69,9 +69,11 @@ def validate_verdict(data):
     Schema: {desk, analyst, direction: buy|sell|neutral,
     confidence: float 0..1, drivers: [str], risks: [str], note: str,
     created_utc: ISO timestamp, news_impacts: [muc tac dong tung tin]
-    (tuy chon, vang mat -> [])}. Thieu created_utc thi dien gio UTC
-    hien tai. Bat ky loi nao cung raise ValueError voi thong bao ro
-    rang (khong traceback o CLI — cmd_verdict bat va in sach).
+    (tuy chon, vang mat -> []), symbol: str (tuy chon, muc 90 —
+    verdict theo tung symbol; vang mat = verdict cap desk)}. Thieu
+    created_utc thi dien gio UTC hien tai. Bat ky loi nao cung raise
+    ValueError voi thong bao ro rang (khong traceback o CLI —
+    cmd_verdict bat va in sach).
     """
     if not isinstance(data, dict):
         raise ValueError("Nhan dinh phai la 1 object JSON (dict), "
@@ -116,11 +118,23 @@ def validate_verdict(data):
     else:
         created_utc = _parse_created_utc(created).isoformat()
     news_impacts = _validate_news_impacts(data.get("news_impacts"))
-    return {"desk": desk, "analyst": analyst.strip(),
-            "direction": direction, "confidence": confidence,
-            "drivers": list(drivers), "risks": list(risks),
-            "note": note, "created_utc": created_utc,
-            "news_impacts": news_impacts}
+    cleaned = {"desk": desk, "analyst": analyst.strip(),
+               "direction": direction, "confidence": confidence,
+               "drivers": list(drivers), "risks": list(risks),
+               "note": note, "created_utc": created_utc,
+               "news_impacts": news_impacts}
+    # Symbol (tuy chon, muc 90 — verdict theo tung symbol): verdict
+    # mang ca desk (desk so huu) lan symbol (vd BTCUSD thuoc desk
+    # crypto). Thieu -> verdict cap desk nhu cu (khong them khoa,
+    # dict tra ve giu nguyen dang cu). Co -> chuan hoa viet hoa.
+    symbol = data.get("symbol")
+    if symbol is not None:
+        if not isinstance(symbol, str) or not symbol.strip():
+            raise ValueError(
+                f"symbol khong hop le: {symbol!r} (chuoi khong rong, "
+                "vd 'BTCUSD'; bo qua neu la verdict cap desk)")
+        cleaned["symbol"] = symbol.strip().upper()
+    return cleaned
 
 
 def _validate_news_impacts(value):
@@ -200,8 +214,17 @@ def _store_path(path=None):
     return Path(path) if path is not None else VERDICT_STORE
 
 
+def _verdict_key(verdict):
+    """Khoa luu tru cua 1 verdict (muc 90): symbol (viet hoa) neu
+    verdict mang symbol, khong thi desk. Verdict cu (chi co desk)
+    giu khoa desk nhu truoc — file kho cu doc len van dung."""
+    return verdict.get("symbol") or verdict["desk"]
+
+
 def load_verdicts(store_path=None):
-    """Doc kho nhan dinh -> {desk: verdict}. File chua co thi {}."""
+    """Doc kho nhan dinh -> {khoa: verdict} (khoa = symbol neu
+    verdict mang symbol, khong thi desk — xem _verdict_key). Moi
+    khoa chi giu ban moi nhat. File chua co thi {}."""
     path = _store_path(store_path)
     if not path.exists():
         return {}
@@ -220,35 +243,73 @@ def load_verdicts(store_path=None):
     out = {}
     for item in items:
         verdict = validate_verdict(item)
-        desk = verdict["desk"]
-        if (desk not in out or _parse_created_utc(verdict["created_utc"])
-                > _parse_created_utc(out[desk]["created_utc"])):
-            out[desk] = verdict
+        key = _verdict_key(verdict)
+        if (key not in out or _parse_created_utc(verdict["created_utc"])
+                > _parse_created_utc(out[key]["created_utc"])):
+            out[key] = verdict
     return out
 
 
+def _pick_desk(verdicts, desk):
+    """Verdict dai dien cho 1 desk tu dict da doc: ban cap desk
+    (khong symbol) neu co; khong thi verdict symbol MOI NHAT cua
+    desk do; khong co gi thi None."""
+    direct = verdicts.get(desk)
+    if direct is not None and not direct.get("symbol"):
+        return direct
+    best = None
+    for verdict in verdicts.values():
+        if verdict.get("desk") != desk:
+            continue
+        if (best is None or _parse_created_utc(verdict["created_utc"])
+                > _parse_created_utc(best["created_utc"])):
+            best = verdict
+    return best
+
+
 def load_verdict(store_path, desk):
-    """Nhan dinh moi nhat cua 1 desk, hoac None neu chua co."""
-    return load_verdicts(store_path).get(desk)
+    """Nhan dinh moi nhat cua 1 desk, hoac None neu chua co.
+
+    Ban cap desk (khong symbol) duoc uu tien; neu desk chi co
+    verdict theo symbol (muc 90) thi tra ban symbol moi nhat cua
+    desk — nguoi goi cap desk (tong hop, hien thi) van thay FA cua
+    desk nhu cu."""
+    return _pick_desk(load_verdicts(store_path), desk)
+
+
+def load_verdict_for_symbol(store_path, symbol, desk=None):
+    """Nhan dinh theo SYMBOL (muc 90): ban mang dung symbol do neu
+    co; khong thi roi ve verdict cap desk cua `desk` (neu truyen);
+    khong nua thi None. Live dung ham nay de moi symbol an theo
+    dung verdict cua no."""
+    verdicts = load_verdicts(store_path)
+    if symbol:
+        found = verdicts.get(str(symbol).strip().upper())
+        if found is not None:
+            return found
+    if desk:
+        return _pick_desk(verdicts, desk)
+    return None
 
 
 def save_verdict(verdict, store_path=None):
-    """Luu 1 nhan dinh, gop theo desk, giu ban moi nhat moi desk.
+    """Luu 1 nhan dinh, gop theo khoa (_verdict_key: symbol neu co,
+    khong thi desk), giu ban moi nhat moi khoa.
 
-    Tra nhan dinh dang luu cho desk do (co the la ban cu neu ban moi
-    cu hon ban da luu)."""
+    Tra nhan dinh dang luu cho khoa do (co the la ban cu neu ban
+    moi cu hon ban da luu)."""
     cleaned = validate_verdict(verdict)
     path = _store_path(store_path)
     verdicts = load_verdicts(path)
-    desk = cleaned["desk"]
-    current = verdicts.get(desk)
+    key = _verdict_key(cleaned)
+    current = verdicts.get(key)
     if current is None or (_parse_created_utc(cleaned["created_utc"])
                            > _parse_created_utc(current["created_utc"])):
-        verdicts[desk] = cleaned
+        verdicts[key] = cleaned
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(verdicts, ensure_ascii=False, indent=2),
                     encoding="utf-8")
-    return verdicts[desk]
+    return verdicts[key]
 
 
 def synthesize(ta_action, fa_direction, fa_confidence, cfg, *,
@@ -469,7 +530,7 @@ def cmd_synthesize(cfg, desk="forex", symbol=None, *, store_path=None,
     except ValueError as exc:
         tprint("term.cli.error", cfg, exc=exc)
         return 1
-    verdict = verdicts.get(desk)
+    verdict = _pick_desk(verdicts, desk)
     age = _verdict_age_hours(verdict)
     fa_direction = verdict["direction"] if verdict else None
     fa_confidence = verdict["confidence"] if verdict else None
