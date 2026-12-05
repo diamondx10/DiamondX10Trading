@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { apiGet, apiPost, fetchPortfolioRisk, fmtPct, fmtUsd, type Status, type Verdict } from '../api'
+import { apiGet, apiPost, fetchNow, fetchPortfolioRisk, fmtPct, fmtUsd, type Status, type Verdict } from '../api'
 import { useI18n } from '../i18n'
 import { Empty, Err, Loading, StatusDot, useFetch } from './shared'
 import AnalysisFeed, { useRelativeTime } from './Feed'
@@ -103,15 +103,39 @@ export default function Overview() {
   const [listener, setListener] = useState<{ running: boolean } | null>(null)
   // Refresh toan tab: bump key -> LiveSignalCard, LatestVerdictBlock,
   // AnalysisFeed, PortfolioRiskSection fetch lai; status reload rieng.
-  // Chi fetch lai cac card da post tren server — KHONG crawl news moi
-  // (news moi van do daemon verdict-news tao, quy tac 84).
+  // Nut Refresh chi fetch lai cac card da post tren server — KHONG crawl
+  // news moi. Crawl news moi la viec cua nut Fetch now ben duoi (giong
+  // tab News) hoac daemon verdict-news (quy tac 84).
   const [refreshKey, setRefreshKey] = useState(0)
+  const [fetching, setFetching] = useState(false)
 
   async function refreshAll() {
     if (busy !== '') return
     setBusy(t('common.refresh'))
     setRefreshKey((k) => k + 1)
     try { await reload() } finally { setBusy('') }
+  }
+
+  // Fetch now tren Overview: chay tron 1 moc 30 phut (lay tin -> cham
+  // diem -> verdict -> dang the) giong het nut o tab News, xong refresh
+  // toan tab de verdict/card/feed moi hien ngay khong can bam them.
+  async function runFetchNow() {
+    if (fetching || busy !== '') return
+    setFetching(true); setMsg(null)
+    try {
+      const r = await fetchNow()
+      let m = t('newsFetch.fetchNowDone', { direction: r.direction.toUpperCase(), confidence: (r.confidence * 100).toFixed(0), articles: r.articles, cards: r.cards_created })
+      if (r.errors.length > 0) m += ` ${t('newsFetch.errors', { msg: r.errors.join('; ') })}`
+      setMsg(m)
+      await refreshAll()
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : String(e)
+      setMsg(detail.includes('Chua cau hinh nguon tin')
+        ? t('newsFetch.notConfigured')
+        : t('newsFetch.failed', { msg: detail }))
+    } finally {
+      setFetching(false)
+    }
   }
 
   async function act(label: string, fn: () => Promise<unknown>) {
@@ -132,6 +156,7 @@ export default function Overview() {
     <div>
       {msg && <div className="notice">{msg}</div>}
       <div className="btn-row" style={{ justifyContent: 'flex-end', marginBottom: 12 }}>
+        <button className="btn" disabled={fetching || busy !== ''} onClick={runFetchNow}>{fetching ? t('newsFetch.loading') : t('newsFetch.loadNow')}</button>
         <button className="btn secondary" disabled={busy !== ''} onClick={refreshAll}>{t('common.refresh')}</button>
       </div>
       <div className="grid">
@@ -157,7 +182,7 @@ export default function Overview() {
 
       <LatestVerdictBlock refreshKey={refreshKey} />
 
-      <AnalysisFeed refreshKey={refreshKey} />
+      <AnalysisFeed refreshKey={refreshKey} hideOwnRefresh />
 
       <PortfolioRiskSection refreshKey={refreshKey} />
 

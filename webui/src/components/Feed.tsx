@@ -392,7 +392,7 @@ function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
   )
 }
 
-export default function AnalysisFeed({ refreshKey = 0 }: { refreshKey?: number }) {
+export default function AnalysisFeed({ refreshKey = 0, hideOwnRefresh = false }: { refreshKey?: number; hideOwnRefresh?: boolean }) {
   const { t } = useI18n()
   const [posts, setPosts] = useState<Post[]>([])
   const [cards, setCards] = useState<NewsCard[]>([])
@@ -456,9 +456,11 @@ export default function AnalysisFeed({ refreshKey = 0 }: { refreshKey?: number }
           <button className="btn secondary small" disabled={publishing} onClick={publishFromSynthesis}>
             {t('feed.publishFromSynthesis')}
           </button>
-          <button className="btn secondary small" disabled={loading} onClick={load}>
-            {t('common.refresh')}
-          </button>
+          {!hideOwnRefresh && (
+            <button className="btn secondary small" disabled={loading} onClick={load}>
+              {t('common.refresh')}
+            </button>
+          )}
         </div>
       </div>
 
