@@ -1,0 +1,19 @@
+{
+  "desk": "crypto",
+  "analyst": "Rich",
+  "direction": "neutral",
+  "confidence": 0.595,
+  "drivers": [
+    "No clearly BTCUSD-positive headline in this window — no bullish driver from news."
+  ],
+  "risks": [
+    "Bitcoin Falls Under $50,000 on Mounting Encryption-Security Concerns - WSJ (Google News — Bitcoin)",
+    "Bitcoin falls sharply while U.S. stocks swing in the wake of Nvidia's moves - PBS (Google News — Bitcoin)",
+    "Can Ethereum Reach $22,000 if Bitcoin Falls Short of Tom Lee’s Forecast? - 24/7 Wall St. (Google News — Bitcoin)",
+    "Bitcoin falls below $49,000: Will it rebound or crash out? - Yahoo Finance (Google News — Bitcoin)"
+  ],
+  "note": "Auto verdict (gen-verdict.py, rule 90) for symbol BTCUSD (desk crypto): neutral conf 0.59 from 34 headlines (news score -9.5, bull +0.0 / bear -9.5). News-only verdict — no price source wired for BTCUSD (price nudge 0). Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10); keyword set for BTCUSD is UNCALIBRATED (only the gold set was calibrated). FA direction only; entry prices still come from MT5.",
+  "created_utc": "2026-12-05T11:26:17.734725+00:00",
+  "news_impacts": [],
+  "symbol": "BTCUSD"
+}
