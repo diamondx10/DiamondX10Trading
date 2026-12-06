@@ -1,0 +1,30 @@
+# P1 — EURUSD hunted rule (per-symbol hunt, Phu order 2026-12-05)
+# Screen rank #1 of 437,400 candidates (full grid, Jan 2024 - Nov 2026,
+# Dukascopy), engine-validated 35/35 months — see README.md.
+# Trend family: SMA 8/21 cross + RSI buy 60-80 / sell 30-50 + ADX >= 40
+# + ATR% >= 0.001 + H1 trend filter ON (shipped global setting, no
+# change needed) + NO D1 soft rules. Trailing OFF.
+# Format giong config.example.yaml — san sang chep vao config khi Phu duyet.
+# Risk: 3% von desk (risk.per_symbol_pct EURUSD 3.0). R:R 1.5:1 (TP 1.5x SL).
+strategy:
+  per_symbol:
+    EURUSD:
+      sma_fast: 8
+      sma_slow: 21
+      rsi_buy_low: 60
+      rsi_buy_high: 80
+      rsi_sell_low: 30
+      rsi_sell_high: 50
+      rsi_extreme_high: 80
+      rsi_extreme_low: 20
+      atr_sl_mult: 3.5
+      tp_mult: 1.5
+      trail_mult: 1.5
+      trailing_enabled: 0
+      max_hold_bars: 144
+      adx_min: 40
+      min_atr_pct: 0.001
+  soft_rules: []
+risk:
+  per_symbol_pct:
+    EURUSD: 3.0

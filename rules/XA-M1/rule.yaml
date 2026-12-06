@@ -1,0 +1,65 @@
+# M1 — XAUUSD morning-window rule (hunt trong khung sang My 08:00-12:00 ET,
+# Phu order 2026-12-06). Screen 490.000 to hop + refine, ENGINE-validated
+# 35/35 thang — xem README.md va ~/workspace/dx10-gold-analysis/hunt-morning-window.md.
+# Trend family: SMA 12/34 cross + RSI buy 50-70 / sell 25-50 + ADX >= 35
+# + ATR% >= 0,0003 + loc xu huong H1 BAT (setting global dang ship) +
+# ca 3 rule D1 (countertrend + persist >= 3 ngay + ADX D1 >= 20).
+# Chi mo lenh moi trong khung 08:00-12:00 gio New York (hour_window):
+# mua dong EST (UTC-5): 13,14,15,16 UTC; mua he EDT (UTC-4): 12,13,14,15 UTC.
+# LUU Y: config tinh chi giu MOT list hours — khi ap dung live phai doi list
+# theo DST (hoac dung co che gate neo ET), dung nguyen ban so lieu backtest
+# (morning-window-check dung split DST-exact tai ngay chuyen that).
+# Trailing TAT. Risk: 10% von desk. SL 3,5xATR, TP 1,25x khoang cach SL
+# (R:R 1,25:1) — bien the thang WR cao nhat trong cac bien the da engine-check
+# (64,62%); bien the SL 3,0 / TP 1,5 cho P&L cao hon (+2.191,19, WR 62,50%),
+# xem README.md.
+strategy:
+  per_symbol:
+    XAUUSD:
+      sma_fast: 12
+      sma_slow: 34
+      rsi_buy_low: 50
+      rsi_buy_high: 70
+      rsi_sell_low: 25
+      rsi_sell_high: 50
+      rsi_extreme_high: 85
+      rsi_extreme_low: 15
+      atr_sl_mult: 3.5
+      tp_mult: 1.25
+      trail_mult: 2.0
+      trailing_enabled: 0
+      max_hold_bars: 72
+      adx_min: 35
+      min_atr_pct: 0.0003
+  soft_rules:
+    - name: xauusd-morning-gate
+      scope:
+        symbol: XAUUSD
+      effect: block
+      condition:
+        type: hour_window
+        hours: [13, 14, 15, 16]
+    - name: xauusd-d1-regime-filter
+      scope:
+        symbol: XAUUSD
+      effect: block
+      condition:
+        type: d1_countertrend
+        sma_period: 20
+    - name: xauusd-d1-persist-gate
+      scope:
+        symbol: XAUUSD
+      effect: block
+      condition:
+        type: d1_persist_min
+        days: 3
+    - name: xauusd-d1-adx-gate
+      scope:
+        symbol: XAUUSD
+      effect: block
+      condition:
+        type: d1_adx_min
+        value: 20
+risk:
+  per_symbol_pct:
+    XAUUSD: 10.0
