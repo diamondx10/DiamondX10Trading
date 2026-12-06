@@ -13,6 +13,13 @@ that bai).
 - data.symbols / backtest / nghien cuu KHONG doi: cac symbol
   khac van du trong config.
 
+Luu y v60 (muc 94, 2026-12-06): refocus con 2 symbol (XAUUSD
+XA-M1 + EURUSD EU-P1) — cac test trang thai ship trong file nay
+da cap nhat theo muc 94 (tap live 2 symbol, chia von 2 desk,
+watched/pull chi 2 symbol); co che (loc theo enabled_symbols,
+override khong loc, thieu khoa thi keo tat ca) khong doi. Xem
+tests/test_rule94_v60.py cho goi muc 94 day du.
+
 Khong can MT5, khong network: git pull duoc bo qua bang no_git.
 """
 import json
@@ -51,36 +58,36 @@ class _Account:
 
 # ---------------------------------------------------------- live set
 def test_shipped_live_set_is_confirmed_three():
+    # Ten test giu tu v58 (bo 3 xac nhan). Tu v60 (muc 94): tap
+    # live con 2 symbol — XAUUSD (XA-M1) + EURUSD (EU-P1);
+    # BTCUSD rut thanh research-only.
     cfg = _shipped_cfg()
     # Thu tu trong config: XAUUSD dau tien.
     assert cfg["live"]["enabled_symbols"] == [
-        "XAUUSD", "EURUSD", "BTCUSD"]
+        "XAUUSD", "EURUSD"]
     assert live_enabled_symbols(cfg) == {
-        "XAUUSD", "EURUSD", "BTCUSD"}
-    assert active_live_desks(cfg) == ["xauusd", "forex", "crypto"]
+        "XAUUSD", "EURUSD"}
+    assert active_live_desks(cfg) == ["xauusd", "forex"]
 
 
 def test_shipped_stagger_offsets_three_symbols():
     cfg = _shipped_cfg()
     assert symbol_schedule(cfg) == {
-        "XAUUSD": 0, "EURUSD": 60, "BTCUSD": 120}
+        "XAUUSD": 0, "EURUSD": 60}
 
 
 def test_shipped_capital_split_three_desks():
     # Code that: resolve_live_capital chia balance cho
-    # len(capital.active_desks) — 3 desk -> 3.333,33/desk o
-    # balance 10.000; moi desk dung 1 symbol live nen symbol
+    # len(capital.active_desks) — tu v60 con 2 desk -> 5.000,00/desk
+    # o balance 10.000; moi desk dung 1 symbol live nen symbol
     # nhan ca von desk.
     cfg = _shipped_cfg()
     total, caps = resolve_live_capital(cfg, _Account(10000.0))
     assert total == pytest.approx(10000.0)
-    assert caps == {"xauusd": pytest.approx(10000.0 / 3),
-                    "forex": pytest.approx(10000.0 / 3),
-                    "crypto": pytest.approx(10000.0 / 3)}
-    expected_risk = {"XAUUSD": 333.33, "EURUSD": 100.00,
-                     "BTCUSD": 266.67}
-    for desk, symbol in (("xauusd", "XAUUSD"), ("forex", "EURUSD"),
-                         ("crypto", "BTCUSD")):
+    assert caps == {"xauusd": pytest.approx(5000.0),
+                    "forex": pytest.approx(5000.0)}
+    expected_risk = {"XAUUSD": 500.00, "EURUSD": 150.00}
+    for desk, symbol in (("xauusd", "XAUUSD"), ("forex", "EURUSD")):
         symbols = _desk_symbols(cfg, desk)
         assert symbols == [symbol]
         per_symbol = split_desk_capital(caps[desk], len(symbols))
@@ -104,8 +111,9 @@ def test_research_coverage_unchanged():
 def test_watched_symbols_default_is_live_set():
     cfg = _shipped_cfg()
     pairs = verdict_auto.watched_symbols(cfg)
-    assert {s for _d, s in pairs} == {"XAUUSD", "EURUSD", "BTCUSD"}
-    assert {d for d, _s in pairs} == {"xauusd", "forex", "crypto"}
+    # Tu v60 (muc 94): tap live con XAUUSD + EURUSD.
+    assert {s for _d, s in pairs} == {"XAUUSD", "EURUSD"}
+    assert {d for d, _s in pairs} == {"xauusd", "forex"}
 
 
 def test_watched_symbols_desk_override_unfiltered():
@@ -139,7 +147,11 @@ def test_pull_all_stores_only_live_symbols(tmp_path):
     repo = tmp_path / "repo"
     vdir = repo / "verdicts"
     vdir.mkdir(parents=True)
-    for desk, symbol in (("crypto", "BTCUSD"), ("oil", "UKOIL"),
+    # Tu v60 (muc 94): BTCUSD khong con la symbol live — verdict
+    # cua no (neu con tren GitHub) cung KHONG duoc luu; chi
+    # XAUUSD / EURUSD (tap live) moi luu.
+    for desk, symbol in (("xauusd", "XAUUSD"), ("crypto", "BTCUSD"),
+                         ("oil", "UKOIL"),
                          ("us_securities", "NVDA")):
         (vdir / f"{symbol.lower()}-latest.json").write_text(
             json.dumps(_verdict(desk, symbol)), encoding="utf-8")
@@ -148,6 +160,7 @@ def test_pull_all_stores_only_live_symbols(tmp_path):
         _shipped_cfg(), repo=repo, no_git=True, store_path=store)
     assert rc == 0
     verdicts = load_verdicts(store)
-    assert "BTCUSD" in verdicts
+    assert "XAUUSD" in verdicts
+    assert "BTCUSD" not in verdicts
     assert "UKOIL" not in verdicts
     assert "NVDA" not in verdicts

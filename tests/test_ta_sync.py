@@ -168,6 +168,57 @@ def test_session_open_no_hour_is_none():
                                 None) is None
 
 
+def _cfg_with_morning_gate_tz():
+    # Cong sang My (muc 94, v60): hour_window neo America/New_York.
+    return {"strategy": {"soft_rules": [
+        {"name": "xauusd-morning-gate", "scope": {"symbol": "XAUUSD"},
+         "effect": "require",
+         "condition": {"type": "hour_window", "hours": [8, 9, 10, 11],
+                       "tz": "America/New_York"}}]}}
+
+
+def _epoch(year, month, day, hour):
+    return int(datetime(year, month, day, hour,
+                        tzinfo=timezone.utc).timestamp())
+
+
+def test_session_open_tz_gate_winter_est():
+    cfg = _cfg_with_morning_gate_tz()
+    # Thu hai 2026-12-07 (EST): 13:00 UTC = 08:00 ET -> mo;
+    # 12:00 UTC = 07:00 ET -> dong; 17:00 UTC = 12:00 ET -> dong.
+    assert ta_sync.session_open(
+        cfg, "XAUUSD", 13, _epoch(2026, 12, 7, 13)) is True
+    assert ta_sync.session_open(
+        cfg, "XAUUSD", 12, _epoch(2026, 12, 7, 12)) is False
+    assert ta_sync.session_open(
+        cfg, "XAUUSD", 17, _epoch(2026, 12, 7, 17)) is False
+
+
+def test_session_open_tz_gate_summer_edt():
+    cfg = _cfg_with_morning_gate_tz()
+    # Thu hai 2027-07-12 (EDT): 12:00 UTC = 08:00 ET -> mo;
+    # 16:00 UTC = 12:00 ET -> dong.
+    assert ta_sync.session_open(
+        cfg, "XAUUSD", 12, _epoch(2027, 7, 12, 12)) is True
+    assert ta_sync.session_open(
+        cfg, "XAUUSD", 16, _epoch(2027, 7, 12, 16)) is False
+
+
+def test_session_open_tz_gate_needs_bar_time():
+    cfg = _cfg_with_morning_gate_tz()
+    # Rule co tz ma khong co bar_time -> khong ket luan duoc (None),
+    # ke ca hour_utc co san (hour_utc khong thay the duoc gio ET).
+    assert ta_sync.session_open(cfg, "XAUUSD", 13) is None
+    assert ta_sync.session_open(cfg, "XAUUSD", None, None) is None
+    # hour_utc thieu nhung bar_time co -> tu suy ca 2 (13:00 UTC mua
+    # dong = 08:00 ET -> mo).
+    assert ta_sync.session_open(
+        cfg, "XAUUSD", None, _epoch(2026, 12, 7, 13)) is True
+    # Symbol khac khong co cua -> luon mo.
+    assert ta_sync.session_open(
+        cfg, "EURUSD", 12, _epoch(2026, 12, 7, 12)) is True
+
+
 # --- is_decision_event ------------------------------------------------
 @pytest.mark.parametrize("signal, decision, expected", [
     ("BUY", "HELD", True), ("SELL", "BLOCKED-MARGIN", True),

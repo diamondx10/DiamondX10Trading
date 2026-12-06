@@ -264,6 +264,8 @@ def test_generate_signals_d1_regime_threaded():
 
 # --- Config shipped (config.example.yaml) ---------------------------------
 def test_shipped_config_has_r2_rules_and_c1_params_unchanged():
+    # Ten test giu tu v54 (R2). Tu v60 (muc 94): XA-M1 thay R2 —
+    # cong sang + ca 3 rule D1 (them d1-adx-gate) + params XA-M1.
     from diamondx10.config import load_config
     from diamondx10.strategies.soft_rules import resolve_soft_rules
 
@@ -271,20 +273,31 @@ def test_shipped_config_has_r2_rules_and_c1_params_unchanged():
     cfg = load_config(str(repo / "config.example.yaml"))
     rules = resolve_soft_rules(cfg, "xauusd", "XAUUSD")
     names = [r["name"] for r in rules]
-    assert names == ["xauusd-d1-regime-filter",
-                     "xauusd-d1-persist-gate"]  # muc 89, v54: R2
-    d1 = rules[0]
+    assert names == ["xauusd-morning-gate", "xauusd-d1-regime-filter",
+                     "xauusd-d1-persist-gate", "xauusd-d1-adx-gate"]
+    gate = rules[0]
+    assert gate["condition"] == {"type": "hour_window",
+                                 "hours": [8, 9, 10, 11],
+                                 "tz": "America/New_York"}
+    assert gate["effect"] == "require"
+    assert gate["scope"] == {"symbol": "XAUUSD"}
+    d1 = rules[1]
     assert d1["condition"] == {"type": "d1_countertrend", "sma_period": 20}
     assert d1["effect"] == "block"
     assert d1["scope"] == {"symbol": "XAUUSD"}
-    persist = rules[1]
+    persist = rules[2]
     assert persist["condition"] == {"type": "d1_persist_min", "days": 3}
     assert persist["effect"] == "block"
     assert persist["scope"] == {"symbol": "XAUUSD"}
-    # C1 params KHONG doi (R2 chi them loc persist D1).
+    adx_gate = rules[3]
+    assert adx_gate["condition"] == {"type": "d1_adx_min", "value": 20}
+    assert adx_gate["effect"] == "block"
+    assert adx_gate["scope"] == {"symbol": "XAUUSD"}
+    # Params XA-M1 (muc 94) — thay params C1 cua R2.
     xau = cfg["strategy"]["per_symbol"]["XAUUSD"]
     assert (xau["atr_sl_mult"], xau["tp_mult"], xau["trailing_enabled"],
-            xau["max_hold_bars"], xau["adx_min"]) == (3.0, 1.5, 0, 72, 30)
+            xau["max_hold_bars"], xau["adx_min"]) == (3.5, 1.25, 0, 72, 35)
+    assert (xau["sma_fast"], xau["sma_slow"]) == (12, 34)
 
 
 # --- Live process_symbol + D1 (muc 87 — A3) ------------------------------

@@ -672,7 +672,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     _htf = sig.get("htf_trend")
     _ta["h1_trend"] = _htf.get("direction") if isinstance(_htf, dict) else None
     _ta["gates"]["session"] = ta_sync.session_open(
-        cfg, symbol, _ctx.get("hour_utc"))
+        cfg, symbol, _ctx.get("hour_utc"), _ctx.get("bar_time"))
     # (5b) Du doan AI outcome (muc 65) — CHI LA BOI CANH: gan
     # ai_win_prob / ai_probs / ai_model_version vao dict tin hieu
     # (de outcomes log lai); khong doi gate nao o duoi. Khong co

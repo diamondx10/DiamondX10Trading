@@ -52,14 +52,23 @@ def test_load_config_with_strategy_section_is_independent(tmp_path):
     assert cfg2["strategy"]["soft_rules"] == []
 
 
-def test_shipped_config_has_no_session_gate():  # muc 88, v52
-    # config.example.yaml da go xauusd-session-gate: khong con rule
-    # hour_window nao; live mo lenh moi moi gio thi truong mo.
+def test_shipped_config_has_no_session_gate():  # muc 88, v52; thay o muc 94, v60
+    # Ban goc (v52): config.example.yaml da go xauusd-session-gate,
+    # khong con rule hour_window nao. Tu v60 (muc 94) cong phien
+    # QUAY LAI o dang neo mui gio cho ca 2 symbol live — rule cu
+    # xauusd-session-gate (gio UTC co dinh) van vang mat; 2 rule
+    # morning-gate moi dung hour_window + tz America/New_York.
     cfg = load_config(str(REPO_ROOT / "config.example.yaml"))
     rules = cfg.get("strategy", {}).get("soft_rules") or []
-    assert not any((r.get("condition") or {}).get("type") == "hour_window"
-                   for r in rules)
     assert not any(r.get("name") == "xauusd-session-gate" for r in rules)
+    gates = {r.get("name"): r for r in rules
+             if (r.get("condition") or {}).get("type") == "hour_window"}
+    assert set(gates) == {"xauusd-morning-gate", "eurusd-morning-gate"}
+    for gate in gates.values():
+        assert gate.get("effect") == "require"
+        assert gate.get("condition") == {
+            "type": "hour_window", "hours": [8, 9, 10, 11],
+            "tz": "America/New_York"}
     # Loc D1 cua A3 van con.
     assert any(r.get("name") == "xauusd-d1-regime-filter" for r in rules)
 

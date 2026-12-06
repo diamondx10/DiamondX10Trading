@@ -45,6 +45,20 @@ Dieu kien v2 (them 2026-12-03, cho C1-TIME72-SL3):
                                 earnings blackout van dung co che cung
                                 san co: no_trade_events (xem
                                 config.example.yaml).
+Dieu kien v5 (them 2026-12-06, cho muc 94 — cong sang My neo ET):
+  hour_window {hours, tz}       nhu v2 nhung gio cua bar cuoi tinh
+                                theo mui gio IANA `tz` (vd
+                                "America/New_York": hours [8, 9, 10,
+                                11] = chi mo lenh moi 08:00-12:00 gio
+                                New York, tu dong theo DST nho
+                                zoneinfo). Khong co khoa `tz` thi
+                                hanh vi v2 nguyen ven (gio UTC —
+                                tuong thich nguoc). Gio theo tz tinh
+                                tu ctx `bar_time` (epoch cua bar
+                                cuoi); thieu / khong phai epoch ->
+                                condition = False (fail closed nhu
+                                v2). `tz` khong phai ten mui gio hop
+                                le thi bao loi LOUD khi validate.
 Dieu kien v3 (them 2026-12-04, cho A3 — muc 87):
   d1_countertrend {sma_period}  chan lenh NGUOC trend D1: SELL bi chan
                                 khi regime D1 = up, BUY bi chan khi
@@ -96,6 +110,7 @@ nao cung khong duoc ngan dong lenh dang mo.
 """
 import copy
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 # --- Quy tac cung -------------------------------------------------------
 # Ten khoa (o bat ky cap nao duoi strategy:) bi cam tuyet doi. Danh
@@ -193,6 +208,25 @@ def hour_utc_from_bar_time(value):
     except (ValueError, OverflowError, OSError):
         return None
 
+
+def hour_in_zone_from_bar_time(value, tz_name):
+    """Gio (0-23) cua 1 gia tri bar `time` theo mui gio IANA
+    `tz_name` (vd 'America/New_York' — tu dong theo DST nho
+    zoneinfo), hoac None neu khong xac dinh duoc (khong phai epoch /
+    mui gio khong biet). Khong bao gio doan mo."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if value < EPOCH_SECONDS_MIN:
+        return None
+    try:
+        zone = ZoneInfo(tz_name)
+    except (KeyError, ValueError, TypeError):
+        return None
+    try:
+        return datetime.fromtimestamp(value, tz=zone).hour
+    except (ValueError, OverflowError, OSError):
+        return None
+
 # Ten mau hinh detect_patterns() co the tra (diamondx10.patterns).
 KNOWN_PATTERN_NAMES = ("doji", "bullish_engulfing", "bearish_engulfing",
                        "hammer", "shooting_star", "morning_star",
@@ -275,7 +309,7 @@ def validate_condition(condition, rule_name):
                 f"{condition.get('name')!r} "
                 f"(co: {', '.join(KNOWN_PATTERN_NAMES)})")
     elif ctype == "hour_window":
-        allowed |= {"hours"}
+        allowed |= {"hours", "tz"}
         hours = condition.get("hours")
         if not isinstance(hours, list) or not hours:
             raise ValueError(
@@ -292,6 +326,22 @@ def validate_condition(condition, rule_name):
             raise ValueError(
                 f"Soft rule {rule_name!r}: hour_window 'hours' trung gio: "
                 f"{hours!r}")
+        if "tz" in condition:
+            # v5 (muc 94): neo cua so theo mui gio IANA — hours doc
+            # la gio cua mui gio do thay vi UTC. Ten mui gio sai
+            # bao loi LOUD ngay khi load, khong lang le roi ve UTC.
+            tz_name = condition["tz"]
+            if not isinstance(tz_name, str) or not tz_name.strip():
+                raise ValueError(
+                    f"Soft rule {rule_name!r}: hour_window 'tz' phai "
+                    f"la ten mui gio IANA (vd 'America/New_York'), "
+                    f"nhan {tz_name!r}")
+            try:
+                ZoneInfo(tz_name)
+            except (KeyError, ValueError, TypeError):
+                raise ValueError(
+                    f"Soft rule {rule_name!r}: hour_window 'tz' khong "
+                    f"phai mui gio IANA hop le: {tz_name!r}")
     elif ctype == "d1_countertrend":
         allowed |= {"sma_period"}
         if "sma_period" not in condition:
@@ -487,11 +537,15 @@ def evaluate_condition(condition, ctx, action=None):
     """Danh gia 1 condition tren context chi bao (ctx). Tra True/False.
 
     ctx: dict {rsi, sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc,
-    d1_regimes, d1_adx, d1_persist} (gia tri None = khong tinh duoc ->
-    condition ve chi bao do = False, khong bao gio doan mo). patterns:
-    list dict tu detect_patterns() (hoac None — chi tinh khi condition
-    pattern can, keo lazy o Strategy._soft_context). hour_utc: gio UTC
-    (0-23) cua bar cuoi, hoac None khi bar `time` khong phai epoch UTC.
+    bar_time, d1_regimes, d1_adx, d1_persist} (gia tri None = khong
+    tinh duoc -> condition ve chi bao do = False, khong bao gio doan
+    mo). patterns: list dict tu detect_patterns() (hoac None — chi
+    tinh khi condition pattern can, keo lazy o
+    Strategy._soft_context). hour_utc: gio UTC (0-23) cua bar cuoi,
+    hoac None khi bar `time` khong phai epoch UTC. bar_time: gia tri
+    `time` tho cua bar cuoi — chi condition hour_window co khoa `tz`
+    (v5, muc 94) dung de tinh gio theo mui gio neo; thieu / khong
+    phai epoch thi condition do = False (fail closed nhu hour_utc).
     d1_regimes: dict {sma_period: 'up'|'down'|'flat'} (hoac None) —
     chi condition d1_countertrend dung; action: huong lenh dang xet
     ('BUY'/'SELL') — chi condition d1_countertrend dung (chan lenh
@@ -533,7 +587,14 @@ def evaluate_condition(condition, ctx, action=None):
         patterns = ctx.get("patterns") or []
         return any(p.get("name") == condition["name"] for p in patterns)
     if ctype == "hour_window":
-        hour = ctx.get("hour_utc")
+        tz_name = condition.get("tz")
+        if tz_name:
+            # v5 (muc 94): gio theo mui gio neo, tinh tu epoch tho
+            # cua bar cuoi (ctx bar_time) — tu dong theo DST.
+            hour = hour_in_zone_from_bar_time(ctx.get("bar_time"),
+                                              tz_name)
+        else:
+            hour = ctx.get("hour_utc")
         return hour is not None and hour in condition["hours"]
     if ctype == "d1_countertrend":
         # Chan lenh NGUOC trend D1 (muc 87 — A3): SELL bi chan khi
@@ -610,6 +671,7 @@ __all__ = [
     "KNOWN_PATTERN_NAMES",
     "EPOCH_SECONDS_MIN",
     "hour_utc_from_bar_time",
+    "hour_in_zone_from_bar_time",
     "check_hard_rule_keys",
     "validate_condition",
     "validate_soft_rules",

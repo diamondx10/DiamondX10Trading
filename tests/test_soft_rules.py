@@ -26,6 +26,7 @@ from diamondx10.strategies import (
 from diamondx10.strategies.breakout import DonchianBreakout
 from diamondx10.strategies.soft_rules import (
     evaluate_condition,
+    hour_in_zone_from_bar_time,
     hour_utc_from_bar_time,
     validate_condition,
     validate_soft_rules,
@@ -179,13 +180,14 @@ def test_per_symbol_table_from_example_yaml():
                    "tp_mult": 1.5, "trail_mult": 1.5,
                    "trailing_enabled": 0, "max_hold_bars": 144,
                    "adx_min": 40, "min_atr_pct": 0.001},
-        "XAUUSD": {"sma_fast": 10, "sma_slow": 30, "rsi_buy_low": 55,
-                   "rsi_buy_high": 75, "rsi_sell_low": 25,
-                   "rsi_sell_high": 45, "rsi_extreme_high": 85,
-                   "rsi_extreme_low": 15, "atr_sl_mult": 3.0,
-                   "tp_mult": 1.5, "trail_mult": 2.0,
+        # XA-M1 (muc 94, v60).
+        "XAUUSD": {"sma_fast": 12, "sma_slow": 34, "rsi_buy_low": 50,
+                   "rsi_buy_high": 70, "rsi_sell_low": 25,
+                   "rsi_sell_high": 50, "rsi_extreme_high": 85,
+                   "rsi_extreme_low": 15, "atr_sl_mult": 3.5,
+                   "tp_mult": 1.25, "trail_mult": 2.0,
                    "trailing_enabled": 0, "max_hold_bars": 72,
-                   "adx_min": 30, "min_atr_pct": 0.0003},
+                   "adx_min": 35, "min_atr_pct": 0.0003},
         # BTC-P1 (muc 91, v56).
         "BTCUSD": {"sma_fast": 9, "sma_slow": 21, "rsi_buy_low": 55,
                    "rsi_buy_high": 70, "rsi_sell_low": 25,
@@ -622,3 +624,147 @@ def test_reversal_exit_ignores_soft_rules():
     assert strat.signal(bars)[0] == "HOLD"
     assert strat.reversal_exit("BUY", bars) is True
     assert strat.reversal_exit("SELL", bars) is False
+
+
+# --- Soft rules: hour_window neo tz (v5, muc 94 — cong sang My) --------
+
+MORNING_RULE = {"name": "xauusd-morning-gate",
+                "scope": {"symbol": "XAUUSD"},
+                "condition": {"type": "hour_window",
+                              "hours": [8, 9, 10, 11],
+                              "tz": "America/New_York"},
+                "effect": "require"}
+MORNING_COND = MORNING_RULE["condition"]
+
+
+def _epoch_dt(year, month, day, hour):
+    return int(datetime(year, month, day, hour,
+                        tzinfo=timezone.utc).timestamp())
+
+
+def bars_at_epoch(closes, epoch):
+    """Bars tu closes, bar cuoi co `time` = epoch UTC cho truoc."""
+    bars = bars_from_closes(closes)
+    bars[-1]["time"] = epoch
+    return bars
+
+
+def test_hour_in_zone_from_bar_time():
+    ny = "America/New_York"
+    # Mua dong (EST, UTC-5): 13:00 UTC = 08:00 ET; 12:00 UTC = 07:00 ET.
+    assert hour_in_zone_from_bar_time(_epoch_dt(2026, 12, 7, 13), ny) == 8
+    assert hour_in_zone_from_bar_time(_epoch_dt(2026, 12, 7, 12), ny) == 7
+    # Mua he (EDT, UTC-4): 12:00 UTC = 08:00 ET.
+    assert hour_in_zone_from_bar_time(_epoch_dt(2027, 7, 12, 12), ny) == 8
+    # Khong xac dinh duoc -> None (khong doan mo).
+    assert hour_in_zone_from_bar_time(20, ny) is None
+    assert hour_in_zone_from_bar_time(None, ny) is None
+    assert hour_in_zone_from_bar_time("1756717200", ny) is None
+    assert hour_in_zone_from_bar_time(
+        _epoch_dt(2026, 12, 7, 13), "Mars/Olympus") is None
+
+
+def test_hour_window_tz_evaluate_winter_est():
+    # Thu hai 2026-12-07 (EST): cua 08:00-12:00 ET = 13:00-17:00 UTC.
+    assert evaluate_condition(
+        MORNING_COND, {"bar_time": _epoch_dt(2026, 12, 7, 13)}) is True
+    assert evaluate_condition(
+        MORNING_COND, {"bar_time": _epoch_dt(2026, 12, 7, 16)}) is True
+    assert evaluate_condition(
+        MORNING_COND, {"bar_time": _epoch_dt(2026, 12, 7, 12)}) is False
+    assert evaluate_condition(
+        MORNING_COND, {"bar_time": _epoch_dt(2026, 12, 7, 17)}) is False
+
+
+def test_hour_window_tz_evaluate_summer_edt():
+    # Thu hai 2027-07-12 (EDT): cua 08:00-12:00 ET = 12:00-16:00 UTC.
+    assert evaluate_condition(
+        MORNING_COND, {"bar_time": _epoch_dt(2027, 7, 12, 12)}) is True
+    assert evaluate_condition(
+        MORNING_COND, {"bar_time": _epoch_dt(2027, 7, 12, 15)}) is True
+    assert evaluate_condition(
+        MORNING_COND, {"bar_time": _epoch_dt(2027, 7, 12, 11)}) is False
+    assert evaluate_condition(
+        MORNING_COND, {"bar_time": _epoch_dt(2027, 7, 12, 16)}) is False
+
+
+def test_hour_window_tz_evaluate_unknown_time_is_false():
+    # Thieu bar_time / time khong phai epoch -> False (fail closed,
+    # giong hour_utc None cua v2).
+    assert evaluate_condition(MORNING_COND, {}) is False
+    assert evaluate_condition(MORNING_COND, {"bar_time": None}) is False
+    assert evaluate_condition(MORNING_COND, {"bar_time": 20}) is False
+    # hour_utc mot minh KHONG duoc dung thay bar_time cho rule co tz.
+    assert evaluate_condition(
+        MORNING_COND, {"hour_utc": 13}) is False
+
+
+def test_hour_window_tz_validation():
+    validate_condition(MORNING_COND, "x")  # tz hop le: khong loi
+    rule = validate_soft_rules([MORNING_RULE])[0]
+    assert rule["condition"]["tz"] == "America/New_York"
+    for bad_tz in ("Mars/Olympus", "", "  ", 5, None):
+        with pytest.raises(ValueError, match="tz"):
+            validate_condition(
+                {"type": "hour_window", "hours": [8], "tz": bad_tz},
+                "x")
+
+
+def test_hour_window_tz_require_gate_on_signals():
+    # Qua duong generate_signals that: bar cuoi 13:00 UTC Thu hai
+    # mua dong = 08:00 ET -> duoc mo lenh; 12:00 UTC = 07:00 ET ->
+    # HOLD; 17:00 UTC = 12:00 ET (cua chi den truoc 12:00) -> HOLD.
+    cfg = _soft_cfg([MORNING_RULE])
+    sig = generate_signals(
+        "xauusd", bars_at_epoch(buy_rsi60_closes(),
+                                _epoch_dt(2026, 12, 7, 13)),
+        symbol="XAUUSD", cfg=cfg)
+    assert sig["action"] == "BUY"
+    for hour in (12, 17):
+        sig = generate_signals(
+            "xauusd", bars_at_epoch(buy_rsi60_closes(),
+                                    _epoch_dt(2026, 12, 7, hour)),
+            symbol="XAUUSD", cfg=cfg)
+        assert sig["action"] == "HOLD"
+        assert "xauusd-morning-gate" in sig["reason"]
+
+
+def test_hour_window_tz_march_transition_week():
+    # Tuan chuyen mua 2027: Thu sau 12/03 con EST (cua = 13:00-17:00
+    # UTC), Chu nhat 14/03 07:00 UTC sang EDT, Thu hai 15/03 cua da
+    # dich sang 12:00-16:00 UTC. Cung 1 gio UTC 12:00: truoc chuyen
+    # mua thi NGOAI cua (07:00 EST), sau chuyen mua thi TRONG cua
+    # (08:00 EDT).
+    cfg = _soft_cfg([MORNING_RULE])
+    sig = generate_signals(
+        "xauusd", bars_at_epoch(buy_rsi60_closes(),
+                                _epoch_dt(2027, 3, 12, 12)),
+        symbol="XAUUSD", cfg=cfg)
+    assert sig["action"] == "HOLD"
+    sig = generate_signals(
+        "xauusd", bars_at_epoch(buy_rsi60_closes(),
+                                _epoch_dt(2027, 3, 12, 13)),
+        symbol="XAUUSD", cfg=cfg)
+    assert sig["action"] == "BUY"
+    sig = generate_signals(
+        "xauusd", bars_at_epoch(buy_rsi60_closes(),
+                                _epoch_dt(2027, 3, 15, 12)),
+        symbol="XAUUSD", cfg=cfg)
+    assert sig["action"] == "BUY"
+    sig = generate_signals(
+        "xauusd", bars_at_epoch(buy_rsi60_closes(),
+                                _epoch_dt(2027, 3, 15, 16)),
+        symbol="XAUUSD", cfg=cfg)
+    assert sig["action"] == "HOLD"
+
+
+def test_hour_window_without_tz_stays_utc():
+    # Tuong thich nguoc: rule khong co khoa tz van doc hour_utc
+    # (v2), ke ca khi ctx co bar_time khac gio.
+    cond = {"type": "hour_window", "hours": [9]}
+    assert evaluate_condition(
+        cond, {"hour_utc": 9, "bar_time": _epoch_dt(2026, 12, 7, 13)}
+    ) is True
+    assert evaluate_condition(
+        cond, {"hour_utc": 13, "bar_time": _epoch_dt(2026, 12, 7, 9)}
+    ) is False

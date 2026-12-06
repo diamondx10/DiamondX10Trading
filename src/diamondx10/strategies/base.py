@@ -78,8 +78,8 @@ class Strategy:
     def _soft_context(self, bars, atr_val=None, entry=None,
                       d1_regimes=None, d1_adx=None, d1_persist=None):
         """Context chi bao cho soft rule + gate ADX/ATR%: dict {rsi,
-        sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc, d1_regimes,
-        d1_adx, d1_persist}.
+        sma_fast, sma_slow, adx, atr_pct, patterns, hour_utc, bar_time,
+        d1_regimes, d1_adx, d1_persist}.
 
         patterns chi tinh khi co rule can condition pattern (lazy,
         tranh ton chi phi detect_patterns moi bar trong backtest).
@@ -87,6 +87,9 @@ class Strategy:
         du du lieu -> condition ve chi bao do = False.
         hour_utc: gio UTC cua bar cuoi (tu bar `time` epoch); None
         khi `time` khong phai epoch (du lieu mo phong dung chi so).
+        bar_time: gia tri `time` tho cua bar cuoi — condition
+        hour_window co khoa `tz` (v5, muc 94) tinh gio theo mui gio
+        neo tu gia tri nay; cac condition khac khong dung.
         d1_regimes: dict {sma_period: 'up'|'down'|'flat'} do caller
         truyen vao (live lay bar D1 tu MT5, backtest gop H1 -> D1);
         None = khong co regime D1 -> condition d1_countertrend =
@@ -115,6 +118,7 @@ class Strategy:
             "patterns": None,
             "hour_utc": hour_utc_from_bar_time(
                 bars[-1].get("time") if bars else None),
+            "bar_time": bars[-1].get("time") if bars else None,
             "d1_regimes": d1_regimes,
             "d1_adx": d1_adx,
             "d1_persist": d1_persist,

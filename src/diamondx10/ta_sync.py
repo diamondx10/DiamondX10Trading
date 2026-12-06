@@ -30,6 +30,10 @@ from pathlib import Path
 
 from . import dpapi as dpapi_mod
 from .i18n import tprint
+from .strategies.soft_rules import (
+    hour_in_zone_from_bar_time,
+    hour_utc_from_bar_time,
+)
 
 GITHUB_OWNER = "diamondx10"
 GITHUB_REPO = "DiamondX10Trading"
@@ -84,22 +88,29 @@ def _to_str(value):
     return str(value)
 
 
-def session_open(cfg, symbol, hour_utc):
-    """True/False neu gio UTC hien tai nam trong cua mo lenh moi.
+def session_open(cfg, symbol, hour_utc, bar_time=None):
+    """True/False neu gio hien tai nam trong cua mo lenh moi.
 
     Doc cac soft rule hour_window trong config (strategy.soft_rules)
     co scope trung symbol; mo chi khi gio nam trong TAT CA danh sach
     gio cua cac rule do (ngu nghia require). Khong co rule hour_window
     nao ap cho symbol -> True (khong co cua — live mo moi gio thi
-    truong; muc 88, v52: session gate da go). hour_utc None ->
-    None (khong ket luan duoc). Khong bao gio raise.
+    truong; muc 88, v52: session gate da go). Rule co khoa `tz` (v5,
+    muc 94) danh gia gio theo mui gio do tu `bar_time` (epoch cua bar
+    cuoi; tu dong theo DST) — thieu bar_time thi khong ket luan duoc
+    (None). Rule khong `tz` danh gia theo `hour_utc` nhu cu; hour_utc
+    None ma co bar_time thi suy ra tu bar_time. Khong bao gio raise.
     """
     if hour_utc is None:
+        hour_utc = hour_utc_from_bar_time(bar_time)
+    if hour_utc is None and bar_time is None:
         return None
-    try:
-        hour = int(hour_utc)
-    except (TypeError, ValueError):
-        return None
+    hour = None
+    if hour_utc is not None:
+        try:
+            hour = int(hour_utc)
+        except (TypeError, ValueError):
+            return None
     try:
         rules = ((cfg or {}).get("strategy") or {}).get("soft_rules") or []
         windows = []
@@ -117,10 +128,23 @@ def session_open(cfg, symbol, hour_utc):
             if scope_symbol is None and scope_desk is not None:
                 continue  # rule theo desk, khong ap cho symbol cu the
             hours = cond.get("hours") or []
-            windows.append([int(h) for h in hours])
+            windows.append(([int(h) for h in hours], cond.get("tz")))
         if not windows:
             return True  # khong co cua nao — luon mo (muc 88)
-        return all(hour in w for w in windows)
+        for hours, tz_name in windows:
+            if tz_name:
+                zone_hour = hour_in_zone_from_bar_time(bar_time,
+                                                       tz_name)
+                if zone_hour is None:
+                    return None
+                if zone_hour not in hours:
+                    return False
+            else:
+                if hour is None:
+                    return None
+                if hour not in hours:
+                    return False
+        return True
     except Exception:  # noqa: BLE001 — config la thi coi nhu khong biet
         return None
 

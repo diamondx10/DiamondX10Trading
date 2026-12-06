@@ -51,6 +51,14 @@ thi ghi ro o duoi.
    sinh tu chu ky live nen cung chi co cho 3 symbol. INTC /
    NVDA / USOIL / AMD / UKOIL / ETHUSD / BNBUSD van o muc data +
    backtest + nghien cuu, khong live, khong verdict.
+   Tu v60 (muc 94): REFOCUS con 2 symbol — XAUUSD (XA-M1),
+   EURUSD (EU-P1): live chi chay 2 tien trinh (2 desk active:
+   xauusd / forex), lech pha XAUUSD +0s / EURUSD +60s; lenh moi
+   CHI trong khung sang My 08:00-12:00 ET (cong hour_window neo
+   America/New_York, tu dong theo DST); verdict chi sinh va keo
+   cho 2 symbol nay theo luoi sang 07:30-12:30 ET (Thu 2 - Thu
+   6 gio New York, moi 30 phut); BTCUSD ve RESEARCH ONLY (data
+   + backtest, khong live, khong verdict).
    Muon bat OTP lai: doi `webui.require_auth: true` trong
    config.yaml (khong can restart server — config doc moi moi
    request); muon tat tu khoi dong: `webui.auto_start: false`.
@@ -76,12 +84,12 @@ thi ghi ro o duoi.
    `quickstart.bat` thuong (khong `test`): chi tin hieu vuot qua moi
    cua moi co khuyen nghi.
 
-   **Von live (muc 75 + 93):** live tinh size theo SO DU DEMO MT5 that
+   **Von live (muc 75 + 94):** live tinh size theo SO DU DEMO MT5 that
    (`account_info().balance`) chia deu cho cac desk DANG CHAY LIVE
-   (`capital.active_desks`) — tu v58 con 3 desk (xauusd / forex /
-   crypto) nen balance 10.000 USD -> 3.333,33 USD/desk; moi desk
-   dung 1 symbol live nen risk/lenh: XAUUSD 10% = 333,33 USD,
-   EURUSD 3% = 100 USD, BTCUSD 8% = 266,67 USD; thay cho von mo
+   (`capital.active_desks`) — tu v60 con 2 desk (xauusd / forex)
+   nen balance 10.000 USD -> 5.000,00 USD/desk; moi desk
+   dung 1 symbol live nen risk/lenh: XAUUSD 10% = 500,00 USD,
+   EURUSD 3% = 150,00 USD; thay cho von mo
    phong 2.500/desk trong config. Them/bot desk trong
    `capital.active_desks` thi so du tu chia lai. Backtest/optimizer
    van dung von mo phong 10.000 USD. Khong doc duoc so du -> live

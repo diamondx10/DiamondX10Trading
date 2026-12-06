@@ -206,13 +206,14 @@ def test_per_symbol_priority_from_real_example_yaml():
     assert eur["adx_min"] == 40 and eur["min_atr_pct"] == 0.001
     assert (eur["rsi_buy_low"], eur["rsi_buy_high"]) == (60, 80)
     assert eur["atr_sl_mult"] == 3.5  # ghi de symbol (chung 1.5)
-    # XAUUSD: symbol thang chung (SMA 10/30, RSI 55-75, TP 1.5 thay 2.0).
+    # XAUUSD: XA-M1 (muc 94, v60) — SMA 12/34, RSI mua 50-70 /
+    # ban 25-50, TP 1.25, SL 3.5, ADX 35.
     xau = resolve_strategy_params(cfg, "xauusd", "XAUUSD")
-    assert (xau["sma_fast"], xau["sma_slow"]) == (10, 30)
-    assert (xau["rsi_buy_low"], xau["rsi_buy_high"]) == (55, 75)
-    assert (xau["rsi_sell_low"], xau["rsi_sell_high"]) == (25, 45)
-    assert xau["tp_mult"] == 1.5 and xau["atr_sl_mult"] == 3.0  # v35: C1-TIME72-SL3
-    assert xau["adx_min"] == 30 and xau["min_atr_pct"] == 0.0003
+    assert (xau["sma_fast"], xau["sma_slow"]) == (12, 34)
+    assert (xau["rsi_buy_low"], xau["rsi_buy_high"]) == (50, 70)
+    assert (xau["rsi_sell_low"], xau["rsi_sell_high"]) == (25, 50)
+    assert xau["tp_mult"] == 1.25 and xau["atr_sl_mult"] == 3.5
+    assert xau["adx_min"] == 35 and xau["min_atr_pct"] == 0.0003
     # BTCUSD (BTC-P1, muc 91): SMA 9/21, RSI mua 55-70, ADX 50,
     # SL 2.5, ATR% 0.0003.
     btc = resolve_strategy_params(cfg, "crypto", "BTCUSD")
