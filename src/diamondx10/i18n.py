@@ -207,6 +207,7 @@ STRINGS = {
         "term.live.test_sent": "TEST MODE: đã gửi khuyến nghị THỬ {action} {symbol} {vol} lot @ {entry} (pending {pending_id}) — chờ bấm Đặt lệnh.",
         "term.live.test_skipped_existing": "TEST MODE: đã có lệnh thử đang chờ ({pending_id}) — không gửi thêm.",
         "term.live.test_blocked": "TEST MODE: không gửi được lệnh thử ({symbol}): {reason}.",
+        "term.live.non_demo_accepted": "CẢNH BÁO: tài khoản KHÔNG phải demo (thật/được tài trợ) được chấp nhận qua cờ allow_non_demo của hồ sơ broker đang dùng — broker: {broker} (mục 95).",
         "term.live.ta_sync_warn": "CẢNH BÁO ({symbol}): không đẩy được kết quả TA lên GitHub ({note}) — live vẫn chạy, thử lại chu kỳ sau.",
         # --- Terminal: listener ---
         "term.listener.answer_error": "LỖI listener answer_callback_query: {exc}",
@@ -443,6 +444,13 @@ STRINGS = {
         "term.quickstart.muse_optional": "    (Muse là tùy chọn — trading vẫn chạy bình thường.)",
         "term.quickstart.step2": "[2/8] Kiểm tra MT5 terminal (chưa hỏi đăng nhập)",
         "term.quickstart.terminal_found": "  Tìm thấy terminal: {path}",
+        "term.quickstart.terminal_choice_intro": "  Tìm thấy {count} terminal MT5 — chọn broker để dùng:",
+        "term.quickstart.terminal_choice_item": "    {index}) {display}: {path}{mark}",
+        "term.quickstart.terminal_choice_default": "  [mặc định]",
+        "term.quickstart.terminal_choice_prompt": "  Nhập số terminal (Enter = mặc định)",
+        "term.quickstart.terminal_choice_invalid": "  Lựa chọn không hợp lệ — dùng mặc định: {display}.",
+        "term.quickstart.non_demo_accepted": "  CẢNH BÁO: tài khoản KHÔNG phải demo (thật/được tài trợ) — được chấp nhận qua cờ allow_non_demo của hồ sơ broker đang dùng: {broker} (mục 95).",
+        "term.quickstart.funded_account": "  OK: tài khoản THẬT/được tài trợ — login {login}, server {server}, số dư {balance}",
         "term.quickstart.terminal_not_found": "  Không tìm thấy file terminal64.exe ở vị trí mặc định — có thể terminal cài ở chỗ khác, vẫn thử nối tiếp.",
         "term.quickstart.terminal_not_installed_help": (
             "  Hãy cài MT5 terminal (tải từ Exness), mở lên, đăng nhập\n"
@@ -572,6 +580,7 @@ STRINGS = {
         "term.testrun.terminal_ok": "nối được MT5 terminal{detail}",
         "term.testrun.account_no_info": "không đọc được thông tin tài khoản — terminal chưa đăng nhập?",
         "term.testrun.account_not_demo": "tài khoản KHÔNG phải demo (login={login}, server={server}) — tool CHỈ chạy demo, dừng lại.",
+        "term.testrun.account_non_demo_accepted": "CẢNH BÁO: tài khoản THẬT/được tài trợ login={login} server={server} số dư={balance} {currency} — được chấp nhận qua allow_non_demo của hồ sơ broker đang dùng (mục 95).",
         "term.testrun.account_demo": "tài khoản DEMO login={login} server={server} số dư={balance} {currency}",
         "term.testrun.password_note": "  LƯU Ý: biến MT5_PASSWORD chưa đặt. Nếu MT5 terminal chưa đăng nhập sẵn tài khoản demo thì bước mở feed ở dưới có thể lỗi đăng nhập.",
         "term.testrun.symbols_missing": "symbol THIẾU trên server demo: {detail}",
@@ -824,6 +833,7 @@ STRINGS = {
         "term.live.test_sent": "TEST MODE: sent test recommendation {action} {symbol} {vol} lot @ {entry} (pending {pending_id}) — awaiting Place order.",
         "term.live.test_skipped_existing": "TEST MODE: a test order is already pending ({pending_id}) — not sending another.",
         "term.live.test_blocked": "TEST MODE: could not send the test order ({symbol}): {reason}.",
+        "term.live.non_demo_accepted": "WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: {broker} (rule 95).",
         "term.live.ta_sync_warn": "WARNING ({symbol}): could not push the TA result to GitHub ({note}) — live keeps running, retry next cycle.",
         # --- Terminal: listener ---
         "term.listener.answer_error": "ERROR listener answer_callback_query: {exc}",
@@ -1060,6 +1070,13 @@ STRINGS = {
         "term.quickstart.muse_optional": "    (Muse is optional — trading still runs normally.)",
         "term.quickstart.step2": "[2/8] Checking the MT5 terminal (not asking for login yet)",
         "term.quickstart.terminal_found": "  Found terminal: {path}",
+        "term.quickstart.terminal_choice_intro": "  Found {count} MT5 terminals — choose which broker to use:",
+        "term.quickstart.terminal_choice_item": "    {index}) {display}: {path}{mark}",
+        "term.quickstart.terminal_choice_default": "  [default]",
+        "term.quickstart.terminal_choice_prompt": "  Enter the terminal number (Enter = default)",
+        "term.quickstart.terminal_choice_invalid": "  Invalid choice — using the default: {display}.",
+        "term.quickstart.non_demo_accepted": "  WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: {broker} (rule 95).",
+        "term.quickstart.funded_account": "  OK: FUNDED/REAL account — login {login}, server {server}, balance {balance}",
         "term.quickstart.terminal_not_found": "  terminal64.exe not found at the default locations — the terminal may be installed elsewhere, still trying to connect.",
         "term.quickstart.terminal_not_installed_help": (
             "  Install the MT5 terminal (download from Exness), open it, sign in\n"
@@ -1189,6 +1206,7 @@ STRINGS = {
         "term.testrun.terminal_ok": "connected to the MT5 terminal{detail}",
         "term.testrun.account_no_info": "could not read account info — terminal not signed in?",
         "term.testrun.account_not_demo": "account is NOT a demo (login={login}, server={server}) — the tool runs DEMO only, stopping.",
+        "term.testrun.account_non_demo_accepted": "WARNING: REAL/funded account login={login} server={server} balance={balance} {currency} — accepted via allow_non_demo on the active broker profile (rule 95).",
         "term.testrun.account_demo": "DEMO account login={login} server={server} balance={balance} {currency}",
         "term.testrun.password_note": "  NOTE: the MT5_PASSWORD variable is not set. If the MT5 terminal is not already signed in to the demo account, the feed step below may fail to sign in.",
         "term.testrun.symbols_missing": "symbols MISSING on the demo server: {detail}",

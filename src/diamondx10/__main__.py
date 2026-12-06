@@ -51,7 +51,12 @@ from .data.multitimeframe import configured_stack, parse_timeframes
 from .data.news import format_news_report, run_news
 from .data.providers import build_feed
 from .decisions import log_decision
-from .execution import account_is_demo, check_symbols_available
+from .execution import (
+    account_gate,
+    account_is_demo,
+    check_symbols_available,
+    warn_non_demo_accepted,
+)
 from .muse_browser import (
     DEFAULT_WAIT_MIN,
     MuseBrowserError,
@@ -1578,6 +1583,10 @@ def main(argv=None):
     fp = sub.add_parser("forget-password",
                         help="xoa mat khau demo MT5 da luu bang DPAPI "
                              "(Windows, muc 81)")
+    fp.add_argument("--broker", default=None,
+                    help="xoa mat khau cua broker nay (muc 95); mac "
+                         "dinh: broker dang dung trong config "
+                         "(mt5.broker)")
     sub.add_parser("forget-github-token",
                    help="xoa token GitHub (TA sync) da luu bang DPAPI "
                         "(Windows, muc 83)")
@@ -2126,7 +2135,7 @@ def main(argv=None):
         return cmd_verdict_watch(cfg, desk=args.desk, repo=args.repo,
                                  no_git=args.no_git, once=args.once)
     elif args.cmd == "forget-password":
-        return cmd_forget_password(cfg)
+        return cmd_forget_password(cfg, broker_id=args.broker)
     elif args.cmd == "forget-github-token":
         return cmd_forget_github_token(cfg)
     elif args.cmd == "synthesize":
@@ -2176,11 +2185,17 @@ def main(argv=None):
                 failed += 1
                 continue
             try:
-                if not account_is_demo(mt5, account, server):
+                allowed, via_flag = account_gate(cfg, mt5, account,
+                                                 server)
+                if not allowed:
                     raise SystemExit(
                         "TU CHOI: tai khoan MT5 dang dang nhap KHONG phai demo "
                         f"(server={server!r}). Chi chay demo."
                     )
+                if via_flag:
+                    # Muc 95: chap nhan qua allow_non_demo cua ho so
+                    # broker dang dung — canh bao LOUD + ghi log.
+                    warn_non_demo_accepted(cfg, account, server)
                 manager = cfg["fund"]["desks"][args.desk]["manager"]
                 # Von live (muc 75): giai von tu so du demo o lan mo
                 # feed dau tien; khong doc duoc thi GIU symbol nay.

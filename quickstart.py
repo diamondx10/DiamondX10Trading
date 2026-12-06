@@ -9,28 +9,37 @@ Thu tu chay (co y): CHUAN BI XONG moi hoi thong tin dang nhap.
      canh bao roi chay tiep — Muse la tuy chon). Cai requirements
      hoac MetaTrader5 loi thi dung ngay, chua hoi gi ve tai khoan.
   2. Quet tim MT5 terminal (uu tien: bien moi truong MT5_TERMINAL_PATH,
-     roi mt5.terminal_path trong config.yaml cu, roi cac duong dan da
-     biet — truoc het C:/Program Files/MetaTrader 5 EXNESS/terminal64.exe
-     — roi quet 1 cap trong Program Files / Program Files (x86) /
-     ProgramW6432 / LOCALAPPDATA, uu tien thu muc co ten "Exness")
-     roi kiem tra noi duoc khong (mt5.initialize(path=...)). Tim thay
-     thi ghi duong dan vao config.yaml o buoc 4. Terminal chua cai /
-     chua mo thi dung ngay va huong dan cai/mo, chua hoi gi ve tai khoan.
-  3. Hoi thong tin dang nhap luc chay — chi hoi phan con thieu:
-     server demo va so login demo da luu trong config.yaml thi dung
-     lai khong hoi; mat khau demo (nhap an, khong hien len man hinh):
+     roi cac duong dan da biet — truoc het C:/Program Files/MetaTrader 5
+     EXNESS/terminal64.exe — roi quet 1 cap trong Program Files /
+     Program Files (x86) / ProgramW6432 / LOCALAPPDATA). Tu muc 95:
+     tim thay NHIEU terminal thi hoi chon BROKER (FTMO liet ke truoc,
+     Enter = mac dinh FTMO khi co terminal FTMO; chi co 1 terminal
+     thi dung luon khong hoi), roi kiem tra noi duoc khong
+     (mt5.initialize(path=...)). Tim thay thi ghi duong dan vao
+     config.yaml o buoc 4. Terminal chua cai / chua mo thi dung ngay
+     va huong dan cai/mo, chua hoi gi ve tai khoan.
+  3. Hoi thong tin dang nhap luc chay — chi hoi phan con thieu,
+     THEO HO SO CUA BROKER vua chon (muc 95: mt5.profiles.<broker>
+     trong config.yaml; login/server da luu trong ho so thi dung
+     lai khong hoi; ho so dang dung duoc sao vao mt5.login/server
+     top-level cho cac phan khac cua tool doc nhu cu; config cu
+     chua co profiles thi login/server top-level thanh ho so
+     "exness"). Mat khau (nhap an, khong hien len man hinh):
      uu tien bien moi truong MT5_PASSWORD neu co, roi mat khau da
-     luu ma hoa bang DPAPI tren Windows
-     (%APPDATA%\\DiamondX10Trading\\mt5_password.bin — chi user
-     Windows nay giai ma duoc, muc 81), khong co thi hoi 1 lan roi
-     tu luu ma hoa. Tren Linux van hoi moi lan chay, khong luu.
+     luu ma hoa bang DPAPI tren Windows THEO BROKER
+     (%APPDATA%\\DiamondX10Trading\\mt5_password_<broker>.bin —
+     chi user Windows nay giai ma duoc, muc 81/95; rieng broker
+     "exness" doc ca file goc mt5_password.bin cu), khong co thi
+     hoi 1 lan roi tu luu ma hoa. Tren Linux van hoi moi lan chay,
+     khong luu.
   4. Ghi cau hinh vao config.yaml LOCAL (file nay da gitignore,
      khong bao gio len GitHub). MAT KHAU KHONG GHI VAO config.yaml —
      tren Windows no duoc luu MA HOA bang DPAPI o file ngoai repo
      (xem buoc 3); ban plaintext chi nam trong bo nho cua tien
      trinh nay (bien MT5_PASSWORD) de dang nhap MT5, tat script
      la mat. Xoa mat khau da luu: python -m diamondx10
-     forget-password.
+     forget-password (xoa cua broker dang dung; --broker <id> de
+     chi dinh).
   5. Dang nhap MT5, kiem tra chac chan la tai khoan DEMO (tu choi
      tai khoan that), kiem tra symbol.
   6. Dry-run tin hieu cho 4 desk (Forex / XAUUSD / Crypto /
@@ -100,7 +109,8 @@ sys.path.insert(0, str(ROOT / "src"))
 # Tim terminal MT5: dung 1 ham duy nhat trong package (khong viet lai
 # o day) — xem src/diamondx10/data/mt5_feed.py.
 from diamondx10.data.mt5_feed import (  # noqa: E402
-    find_mt5_terminal, resolve_mt5_terminal_path)
+    find_mt5_terminal, find_mt5_terminals, resolve_mt5_terminal_path,
+    terminal_broker_info)
 from diamondx10.dpapi import (  # noqa: E402
     load_github_token as _dpapi_load_github_token,
     load_password as _dpapi_load_password,
@@ -195,6 +205,118 @@ def check_terminal(mt5_module=None, path=None, lang="en"):
             mt5_module.shutdown()
         except Exception:  # noqa: BLE001 — shutdown loi thi bo qua
             pass
+
+
+def _terminal_candidates(cfg, search_roots=None):
+    """Danh sach terminal ung vien cho buoc chon broker (muc 95).
+
+    Gom: terminal auto-scan (find_mt5_terminals) + duong dan da luu
+    trong config (mt5.terminal_path) neu file con ton tai va chua
+    co trong danh sach scan. Moi muc: {"path": Path, "broker_id":
+    str, "display": str, "saved": bool}. Thu tu scan giu nguyen;
+    viec xep lai (FTMO len dau) nam o _order_terminal_candidates.
+    """
+    saved = str(((cfg or {}).get("mt5") or {}).get("terminal_path")
+                or "").strip()
+    saved_key = saved.lower()
+    candidates, seen = [], set()
+    for item in find_mt5_terminals(search_roots=search_roots):
+        key = str(item["path"]).lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        candidates.append({**item, "saved": key == saved_key})
+    if saved and saved_key not in seen:
+        path = Path(saved)
+        try:
+            exists = path.is_file()
+        except OSError:
+            exists = False
+        if exists:
+            broker_id, display = terminal_broker_info(path)
+            candidates.append({"path": path, "broker_id": broker_id,
+                               "display": display, "saved": True})
+    return candidates
+
+
+def _order_terminal_candidates(candidates):
+    """Xep thu tu HIEN THI + chon mac dinh (muc 95).
+
+    FTMO luon len dau va la MAC DINH khi co terminal FTMO (lenh
+    cua user 2026-12-07 — ke ca khi lan truoc da luu broker khac);
+    khong co FTMO thi terminal da luu len truoc, roi den thu tu
+    scan. Tra (ordered, default_index).
+    """
+    def sort_key(item):
+        idx, cand = item
+        return (0 if cand["broker_id"] == "ftmo" else 1,
+                0 if cand.get("saved") else 1,
+                idx)
+    ordered = [cand for _idx, cand in
+               sorted(enumerate(candidates), key=sort_key)]
+    default_index = 0
+    for i, cand in enumerate(ordered):
+        if cand["broker_id"] == "ftmo":
+            default_index = i
+            break
+    else:
+        for i, cand in enumerate(ordered):
+            if cand.get("saved"):
+                default_index = i
+                break
+    return ordered, default_index
+
+
+def choose_mt5_terminal(cfg, ask=True, lang="en", search_roots=None):
+    """Chon terminal MT5 se dung (muc 95).
+
+    Tra (path: Path | None, broker_id: str | None):
+    - bien moi truong MT5_TERMINAL_PATH dat + file ton tai: dung
+      ngay, khong hoi (ghi de ro rang nhat cua user);
+    - 0 ung vien: (None, None) — main() xu ly nhu truoc (thu noi
+      mac dinh roi bao loi neu khong duoc);
+    - 1 ung vien: dung luon, khong hoi;
+    - >= 2 ung vien: ask=True thi in danh sach (FTMO dau tien) va
+      hoi so thu tu — Enter/invalid -> mac dinh (FTMO neu co);
+      ask=False (--check-only) thi lay mac dinh, khong hoi.
+    """
+    override = (os.environ.get("MT5_TERMINAL_PATH") or "").strip()
+    if override:
+        path = Path(override)
+        try:
+            if path.is_file():
+                broker_id, _display = terminal_broker_info(path)
+                return path, broker_id
+        except OSError:
+            pass
+    candidates = _terminal_candidates(cfg, search_roots=search_roots)
+    if not candidates:
+        return None, None
+    ordered, default_index = _order_terminal_candidates(candidates)
+    if len(ordered) == 1 or not ask:
+        chosen = ordered[default_index]
+        return chosen["path"], chosen["broker_id"]
+    print(t("term.quickstart.terminal_choice_intro", lang,
+            count=len(ordered)))
+    for i, cand in enumerate(ordered):
+        mark = (t("term.quickstart.terminal_choice_default", lang)
+                if i == default_index else "")
+        print(t("term.quickstart.terminal_choice_item", lang,
+                index=i + 1, display=cand["display"],
+                path=cand["path"], mark=mark))
+    raw = _ask(t("term.quickstart.terminal_choice_prompt", lang))
+    chosen = ordered[default_index]
+    if raw:
+        try:
+            num = int(raw)
+        except ValueError:
+            num = None
+        if num is not None and 1 <= num <= len(ordered):
+            chosen = ordered[num - 1]
+        else:
+            print(t("term.quickstart.terminal_choice_invalid", lang,
+                    display=chosen["display"]))
+    return chosen["path"], chosen["broker_id"]
 
 
 def _mt5_symbol_suffix(cfg):
@@ -309,7 +431,25 @@ def _telegram_token_env_name():
     return "DIAMONDX10_TELEGRAM_TOKEN"
 
 
-def _ask_mt5_login_info(old_login, old_server, env=None, lang="en"):
+def _load_broker_password(broker_id):
+    """Doc mat khau DPAPI theo broker (muc 95). broker_id=None thi
+    goi dung hanh vi cu (file goc, khong doi so) — cac ban truoc
+    muc 95 va test cu dua tren duong nay."""
+    if broker_id:
+        return _dpapi_load_password(broker_id)
+    return _dpapi_load_password()
+
+
+def _save_broker_password(password, broker_id):
+    """Luu mat khau DPAPI theo broker (muc 95); broker_id=None thi
+    luu vao file goc nhu cu."""
+    if broker_id:
+        return _dpapi_save_password(password, broker_id)
+    return _dpapi_save_password(password)
+
+
+def _ask_mt5_login_info(old_login, old_server, env=None, lang="en",
+                        broker_id=None):
     """Hoi thong tin dang nhap MT5 demo — chi hoi phan con thieu.
 
     server + login da luu hop le trong config.yaml thi dung lai, chi
@@ -320,6 +460,8 @@ def _ask_mt5_login_info(old_login, old_server, env=None, lang="en"):
     lan roi tu luu ma hoa; tren Linux van hoi moi lan chay.
     MAT KHAU KHONG BAO GIO duoc ghi vao config.yaml/setx/log —
     chi tra ve trong bo nho de main() dat vao os.environ.
+    broker_id (muc 95): ho so dang nhap + file mat khau DPAPI rieng
+    theo broker; None thi dung hanh vi cu (file goc).
 
     Tra (server: str, login: int, password: str).
     """
@@ -350,15 +492,17 @@ def _ask_mt5_login_info(old_login, old_server, env=None, lang="en"):
         print(t("term.quickstart.password_from_env", lang))
     elif sys.platform == "win32":
         # Windows: dung mat khau DPAPI da luu neu co; chua co thi
-        # hoi 1 lan roi tu luu ma hoa (muc 81).
-        password = _dpapi_load_password() or ""
+        # hoi 1 lan roi tu luu ma hoa (muc 81). Tu muc 95 mat khau
+        # luu THEO BROKER (broker_id): moi broker 1 file rieng;
+        # broker "exness" doc ca file goc cu (fallback trong dpapi).
+        password = _load_broker_password(broker_id) or ""
         if password:
             print(t("term.quickstart.password_from_saved", lang))
         else:
             password = _ask_password(
                 t("term.quickstart.ask_password", lang), lang=lang)
             if password:
-                if _dpapi_save_password(password):
+                if _save_broker_password(password, broker_id):
                     print(t("term.quickstart.password_saved_dpapi", lang))
                 else:
                     print(t("term.quickstart.password_save_failed", lang))
@@ -673,6 +817,140 @@ def _apply_terminal_path_to_config_text(text, terminal_path):
     return "\n".join(out) + "\n"
 
 
+def _normalize_profile(raw):
+    """Chuan hoa 1 ho so broker: {"login": int, "server": str} +
+    "allow_non_demo": bool CHI khi khoa co mat trong ho so tho
+    (de phan biet "chua dat" voi "dat false")."""
+    if not isinstance(raw, dict):
+        return {"login": 0, "server": ""}
+    login = parse_login(str(raw.get("login") or ""))
+    prof = {"login": login if login is not None else 0,
+            "server": str(raw.get("server") or "").strip()}
+    if "allow_non_demo" in raw:
+        prof["allow_non_demo"] = raw.get("allow_non_demo") is True
+    return prof
+
+
+def migrate_mt5_profiles(cfg):
+    """Doc mt5.profiles tu 1 config dict (muc 95).
+
+    Chua co profiles thi DI TRU: login/server top-level cu (ban
+    truoc muc 95 — chi co 1 broker Exness) thanh ho so "exness".
+    Tra {} neu khong co gi de di tru (config trong lan dau).
+    """
+    mt5_cfg = (cfg or {}).get("mt5") or {}
+    if not isinstance(mt5_cfg, dict):
+        return {}
+    profiles = {}
+    raw = mt5_cfg.get("profiles")
+    if isinstance(raw, dict):
+        for broker, prof in raw.items():
+            broker = str(broker).strip().lower()
+            if broker:
+                profiles[broker] = _normalize_profile(prof)
+    if not profiles:
+        login = parse_login(str(mt5_cfg.get("login") or ""))
+        server = str(mt5_cfg.get("server") or "").strip()
+        if login is not None or server:
+            profiles["exness"] = {"login": login or 0,
+                                  "server": server}
+    return profiles
+
+
+def merge_profile_defaults(profiles, example_profiles):
+    """Ghep ho so da luu LEN TREN mac dinh ship trong
+    config.example.yaml (muc 95): login/server lay tu ho so da
+    luu; khoa tuy chon (allow_non_demo) chi ghi de khi ho so da
+    luu co dat — khong thi giu mac dinh ship (vd ftmo ship san
+    allow_non_demo: true)."""
+    merged = {}
+    for broker, prof in (example_profiles or {}).items():
+        broker = str(broker).strip().lower()
+        if broker:
+            merged[broker] = _normalize_profile(prof)
+    for broker, prof in (profiles or {}).items():
+        broker = str(broker).strip().lower()
+        if not broker:
+            continue
+        norm = _normalize_profile(prof)
+        base = merged.get(broker, {"login": 0, "server": ""})
+        base["login"] = norm["login"]
+        base["server"] = norm["server"]
+        if "allow_non_demo" in norm:
+            base["allow_non_demo"] = norm["allow_non_demo"]
+        merged[broker] = base
+    return merged
+
+
+def _yaml_quote(value):
+    """Quote 1 chuoi thanh YAML double-quoted an toan."""
+    return '"' + str(value).replace("\\", "\\\\").replace(
+        '"', '\\"') + '"'
+
+
+def _apply_mt5_profiles_to_config_text(text, profiles, broker_id):
+    """Ghi mt5.broker + mt5.profiles vao khoi `mt5:` cua noi dung
+    config.yaml (muc 95).
+
+    Xoa dong `broker:` cu va khoi `profiles:` cu trong mt5: (neu
+    co) roi chen khoi moi ngay sau dong `mt5:`. Khong co khoi mt5
+    thi them moi o cuoi file. Ho so cua broker dang dung da duoc
+    main() cap nhat vao `profiles` truoc khi goi; mt5.login/server
+    top-level (ban sao cua ho so dang dung) do _write_config ghi
+    rieng nhu cu.
+    """
+    block = [f"  broker: {_yaml_quote(broker_id or '')}"]
+    if profiles:
+        block.append("  profiles:")
+        for broker in sorted(profiles):
+            prof = profiles[broker] or {}
+            block.append(f"    {broker}:")
+            block.append(f"      login: {int(prof.get('login') or 0)}")
+            block.append(
+                f"      server: {_yaml_quote(prof.get('server') or '')}")
+            if "allow_non_demo" in prof:
+                block.append(
+                    "      allow_non_demo: "
+                    f"{'true' if prof['allow_non_demo'] else 'false'}")
+    else:
+        block.append("  profiles: {}")
+    lines = text.splitlines()
+    out = []
+    in_mt5 = False
+    seen_mt5 = False
+    skipping_profiles = False
+    for raw in lines:
+        stripped = raw.strip()
+        indent = len(raw) - len(raw.lstrip())
+        if stripped and indent == 0:
+            in_mt5 = stripped.startswith("mt5:")
+            skipping_profiles = False
+            if in_mt5:
+                seen_mt5 = True
+                out.append(raw)
+                out.extend(block)
+                continue
+            out.append(raw)
+            continue
+        if in_mt5:
+            if skipping_profiles:
+                if stripped and indent > 2:
+                    continue
+                skipping_profiles = False
+            if indent == 2 and stripped.startswith("broker:"):
+                continue
+            if indent == 2 and stripped.startswith("profiles:"):
+                skipping_profiles = True
+                continue
+        out.append(raw)
+    if not seen_mt5:
+        if out and out[-1].strip():
+            out.append("")
+        out.append("mt5:")
+        out.extend(block)
+    return "\n".join(out) + "\n"
+
+
 def _apply_language_to_config_text(text, language):
     """Giu lai muc `language:` cu khi ghi lai config.yaml.
 
@@ -700,7 +978,8 @@ def _apply_language_to_config_text(text, language):
 
 
 def _write_config(server, login, telegram_enabled=False, telegram_chat_id="",
-                  terminal_path=None, language=None, lang="en"):
+                  terminal_path=None, language=None, lang="en",
+                  profiles=None, broker_id=None):
     """Ghi config.yaml tu config.example.yaml; KHONG ghi mat khau.
 
     Giu lai cai dat Telegram cu (enabled/chat_id) neu co, de ghi lai
@@ -709,16 +988,34 @@ def _write_config(server, login, telegram_enabled=False, telegram_chat_id="",
     khong co thi giu mac dinh trong file mau (terminal_path: "").
     language: ngon ngu dang dung trong config cu (neu co) — giu lai
     de khong tra nguoi dung en ve vi; None thi giu mac dinh file mau.
+    profiles/broker_id (muc 95): ho so dang nhap theo broker — co
+    truyen thi ghi mt5.broker + mt5.profiles (da ghep mac dinh ship
+    trong file mau); login/server o tren la ban sao cua ho so dang
+    dung ghi vao mt5.login/server top-level nhu cu. profiles=None
+    thi giu nguyen khoi profiles cua file mau.
     """
     example = ROOT / "config.example.yaml"
     text = example.read_text(encoding="utf-8")
-    text = text.replace("provider: simulated", "provider: mt5")
-    text = text.replace("login: 0", f"login: {login}")
-    text = text.replace('server: ""', f'server: "{server}"')
+    text = text.replace("provider: simulated", "provider: mt5", 1)
+    text = text.replace("login: 0", f"login: {login}", 1)
+    text = text.replace('server: ""', f'server: "{server}"', 1)
     text = _apply_telegram_to_config_text(text, telegram_enabled,
                                           telegram_chat_id)
     if terminal_path is not None:
         text = _apply_terminal_path_to_config_text(text, terminal_path)
+    if profiles is not None:
+        example_profiles = {}
+        try:
+            import yaml as _yaml
+            example_cfg = _yaml.safe_load(
+                example.read_text(encoding="utf-8")) or {}
+            example_profiles = (
+                (example_cfg.get("mt5") or {}).get("profiles") or {})
+        except Exception:  # noqa: BLE001 — file mau loi thi bo mac dinh
+            example_profiles = {}
+        merged = merge_profile_defaults(profiles, example_profiles)
+        text = _apply_mt5_profiles_to_config_text(text, merged,
+                                                  broker_id)
     if language is not None:
         text = _apply_language_to_config_text(text, language)
     (ROOT / "config.yaml").write_text(text, encoding="utf-8")
@@ -902,7 +1199,11 @@ def main(argv=None):
 
     # --- 2. Kiem tra MT5 terminal (truoc khi hoi dang nhap) -----------
     print(T("term.quickstart.step2"))
-    terminal = resolve_mt5_terminal_path(cfg=_existing_cfg)
+    # Muc 95: co nhieu terminal thi cho user CHON broker (mac dinh
+    # FTMO); 1 terminal thi dung luon; bien MT5_TERMINAL_PATH ghi
+    # de thi khong hoi. --check-only khong hoi (lay mac dinh).
+    terminal, broker_id = choose_mt5_terminal(
+        _existing_cfg, ask=not args.check_only, lang=lang)
     if terminal is not None:
         print(T("term.quickstart.terminal_found", path=terminal))
     else:
@@ -923,8 +1224,22 @@ def main(argv=None):
     # --- 3. Hoi thong tin dang nhap (chi hoi khi may da san sang) -----
     print(T("term.quickstart.step3"))
     old_login, old_server, old_tg_enabled, old_tg_chat_id = _read_existing_config()
-    server, login, password = _ask_mt5_login_info(old_login, old_server,
-                                                  lang=lang)
+    # Muc 95: dang nhap theo HO SO cua broker vua chon — broker nao
+    # dung login/server + mat khau DPAPI cua broker do; ho so cu
+    # (top-level truoc muc 95) da di tru thanh ho so "exness".
+    profiles = migrate_mt5_profiles(_existing_cfg)
+    if broker_id:
+        prof = dict(profiles.get(broker_id) or {})
+        ask_login = str(prof["login"]) if prof.get("login") else ""
+        server, login, password = _ask_mt5_login_info(
+            ask_login, prof.get("server") or "", lang=lang,
+            broker_id=broker_id)
+        prof["login"] = login
+        prof["server"] = server
+        profiles[broker_id] = prof
+    else:
+        server, login, password = _ask_mt5_login_info(old_login, old_server,
+                                                      lang=lang)
     if not password:
         print(T("term.quickstart.password_missing"))
         return 1
@@ -935,14 +1250,17 @@ def main(argv=None):
     print(T("term.quickstart.step4"))
     _write_config(server, login, old_tg_enabled, old_tg_chat_id,
                   terminal_path=terminal,
-                  language=get_language(_existing_cfg), lang=lang)
+                  language=get_language(_existing_cfg), lang=lang,
+                  profiles=profiles if broker_id else None,
+                  broker_id=broker_id)
 
     # --- 5. Dang nhap MT5 + kiem tra demo + symbol --------------------
     print(T("term.quickstart.step5"))
     try:
         from diamondx10.config import load_config
         from diamondx10.data.mt5_feed import MT5Feed
-        from diamondx10.execution import account_is_demo
+        from diamondx10.execution import (
+            account_gate, warn_non_demo_accepted)
     except ImportError as exc:
         print(T("term.quickstart.error", detail=exc))
         return 1
@@ -960,13 +1278,26 @@ def main(argv=None):
         return 1
     try:
         account = feed.account_info()
-        if not account_is_demo(None, account, server):
+        # Cong tai khoan (muc 95): demo thi qua; khong demo chi qua
+        # khi ho so broker dang dung co allow_non_demo — va PHAI
+        # canh bao LOUD + ghi decisions log, khong bao gio im lang.
+        allowed, via_flag = account_gate(cfg, None, account, server)
+        if not allowed:
             print(T("term.quickstart.not_demo"))
             return 1
-        print(T("term.quickstart.demo_account",
-                login=getattr(account, 'login', login),
-                server=getattr(account, 'server', server),
-                balance=getattr(account, 'balance', '?')))
+        if via_flag:
+            print(T("term.quickstart.non_demo_accepted",
+                    broker=broker_id or "?"))
+            warn_non_demo_accepted(cfg, account, server)
+            print(T("term.quickstart.funded_account",
+                    login=getattr(account, 'login', login),
+                    server=getattr(account, 'server', server),
+                    balance=getattr(account, 'balance', '?')))
+        else:
+            print(T("term.quickstart.demo_account",
+                    login=getattr(account, 'login', login),
+                    server=getattr(account, 'server', server),
+                    balance=getattr(account, 'balance', '?')))
         print(T("term.quickstart.symbols_on_server"))
         try:
             _mapping, missing = check_demo_symbols(feed, cfg, server,

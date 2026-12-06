@@ -15,6 +15,7 @@ Quy tac an toan:
   Khop lenh demo nam o src/diamondx10/execution.py, co chan DEMO-ONLY.
 """
 import os
+import re
 from pathlib import Path
 
 from .feeds import DataFeed
@@ -35,6 +36,9 @@ BARS_RANGE_CHUNK_DAYS = 180
 KNOWN_TERMINAL_PATHS = (
     "MetaTrader 5 EXNESS/terminal64.exe",
     "MetaTrader 5/terminal64.exe",
+    # Muc 95 (v61): terminal FTMO cai o thu muc rieng —
+    # C:\Program Files\FTMO Global Markets MT5 Terminal\terminal64.exe.
+    "FTMO Global Markets MT5 Terminal/terminal64.exe",
 )
 
 # Bien moi truong Windows chua cac thu muc goc de tim terminal,
@@ -46,9 +50,11 @@ _TERMINAL_ROOT_ENVS = (
     "LOCALAPPDATA",
 )
 
-# Thu tu uu tien khi quet 1 cap: ten thu muc cha chua "Exness" truoc,
-# roi "MetaTrader", roi "MT5".
-_SCAN_KEYWORD_RANKS = (("exness", 0), ("metatrader", 1), ("mt5", 2))
+# Thu tu uu tien khi quet 1 cap: ten thu muc cha chua "FTMO" truoc
+# (muc 95: FTMO la broker mac dinh cua user tu 2026-12-07), roi
+# "Exness", roi "MetaTrader", roi "MT5".
+_SCAN_KEYWORD_RANKS = (("ftmo", 0), ("exness", 1), ("metatrader", 2),
+                       ("mt5", 3))
 
 # Bien moi truong ghi de duong dan terminal (uu tien cao nhat,
 # xem resolve_mt5_terminal_path).
@@ -136,6 +142,83 @@ def find_mt5_terminal(search_roots=None):
                 if rank == 0:
                     return best
     return best
+
+
+def terminal_broker_info(path):
+    """Nhan broker cho 1 duong dan terminal64.exe (muc 95).
+
+    Tra (broker_id, display):
+    - ten thu muc cha chua "FTMO"   -> ("ftmo", "FTMO")
+    - ten thu muc cha chua "Exness" -> ("exness", "Exness")
+    - con lai -> (broker_id rut gon tu ten thu muc: chu thuong,
+      ky tu khong phai [a-z0-9] thanh "_"; display = ten thu muc
+      nguyen van).
+
+    broker_id dung lam khoa ho so dang nhap (mt5.profiles.<id>) va
+    hau to file mat khau DPAPI — nen phai on dinh theo duong dan.
+    """
+    folder = Path(path).parent.name
+    low = folder.lower()
+    if "ftmo" in low:
+        return "ftmo", "FTMO"
+    if "exness" in low:
+        return "exness", "Exness"
+    slug = re.sub(r"[^a-z0-9]+", "_", low).strip("_")
+    return (slug or "mt5"), folder
+
+
+def find_mt5_terminals(search_roots=None):
+    """Liet ke MOI terminal MT5 tim thay (muc 95) — ban so nhieu cua
+    find_mt5_terminal, dung cho quickstart cho user CHON broker.
+
+    Tra list cac dict {"path": Path, "broker_id": str, "display": str}
+    theo thu tu uu tien: (1) cac duong dan da biet trong
+    KNOWN_TERMINAL_PATHS (moi thu muc goc theo thu tu goc); (2) quet
+    1 cap */terminal64.exe, xep theo rank keyword cua ten thu muc
+    (FTMO truoc — xem _SCAN_KEYWORD_RANKS), roi thu tu thu muc goc,
+    roi ten thu muc. Da loai trung theo duong dan (khong phan biet
+    hoa thuong). Khong phai Windows / khong tim thay -> [].
+    Khong bao gio raise.
+    """
+    if not _is_windows():
+        return []
+    roots = _terminal_roots(search_roots)
+    found, seen = [], set()
+
+    def _add(path):
+        key = str(path).lower()
+        if key in seen:
+            return
+        try:
+            if not path.is_file():
+                return
+        except OSError:
+            return
+        seen.add(key)
+        broker_id, display = terminal_broker_info(path)
+        found.append({"path": path, "broker_id": broker_id,
+                      "display": display})
+
+    for base in roots:
+        for rel in KNOWN_TERMINAL_PATHS:
+            _add(base / rel)
+    scanned = []
+    for root_idx, base in enumerate(roots):
+        try:
+            children = list(base.glob("*/terminal64.exe"))
+        except OSError:
+            continue
+        for path in children:
+            name = path.parent.name.lower()
+            rank = next((r for kw, r in _SCAN_KEYWORD_RANKS
+                         if kw in name), None)
+            if rank is None:
+                continue
+            scanned.append((rank, root_idx, name, path))
+    for _rank, _idx, _name, path in sorted(
+            scanned, key=lambda item: (item[0], item[1], item[2])):
+        _add(path)
+    return found
 
 
 def resolve_mt5_terminal_path(cfg=None, search_roots=None):

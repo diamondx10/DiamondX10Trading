@@ -113,9 +113,11 @@ def test_non_windows_does_nothing():
 
 
 def test_cmd_forget_password_reports(monkeypatch, capsys):
-    monkeypatch.setattr(dpapi, "forget_password", lambda: True)
+    monkeypatch.setattr(dpapi, "forget_password",
+                        lambda broker_id=None: True)
     assert dpapi.cmd_forget_password({"language": "en"}) == 0
     assert "Deleted the saved" in capsys.readouterr().out
-    monkeypatch.setattr(dpapi, "forget_password", lambda: False)
+    monkeypatch.setattr(dpapi, "forget_password",
+                        lambda broker_id=None: False)
     assert dpapi.cmd_forget_password({"language": "en"}) == 0
     assert "No saved" in capsys.readouterr().out

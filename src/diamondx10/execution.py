@@ -8,6 +8,13 @@ Chan DEMO-ONLY (bat buoc, co test):
    - ten server chua 'Demo' / 'Trial' (vd 'Exness-MT5Trial7').
    Tu choi ngay neu trade_mode == REAL, hoac server chua 'Real',
    hoac khong lay duoc thong tin tai khoan.
+   NGOAI LE CO PHAM VI (muc 95, Phu lenh 2026-12-07): tai khoan
+   KHONG phai demo van duoc chap nhan NEU ho so cua broker DANG
+   DUNG (mt5.profiles.<mt5.broker>) co allow_non_demo: true —
+   mac dinh false/khong co o moi noi; config ship chi bat cho
+   ho so "ftmo" (tai khoan FTMO duoc tai tro cua user). Moi lan
+   chap nhan theo ngoai le nay deu in canh bao LOUD va ghi
+   decisions log — khong bao gio im lang.
 3. Chi goi mt5.order_send() sau khi vuot qua chan tren. Che do dry-run
    (chi tinh toan, khong gui lenh) khong goi order_send().
 
@@ -82,6 +89,71 @@ def account_is_demo(mt5, account_info, server=None):
     return False
 
 
+def active_broker_id(cfg):
+    """Broker dang dung theo cfg mt5.broker (muc 95); "" neu chua dat."""
+    mt5_cfg = (cfg or {}).get("mt5") or {}
+    if not isinstance(mt5_cfg, dict):
+        return ""
+    return str(mt5_cfg.get("broker") or "").strip().lower()
+
+
+def profile_allows_non_demo(cfg, broker_id=None):
+    """True neu ho so cua broker DANG DUNG co allow_non_demo: true
+    (muc 95). broker_id truyen vao thi xet ho so do thay vi broker
+    dang dung. Chi doc dung ho so cua broker duoc xet — co co o
+    ho so KHAC (khong dang dung) thi KHONG tinh. Mac dinh
+    false/khong co o moi noi."""
+    mt5_cfg = (cfg or {}).get("mt5") or {}
+    if not isinstance(mt5_cfg, dict):
+        return False
+    broker = str(broker_id or active_broker_id(cfg) or "").strip().lower()
+    if not broker:
+        return False
+    profiles = mt5_cfg.get("profiles") or {}
+    if not isinstance(profiles, dict):
+        return False
+    prof = profiles.get(broker) or {}
+    return isinstance(prof, dict) and prof.get("allow_non_demo") is True
+
+
+def account_gate(cfg, mt5, account_info, server=None):
+    """Cong tai khoan dung chung cho live / listener / CLI /
+    test_run / quickstart (muc 95).
+
+    Tra (allowed, via_flag):
+    - tai khoan demo -> (True, False);
+    - khong demo NHUNG ho so broker dang dung co allow_non_demo
+      -> (True, True) — caller PHAI canh bao LOUD (xem
+      warn_non_demo_accepted);
+    - con lai (ke ca account_info=None) -> (False, False).
+    """
+    if account_is_demo(mt5, account_info, server):
+        return True, False
+    if account_info is not None and profile_allows_non_demo(cfg):
+        return True, True
+    return False, False
+
+
+def warn_non_demo_accepted(cfg, account_info=None, server=None):
+    """Canh bao LOUD khi tai khoan khong-demo duoc chap nhan qua
+    allow_non_demo (muc 95): in ra terminal + ghi decisions log
+    (action NON-DEMO-ACCEPTED). Tra chuoi canh bao. Khong bao gio
+    raise — ghi log loi thi bo qua, canh bao van da in."""
+    broker = active_broker_id(cfg) or "?"
+    message = (
+        "WARNING: non-demo (funded/real) account accepted via "
+        f"profile flag allow_non_demo — broker: {broker}")
+    print(message)
+    try:
+        log_decision(
+            "MT5", "NON-DEMO-ACCEPTED",
+            f"{message} (server={_server_name(account_info, server)!r}, "
+            f"trade_mode={_trade_mode(None, account_info)!r})")
+    except Exception:  # noqa: BLE001 — log loi khong duoc nuot canh bao
+        pass
+    return message
+
+
 def check_demo_only(cfg, mt5, account_info, server=None):
     """Chan DEMO-ONLY. Vuot qua moi cho gui lenh; neu khong -> raise.
 
@@ -105,6 +177,11 @@ def check_demo_only(cfg, mt5, account_info, server=None):
             "la demo nen tu choi gui lenh."
         )
     if not account_is_demo(mt5, account_info, server):
+        # Ngoai le muc 95: ho so broker DANG DUNG co allow_non_demo
+        # thi chap nhan — nhung PHAI canh bao LOUD + ghi log truoc.
+        if profile_allows_non_demo(cfg):
+            warn_non_demo_accepted(cfg, account_info, server)
+            return
         raise NotDemoAccountError(
             "Tai khoan MT5 dang dang nhap KHONG phai demo "
             f"(server={_server_name(account_info, server)!r}, "

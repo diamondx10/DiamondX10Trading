@@ -28,7 +28,9 @@ from .decisions import (
 )
 from .execution import (
     CONTRACT_SIZES,
+    account_gate,
     account_is_demo,
+    active_broker_id,
     check_margin,
     place_demo_order,
     position_size_lots,
@@ -1112,11 +1114,26 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
                    reason=str(exc))
             return None
         try:
-            if account is not None and not account_is_demo(mt5, account,
-                                                            server):
-                tprint("term.live.test_blocked", cfg, symbol=symbol,
-                       reason="MT5 account is not a demo account")
-                return None
+            if account is not None:
+                allowed, via_flag = account_gate(cfg, mt5, account,
+                                                 server)
+                if not allowed:
+                    tprint("term.live.test_blocked", cfg, symbol=symbol,
+                           reason="MT5 account is not a demo account")
+                    return None
+                if via_flag:
+                    # Muc 95: tai khoan that duoc chap nhan qua
+                    # allow_non_demo — canh bao LOUD + ghi log.
+                    tprint("term.live.non_demo_accepted", cfg,
+                           broker=active_broker_id(cfg) or "?")
+                    _mgr = ((cfg.get("fund") or {}).get("desks", {})
+                            .get(desk, {}) or {}).get("manager", "")
+                    log_decision(
+                        symbol, "NON-DEMO-ACCEPTED",
+                        "WARNING: non-demo (funded/real) account "
+                        "accepted via profile flag allow_non_demo "
+                        f"— broker: {active_broker_id(cfg) or '?'}",
+                        desk=desk, manager=_mgr)
             try:
                 bars = feed.bars(DEFAULT_BARS)
             except (ConnectionError, ValueError) as exc:
@@ -1388,12 +1405,27 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
             errors.append({"symbol": symbol, "error": str(exc)})
             continue
         try:
-            if account is not None and not account_is_demo(mt5, account, server):
-                reason = ("REFUSED: the logged-in MT5 account is NOT a demo "
-                          f"(server={server!r}). Demo only.")
-                tprint("term.live.symbol_error", cfg, symbol=symbol, exc=reason)
-                errors.append({"symbol": symbol, "error": reason})
-                continue
+            if account is not None:
+                allowed, via_flag = account_gate(cfg, mt5, account,
+                                                 server)
+                if not allowed:
+                    reason = ("REFUSED: the logged-in MT5 account is NOT a demo "
+                              f"(server={server!r}). Demo only.")
+                    tprint("term.live.symbol_error", cfg, symbol=symbol, exc=reason)
+                    errors.append({"symbol": symbol, "error": reason})
+                    continue
+                if via_flag:
+                    # Muc 95: tai khoan that duoc chap nhan qua
+                    # allow_non_demo cua ho so broker dang dung —
+                    # canh bao LOUD tren terminal + ghi decisions log.
+                    tprint("term.live.non_demo_accepted", cfg,
+                           broker=active_broker_id(cfg) or "?")
+                    log_decision(
+                        symbol, "NON-DEMO-ACCEPTED",
+                        "WARNING: non-demo (funded/real) account "
+                        "accepted via profile flag allow_non_demo "
+                        f"— broker: {active_broker_id(cfg) or '?'}",
+                        desk=desk, manager=manager)
             # Von live (muc 75): giai von tu so du demo o lan mo feed
             # dau tien; khong doc duoc thi GIU symbol nay (khong phat
             # khuyen nghi), thu lai o symbol/chu ky sau.

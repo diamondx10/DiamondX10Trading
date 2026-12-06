@@ -6,7 +6,9 @@ thi ghi ro o duoi.
 
 ## 0. Khoi dong (1 lan, tren may Windows)
 
-1. Mo MT5 terminal Exness, dang nhap tai khoan DEMO (giữ terminal mở).
+1. Mo MT5 terminal cua broker se dung (FTMO — mac dinh tu v61,
+   muc 95 — hoac Exness), dang nhap tai khoan trong terminal
+   (giữ terminal mở).
 2. Nhap doi **`quickstart.bat`** (hoac `python quickstart.py`):
    quet terminal -> cai goi -> hoi dang nhap MT5 (server demo, so
    login, mat khau nhap an — lan dau hoi 1 lan roi tu luu MA HOA
@@ -59,6 +61,20 @@ thi ghi ro o duoi.
    cho 2 symbol nay theo luoi sang 07:30-12:30 ET (Thu 2 - Thu
    6 gio New York, moi 30 phut); BTCUSD ve RESEARCH ONLY (data
    + backtest, khong live, khong verdict).
+   Tu v61 (muc 95): quickstart cho CHON BROKER khi may co nhieu
+   MT5 terminal — liet ke FTMO truoc, Enter = mac dinh FTMO moi
+   khi co terminal FTMO (ke ca lan truoc da luu Exness); chi co
+   1 terminal thi dung luon khong hoi. Dang nhap luu THEO BROKER
+   (`mt5.profiles.<broker>` trong config.yaml + mat khau DPAPI
+   rieng tung file `mt5_password_<broker>.bin`; file goc
+   `mt5_password.bin` cu la cua Exness — doc fallback), doi
+   broker qua lai khong phai nhap lai; ho so dang dung duoc sao
+   vao `mt5.login`/`mt5.server` nen moi phan khac doc nhu cu.
+   Tai khoan FTMO cua user la tai khoan DUOC TAI TRO (that):
+   cong demo-only chap nhan khi ho so broker DANG DUNG co
+   `allow_non_demo: true` (ship chi cho ho so ftmo) — moi lan
+   chap nhan deu in canh bao WARNING va ghi decisions log
+   (NON-DEMO-ACCEPTED); Exness van demo-only nhu cu.
    Muon bat OTP lai: doi `webui.require_auth: true` trong
    config.yaml (khong can restart server — config doc moi moi
    request); muon tat tu khoi dong: `webui.auto_start: false`.

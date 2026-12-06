@@ -452,9 +452,13 @@ backtest:
 mt5:
   # CHI TAI KHOAN DEMO. Connector nay tu choi tai khoan that (xem execution.py).
   demo_only: true
-  # Dien vao config.yaml LOCAL (khong commit): so tai khoan demo Exness.
+  # Ban sao cua ho so broker DANG DUNG (muc 95): quickstart tu
+  # ghi tu mt5.profiles.<broker> — sua truc tiep o day se bi ghi
+  # de o lan quickstart sau; muon doi ben vung thi sua trong
+  # profiles. (Ban truoc muc 95: dien so tai khoan demo Exness.)
   login: 0
-  # Dien ten server demo that, vd "Exness-MT5Trial7" — xem trong MT5 terminal.
+  # Ten server cua ho so dang dung, vd "Exness-MT5Trial7" — xem
+  # trong MT5 terminal. Ban sao nhu login o tren (muc 95).
   server: ""
   # Mat khau demo: KHONG ghi vao file nay. Dat bien moi truong MT5_PASSWORD
   # (khuyen dung) hoac them dong password: ... vao config.yaml local.
@@ -474,6 +478,31 @@ mt5:
   # Ten symbol chuan trong data.symbols KHONG doi — hau to chi ap
   # dung khi noi voi MT5 (xem mt5_feed.build_symbol_map).
   symbol_suffix: "auto"
+  # Broker dang dung (muc 95, v61): quickstart TU GHI khi chon
+  # terminal (ftmo | exness | ...). Co nhieu terminal thi quickstart
+  # hoi chon, mac dinh FTMO khi co terminal FTMO (lenh cua Phu
+  # 2026-12-07).
+  broker: ""
+  # Ho so dang nhap THEO BROKER (muc 95): quickstart tu ghi vao
+  # config.yaml LOCAL — moi broker giu login/server rieng, doi
+  # broker khong mat thong tin cua broker kia. login/server
+  # top-level o tren la BAN SAO cua ho so dang dung (de cac phan
+  # khac cua tool doc nhu cu). Mat khau KHONG nam o day: luu ma
+  # hoa DPAPI theo broker (mt5_password_<broker>.bin).
+  # allow_non_demo (muc 95): mac dinh false o MOI ho so — tai
+  # khoan khong phai demo bi TU CHOI. CHI ho so ftmo ship true
+  # (tai khoan FTMO duoc tai tro cua user, Phu lenh 2026-12-07);
+  # moi lan chap nhan tai khoan that qua co nay deu in canh bao
+  # LOUD + ghi decisions log.
+  profiles:
+    exness:
+      login: 0
+      server: ""
+      allow_non_demo: false
+    ftmo:
+      login: 0
+      server: ""
+      allow_non_demo: true
 # Vong lap live (Phase D — xem docs/live-loop.md).
 # `live --once` chay 1 chu ky roi thoat (dung cho Task Scheduler/cron);
 # khong --once thi lap toi bien nen tiep theo toi khi Ctrl+C.

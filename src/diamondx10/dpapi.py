@@ -3,6 +3,9 @@
 Mat khau duoc ma hoa bang CryptProtectData (user scope — chi user
 Windows hien tai moi giai ma duoc) roi ghi dang ciphertext vao file
 ``%APPDATA%\\DiamondX10Trading\\mt5_password.bin``, NGOAI repo.
+Tu muc 95 (v61): moi broker 1 file rieng
+``mt5_password_<broker_id>.bin``; file goc khong hau to la mat
+khau Exness tu truoc muc 95 (doc fallback cho broker "exness").
 File chi chua ciphertext — khong bao gio co plaintext trong file,
 log hay repo. Khong dung setx cho mat khau (plaintext trong
 registry — repo cu da tung lo mat khau MT5 that mot lan).
@@ -97,21 +100,39 @@ def _unprotect(blob):
         return None
 
 
-def password_path():
-    """Duong dan file ciphertext; None khi khong phai Windows."""
+def _broker_slug(broker_id):
+    """Chuan hoa broker_id thanh hau to ten file an toan:
+    chu thuong, chi giu [a-z0-9_-]; rong -> "" (dung file goc)."""
+    if not broker_id:
+        return ""
+    slug = "".join(
+        ch if (ch.isalnum() and ch.isascii()) or ch in "_-" else "_"
+        for ch in str(broker_id).strip().lower())
+    return slug.strip("_")
+
+
+def password_path(broker_id=None):
+    """Duong dan file ciphertext; None khi khong phai Windows.
+
+    broker_id=None -> file goc mt5_password.bin (hanh vi muc 81).
+    Co broker_id (muc 95) -> mt5_password_<broker_id>.bin, moi
+    broker 1 file rieng de doi broker khong de mat khau cua nhau.
+    """
     if sys.platform != "win32":
         return None
     appdata = os.environ.get("APPDATA") or os.path.expanduser("~")
-    return Path(appdata) / "DiamondX10Trading" / "mt5_password.bin"
+    slug = _broker_slug(broker_id)
+    name = f"mt5_password_{slug}.bin" if slug else "mt5_password.bin"
+    return Path(appdata) / "DiamondX10Trading" / name
 
 
-def save_password(password):
-    """Ma hoa + ghi mat khau vao file. Tra True neu luu duoc,
-    False neu khong (khong phai Windows / mat khau rong / loi
-    DPAPI / loi ghi file). Khong bao gio raise."""
+def save_password(password, broker_id=None):
+    """Ma hoa + ghi mat khau vao file (theo broker neu co). Tra True
+    neu luu duoc, False neu khong (khong phai Windows / mat khau
+    rong / loi DPAPI / loi ghi file). Khong bao gio raise."""
     if sys.platform != "win32" or not password:
         return False
-    path = password_path()
+    path = password_path(broker_id)
     blob = _protect(password.encode("utf-8"))
     if blob is None:
         return False
@@ -123,13 +144,10 @@ def save_password(password):
         return False
 
 
-def load_password():
-    """Doc + giai ma mat khau da luu. Tra str hoac None neu chua
-    co file / file hong / giai ma loi / khong phai Windows.
-    Khong bao gio raise."""
-    if sys.platform != "win32":
+def _load_password_file(path):
+    """Doc + giai ma 1 file ciphertext cu the; None neu thieu/hong."""
+    if path is None:
         return None
-    path = password_path()
     try:
         blob = path.read_bytes()
     except OSError:
@@ -145,19 +163,52 @@ def load_password():
         return None
 
 
-def forget_password():
-    """Xoa file mat khau da luu. Tra True neu da xoa duoc 1 file,
-    False neu von khong co file / khong phai Windows / xoa loi."""
+def load_password(broker_id=None):
+    """Doc + giai ma mat khau da luu. Tra str hoac None neu chua
+    co file / file hong / giai ma loi / khong phai Windows.
+    Khong bao gio raise.
+
+    broker_id (muc 95): doc file rieng cua broker truoc; rieng
+    broker "exness" ma chua co file rieng thi ROI VE file goc
+    mt5_password.bin (mat khau Exness da luu tu truoc muc 95 —
+    doc fallback, KHONG di chuyen/xoa file goc). broker_id=None
+    thi chi doc file goc nhu cu.
+    """
+    if sys.platform != "win32":
+        return None
+    password = _load_password_file(password_path(broker_id))
+    if password is not None:
+        return password
+    if _broker_slug(broker_id) == "exness":
+        return _load_password_file(password_path())
+    return None
+
+
+def forget_password(broker_id=None):
+    """Xoa file mat khau da luu. Tra True neu da xoa duoc it nhat
+    1 file, False neu von khong co file / khong phai Windows / xoa
+    loi. broker_id (muc 95): xoa file rieng cua broker do; rieng
+    "exness" thi xoa CA file goc mt5_password.bin (fallback cua
+    no). broker_id=None: chi file goc nhu cu."""
     if sys.platform != "win32":
         return False
-    path = password_path()
-    try:
-        path.unlink()
-        return True
-    except FileNotFoundError:
-        return False
-    except OSError:
-        return False
+    paths = [password_path(broker_id)]
+    if _broker_slug(broker_id) == "exness":
+        legacy = password_path()
+        if legacy not in paths:
+            paths.append(legacy)
+    removed = False
+    for path in paths:
+        if path is None:
+            continue
+        try:
+            path.unlink()
+            removed = True
+        except FileNotFoundError:
+            continue
+        except OSError:
+            continue
+    return removed
 
 
 # --- Token GitHub cho TA sync (muc 83) ---------------------------------
@@ -232,10 +283,21 @@ def forget_github_token():
         return False
 
 
-def cmd_forget_password(cfg):
+def cmd_forget_password(cfg, broker_id=None):
     """CLI `forget-password`: xoa mat khau MT5 da luu bang DPAPI.
-    Tra 0 (xoa duoc hoac von khong co — deu la trang thai sach)."""
-    if forget_password():
+    Tra 0 (xoa duoc hoac von khong co — deu la trang thai sach).
+
+    broker_id (muc 95): xoa mat khau cua broker do; khong truyen
+    thi lay broker DANG DUNG tu cfg mt5.broker; config khong co
+    broker (ban truoc muc 95) thi xoa file goc nhu cu. Broker
+    "exness" xoa ca file goc fallback (xem forget_password).
+    """
+    broker = broker_id
+    if broker is None:
+        mt5_cfg = (cfg or {}).get("mt5") or {}
+        if isinstance(mt5_cfg, dict):
+            broker = str(mt5_cfg.get("broker") or "").strip() or None
+    if forget_password(broker):
         tprint("term.cli.password_forgotten", cfg)
     else:
         tprint("term.cli.password_forget_none", cfg)

@@ -353,7 +353,8 @@ def main(argv=None):
         mt5_ok = log.check("MT5 terminal", _terminal)
 
         def _account():
-            from diamondx10.execution import account_is_demo
+            from diamondx10.execution import (
+                account_gate, warn_non_demo_accepted)
             mt5_mod = ctx["mt5"]
             account = mt5_mod.account_info()
             ctx["account"] = account
@@ -361,12 +362,23 @@ def main(argv=None):
             ctx["server"] = server
             if account is None:
                 raise RuntimeError(L("term.testrun.account_no_info"))
-            demo = account_is_demo(mt5_mod, account, server)
-            if not demo:
+            allowed, via_flag = account_gate(
+                ctx.get("cfg") or {}, mt5_mod, account, server)
+            if not allowed:
                 raise RuntimeError(
                     L("term.testrun.account_not_demo",
                       login=getattr(account, "login", "?"),
                       server=repr(server)))
+            if via_flag:
+                # Muc 95: tai khoan that chap nhan qua allow_non_demo
+                # cua ho so broker dang dung — canh bao LOUD + log.
+                warn_non_demo_accepted(ctx.get("cfg") or {}, account,
+                                       server)
+                return L("term.testrun.account_non_demo_accepted",
+                         login=getattr(account, "login", "?"),
+                         server=repr(server),
+                         balance=getattr(account, "balance", "?"),
+                         currency=getattr(account, "currency", ""))
             return L("term.testrun.account_demo",
                      login=getattr(account, "login", "?"),
                      server=repr(server),
