@@ -13,7 +13,7 @@
     "Bitcoin drops below $50,000 for the first time in 2 years on fears AI will crack its encryption - CNBC (Google News — Bitcoin)"
   ],
   "note": "Auto verdict (gen-verdict.py, rule 90) for symbol BTCUSD (desk crypto): sell conf 0.57 from 26 headlines (news score -7.5, bull +0.0 / bear -7.5). News-only verdict — no price source wired for BTCUSD (price nudge 0). Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10); keyword set for BTCUSD is UNCALIBRATED (only the gold set was calibrated). FA direction only; entry prices still come from MT5.",
-  "created_utc": "2026-12-06T10:26:07.224079+00:00",
+  "created_utc": "2026-12-06T10:56:33.598775+00:00",
   "news_impacts": [],
   "symbol": "BTCUSD"
 }
