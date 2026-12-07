@@ -339,6 +339,19 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
   báo WATCH (lỗ tạm tính chạm ngưỡng R / vị thế gần hết tuổi giữ tối
   đa) chỉ là tin thông tin, không nút. Mọi review đều ghi log
   `PORTFOLIO-REVIEW` vào decisions log.
+  **Siết mục 100 (v68):** (i) mâu thuẫn TA/FA phải xuất hiện
+  `portfolio.contradiction_cycles` chu kỳ LIÊN TỤC (mặc định 2) mới
+  thành khuyến nghị đóng — chu kỳ đầu chỉ là WATCH thông tin
+  (contradiction-watch); số đếm theo ticket + loại mâu thuẫn lưu
+  trong state review, vắng mặt 1 chu kỳ là reset. (ii) Leo thang
+  tổng lỗ ngày: day_loss = P/L đã thực hiện hôm nay (cùng nguồn
+  `risk.today_pnl_from_log` với khóa lỗ ngày) + tổng P/L tạm tính;
+  ≤ −`portfolio.daily_loss_escalate_usd` (350 USD) → đóng vị thế
+  yếu nhất, ≤ −`portfolio.daily_loss_close_all_usd` (425 USD) →
+  đóng mọi vị thế — leo thang kích hoạt NGAY, không chờ đủ chu kỳ
+  bền vững; chặn nhắc sau Keep so theo tập loại lý do (kinds). Nguồn
+  P/L thực hiện không có (mô phỏng) thì bỏ qua leo thang, log ghi
+  rõ. Xem `docs/trading-principles.md` mục 100.
 
 ## 7. Giới hạn cần biết
 

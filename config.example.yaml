@@ -590,6 +590,22 @@ portfolio:
   watch_age_frac: 0.75
   # Thoi han (phut) cua 1 khuyen nghi dong cho tren Telegram.
   telegram_ttl_min: 15
+  # --- Muc 100 (v68): ben vung mau thuan + leo thang tong lo ngay ---
+  # Mau thuan TA lat / FA manh nguoc phai xuat hien BAO NHIEU chu ky
+  # LIEN TUC moi thanh de xuat DONG SOM (lan xuat hien dau chi la
+  # WATCH thong tin — contradiction-watch). Dem rieng theo tung loai
+  # mau thuan, reset khi mau thuan vang mat 1 chu ky.
+  contradiction_cycles: 2
+  # Leo thang theo TONG lo ngay (P/L da thuc hien hom nay + tong P/L
+  # tam tinh cua moi vi the mo) — KHONG qua cong ben vung o tren:
+  # tong <= -daily_loss_escalate_usd thi vi the yeu nhat (R tam tinh
+  # thap nhat) nhan de xuat dong leo thang; tong <=
+  # -daily_loss_close_all_usd thi MOI vi the mo deu nhan. Nguong chon
+  # duoi hai duong cung FTMO Phase 1 (lo ngay -500 / tong -1.000 USD)
+  # va tren khoa lo ngay 3% cua quy (300 USD) de leo thang chi kich
+  # hoat khi ngay that su xau.
+  daily_loss_escalate_usd: 350
+  daily_loss_close_all_usd: 425
 # Canh bao Telegram (Phase D — xem docs/live-loop.md).
 # Mac dinh TAT (enabled: false): chi gui khi user bat len + co token/chat_id.
 # Token KHONG ghi vao file nay: dat bien moi truong ten trong

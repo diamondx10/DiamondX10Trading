@@ -142,10 +142,15 @@ giá spot XAU (gold-api.com; lỗi giá thì verdict chỉ từ tin, nudge
 0) → chấm điểm xác định theo tier (tier1 ×2 / tier2 ×1 / tier3
 ×0.5, cap mỗi bài ±3.5, band trung lập |S′| ≤ 10) + hysteresis theo
 verdict đã lưu (mục 86) → `validate_verdict` (sai thì 500, không
-lưu gì) → lưu verdict vào `decisions/fundamental-verdicts.json`
-(cùng đường nạp verdict tay) → đăng thẻ tin mới lên feed (cùng
-đường vòng rule 84). Không gửi Telegram, không push GitHub —
-verdict lưu local, live trên cùng máy đọc qua verdict-watch. Code:
+lưu gì) → đăng thẻ tin mới lên feed (cùng đường vòng rule 84).
+**Từ mục 100 (v68) bước "lưu verdict" BỊ BỎ: Fetch now chỉ là
+PREVIEW** — verdict chấm điểm trả về UI kèm nhãn "Preview only —
+not an official FA verdict", KHÔNG ghi vào
+`decisions/fundamental-verdicts.json` (trước đây verdict từ-khóa
+này vào kho và live đọc như verdict đang hiệu lực — cửa hậu vượt
+qua pipeline phân tích FA Kathy/Yumi/Rich → Yuling). Verdict
+chính thức chỉ đến từ pipeline phân tích / verdict-watch. Không
+gửi Telegram, không push GitHub. Code:
 `src/diamondx10/verdict_scorer.py` (port phần chấm điểm của
 gen-verdict.py — cùng phrase/tier/cap/band/hysteresis/nudge; test
 `tests/test_verdict_scorer.py` đối chiếu trực tiếp với VM generator

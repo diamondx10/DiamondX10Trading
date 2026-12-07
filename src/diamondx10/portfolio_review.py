@@ -27,6 +27,29 @@ mo lenh moi. Module nay la lop quan ly do:
   watch_loss_r (P/L tam tinh <= -watch_loss_r R; R = rui ro ke hoach
   tu khoang SL x volume x contract size), watch_age_frac (tuoi vi
   the >= frac x max_hold_bars cua symbol).
+- Muc 100 (v68) — siet them 2 lop:
+  * BEN VUNG MAU THUAN (contradiction persistence): mau thuan TA
+    lat / FA manh nguoc phai xuat hien `contradiction_cycles` chu
+    ky LIEN TUC (mac dinh 2) moi thanh de xuat DONG; lan dau chi
+    la WATCH thong tin (contradiction-watch, gui theo canh khi
+    loai mau thuan MOI xuat hien). Dem lien tuc theo tung ticket +
+    tung loai (ta_flip / fa_opposite doc lap) trong state file;
+    chu ky khong co mau thuan thi dem cua loai do reset ve 0.
+    review_position() van THUAN nhu muc 99 (tra close ngay) — lop
+    ben vung nam o run_portfolio_review (lop co state).
+  * LEO THANG TONG LO NGAY (aggregate escalation, KHONG qua cong
+    ben vung — day la van rui ro cung): day_loss = P/L da thuc hien
+    hom nay (live truyen vao tu risk.today_pnl_from_log — CUNG
+    nguon voi khoa lo ngay 3%) + tong P/L tam tinh cua moi vi the
+    mo. day_loss <= -daily_loss_escalate_usd (350) -> vi the YEU
+    NHAT (R tam tinh thap nhat; hoa thi USD tam tinh thap nhat)
+    nhan ly do dong leo thang; <= -daily_loss_close_all_usd (425)
+    -> MOI vi the deu nhan. Ly do leo thang chay qua DUNG co che
+    lenh cho dong / nhac / chan nhac cua muc 99, nhung chan nhac
+    theo TAP LOAI ly do (kinds) thay vi text (text thay doi theo
+    so lieu tong). Nguon P/L thuc hien khong co (mo phong/test,
+    realized_today=None) -> bo qua leo thang lang le, dong log ghi
+    ro, khong bao gio lam hong review.
 - Loi doc vi the / gui Telegram KHONG bao gio raise ra ngoai lam hong
   chu ky live: doc vi the loi thi tra danh sach rong, gui loi thi tra
   False (live con boc them try/except o diem goi).
@@ -47,7 +70,13 @@ DEFAULT_STATE_PATH = (Path(__file__).resolve().parents[2] / "decisions"
                       / "portfolio-review-state.json")
 
 CLOSE_FIELDS = ("desk", "manager", "symbol", "ticket", "side", "entry",
-                "sl", "tp", "volume", "reasons")
+                "sl", "tp", "volume", "reasons", "kinds")
+
+# Loai mau thuan (muc 100): dem ben vung + chan nhac theo loai.
+KIND_TA_FLIP = "ta_flip"
+KIND_FA_OPPOSITE = "fa_opposite"
+KIND_ESCALATION = "escalation"
+KIND_ESCALATION_ALL = "escalation_all"
 
 ERR_NOT_FOUND = "khong tim thay khuyen nghi dong"
 ERR_EXPIRED = "khuyen nghi dong da het han"
@@ -79,6 +108,12 @@ def portfolio_cfg(cfg):
         except (TypeError, ValueError):
             return default
 
+    def _int(key, default):
+        try:
+            return int(raw.get(key, default))
+        except (TypeError, ValueError):
+            return default
+
     return {
         "enabled": _bool("enabled", True),
         "close_on_ta_flip": _bool("close_on_ta_flip", True),
@@ -87,6 +122,13 @@ def portfolio_cfg(cfg):
         "watch_loss_r": _float("watch_loss_r", 0.5),
         "watch_age_frac": _float("watch_age_frac", 0.75),
         "telegram_ttl_min": _float("telegram_ttl_min", 15),
+        # Muc 100 (v68): leo thang tong lo ngay + ben vung mau thuan.
+        "daily_loss_escalate_usd": _float(
+            "daily_loss_escalate_usd", 350),
+        "daily_loss_close_all_usd": _float(
+            "daily_loss_close_all_usd", 425),
+        "contradiction_cycles": max(
+            1, _int("contradiction_cycles", 2)),
     }
 
 
@@ -244,9 +286,14 @@ def review_position(position, ta_signal, fa_verdict, cfg, now=None, *,
     le thoi gian giu toi da cua symbol. contract_size: de tinh R.
 
     Tra {action: "hold"|"watch"|"close", reasons: [str, ...],
-    pnl_r: float|None, age_frac: float|None}. Dong som (close) khi
-    TA lat nguoc vi the hoac FA manh nguoc (rule 39); watch khi lo
-    tam tinh cham nguong R hoac tuoi vi the cham nguong max hold.
+    pnl_r: float|None, age_frac: float|None, close_reasons,
+    watch_reasons, contradictions: [{kind, reason}, ...]}. Dong som
+    (close) khi TA lat nguoc vi the hoac FA manh nguoc (rule 39);
+    watch khi lo tam tinh cham nguong R hoac tuoi vi the cham
+    nguong max hold. contradictions tach rieng 2 loai mau thuan
+    dong (ta_flip / fa_opposite) de lop co state (muc 100,
+    run_portfolio_review) ap cong ben vung — ham nay van THUAN va
+    tra close ngay nhu muc 99.
     """
     pcfg = portfolio_cfg(cfg)
     side = str(position.get("side") or "").upper()
@@ -255,11 +302,14 @@ def review_position(position, ta_signal, fa_verdict, cfg, now=None, *,
     elif now.tzinfo is None:
         now = now.replace(tzinfo=timezone.utc)
     close_reasons, watch_reasons = [], []
+    contradictions = []
     ta = ta_signal.strip().upper() if isinstance(ta_signal, str) else ""
     if (pcfg["close_on_ta_flip"] and side in ("BUY", "SELL")
             and ta in ("BUY", "SELL") and ta != side):
-        close_reasons.append(
-            f"TA signal flipped to {ta} against this {side} position")
+        reason = (f"TA signal flipped to {ta} against this "
+                  f"{side} position")
+        close_reasons.append(reason)
+        contradictions.append({"kind": KIND_TA_FLIP, "reason": reason})
     if pcfg["close_on_fa_strong_opposite"] and isinstance(fa_verdict, dict):
         fa_dir = str(fa_verdict.get("direction") or "").strip().lower()
         conf = _as_float(fa_verdict.get("confidence"))
@@ -272,9 +322,12 @@ def review_position(position, ta_signal, fa_verdict, cfg, now=None, *,
         opposed = ((side == "BUY" and fa_dir == "sell")
                    or (side == "SELL" and fa_dir == "buy"))
         if opposed and conf >= high:
-            close_reasons.append(
+            reason = (
                 f"FA verdict {fa_dir} (confidence {conf:.2f}) strongly "
                 f"opposes this {side} position (rule 39 conflict)")
+            close_reasons.append(reason)
+            contradictions.append(
+                {"kind": KIND_FA_OPPOSITE, "reason": reason})
     pnl_r = None
     entry = _as_float(position.get("entry"))
     sl = _as_float(position.get("sl"))
@@ -303,6 +356,9 @@ def review_position(position, ta_signal, fa_verdict, cfg, now=None, *,
     action = ("close" if close_reasons else
               "watch" if watch_reasons else "hold")
     return {"action": action, "reasons": close_reasons + watch_reasons,
+            "close_reasons": close_reasons,
+            "watch_reasons": watch_reasons,
+            "contradictions": contradictions,
             "pnl_r": pnl_r, "age_frac": age_frac}
 
 
@@ -468,7 +524,14 @@ def load_review_state(path=None):
 
     File decisions/portfolio-review-state.json:
     {str(ticket): {"watching": bool, "watch_reasons": [...],
-                   "declined_reasons": [...]|None}}.
+                   "declined_reasons": [...]|None,
+                   "contra_counts": {kind: int} (muc 100 — dem chu
+                   ky lien tuc cua tung loai mau thuan),
+                   "contra_watch_kinds": [kind, ...] (muc 100 —
+                   loai mau thuan dang o trang thai watch),
+                   "last_close_kinds": [kind, ...]|None (muc 100 —
+                   tap loai ly do cua khuyen nghi dong gan nhat,
+                   dung de chan nhac sau Keep theo loai)}}.
     Thieu file / hong -> {} (khong bao gio raise).
     """
     path = Path(path) if path is not None else DEFAULT_STATE_PATH
@@ -513,22 +576,41 @@ def run_portfolio_review(cfg, desk, symbol, *, mt5=None, feed=None,
                          ta_signal=None, fa_verdict=None, manager="",
                          now=None, close_store=None, state_path=None,
                          send=None, max_hold_bars=0, bar_minutes=15,
-                         contract_size=None, log_fn=None):
-    """Review moi vi the mo cua `symbol` sau 1 chu ky live (muc 99).
+                         contract_size=None, log_fn=None,
+                         realized_today=None):
+    """Review moi vi the mo cua `symbol` sau 1 chu ky live (muc 99
+    + muc 100).
 
     Doc vi the tu MT5 (feed chi de giai quyet ten broker), quyet
-    dinh tung ticket bang review_position(), ghi decisions log
-    PORTFOLIO-REVIEW cho MOI vi the, va gui Telegram theo canh:
-    close -> tao PendingCloseStore record + tin kem ban phim dong
-    som; watch -> tin thong tin khi vi the buoc vao watch.
+    dinh THUAN tung ticket bang review_position(), roi ap 2 lop co
+    state cua muc 100 truoc khi hanh dong:
+      * ben vung mau thuan: loai mau thuan (ta_flip / fa_opposite)
+        chi thanh ly do DONG khi da xuat hien `contradiction_cycles`
+        chu ky lien tuc (dem trong state, reset khi vang mat); duoi
+        nguong thi la ly do WATCH (contradiction-watch).
+      * leo thang tong lo ngay: realized_today (P/L da thuc hien
+        hom nay — live truyen tu risk.today_pnl_from_log, CUNG nguon
+        khoa lo ngay; None = khong co nguon -> bo qua leo thang,
+        dong log ghi ro) + tong P/L tam tinh; vuot nguong thi vi the
+        yeu nhat (hoac moi vi the o nguong close-all) nhan ly do
+        dong leo thang NGAY, khong qua cong ben vung.
+    Ghi decisions log PORTFOLIO-REVIEW cho MOI vi the, va gui
+    Telegram theo canh: close -> tao PendingCloseStore record + tin
+    kem ban phim dong som; watch -> tin thong tin khi vi the buoc
+    vao watch (watch cung/cung tuoi) HOAC khi 1 loai mau thuan MOI
+    buoc vao contradiction-watch. Chan nhac sau Keep: theo TAP LOAI
+    ly do dong (kinds) da luu trong state — text ly do thay doi theo
+    so dem/so lieu tong nen so text se nhac lai sai (fallback so
+    text nhu muc 99 khi state chua co kinds).
 
     send: ham gui Telegram tiem vao (de test) — nhan (text) hoac
     (text, reply_markup=...). None thi khong gui (chi log + store).
     log_fn: ham ghi log tiem vao (mac dinh decisions.log_decision).
-    Tra list cac dict review (moi dict = ket qua review_position +
-    khoa ticket/position). portfolio.enabled=false hoac khong co vi
-    the -> []. Khong bao gio raise vi doc vi the (read_open_positions
-    da nuot loi); loi ghi state thi bo qua lang le.
+    Tra list cac dict review (moi dict = quyet dinh CUOI + khoa
+    ticket/position/day_loss/realized_today/floating_total).
+    portfolio.enabled=false hoac khong co vi the -> []. Khong bao
+    gio raise vi doc vi the (read_open_positions da nuot loi); loi
+    ghi state thi bo qua lang le.
     """
     pcfg = portfolio_cfg(cfg)
     if not pcfg["enabled"]:
@@ -551,57 +633,171 @@ def run_portfolio_review(cfg, desk, symbol, *, mt5=None, feed=None,
     store = close_store if close_store is not None else PendingCloseStore()
     state = load_review_state(state_path)
     log = log_fn or log_decision
-    reviews = []
-    open_keys = set()
+    cycles_needed = pcfg["contradiction_cycles"]
+
+    # --- Luot 1: quyet dinh thuan tung vi the (muc 99) ---
+    raw = []
     for pos in positions:
-        ticket = pos["ticket"]
-        key = str(ticket)
-        open_keys.add(key)
         decision = review_position(
             pos, ta_signal, fa_verdict, cfg, now,
             max_hold_bars=max_hold_bars, bar_minutes=bar_minutes,
             contract_size=contract_size)
-        action = decision["action"]
-        reasons = decision["reasons"]
+        raw.append((pos, decision))
+
+    # --- Leo thang tong lo ngay (muc 100 — khong qua cong ben vung) ---
+    floating_total = sum(float(p.get("profit") or 0.0) for p, _d in raw)
+    realized = None
+    day_loss = None
+    esc_kinds = {}
+    if realized_today is not None:
+        realized = _as_float(realized_today)
+    if realized is not None:
+        day_loss = realized + floating_total
+        if day_loss <= -abs(pcfg["daily_loss_close_all_usd"]):
+            for p, _d in raw:
+                esc_kinds[p["ticket"]] = KIND_ESCALATION_ALL
+        elif day_loss <= -abs(pcfg["daily_loss_escalate_usd"]):
+            def _weak_key(item):
+                p, d = item
+                r = d.get("pnl_r")
+                return (r if r is not None else float("inf"),
+                        float(p.get("profit") or 0.0))
+            weakest = min(raw, key=_weak_key)[0]
+            esc_kinds[weakest["ticket"]] = KIND_ESCALATION
+
+    reviews = []
+    open_keys = set()
+    for pos, decision in raw:
+        ticket = pos["ticket"]
+        key = str(ticket)
+        open_keys.add(key)
+        entry_state = state.get(key) or {}
+        # --- Ben vung mau thuan: dem lien tuc theo loai ---
+        prev_counts = entry_state.get("contra_counts") or {}
+        present = decision.get("contradictions") or []
+        counts = {}
+        for item in present:
+            kind = item["kind"]
+            try:
+                counts[kind] = int(prev_counts.get(kind) or 0) + 1
+            except (TypeError, ValueError):
+                counts[kind] = 1
+        persistent = [c for c in present
+                      if counts[c["kind"]] >= cycles_needed]
+        contra_watch = [c for c in present
+                        if counts[c["kind"]] < cycles_needed]
+        close_reasons, close_kinds = [], []
+        for item in persistent:
+            close_reasons.append(
+                f"{item['reason']} (persisted "
+                f"{counts[item['kind']]} consecutive cycles)")
+            close_kinds.append(item["kind"])
+        esc_kind = esc_kinds.get(ticket)
+        if esc_kind is not None:
+            if esc_kind == KIND_ESCALATION_ALL:
+                close_reasons.append(
+                    f"Portfolio daily-loss escalation: realized "
+                    f"{realized:+.2f} USD + floating "
+                    f"{floating_total:+.2f} USD = {day_loss:+.2f} USD "
+                    f"today breaches the "
+                    f"-{abs(pcfg['daily_loss_close_all_usd']):g} USD "
+                    f"close-all line — close ALL open positions "
+                    f"(rule 100)")
+            else:
+                close_reasons.append(
+                    f"Portfolio daily-loss escalation: realized "
+                    f"{realized:+.2f} USD + floating "
+                    f"{floating_total:+.2f} USD = {day_loss:+.2f} USD "
+                    f"today breaches the "
+                    f"-{abs(pcfg['daily_loss_escalate_usd']):g} USD "
+                    f"escalation line — weakest open position closes "
+                    f"first (rule 100)")
+            close_kinds.append(esc_kind)
+        hard_watch_reasons = list(decision.get("watch_reasons") or [])
+        watch_reasons = list(hard_watch_reasons)
+        for item in contra_watch:
+            watch_reasons.append(
+                f"{item['reason']} (contradiction watch — cycle "
+                f"{counts[item['kind']]} of {cycles_needed}; becomes "
+                f"a close recommendation only if it persists)")
+        action = ("close" if close_reasons else
+                  "watch" if watch_reasons else "hold")
+        reasons = close_reasons + watch_reasons
+        final = {"action": action, "reasons": reasons,
+                 "close_reasons": close_reasons,
+                 "watch_reasons": watch_reasons,
+                 "contradictions": present,
+                 "contra_counts": counts,
+                 "close_kinds": close_kinds,
+                 "pnl_r": decision.get("pnl_r"),
+                 "age_frac": decision.get("age_frac"),
+                 "day_loss": day_loss,
+                 "realized_today": realized,
+                 "floating_total": floating_total}
         reason_txt = ("; ".join(reasons) if reasons
                       else "no contradiction — keep waiting")
+        if realized is None:
+            reason_txt += (" [daily-loss escalation skipped: realized "
+                           "P/L source unavailable]")
         log(symbol, "PORTFOLIO-REVIEW",
             f"ticket #{ticket} {pos['side']} {pos['volume']:g} lot "
             f"@ {pos['entry']:g} — {action.upper()}: {reason_txt}",
             desk=desk, manager=manager)
-        entry_state = state.get(key) or {}
         if action == "close":
             pending = store.pending_for_ticket(ticket, now)
             declined = entry_state.get("declined_reasons")
-            if pending is None and declined != sorted(reasons):
+            suppressed = False
+            if declined is not None:
+                last_kinds = entry_state.get("last_close_kinds")
+                if last_kinds is not None:
+                    suppressed = (sorted(last_kinds)
+                                  == sorted(close_kinds))
+                else:  # state tu muc 99 — fallback so text nhu cu
+                    suppressed = declined == sorted(reasons)
+            if pending is None and not suppressed:
                 close_id = store.create(
                     {"desk": desk, "manager": manager, "symbol": symbol,
                      "ticket": ticket, "side": pos["side"],
                      "entry": pos["entry"], "sl": pos["sl"],
                      "tp": pos["tp"], "volume": pos["volume"],
-                     "reasons": reasons},
+                     "reasons": reasons, "kinds": list(close_kinds)},
                     ttl_min=pcfg["telegram_ttl_min"])
                 entry_state["declined_reasons"] = None
+                entry_state["last_close_kinds"] = list(close_kinds)
                 if send is not None:
                     text = telegram_mod.format_portfolio_close_alert(
-                        pos, decision, ta_signal, fa_verdict,
+                        pos, final, ta_signal, fa_verdict,
                         symbol=symbol, close_id=close_id,
                         ttl_min=pcfg["telegram_ttl_min"])
                     _send(send, text,
                           telegram_mod.close_keyboard(close_id))
+            entry_state["watching"] = bool(hard_watch_reasons)
+            entry_state["contra_watch_kinds"] = sorted(
+                c["kind"] for c in contra_watch)
         elif action == "watch":
-            if not entry_state.get("watching") and send is not None:
+            prev_contra = entry_state.get("contra_watch_kinds") or []
+            new_contra = [c["kind"] for c in contra_watch
+                          if c["kind"] not in prev_contra]
+            notify = ((bool(hard_watch_reasons)
+                       and not entry_state.get("watching"))
+                      or bool(new_contra))
+            if notify and send is not None:
                 text = telegram_mod.format_portfolio_watch_alert(
-                    pos, decision, ta_signal, fa_verdict, symbol=symbol)
+                    pos, final, ta_signal, fa_verdict, symbol=symbol)
                 _send(send, text)
-            entry_state["watching"] = True
+            entry_state["watching"] = bool(hard_watch_reasons)
             entry_state["watch_reasons"] = reasons
-        else:  # hold — ra khoi watch, xoa ghi nho Keep cu
+            entry_state["contra_watch_kinds"] = sorted(
+                c["kind"] for c in contra_watch)
+        else:  # hold — ra khoi watch, xoa ghi nho Keep cu + dem
             entry_state["watching"] = False
             entry_state["watch_reasons"] = []
             entry_state["declined_reasons"] = None
+            entry_state["last_close_kinds"] = None
+            entry_state["contra_watch_kinds"] = []
+        entry_state["contra_counts"] = counts
         state[key] = entry_state
-        review = dict(decision)
+        review = dict(final)
         review["ticket"] = ticket
         review["position"] = pos
         reviews.append(review)

@@ -130,10 +130,13 @@ export async function fetchNewsNow(): Promise<NewsFetchResult> {
   return apiPost<NewsFetchResult>('/api/news-fetch', {})
 }
 
-// Fetch now — one on-demand 30-min slot (same pipeline as the cron
-// slot): fetch gold news + spot price, score + hysteresis, validate
-// and store the verdict, post new cards. No Telegram from this path.
-export interface FetchNowResult { direction: string; confidence: number; score: number; score_adj: number; articles: number; price: number | null; verdict_stored: boolean; cards_created: number; errors: string[] }
+// Fetch now — one on-demand scoring run (same scoring pipeline as
+// the cron slot): fetch gold news + spot price, score + hysteresis,
+// validate, post new cards. PREVIEW ONLY since rule 100: the scored
+// verdict is returned for display but NEVER stored — the official
+// FA verdict comes from the analyst pipeline / verdict-watch.
+// No Telegram from this path.
+export interface FetchNowResult { direction: string; confidence: number; score: number; score_adj: number; articles: number; price: number | null; verdict_stored: boolean; preview: boolean; cards_created: number; errors: string[] }
 export async function fetchNow(): Promise<FetchNowResult> {
   return apiPost<FetchNowResult>('/api/fetch-now', {})
 }

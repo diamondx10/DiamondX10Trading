@@ -1468,13 +1468,22 @@ def _run_portfolio_review(cfg, desk, symbol, *, feed, mt5, result,
         def send(text, reply_markup=None):
             return telegram_mod.send_message(
                 text, cfg=cfg, reply_markup=reply_markup)
+    # Muc 100: P/L da thuc hien hom nay cho leo thang tong lo ngay —
+    # CUNG nguon risk.today_pnl_from_log ma khoa lo ngay 3% dung
+    # (khong dung tracker thu hai). Doc loi -> None -> review bo qua
+    # leo thang lang le (dong log PORTFOLIO-REVIEW ghi ro).
+    try:
+        realized_today = today_pnl_from_log()
+    except Exception:  # noqa: BLE001 — nguon loi thi bo leo thang
+        realized_today = None
     return portfolio_review.run_portfolio_review(
         cfg, desk, symbol, mt5=mt5, feed=feed, ta_signal=ta_signal,
         fa_verdict=verdict, manager=manager, now=now,
         close_store=close_store, state_path=state_path, send=send,
         max_hold_bars=max_hold,
         bar_minutes=portfolio_review.bar_minutes_for_timeframe(timeframe),
-        contract_size=CONTRACT_SIZES.get(desk, 100000))
+        contract_size=CONTRACT_SIZES.get(desk, 100000),
+        realized_today=realized_today)
 
 
 def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",

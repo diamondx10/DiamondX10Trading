@@ -34,11 +34,17 @@ def test_shipped_portfolio_block():
     assert block == {"enabled": True, "close_on_ta_flip": True,
                      "close_on_fa_strong_opposite": True,
                      "watch_loss_r": 0.5, "watch_age_frac": 0.75,
-                     "telegram_ttl_min": 15}
+                     "telegram_ttl_min": 15,
+                     "contradiction_cycles": 2,
+                     "daily_loss_escalate_usd": 350,
+                     "daily_loss_close_all_usd": 425}
     assert portfolio_cfg(cfg) == {
         "enabled": True, "close_on_ta_flip": True,
         "close_on_fa_strong_opposite": True, "watch_loss_r": 0.5,
-        "watch_age_frac": 0.75, "telegram_ttl_min": 15.0}
+        "watch_age_frac": 0.75, "telegram_ttl_min": 15.0,
+        "daily_loss_escalate_usd": 350.0,
+        "daily_loss_close_all_usd": 425.0,
+        "contradiction_cycles": 2}
 
 
 def test_shipped_live_set_still_xauusd_only_ftmo1():
@@ -173,7 +179,10 @@ def _cycle_cfg():
     cfg["portfolio"] = {"enabled": True, "close_on_ta_flip": True,
                         "close_on_fa_strong_opposite": True,
                         "watch_loss_r": 0.5, "watch_age_frac": 0.75,
-                        "telegram_ttl_min": 15}
+                        "telegram_ttl_min": 15,
+                        "contradiction_cycles": 2,
+                        "daily_loss_escalate_usd": 350,
+                        "daily_loss_close_all_usd": 425}
     return cfg
 
 
@@ -248,7 +257,8 @@ def test_cycle_review_exception_never_breaks_cycle(tmp_decisions,
 def test_run_portfolio_review_glue_close_on_ta_flip(tmp_decisions,
                                                     tmp_path):
     # Diem dan live._run_portfolio_review: TA SELL cua chu ky + vi
-    # the long -> tao khuyen nghi dong + gui tin kem ban phim.
+    # the long. Muc 100: chu ky dau chi contradiction-WATCH; chu ky
+    # thu 2 lien tuc moi tao khuyen nghi dong + gui tin kem ban phim.
     log_path, _state = tmp_decisions
     cfg = _cycle_cfg()
     mt5 = FakeMT5Live(positions=[_eurusd_long_losing()])
@@ -262,21 +272,33 @@ def test_run_portfolio_review_glue_close_on_ta_flip(tmp_decisions,
     closes = PendingCloseStore(path=tmp_path / "pending-closes.json")
     result = {"status": "HELD", "action": "HOLD",
               "ta_sync": {"ta_signal": "SELL"}}
-    live._run_portfolio_review(
-        cfg, "forex", "EURUSD", feed=feed, mt5=mt5, result=result,
-        manager="Yuling Pan", telegram=send,
-        verdict_store=tmp_path / "no-verdicts.json",
-        close_store=closes,
-        state_path=tmp_path / "portfolio-review-state.json")
+
+    def _glue():
+        live._run_portfolio_review(
+            cfg, "forex", "EURUSD", feed=feed, mt5=mt5, result=result,
+            manager="Yuling Pan", telegram=send,
+            verdict_store=tmp_path / "no-verdicts.json",
+            close_store=closes,
+            state_path=tmp_path / "portfolio-review-state.json")
+
+    _glue()
+    assert closes.pending_for_ticket(777001) is None
+    assert len(sent) == 1
+    assert "PORTFOLIO WATCH" in sent[0][0]
+    assert sent[0][1] is None
+    _glue()
     pending = closes.pending_for_ticket(777001)
     assert pending is not None
     assert pending["side"] == "BUY"
-    assert len(sent) == 1
-    text, markup = sent[0]
+    assert pending["kinds"] == ["ta_flip"]
+    assert len(sent) == 2
+    text, markup = sent[1]
     assert "PORTFOLIO REVIEW" in text
     buttons = markup["inline_keyboard"][0]
     assert buttons[0]["callback_data"] == f"cls:{pending['id']}"
     assert buttons[1]["callback_data"] == f"keep:{pending['id']}"
     rows = [r for r in _log_rows(log_path)
             if r["action"] == "PORTFOLIO-REVIEW"]
-    assert len(rows) == 1 and "CLOSE" in rows[0]["reason"]
+    assert len(rows) == 2
+    assert "WATCH" in rows[0]["reason"]
+    assert "CLOSE" in rows[1]["reason"]

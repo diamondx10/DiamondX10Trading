@@ -54,6 +54,7 @@ export default function News() {
     try {
       const r = await fetchNow()
       let msg = t('newsFetch.fetchNowDone', { direction: r.direction.toUpperCase(), confidence: (r.confidence * 100).toFixed(0), articles: r.articles, cards: r.cards_created })
+      if (r.preview) msg += ` ${t('newsFetch.fetchNowPreviewNote')}`
       if (r.errors.length > 0) msg += ` ${t('newsFetch.errors', { msg: r.errors.join('; ') })}`
       setFetchMsg(msg)
       reload()

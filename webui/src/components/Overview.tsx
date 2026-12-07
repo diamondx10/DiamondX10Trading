@@ -116,15 +116,18 @@ export default function Overview() {
     try { await reload() } finally { setBusy('') }
   }
 
-  // Fetch now tren Overview: chay tron 1 moc 30 phut (lay tin -> cham
-  // diem -> verdict -> dang the) giong het nut o tab News, xong refresh
-  // toan tab de verdict/card/feed moi hien ngay khong can bam them.
+  // Fetch now tren Overview: chay tron 1 moc (lay tin -> cham diem
+  // XEM TRUOC -> dang the) giong het nut o tab News, xong refresh
+  // toan tab de card/feed moi hien ngay khong can bam them. Preview
+  // khong bao gio luu — verdict chinh thuc den tu pipeline phan
+  // tich / verdict-watch (muc 100).
   async function runFetchNow() {
     if (fetching || busy !== '') return
     setFetching(true); setMsg(null)
     try {
       const r = await fetchNow()
       let m = t('newsFetch.fetchNowDone', { direction: r.direction.toUpperCase(), confidence: (r.confidence * 100).toFixed(0), articles: r.articles, cards: r.cards_created })
+      if (r.preview) m += ` ${t('newsFetch.fetchNowPreviewNote')}`
       if (r.errors.length > 0) m += ` ${t('newsFetch.errors', { msg: r.errors.join('; ') })}`
       setMsg(m)
       await refreshAll()

@@ -562,10 +562,10 @@ def _ensure_auto_fetch_thread():
 
 _VERDICT_NEWS_THREAD = None
 # created_utc cua verdict moi nhat ma vong rule 84 da xu ly (chia se
-# giua vong nen va POST /api/fetch-now: endpoint tu lay tin sau khi
-# luu verdict roi cap nhat state nay de vong khong lay lai trong
-# 60 giay toi — lay tin la idempotent nho dedupe, day chi tranh
-# 1 luot lay thua).
+# giua vong nen va POST /api/fetch-now: endpoint tu lay tin roi tro
+# state nay vao verdict DA LUU moi nhat — preview fetch-now khong
+# luu gi tu muc 100 — de vong khong lay lai trong 60 giay toi — lay
+# tin la idempotent nho dedupe, day chi tranh 1 luot lay thua).
 _VERDICT_NEWS_STATE = {"last_seen": None}
 _VERDICT_NEWS_STATE_LOCK = threading.Lock()
 
@@ -1858,19 +1858,24 @@ def create_app(static_dir=None):
 
     @app.post("/api/fetch-now")
     def api_fetch_now(payload: dict = None):
-        """Chay 1 moc verdict 30 phut theo yeu cau (nut Fetch now,
-        tab News) — dung pipeline nhu moc tu dong, chi khac trigger
-        (bam nut thay vi cron): (a) lay tin vang moi (run_news,
-        include_seen=True) + gia spot XAU; (b) cham diem + hysteresis
-        theo verdict da luu + validate (sai -> 500, khong luu gi);
-        (c) luu verdict qua save_verdict (cung duong POST
-        /api/verdicts); (d) dang the tin moi qua _fetch_news_once
-        (cung duong vong rule 84) va cap nhat last_seen cua vong de
-        no khong lay lai. Khong gui Telegram o day — chi vong live
-        gui khuyen nghi. Khong push GitHub — verdict luu local, live
-        tren cung may doc qua verdict-watch. Tra {"direction",
+        """Chay 1 moc cham diem theo yeu cau (nut Fetch now, tab
+        News) — PREVIEW ONLY tu muc 100 (v68): truoc day endpoint nay
+        LUU verdict cham bang tu khoa vao kho verdict va live doc no
+        nhu verdict dang hieu luc — cua hau vuot qua pipeline phan
+        tich FA (Kathy/Yumi/Rich doc tin, Yuling tong hop). Nay:
+        (a) lay tin vang moi (run_news, include_seen=True) + gia
+        spot XAU; (b) cham diem + hysteresis theo verdict CHINH THUC
+        da luu + validate (sai -> 500, khong luu gi); (c) KHONG luu
+        verdict — ket qua chi tra ve UI nhu ban XEM TRUOC, gan nhan
+        preview; verdict FA chinh thuc chi den tu pipeline phan
+        tich / verdict-watch; (d) dang the tin moi qua
+        _fetch_news_once (cung duong vong rule 84) va tro last_seen
+        cua vong vao verdict DA LUU moi nhat (khong phai preview) de
+        vong khong lay lai. Khong gui Telegram o day — chi vong live
+        gui khuyen nghi. Khong push GitHub. Tra {"direction",
         "confidence", "score", "score_adj", "articles", "price",
-        "verdict_stored", "cards_created", "errors"}."""
+        "verdict_stored": false, "preview": true, "cards_created",
+        "errors"}."""
         cfg = _load_cfg()
         news_cfg = (cfg or {}).get("news") or {}
         if not (news_cfg.get("sources") or []):
@@ -1892,22 +1897,22 @@ def create_app(static_dir=None):
             raise HTTPException(
                 status_code=500,
                 detail=f"khong tao duoc verdict: {exc}")
-        try:
-            stored = save_verdict(verdict)
-        except Exception as exc:  # noqa: BLE001 — luu loi thi 500 sach
-            print(f"LOI webapi fetch-now store: {exc}")
-            raise HTTPException(
-                status_code=500,
-                detail=f"khong luu duoc verdict: {exc}")
+        # Muc 100 (v68): PREVIEW ONLY — verdict cham duoc tra ve UI
+        # nhung KHONG BAO GIO luu vao kho; kho verdict
+        # (decisions/fundamental-verdicts.json) chi chua verdict
+        # CHINH THUC tu pipeline phan tich, va do la thu live doc.
+        # Dung them save_verdict o day.
         cards_created = 0
         errors = list(info.get("news_errors") or [])
         try:
             news_result = _fetch_news_once(cfg)
             cards_created = int(news_result.get("cards_created") or 0)
             errors += list(news_result.get("errors") or [])
-            _set_verdict_news_last_seen(stored.get("created_utc"))
+            latest_stored = _latest_verdict_created_utc()
+            if latest_stored is not None:
+                _set_verdict_news_last_seen(latest_stored)
         except Exception as exc:  # noqa: BLE001 — dang the loi thi
-            # verdict da luu van dung duoc; chi bao loi dang the.
+            # preview van tra duoc; chi bao loi dang the.
             print(f"LOI webapi fetch-now cards: {exc}")
             errors.append(str(exc))
         return {
@@ -1917,7 +1922,8 @@ def create_app(static_dir=None):
             "score_adj": info["score_adj"],
             "articles": info["articles"],
             "price": info["price"],
-            "verdict_stored": True,
+            "verdict_stored": False,
+            "preview": True,
             "cards_created": cards_created,
             "errors": errors,
         }

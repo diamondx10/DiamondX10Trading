@@ -9,12 +9,17 @@ log) stay in gen-verdict.py and are NOT duplicated here.
 
 Pipeline (generate_verdict): fetch fresh gold news via the repo news
 module (run_news, desk=xauusd, include_seen=True) + live spot price
-(gold-api.com; failure -> news-only verdict, nudge 0) -> score ->
+(gold-api.com; failure -> news-only preview, nudge 0) -> score ->
 hysteresis against the stored latest verdict -> validate_verdict.
-Storing is the CALLER's job (the /api/fetch-now endpoint stores via
-synthesis.save_verdict only after validation passes, so an invalid
-verdict stores nothing). No Telegram anywhere in this path — only
-the live recommendation flow sends Telegram.
+PREVIEW ONLY (rule 100, v68): the /api/fetch-now endpoint returns
+the scored verdict as a labelled preview and NEVER stores it — the
+official FA verdict in the store comes only from the analyst
+pipeline (VM cron / verdict-watch pull, or a manual verdict file).
+Before rule 100, Fetch-now stored its scored verdict via
+synthesis.save_verdict and live could read it as the verdict in
+force — a backdoor around the analyst flow, now closed. No Telegram
+anywhere in this path — only the live recommendation flow sends
+Telegram.
 
 Price nudge state (last observed spot price) lives in
 decisions/verdict-scorer-state.json (runtime file, gitignored) —
@@ -66,6 +71,22 @@ BULL_PHRASES = [
     ("central bank gold buying", 2.0), ("central bank buying", 2.0),
     ("middle east tensions", 1.5), ("support level", 1.0),
     ("major reversal", 1.0),
+    # Widened 2026-12-07 (Phu's order): common gold-headline forms the
+    # original calibrated set missed — real directional headlines were
+    # scoring 0.0 all day (falls/retreat/rebound/lowered forecasts).
+    ("gold rebounds", 1.5), ("gold rallies", 1.5), ("gold jumps", 1.5),
+    ("gold rises", 1.0), ("gold climbs", 1.0), ("gold advances", 1.0),
+    ("gold edges up", 1.0), ("gold hits record", 1.5),
+    ("bullish", 2.0),
+    ("raises gold price forecast", 2.0), ("raises gold forecast", 2.0),
+    ("raises gold price target", 1.5), ("raises gold target", 1.5),
+    ("lifts gold price forecast", 1.5),
+    ("dollar eases", 1.5), ("dollar retreats", 1.5),
+    ("dollar weakness", 1.5), ("weak dollar", 1.5),
+    ("dollar drops", 1.0), ("dollar declines", 1.0),
+    ("dovish", 1.5), ("fed easing", 1.5),
+    ("rate cut expectations", 1.5), ("easing expectations", 1.0),
+    ("safe-haven demand", 1.5),
 ]
 BEAR_PHRASES = [
     ("hawkish fed", 2.0), ("hawkish", 1.5),
@@ -81,6 +102,24 @@ BEAR_PHRASES = [
     ("falling into the low", 2.0), ("tightening liquidity", 1.5),
     ("high real yields", 2.0), ("gold pain", 1.0), ("price slump", 1.0),
     ("cut longs", 1.0), ("fall further", 1.0), ("slips after gains", 1.0),
+    # Widened 2026-12-07 (Phu's order) — see BULL_PHRASES note above.
+    ("gold falls", 1.5), ("gold drops", 1.5), ("gold declines", 1.5),
+    ("gold retreats", 1.5), ("gold prices retreat", 1.5),
+    ("gold slips", 1.5), ("gold dips", 1.0), ("gold edges lower", 1.5),
+    ("gold pulls back", 1.0), ("gold price drop", 1.5),
+    ("gold sell-off", 1.5), ("gold selloff", 1.5), ("sell-off", 1.0),
+    ("lowers gold price forecast", 2.0), ("lowers gold forecast", 2.0),
+    ("lowered gold price forecast", 2.0),
+    ("cuts gold price forecast", 2.0),
+    ("lowers gold price target", 1.5), ("cuts gold price target", 1.5),
+    ("fed tightening", 2.0), ("tightening outlook", 1.5),
+    ("monetary tightening", 1.5), ("fed hike", 1.5),
+    ("firm dollar", 1.5), ("strong dollar", 1.5),
+    ("dollar strength", 1.5), ("dollar rises", 1.5),
+    ("dollar firms", 1.5), ("dollar gains", 1.0), ("dollar climbs", 1.0),
+    ("yields rise", 1.5), ("rising yields", 1.5),
+    ("yields surge", 1.5), ("yields jump", 1.5),
+    ("profit-taking", 1.0), ("profit taking", 1.0),
 ]
 
 # Longest phrase first so an overlapping longer phrase consumes the
@@ -128,10 +167,30 @@ def score_article(article):
     return capped * TIER_WEIGHT.get(tier, 1.0), hits
 
 
+def _article_id(article):
+    """Stable id for a news article: explicit id/news_id when present,
+    else the NewsArticle.article_hash() (MD5 of title|link), else a
+    slug of the title. Used as news_id in verdict news_impacts.
+    Ported verbatim from the VM generator (rule 100 alignment)."""
+    for name in ("id", "news_id"):
+        v = _field(article, name)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    h = getattr(article, "article_hash", None)
+    if callable(h):
+        try:
+            return str(h())
+        except Exception:
+            pass
+    title = str(_field(article, "title") or "untitled")
+    return "auto-" + title.lower().replace(" ", "-")[:60]
+
+
 def score_articles(articles):
     """Score a list of articles. Returns a dict with the total, the
-    bull/bear subtotals, and the per-article breakdown (title, source,
-    tier, score, hits) sorted by score, most positive first."""
+    bull/bear subtotals, and the per-article breakdown (news_id,
+    title, source, tier, score, hits) sorted by score, most
+    positive first."""
     per_article = []
     total = 0.0
     bull = 0.0
@@ -144,6 +203,7 @@ def score_articles(articles):
         elif score < 0:
             bear += -score
         per_article.append({
+            "news_id": _article_id(article),
             "title": _field(article, "title"),
             "source": _field(article, "source"),
             "trust_tier": _field(article, "trust_tier", 2),
@@ -237,8 +297,9 @@ def fetch_spot_price():
 
 def load_prev_direction(store_path=None):
     """Previous direction from the stored latest verdict (the repo
-    verdict store — latest from ANY source: cron pull, manual Muse,
-    previous Fetch-now). Returns (direction_or_None, note): direction
+    verdict store — latest OFFICIAL verdict: cron pull or manual
+    Muse verdict file; Fetch-now previews are never stored since
+    rule 100). Returns (direction_or_None, note): direction
     is 'buy'/'sell'/'neutral' when the store reads cleanly, else
     None (plain band, no hysteresis) with a note saying why.
     Missing/corrupt/unreadable store -> (None, fallback note);
@@ -308,8 +369,10 @@ def build_verdict(scored, direction, confidence, price, price_err,
     price_txt = (f"${price:,.2f}" if price is not None
                  else f"unavailable ({price_err})")
     note = (
-        f"On-demand verdict (Fetch now, verdict_scorer — same pipeline "
-        f"as the 30-min auto slot) for desk xauusd: {direction} "
+        f"On-demand PREVIEW (Fetch now, verdict_scorer — same scoring "
+        f"pipeline as the 30-min auto slot; NOT an official FA "
+        f"verdict and never stored — rule 100) for desk xauusd: "
+        f"{direction} "
         f"conf {confidence:.2f} from {scored['n']} gold headlines "
         f"(news score {scored['total']:+.1f}, bull +{scored['bull']:.1f} / "
         f"bear -{scored['bear']:.1f}, price nudge {nudge:+.1f}"

@@ -171,7 +171,7 @@ Lam duoc:
 - Duyet / bo lenh cho; bat tat kill switch; bat tat vong live va
   telegram-listen.
 - Tao briefing, gui briefing cho Muse, nap verdict paste tu chat.
-- Chay 1 moc verdict 30 phut theo yeu cau (nut **Fetch now**, tab Tin tuc): lay tin + FA + luu verdict + dang the, dung pipeline nhu moc tu dong (xem muc 7).
+- Chay 1 moc cham diem theo yeu cau (nut **Fetch now**, tab Tin tuc): lay tin + cham diem XEM TRUOC + dang the — tu muc 100 verdict xem truoc KHONG bao gio luu, verdict chinh thuc den tu pipeline phan tich / verdict-watch (xem muc 7).
 
 Khong lam duoc (va khong bao gio lam):
 
@@ -269,19 +269,23 @@ Truoc day khong co nut nao lay tin o web UI — tab Tin tuc chi hien
 tin da phan tich (trong khi chua co briefing/verdict thi trong),
 `news` / `briefing` chi co o CLI. Gio tab Tin tuc co nut
 **"Fetch now"** (`POST /api/fetch-now`, khong can tham so): chay 1
-moc verdict 30 phut theo yeu cau — dung pipeline nhu moc tu dong,
-chi khac trigger (bam nut thay vi cron): lay tin vang moi + gia
-spot XAU, cham diem xac dinh (tier-weighted, `verdict_scorer.py` —
-port phan cham diem cua gen-verdict.py) + hysteresis theo verdict da
-luu, validate, luu verdict qua `save_verdict` (cung duong POST
-`/api/verdicts`), roi dang the tin moi len feed qua
-`_fetch_news_once` (cung duong vong rule 84). Tra
+moc cham diem theo yeu cau — dung pipeline cham diem nhu moc tu
+dong, chi khac trigger (bam nut thay vi cron): lay tin vang moi +
+gia spot XAU, cham diem xac dinh (tier-weighted, `verdict_scorer.py` —
+port phan cham diem cua gen-verdict.py) + hysteresis theo verdict
+CHINH THUC da luu, validate, roi dang the tin moi len feed qua
+`_fetch_news_once` (cung duong vong rule 84). **PREVIEW ONLY tu
+muc 100 (v68): verdict cham duoc KHONG luu** — truoc day endpoint
+luu verdict qua `save_verdict` va live doc no nhu verdict hieu
+luc (cua hau vuot qua pipeline phan tich FA); nay tra
+`"verdict_stored": false, "preview": true` va UI hien nhan "Preview
+only — not an official FA verdict"; verdict chinh thuc chi den tu
+pipeline phan tich / verdict-watch. Tra
 `{"direction","confidence","score","score_adj","articles","price",
-"verdict_stored","cards_created","errors"}` va hien tom tat ngay
-duoi nut, roi tai lai danh sach. Verdict sai -> 500, khong luu gi;
-chua cau hinh nguon tin (muc `news:` trong config) thi 400. Nut
-khong gui Telegram va khong push GitHub — verdict luu local, live
-tren cung may doc qua verdict-watch. Khi chua co the tin nao, feed
+"verdict_stored","preview","cards_created","errors"}` va hien tom
+tat ngay duoi nut, roi tai lai danh sach. Verdict sai -> 500, khong
+luu gi; chua cau hinh nguon tin (muc `news:` trong config) thi 400.
+Nut khong gui Telegram va khong push GitHub. Khi chua co the tin nao, feed
 va tab Tin tuc noi ro "chua tai tin nao" va chi ve nut "Fetch now"
 thay vi chi hien danh sach trong. Endpoint cu `POST /api/news-fetch`
 (chi lay tin + dang the, khong verdict) van con cho vong daemon.

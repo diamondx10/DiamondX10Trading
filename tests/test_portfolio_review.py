@@ -189,7 +189,10 @@ def test_portfolio_cfg_defaults_when_block_missing():
     assert resolved == {"enabled": True, "close_on_ta_flip": True,
                         "close_on_fa_strong_opposite": True,
                         "watch_loss_r": 0.5, "watch_age_frac": 0.75,
-                        "telegram_ttl_min": 15}
+                        "telegram_ttl_min": 15,
+                        "daily_loss_escalate_usd": 350.0,
+                        "daily_loss_close_all_usd": 425.0,
+                        "contradiction_cycles": 2}
 
 
 # ---------------- chuan hoa + doc vi the ----------------
@@ -366,16 +369,29 @@ def _run_review(tmp_path, mt5, ta="HOLD", fa=None, cfg=None, send=None):
 
 
 def test_run_review_close_creates_pending_and_sends(tmp_path):
+    # Muc 100: mau thuan TA lat lan dau chi la contradiction-WATCH;
+    # chu ky thu 2 lien tuc moi tao khuyen nghi dong + tin co nut.
     send = _Send()
     mt5 = _FakeMT5Positions([_raw_pos()])
+    reviews, store, _state, logs = _run_review(tmp_path, mt5, ta="SELL",
+                                               send=send)
+    assert reviews[0]["action"] == "watch"
+    assert store.pending_for_ticket(555001) is None
+    assert len(send.calls) == 1
+    text, markup = send.calls[0]
+    assert "PORTFOLIO WATCH" in text
+    assert markup is None
     reviews, store, _state, logs = _run_review(tmp_path, mt5, ta="SELL",
                                                send=send)
     assert reviews[0]["action"] == "close"
     pending = store.pending_for_ticket(555001)
     assert pending is not None
     assert pending["side"] == "BUY"
-    assert len(send.calls) == 1
-    text, markup = send.calls[0]
+    assert pending["kinds"] == ["ta_flip"]
+    assert any("persisted 2 consecutive cycles" in r
+               for r in pending["reasons"])
+    assert len(send.calls) == 2
+    text, markup = send.calls[1]
     assert "PORTFOLIO REVIEW" in text
     assert "555001" in text
     buttons = markup["inline_keyboard"][0]
@@ -387,11 +403,14 @@ def test_run_review_close_creates_pending_and_sends(tmp_path):
 def test_run_review_no_duplicate_close_next_cycle(tmp_path):
     send = _Send()
     mt5 = _FakeMT5Positions([_raw_pos()])
-    _run_review(tmp_path, mt5, ta="SELL", send=send)
+    _run_review(tmp_path, mt5, ta="SELL", send=send)  # watch (dem 1)
+    _run_review(tmp_path, mt5, ta="SELL", send=send)  # close + gui
     reviews, store, _s, _l = _run_review(tmp_path, mt5, ta="SELL",
                                          send=send)
     assert reviews[0]["action"] == "close"
-    assert len(send.calls) == 1  # khong gui lai
+    # 1 watch + 1 close; chu ky close thu 2 khong gui lai, khong
+    # tao khuyen nghi trung (lenh cho cu con song).
+    assert len(send.calls) == 2
     assert len(store._records) == 1
 
 
@@ -401,13 +420,20 @@ def test_run_review_renotifies_after_pending_expires(tmp_path):
     store.create(_close_record(), ttl_min=-1)  # da het han
     mt5 = _FakeMT5Positions([_raw_pos()])
     logs = []
-    run_portfolio_review(
-        _cfg(), "xauusd", "XAUUSD", mt5=mt5, ta_signal="SELL",
-        manager="Yuling Pan", now=datetime.now(timezone.utc),
-        close_store=store, state_path=tmp_path / "state.json",
-        send=send, max_hold_bars=144, bar_minutes=15, contract_size=100,
-        log_fn=lambda *a, **k: logs.append(a))
-    assert len(send.calls) == 1
+
+    def _cycle():
+        run_portfolio_review(
+            _cfg(), "xauusd", "XAUUSD", mt5=mt5, ta_signal="SELL",
+            manager="Yuling Pan", now=datetime.now(timezone.utc),
+            close_store=store, state_path=tmp_path / "state.json",
+            send=send, max_hold_bars=144, bar_minutes=15,
+            contract_size=100, log_fn=lambda *a, **k: logs.append(a))
+
+    _cycle()  # muc 100: lan dau chi contradiction-watch
+    assert store.pending_for_ticket(555001) is None
+    _cycle()  # ben vung du 2 chu ky + lenh cho cu het han -> dong moi
+    assert len(send.calls) == 2  # 1 watch + 1 close
+    assert send.calls[1][1] is not None  # tin close co ban phim
     assert store.pending_for_ticket(555001) is not None
 
 
@@ -433,8 +459,10 @@ def test_run_review_watch_edge_trigger(tmp_path):
 def test_run_review_keep_same_reasons_suppresses(tmp_path):
     send = _Send()
     mt5 = _FakeMT5Positions([_raw_pos()])
+    _run_review(tmp_path, mt5, ta="SELL", send=send)  # watch (dem 1)
     _reviews, store, _s, _l = _run_review(tmp_path, mt5, ta="SELL",
-                                          send=send)
+                                          send=send)  # close + gui
+    assert len(send.calls) == 2
     # Mo phong listener keep:<id>: tieu thu khuyen nghi dong trong
     # store + ghi declined_reasons vao state review.
     pending = store.pending_for_ticket(555001)
@@ -442,15 +470,18 @@ def test_run_review_keep_same_reasons_suppresses(tmp_path):
     store.mark_used(pending["id"], "kept")
     state_path = tmp_path / "portfolio-review-state.json"
     state = load_review_state(state_path)
-    state["555001"]["declined_reasons"] = [
-        "TA signal flipped to SELL against this BUY position"]
+    state["555001"]["declined_reasons"] = sorted(pending["reasons"])
     save_review_state(state, state_path)
     _run_review(tmp_path, mt5, ta="SELL", send=send)
-    assert len(send.calls) == 1  # cung tap ly do -> khong nhac lai
-    # Ly do thay doi (them FA manh nguoc) -> khuyen nghi moi.
+    assert len(send.calls) == 2  # cung tap LOAI ly do -> khong nhac
+    # FA manh nguoc xuat hien: dem FA moi 1/2 -> tap loai dong chua
+    # doi (chi ta_flip) -> van chan nhac; dem FA du 2 -> tap loai
+    # doi -> khuyen nghi moi.
     fa = {"direction": "sell", "confidence": 0.8}
     _run_review(tmp_path, mt5, ta="SELL", fa=fa, send=send)
     assert len(send.calls) == 2
+    _run_review(tmp_path, mt5, ta="SELL", fa=fa, send=send)
+    assert len(send.calls) == 3
 
 
 def test_run_review_disabled_and_no_positions(tmp_path):
@@ -473,4 +504,5 @@ def test_run_review_logs_every_position(tmp_path):
     assert len(reviews) == 2
     assert len(logs) == 2
     by_ticket = {r["ticket"]: r["action"] for r in reviews}
-    assert by_ticket == {555001: "close", 555002: "hold"}
+    # Muc 100: chu ky dau mau thuan TA lat chi o muc watch.
+    assert by_ticket == {555001: "watch", 555002: "hold"}

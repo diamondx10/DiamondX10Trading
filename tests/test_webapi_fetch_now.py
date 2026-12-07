@@ -1,8 +1,11 @@
-"""Test POST /api/fetch-now — 1 moc verdict 30 phut theo yeu cau.
+"""Test POST /api/fetch-now — 1 moc cham diem theo yeu cau.
 
-Endpoint chay dung pipeline moc tu dong (lay tin vang + gia spot,
-cham diem + hysteresis + validate + luu verdict + dang the tin),
-chi khac trigger (bam nut thay vi cron). Chay server that trong
+Endpoint chay pipeline cham diem (lay tin vang + gia spot, cham
+diem + hysteresis theo verdict CHINH THUC da luu + validate) +
+dang the tin — nhung tu muc 100 (v68) chi la PREVIEW: verdict cham
+duoc tra ve UI, KHONG BAO GIO luu vao kho verdict (cua hau cu:
+fetch-now luu verdict tu khoa va live doc no nhu verdict hieu
+luc, vuot qua pipeline phan tich FA). Chay server that trong
 thread (nhu test_webapi_ta_live.py) roi goi bang urllib stdlib.
 News + gia mock qua monkeypatch (khong goi mang that); kho verdict
 va kho the tin tro toi thu muc tam. Khong goi MT5 that, khong gui
@@ -239,30 +242,30 @@ def test_fetch_now_requires_auth(base):
 
 def test_fetch_now_happy_path(base, stores):
     store_path, cards_path = stores
+    seen_before = webapi._verdict_news_last_seen()
     status, body = _post(base, "/api/fetch-now")
     assert status == 200, body
     assert body["direction"] == "buy"
     assert body["confidence"] >= 0.6
-    assert body["verdict_stored"] is True
+    # Muc 100: preview only — tra verdict cham nhung KHONG luu.
+    assert body["verdict_stored"] is False
+    assert body["preview"] is True
     assert body["articles"] == len(BULLISH)
     assert body["price"] == 3650.0
     assert body["cards_created"] == len(CARD_ARTICLES)
     assert body["errors"] == []
-    # Verdict da luu vao kho (cung duong POST /api/verdicts).
-    # Rule 90: verdict Fetch now mang symbol XAUUSD -> kho khoa theo
-    # symbol; doc qua load_verdict (uu tien ban ghi theo desk).
-    assert store_path.is_file()
-    stored = load_verdict(store_path, "xauusd")
-    assert stored["direction"] == "buy"
-    assert stored["confidence"] == body["confidence"]
-    # The tin da dang len feed.
+    # Kho verdict KHONG bi cham vao: khong co verdict chinh thuc nao
+    # trong kho tam -> file khong duoc tao.
+    assert not store_path.exists()
+    assert load_verdict(store_path, "xauusd") is None
+    # The tin van dang len feed nhu cu.
     assert cards_path.is_file()
     cards = NewsCardStore(cards_path).list_cards(limit=None)
     assert len(cards) == len(CARD_ARTICLES)
     assert all(c["impact"] is None for c in cards)  # cho phan tich
-    # Vong rule 84 da duoc cap nhat last_seen -> khong lay lai.
-    assert (webapi._verdict_news_last_seen()
-            == stored["created_utc"])
+    # last_seen cua vong rule 84 KHONG nhay toi timestamp cua
+    # preview (kho tam rong -> handler khong set; giu nguyen).
+    assert webapi._verdict_news_last_seen() == seen_before
 
 
 def test_fetch_now_price_failure_is_news_only(base, stores, monkeypatch):
@@ -273,8 +276,11 @@ def test_fetch_now_price_failure_is_news_only(base, stores, monkeypatch):
     assert status == 200, body
     assert body["direction"] == "buy"  # chi tin van quyet dinh duoc
     assert body["price"] is None
-    assert body["verdict_stored"] is True
-    assert load_verdict(store_path, "xauusd")["direction"] == "buy"
+    # Muc 100: preview only — khong luu gi ke ca khi gia loi.
+    assert body["verdict_stored"] is False
+    assert body["preview"] is True
+    assert not store_path.exists()
+    assert load_verdict(store_path, "xauusd") is None
 
 
 def test_fetch_now_invalid_verdict_500_nothing_stored(
@@ -329,6 +335,18 @@ def test_fetch_now_hysteresis_holds_buy(base, stores, monkeypatch):
     assert body["direction"] == "buy"
     assert body["score"] == 7.0
     assert body["score_adj"] == 7.0
+    # Muc 100: preview theo hysteresis cua verdict CHINH THUC, va
+    # verdict chinh thuc trong kho KHONG doi mot chut nao sau
+    # fetch-now (khong bi preview ghi de).
+    assert body["verdict_stored"] is False
+    assert body["preview"] is True
+    stored = load_verdict(store_path, "xauusd")
+    assert stored["direction"] == "buy"
+    assert stored["confidence"] == 0.615
+    assert stored["created_utc"] == "2026-12-04T10:25:00+00:00"
+    # last_seen tro vao verdict chinh thuc (khong phai preview).
+    assert (webapi._verdict_news_last_seen()
+            == "2026-12-04T10:25:00+00:00")
 
 
 def test_news_fetch_unchanged(base, stores):
