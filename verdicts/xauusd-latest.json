@@ -2,15 +2,77 @@
   "desk": "xauusd",
   "analyst": "Yumi",
   "direction": "neutral",
-  "confidence": 0.5,
+  "confidence": 0.55,
   "drivers": [
-    "No clearly gold-positive headline in this window — no bullish driver from news."
+    "Weak US labour data tempered fears of prolonged high rates, capping the dollar's momentum into the Fed meeting (Reuters, Dec 7).",
+    "UBS keeps its $5,000/oz end-2027 target and calls current levels attractive for longer-term buyers; central-bank buying and reserve diversification unchanged (UBS via Kitco/WSJ, Dec 1).",
+    "Physical dip-buying emerged in India after the price drop (Mining.com, Dec 5), and COMEX gold is expected to attract January index-rebalancing inflows (Reuters)."
   ],
   "risks": [
-    "No clearly gold-negative headline in this window — no bearish risk from news."
+    "FOMC on Dec 9 is the dominant near-term risk: a 25bp hike is ~95% priced, so a hawkish statement or projections signalling more early-2027 hikes would lift the dollar and yields and pressure gold (Reuters, Dec 7).",
+    "Price action is soft into the meeting: gold faded about 0.8% to ~$3,760 after touching a two-week high — rallies are being sold (Reuters, Dec 7).",
+    "UBS cut its near-term forecasts (end-2026 $4,500 to $4,250; 2027 average $4,800 to $4,600), citing higher real rates, dollar strength and liquidity-driven selling (UBS, Dec 1).",
+    "The rebound faces a combined Fed-decision and CPI test this week — event risk is elevated and two-sided (FXEmpire, Dec 7)."
   ],
-  "note": "Auto verdict (gen-verdict.py, v41) for desk xauusd: neutral conf 0.50 from 7 gold headlines (news score +0.0, bull +0.0 / bear -0.0, price nudge +0.0 on -0.20% move). Spot gold $3,775.56. Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10). FA direction only — no fresh TA (local Dukascopy bars end 2026-11-30); entry prices still come from MT5.",
-  "created_utc": "2026-12-07T10:56:21.564306+00:00",
-  "news_impacts": [],
+  "note": "Analyst verdict (Muse read-and-analyse flow, set by Phu 2026-12-07 — replaces keyword scoring): read the 7 gold headlines in this window plus the full Reuters and UBS reporting behind them. Net read: near-term pressure from a firm dollar and a hawkish-priced FOMC (Dec 9), offset by weak labour data, structural bank/central-bank demand and dip-buying; the hike is largely priced, so the statement is the real catalyst. Neutral with a bearish tilt into Dec 9, conf 0.55. Spot gold $3,769.85 at fetch. FA direction only; entry prices come from MT5.",
+  "created_utc": "2026-12-07T11:10:19.204122+00:00",
+  "news_impacts": [
+    {
+      "news_id": "b623527836984a2a7be5d971d0d9b0a4",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.7,
+      "summary": "[Reuters, Dec 7] Gold eased 0.8% to $3,759.57 after a two-week high as a firm dollar shifted focus to the Dec 9 FOMC; markets price ~95% for a 25bp hike. Weak labour data softened the hawkish edge, but economists see labour as stable and the Fed focused on inflation. Read: the day's anchor story — near-term bearish pressure, with the statement (not the hike) as the catalyst.",
+      "affected_symbol": "XAUUSD"
+    },
+    {
+      "news_id": "d2f2a3c750d70096b58a0fb3f1921859",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.6,
+      "summary": "[UBS via Yahoo/Kitco, Dec 1-2] UBS cut end-2026 to $4,250 (from $4,500) and the 2027 average to $4,600 (from $4,800) on higher real rates and dollar strength, but kept the $5,000 end-2027 target and raised 2028/2029 forecasts. Read: genuinely two-sided — near-term cautious, structurally bullish; a floor under dips rather than a sell signal.",
+      "affected_symbol": "XAUUSD"
+    },
+    {
+      "news_id": "15a82372726c5e75b44e2c1ee467d203",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Investing.com] Gold prices retreat as investors weigh the Fed tightening outlook. Read: confirms the Reuters line — positioning is defensive into the FOMC; no new catalyst of its own.",
+      "affected_symbol": "XAUUSD"
+    },
+    {
+      "news_id": "38df7dd569a8f1c49c3cf0346fa35af0",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.5,
+      "summary": "[FXEmpire, Dec 7] Gold/silver forecast piece: the rebound faces a Fed hike and a CPI test this week. Read: a cautionary analyst take — supports staying neutral rather than chasing the bounce before the data.",
+      "affected_symbol": "XAUUSD"
+    },
+    {
+      "news_id": "b0c60053d89608fca558c18fcf4fe314",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.5,
+      "summary": "[Investing.com] Gold rebounds after US jobs data showed an unexpected employment decline. Read: the dovish impulse behind last week's bounce — softer hiring argues against prolonged hikes; tempered by Reuters' note that economists still see the labour market as stable.",
+      "affected_symbol": "XAUUSD"
+    },
+    {
+      "news_id": "70b73eada26b36dd77af6dca7f890ea3",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.45,
+      "summary": "[Mining.com, Dec 5] The price drop drew some Indian physical buyers back, though others wait for a deeper fall. Read: real-economy dip demand exists under the market but is price-sensitive — soft support, not a floor yet.",
+      "affected_symbol": "XAUUSD"
+    },
+    {
+      "news_id": "38b86886da1118136c3258009f158acb",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.3,
+      "summary": "[FT, Dec 7] Russia's A7 payments group met Ghanaian officials over a gold-for-oil deal. Read: sanctions-era gold plumbing — structurally interesting for long-run official demand, no tradable signal for XAUUSD this week. Screened out of the direction call.",
+      "affected_symbol": "XAUUSD"
+    }
+  ],
   "symbol": "XAUUSD"
 }
