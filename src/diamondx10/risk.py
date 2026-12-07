@@ -89,13 +89,20 @@ class DrawdownGuard:
     """
 
     def __init__(self, fund_capital, desk_capitals, max_drawdown_pct=10.0,
-                 desk_warning_pct=5.0):
+                 desk_warning_pct=5.0, account_key=None):
         self.fund_capital = float(fund_capital)
         self.desk_capitals = {d: float(c) for d, c in (desk_capitals or {}).items()}
         self.max_drawdown_pct = float(max_drawdown_pct)
         self.desk_warning_pct = float(desk_warning_pct)
         self.fund_curve = [self.fund_capital]
         self.desk_curves = {d: [c] for d, c in self.desk_capitals.items()}
+        # Dinh danh tai khoan MT5 so huu trang thai nay (muc 97):
+        # dict {"broker", "login", "server"} do live dong dau khi
+        # load/save (xem live.account_identity); None = chua dong dau
+        # (state truoc v65). Guard chi mang theo + serialise, khong
+        # tu so sanh — logic doi tai khoan nam o live.
+        self.account_key = (dict(account_key)
+                            if isinstance(account_key, dict) else None)
 
     def record_pnl(self, desk, pnl):
         """Ghi P&L da thuc hien cua 1 lenh dong: them gia tri von moi
@@ -134,6 +141,9 @@ class DrawdownGuard:
             "desk_warning_pct": self.desk_warning_pct,
             "fund_curve": list(self.fund_curve),
             "desk_curves": {d: list(c) for d, c in self.desk_curves.items()},
+            # Dau tai khoan (muc 97): None khi chua dong dau.
+            "account": (dict(self.account_key)
+                        if isinstance(self.account_key, dict) else None),
         }
 
     @classmethod
@@ -142,6 +152,9 @@ class DrawdownGuard:
                     state.get("desk_capitals") or {},
                     state.get("max_drawdown_pct", 10.0),
                     state.get("desk_warning_pct", 5.0))
+        account = state.get("account")
+        if isinstance(account, dict):
+            guard.account_key = dict(account)
         fund_curve = state.get("fund_curve")
         if fund_curve:
             guard.fund_curve = [float(v) for v in fund_curve]

@@ -22,6 +22,7 @@ from . import telegram as telegram_mod
 from .ai import live_hook as ai_hook
 from .data.providers import build_feed
 from .decisions import (
+    backup_equity_state,
     load_equity_state,
     log_decision,
     save_equity_state,
@@ -361,7 +362,88 @@ def _desk_symbols(cfg, desk, symbol=None):
     return _filter_live_symbols(cfg, list(symbols))
 
 
-def load_guard_and_positions(cfg, fund_total=None, desk_capitals=None):
+def account_identity(cfg, account=None, server=None):
+    """Dinh danh tai khoan MT5 dang ket noi (muc 97): dict
+    {"broker", "login", "server"} — moi gia tri la chuoi da trim
+    (broker da lower-case qua active_broker_id).
+
+    broker lay tu cfg mt5.broker (muc 95); login/server UU TIEN
+    account_info (tai khoan THAT dang dang nhap o terminal), thieu
+    moi roi ve tham so server va cfg mt5.login/server. Login MT5
+    la so nguyen con config co the la so hoac chuoi nen chuan hoa
+    het thanh chuoi de so sanh nhat quan. Tra None neu khong xac
+    dinh duoc gi (khong login va khong server) — nguoi goi khi do
+    bo qua kiem tra doi tai khoan vi khong the ket luan.
+    """
+    mt5_cfg = (cfg or {}).get("mt5") or {}
+    if not isinstance(mt5_cfg, dict):
+        mt5_cfg = {}
+
+    def _field(obj, name):
+        if obj is None:
+            return None
+        value = getattr(obj, name, None)
+        if value is None and isinstance(obj, dict):
+            value = obj.get(name)
+        return value
+
+    login = _field(account, "login")
+    if login is None:
+        login = mt5_cfg.get("login")
+    acct_server = _field(account, "server")
+    if acct_server is None:
+        acct_server = server if server is not None else mt5_cfg.get("server")
+    key = {
+        "broker": active_broker_id(cfg),
+        "login": str(login).strip() if login not in (None, "") else "",
+        "server": (str(acct_server).strip()
+                   if acct_server not in (None, "") else ""),
+    }
+    if not key["login"] and not key["server"]:
+        return None
+    return key
+
+
+def _normalise_account_key(raw):
+    """Chuan hoa 1 dinh danh tai khoan tho (muc 97) thanh dict
+    {"broker", "login", "server"} toan chuoi (broker lower-case,
+    trim) de so sanh nhat quan giua dau trong state va tai khoan
+    dang ket noi. Tra None neu khong phai dict hoac rong ca login
+    lan server (khong the ket luan la tai khoan nao)."""
+    if not isinstance(raw, dict):
+        return None
+    key = {}
+    for field in ("broker", "login", "server"):
+        value = raw.get(field)
+        key[field] = (str(value).strip()
+                      if value not in (None, "") else "")
+    key["broker"] = key["broker"].lower()
+    if not key["login"] and not key["server"]:
+        return None
+    return key
+
+
+def _stored_account_key(state):
+    """Dinh danh tai khoan da dong dau trong state (muc 97): doc tu
+    guard state (khoa "account") roi chuan hoa. Tra None neu state
+    khong co dau (state truoc v65) hoac dau rong — do la state
+    'vo chu': NHAN NUOI + dong dau tai khoan hien tai o lan save
+    ke tiep, KHONG BAO GIO reset vi thieu dau."""
+    guard_state = (state or {}).get("guard") or {}
+    return _normalise_account_key(guard_state.get("account"))
+
+
+def _format_account_key(key):
+    """'ftmo / 12345 @ FTMO-Server' — chi dung de in log (muc 97);
+    chi chua broker/login/server, khong chua bi mat nao."""
+    if not key:
+        return "?"
+    return (f"{key.get('broker') or '?'} / {key.get('login') or '?'}"
+            f" @ {key.get('server') or '?'}")
+
+
+def load_guard_and_positions(cfg, fund_total=None, desk_capitals=None,
+                             account_key=None):
     """Doc trang thai von/vi the tu decisions/equity-state.json; neu chua
     co thi tao guard moi tu von trong config. Gioi han drawdown luon lay
     theo config hien tai (nguon that).
@@ -373,6 +455,20 @@ def load_guard_and_positions(cfg, fund_total=None, desk_capitals=None):
     tu von hien tai, khong dung duong cong cu (neo sai co so lam
     gioi han drawdown vo nghia); lech nho (loi/loi nhuan thuc hien)
     thi giu state cu.
+
+    account_key (muc 97 — dinh danh tai khoan MT5 dang ket noi, xem
+    account_identity; None = nguoi goi khong xac dinh duoc / khong
+    quan ly state nay nhu CLI dry-run/trade -> bo qua kiem tra):
+    - State da co dau tai khoan KHAC tai khoan hien tai -> DOI TAI
+      KHOAN: sao luu file state cu (equity-state.backup-<broker cu>-
+      <login cu>.json), xay guard moi tu von hien tai, bo vi the
+      cu, in log ro rang. Kiem tra nay chay TRUOC ca neo > 5%:
+      doi tai khoan cung co so du (vd 10.000,39 Exness ->
+      10.000,00 FTMO) van reset.
+    - State CHUA co dau (truoc v65): nhan nuoi — giu nguyen duong
+      cong/vi the, dong dau tai khoan hien tai len guard de lan
+      save ke tiep ghi xuong file. Nang cap cung tai khoan khong
+      bao gio mat state.
     """
     state = load_equity_state()
     fund_cfg = cfg.get("fund") or {}
@@ -385,10 +481,24 @@ def load_guard_and_positions(cfg, fund_total=None, desk_capitals=None):
     risk_cfg = cfg.get("risk") or {}
     max_dd = float(risk_cfg.get("max_drawdown_pct", 10.0))
     warn = float(risk_cfg.get("desk_warning_pct", 5.0))
+    current_key = _normalise_account_key(account_key)
     if state and state.get("guard"):
+        stored_key = _stored_account_key(state)
         stored_total = float(
             (state["guard"] or {}).get("fund_capital") or 0)
-        if stored_total and abs(stored_total - fund_total) > 0.05 * fund_total:
+        if (stored_key is not None and current_key is not None
+                and stored_key != current_key):
+            suffix = "-".join(
+                p for p in (stored_key["broker"], stored_key["login"])
+                if p) or stored_key["server"] or "unknown"
+            backup_path = backup_equity_state(suffix)
+            tprint("term.live.account_state_reset", cfg,
+                   old=_format_account_key(stored_key),
+                   new=_format_account_key(current_key),
+                   backup=(backup_path.name if backup_path else "?"))
+            guard = DrawdownGuard(fund_total, desk_capitals, max_dd, warn)
+            positions = []
+        elif stored_total and abs(stored_total - fund_total) > 0.05 * fund_total:
             tprint("term.live.demo_balance_reanchored", cfg,
                    old=f"{stored_total:.0f}", new=f"{fund_total:.0f}")
             guard = DrawdownGuard(fund_total, desk_capitals, max_dd, warn)
@@ -401,6 +511,11 @@ def load_guard_and_positions(cfg, fund_total=None, desk_capitals=None):
     else:
         guard = DrawdownGuard(fund_total, desk_capitals, max_dd, warn)
         positions = []
+    if current_key is not None:
+        # Dong dau tai khoan hien tai: state moi / sau reset / nhan
+        # nuoi state truoc v65 — dau di theo guard va duoc ghi
+        # xuong file o lan save ke tiep (save_guard_and_positions).
+        guard.account_key = current_key
     return guard, positions
 
 
@@ -1455,9 +1570,11 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
             if use_demo_balance(cfg):
                 guard, positions = load_guard_and_positions(
                     cfg, fund_total=resolved_total,
-                    desk_capitals=resolved_caps)
+                    desk_capitals=resolved_caps,
+                    account_key=account_identity(cfg, account, server))
             else:
-                guard, positions = load_guard_and_positions(cfg)
+                guard, positions = load_guard_and_positions(
+                    cfg, account_key=account_identity(cfg, account, server))
             result = process_symbol(
                 cfg, desk, symbol, feed=feed, mt5=mt5, account=account,
                 server=server, manager=manager, guard=guard,

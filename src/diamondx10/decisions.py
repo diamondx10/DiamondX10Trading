@@ -3,6 +3,8 @@ Moi quyet dinh deu duoc thong bao — file nay la ban ghi chinh thuc."""
 import csv
 import json
 import os
+import re
+import shutil
 from datetime import date
 from pathlib import Path
 
@@ -50,3 +52,23 @@ def save_equity_state(state, path=None):
         json.dump(state, f, ensure_ascii=False, indent=2)
     os.replace(tmp_path, path)
     return path
+
+
+def backup_equity_state(suffix, path=None):
+    """Sao luu file equity state HIEN TAI sang file backup canh no:
+    equity-state.backup-<suffix>.json. suffix duoc lam sach (chi
+    giu [A-Za-z0-9._-], ky tu la thay bang '_'; rong thi 'unknown').
+    Tra Path file backup, hoac None neu chua co file state.
+
+    Dung khi doi tai khoan MT5 (muc 97): state cua tai khoan cu
+    duoc giu lai nguyen ven truoc khi live reset cho tai khoan
+    moi — khong xoa mat dau vet."""
+    path = Path(path) if path is not None else EQUITY_STATE
+    if not path.exists():
+        return None
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", str(suffix or "")).strip("._")
+    if not safe:
+        safe = "unknown"
+    dest = path.with_name(f"{path.stem}.backup-{safe}.json")
+    shutil.copyfile(path, dest)
+    return dest
