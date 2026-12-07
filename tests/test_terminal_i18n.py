@@ -533,7 +533,7 @@ EXPECTED_TERM_COUNTS = {
     "cli": 133,
     "listener": 20,
     "muse": 53,
-    "quickstart": 115,
+    "quickstart": 121,
     "testrun": 70,
     "report": 35,
 }
@@ -544,11 +544,11 @@ def test_term_key_counts_per_prefix():
     for lang in ("vi", "en"):
         term_keys = [k for k in STRINGS[lang]
                      if k.startswith("term.")]
-        assert len(term_keys) == 475, (
-            f"{lang}: term.* = {len(term_keys)}, khong phai 475")
-        assert len(STRINGS[lang]) == 592, (
+        assert len(term_keys) == 481, (
+            f"{lang}: term.* = {len(term_keys)}, khong phai 481")
+        assert len(STRINGS[lang]) == 598, (
             f"{lang}: tong khoa = {len(STRINGS[lang])}, "
-            "khong phai 592")
+            "khong phai 598")
         for prefix, expected in EXPECTED_TERM_COUNTS.items():
             got = len([k for k in term_keys
                        if k.startswith(f"term.{prefix}.")])

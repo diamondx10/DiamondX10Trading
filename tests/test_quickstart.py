@@ -655,7 +655,7 @@ def test_main_step5_trial_only_m_symbols_pass(monkeypatch, tmp_path, capsys):
     _FakeMT5FeedTrial.seen.clear()
     old_pw = qs.os.environ.get("MT5_PASSWORD")
     try:
-        rc = qs.main(["--skip-install", "--skip-tests", "--no-webui"])
+        rc = qs.main(["--skip-install", "--skip-tests", "--setup-only"])
     finally:
         if old_pw is None:
             qs.os.environ.pop("MT5_PASSWORD", None)
@@ -758,7 +758,7 @@ def test_main_step5_real_mt5feed_trial_only_m(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(config_mod, "load_config", fake_load_config)
     old_pw = qs.os.environ.get("MT5_PASSWORD")
     try:
-        rc = qs.main(["--skip-install", "--skip-tests", "--no-webui"])
+        rc = qs.main(["--skip-install", "--skip-tests", "--setup-only"])
     finally:
         if old_pw is None:
             qs.os.environ.pop("MT5_PASSWORD", None)

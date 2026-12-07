@@ -38,7 +38,9 @@ lai tien canh cho den khi bam **Ctrl+C — Ctrl+C cung tat luon server
 web UI**. Chi muon setup, khong mo web UI:
 
 ```bash
-python quickstart.py --no-webui   # chi setup, khong khoi dong web UI
+python quickstart.py --setup-only # chi setup roi thoat, khong chay gi ca
+python quickstart.py --no-webui   # START ALL chay ngam (muc 101): khong web UI,
+                                  # live + listener + verdict-watch chay den Ctrl+C
 ```
 
 Neu port 8000 da co server web UI khac dang chay thi quickstart khong
@@ -94,8 +96,10 @@ khi dat lenh/chay live. 8. Tuy chon: `--trade` / `--live-once` /
 `--live`. Mac dinh KHONG dat lenh. Cuoi cung (sau buoc 8):
 **tu dong khoi dong web UI** (server la tien trinh con cua
 quickstart) va mo trinh duyet o http://127.0.0.1:8000; quickstart o
-lai tien canh den khi Ctrl+C. `--no-webui` de bo qua buoc nay
-(chi setup).
+lai tien canh den khi Ctrl+C. `--no-webui` (muc 101): bo qua web
+UI nhung van START ALL chay ngam (live + listener + verdict-watch
+o foreground, Ctrl+C dung tat ca). `--setup-only`: chi setup roi
+thoat.
 
 Cac che do them:
 
@@ -106,8 +110,11 @@ python quickstart.py --skip-install # bo qua buoc cai goi pip
 python quickstart.py --skip-muse-setup # bo qua kiem tra/cai
                                     # Playwright/Chromium cho Muse
                                     # o buoc 1 (Muse la tuy chon)
-python quickstart.py --no-webui     # chi setup, khong tu khoi dong
-                                    # web UI o cuoi (xem muc 0)
+python quickstart.py --setup-only   # chi setup, khong chay gi o cuoi
+                                    # (xem muc 0)
+python quickstart.py --no-webui     # START ALL chay ngam o cuoi (muc 101):
+                                    # khong web UI, live + listener +
+                                    # verdict-watch chay den Ctrl+C
 python quickstart.py --trade        # sau dry-run, go ro "dat lenh"
                                     # moi dat lenh DEMO
 python quickstart.py --live-once    # sau dry-run, go ro "chay live"

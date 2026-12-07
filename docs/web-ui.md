@@ -16,10 +16,21 @@ hoi dang nhap MT5 + Telegram — xem `docs/mt5-demo.md` §0), roi
 **tu dong khoi dong server web UI** (tien trinh con cua quickstart)
 va **mo trinh duyet o http://127.0.0.1:8000**. Cua so quickstart o
 lai tien canh — bam **Ctrl+C de dung quickstart, server web UI
-cung dung theo**. Chi muon setup, khong mo web UI:
-`quickstart.bat --no-webui`. Neu port 8000 da co server khac dang
-chay thi quickstart chi mo trinh duyet toi server do, khong khoi
-dong server moi.
+cung dung theo**. Neu port 8000 da co server khac dang chay thi
+quickstart chi mo trinh duyet toi server do, khong khoi dong
+server moi.
+
+**Chay ngam khong giao dien — `quickstart.bat --no-webui` (muc
+101, v69):** setup xong (qua cong test_run) thi quickstart tu
+START ALL ngay trong cua so do — live tung desk active
+(`--recommend-only`) + telegram listener + verdict-watch, khong
+mo web UI, khong hoi them gi; output cua tung thanh phan in kem
+tien to `[live-<desk>]` / `[listener]` / `[verdict-watch]`. Bam
+**Ctrl+C 1 lan de dung sach tat ca** (khong con phai mo 3 cua so
+PowerShell nhu cach thu cong cu). Mat khau MT5 da giai o buoc
+setup duoc truyen cho cac tien trinh con qua bien moi truong
+trong bo nho. Chi muon setup roi thoat, khong chay gi ca:
+`quickstart.bat --setup-only`.
 
 **Cach thu cong — `start-webui.bat` (chi khoi dong UI don le).**
 Khi setup da xong (da chay quickstart 1 lan) ma chi muon mo lai

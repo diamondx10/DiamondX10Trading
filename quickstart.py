@@ -78,7 +78,9 @@ Chay:  python quickstart.py
        python quickstart.py --trade          (them buoc dat lenh demo)
        python quickstart.py --live-once      (them 1 chu ky live 4 desk)
        python quickstart.py --live           (them vong lap live 1 desk)
-       python quickstart.py --no-webui        (chi cai dat, khong tu mo web UI sau khi xong)
+       python quickstart.py --no-webui        (START ALL chay ngam — muc 101: khong mo web UI,
+                                              live + listener + verdict-watch chay den Ctrl+C)
+       python quickstart.py --setup-only      (chi cai dat roi thoat, khong chay gi ca)
        python quickstart.py test             (CHE DO TEST — muc 76: dat bien
                                               DIAMONDX10_TEST_MODE=1 cho ca
                                               cay tien trinh con; live se gui
@@ -99,6 +101,7 @@ import os
 import socket
 import subprocess
 import sys
+import threading
 import time
 import webbrowser
 from pathlib import Path
@@ -654,6 +657,154 @@ def _start_webui(port=8000, host="127.0.0.1", *, popen=None,
         return 0
 
 
+def _headless_components(cfg):
+    """Danh sach (ten, argv) cua START ALL chay ngam (muc 101).
+
+    CUNG lenh nhu webapi._start_all (nut START ALL cua web UI):
+    live cho MOI desk active trong config (capital.active_desks —
+    qua live.active_live_desks, che do --recommend-only), telegram
+    listener, verdict-watch. Desk doc tu config DA GHI o buoc 4 —
+    KHONG hoi tuong tac o che do nay. Config khong co desk active
+    thi roi ve ["forex"] nhu mac dinh cu cua webapi.
+    """
+    desks = []
+    try:
+        from diamondx10.live import active_live_desks
+        desks = [str(d) for d in (active_live_desks(cfg) or [])]
+    except Exception:  # noqa: BLE001 — config/module loi thi mac dinh
+        desks = []
+    if not desks:
+        desks = ["forex"]
+    components = []
+    for desk in desks:
+        components.append((
+            f"live-{desk}",
+            [sys.executable, "-m", "diamondx10", "live",
+             "--desk", desk, "--recommend-only"]))
+    components.append((
+        "listener",
+        [sys.executable, "-m", "diamondx10", "telegram-listen"]))
+    components.append((
+        "verdict-watch",
+        [sys.executable, "-m", "diamondx10", "verdict-watch"]))
+    return components
+
+
+def _stop_headless_procs(procs, timeout=10):
+    """Dung sach cac tien trinh con headless: terminate -> cho ->
+    qua timeout thi kill. Nuot moi loi (ke ca Ctrl+C lan 2) — muc
+    tieu la khong de tien trinh mo coi o bat ky duong thoat nao."""
+    for _name, proc in procs:
+        try:
+            alive = proc.poll() is None
+        except (KeyboardInterrupt, Exception):  # noqa: BLE001
+            alive = True
+        if not alive:
+            continue
+        try:
+            proc.terminate()
+        except (KeyboardInterrupt, Exception):  # noqa: BLE001
+            pass
+        try:
+            proc.wait(timeout=timeout)
+        except (KeyboardInterrupt, Exception):  # noqa: BLE001
+            try:
+                proc.kill()
+            except (KeyboardInterrupt, Exception):  # noqa: BLE001
+                pass
+            try:
+                proc.wait()
+            except (KeyboardInterrupt, Exception):  # noqa: BLE001
+                pass
+
+
+def _run_headless(*, cfg=None, popen=None, lang="en",
+                  poll_interval=0.2, stop_timeout=10, sleep=None):
+    """START ALL chay ngam (muc 101 — Phu lenh 2026-12-07 20:17):
+    quickstart --no-webui chay live + listener + verdict-watch o
+    foreground, KHONG mo web UI, den khi Ctrl+C.
+
+    - Thanh phan: _headless_components (cung lenh webapi START ALL).
+    - Env con = _child_env() — ke thua MT5_PASSWORD ma buoc 3 da dat
+      vao os.environ cua tien trinh nay (chi trong bo nho, khong in,
+      khong ghi them o dau) — sua dung papercut "CLI doc lap khong
+      doc duoc file DPAPI" cho duong chay ngam.
+    - Output con doc theo dong, in kem tien to [ten-thanh-phan].
+    - Ctrl+C: dung sach moi con (terminate -> wait -> kill), in tom
+      tat, tra 0. Mot con chet bat thuong: bao ro con nao + ma
+      thoat, dung cac con con lai, tra 1. Khoi dong loi 1 con: dung
+      cac con da chay, tra 1.
+    popen/sleep chi de test truyen fake vao.
+    """
+    popen = subprocess.Popen if popen is None else popen
+    sleep = time.sleep if sleep is None else sleep
+    if cfg is None:
+        try:
+            from diamondx10.config import load_config
+            cfg = load_config()
+        except Exception:  # noqa: BLE001 — config loi thi cfg rong
+            cfg = {}
+    components = _headless_components(cfg)
+    names = ", ".join(name for name, _argv in components)
+    desks = [name[len("live-"):] for name, _a in components
+             if name.startswith("live-")]
+    symbols = ", ".join(
+        str(s) for s in
+        ((cfg.get("live") or {}).get("enabled_symbols") or [])) or "-"
+    print(t("term.quickstart.headless_banner", lang, components=names))
+    procs = []
+    readers = []
+
+    def _pump(name, proc):
+        try:
+            for line in proc.stdout:
+                print(f"[{name}] {line}", end="", flush=True)
+        except Exception:  # noqa: BLE001 — pipe dong thi thread xong
+            pass
+
+    for name, argv in components:
+        try:
+            proc = popen(argv, cwd=ROOT, env=_child_env(),
+                         stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, bufsize=1)
+        except Exception as exc:  # noqa: BLE001 — khoi dong loi thi bao
+            print(t("term.quickstart.headless_start_failed", lang,
+                    name=name, detail=exc))
+            _stop_headless_procs(procs, stop_timeout)
+            return 1
+        procs.append((name, proc))
+        reader = threading.Thread(target=_pump, args=(name, proc),
+                                  daemon=True)
+        reader.start()
+        readers.append(reader)
+    print(t("term.quickstart.headless_running", lang,
+            desks=", ".join(desks), symbols=symbols))
+    died = None
+    try:
+        while died is None:
+            for name, proc in procs:
+                code = proc.poll()
+                if code is not None:
+                    died = (name, code)
+                    break
+            if died is None:
+                sleep(poll_interval)
+    except KeyboardInterrupt:
+        print(t("term.quickstart.headless_stopping", lang))
+        _stop_headless_procs(procs, stop_timeout)
+        for reader in readers:
+            reader.join(timeout=2)
+        print(t("term.quickstart.headless_stopped", lang,
+                components=names))
+        return 0
+    print(t("term.quickstart.headless_child_died", lang,
+            name=died[0], code=died[1]))
+    _stop_headless_procs(procs, stop_timeout)
+    for reader in readers:
+        reader.join(timeout=2)
+    return 1
+
+
 def _persist_token_env(token, existing="", lang="en"):
     """Luu token bot vao bien moi truong user tren Windows (setx).
 
@@ -1133,7 +1284,12 @@ def main(argv=None):
                    help="bo qua kiem tra/cai Playwright/Chromium cho Muse "
                         "o buoc 1")
     p.add_argument("--no-webui", action="store_true",
-                   help="chi cai dat, khong tu mo web UI sau khi xong")
+                   help="START ALL chay ngam (muc 101): khong mo web "
+                        "UI, chay live + listener + verdict-watch o "
+                        "foreground den khi Ctrl+C")
+    p.add_argument("--setup-only", action="store_true",
+                   help="chi cai dat roi thoat — khong mo web UI, "
+                        "khong chay headless (dung cho script/test)")
     args = p.parse_args(argv)
 
     # Ngon ngu cho toan bo terminal: doc tu config.yaml cu neu co
@@ -1437,13 +1593,19 @@ def main(argv=None):
         print('  schtasks /create /tn "DiamondX10-live-forex" /tr '
               '"python -m diamondx10 live --once --desk forex" /sc minute /mo 15')
 
-    # --- Web UI tu dong (chi duong mac dinh) ---------------------------
-    # Khong --trade/--live-once/--live/--check-only va khong --no-webui:
-    # mo web UI roi giu quickstart o foreground den khi Ctrl+C.
+    # --- Web UI tu dong / headless (chi duong mac dinh) ----------------
+    # Khong --trade/--live-once/--live/--check-only:
+    #   mac dinh: mo web UI roi giu quickstart o foreground den Ctrl+C;
+    #   --no-webui (muc 101): START ALL chay ngam — khong web UI,
+    #   live + listener + verdict-watch chay foreground den Ctrl+C;
+    #   --setup-only: chi cai dat roi thoat (script/test dung co nay,
+    #   khong bao gio vao duong chay dai).
     if args.trade or args.live_once or args.live or args.check_only:
         return 0
-    if args.no_webui:
+    if args.setup_only:
         return 0
+    if args.no_webui:
+        return _run_headless(lang=lang)
     return _start_webui(lang=lang)
 
 

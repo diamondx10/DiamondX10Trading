@@ -596,9 +596,15 @@ def _run_main_stubbed(monkeypatch, tmp_path, argv):
     return qs.main(argv)
 
 
-def test_no_webui_skips_start(monkeypatch, tmp_path, capsys):
-    """--no-webui: flow chay het (rc 0) ma KHONG goi _start_webui."""
+def test_setup_only_skips_start_and_headless(monkeypatch, tmp_path,
+                                             capsys):
+    """--setup-only (muc 101): flow chay het (rc 0) ma KHONG goi
+    _start_webui va KHONG goi _run_headless — duong cai-dat-roi-thoat
+    danh cho script/test (truoc muc 101 day la --no-webui; nay
+    --no-webui la che do chay ngam nen cac diem goi noi bo chuyen
+    sang co nay)."""
     _require_seam("_start_webui")
+    _require_seam("_run_headless")
     _require_no_webui_flag(capsys)
     calls = []
 
@@ -607,11 +613,41 @@ def test_no_webui_skips_start(monkeypatch, tmp_path, capsys):
         return 0
 
     monkeypatch.setattr(qs, "_start_webui", spy)
+    monkeypatch.setattr(qs, "_run_headless", spy)
+    rc = _run_main_stubbed(
+        monkeypatch, tmp_path,
+        ["--skip-install", "--skip-tests", "--setup-only"])
+    assert rc == 0
+    assert calls == []
+
+
+def test_no_webui_starts_headless_not_webui(monkeypatch, tmp_path,
+                                            capsys):
+    """--no-webui (muc 101): flow chay het roi goi _run_headless 1
+    lan (spy — khong spawn gi that), KHONG goi _start_webui; rc cua
+    headless duoc tra nguyen."""
+    _require_seam("_start_webui")
+    _require_seam("_run_headless")
+    _require_no_webui_flag(capsys)
+    webui_calls = []
+    headless_calls = []
+
+    def webui_spy(*args, **kwargs):
+        webui_calls.append((args, kwargs))
+        return 0
+
+    def headless_spy(*args, **kwargs):
+        headless_calls.append((args, kwargs))
+        return 0
+
+    monkeypatch.setattr(qs, "_start_webui", webui_spy)
+    monkeypatch.setattr(qs, "_run_headless", headless_spy)
     rc = _run_main_stubbed(
         monkeypatch, tmp_path,
         ["--skip-install", "--skip-tests", "--no-webui"])
     assert rc == 0
-    assert calls == []
+    assert webui_calls == []
+    assert len(headless_calls) == 1
 
 
 def test_without_no_webui_starts_webui(monkeypatch, tmp_path, capsys):

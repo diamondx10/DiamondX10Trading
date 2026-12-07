@@ -20,8 +20,10 @@ thi ghi ro o duoi.
    cho TA sync (muc 83: lan dau hoi 1 lan roi tu luu MA HOA bang
    DPAPI, lan sau khong hoi nua; Enter de bo qua — live van chay,
    chi khong day TA len GitHub) -> chay bo kiem
-   tra `test_run.py` (buoc 7). Chi muon setup, khong mo web UI:
-   `quickstart.bat --no-webui`.
+   tra `test_run.py` (buoc 7). Chi muon setup roi thoat:
+   `quickstart.bat --setup-only`. Muon chay ngam khong giao dien
+   (START ALL ngay trong cua so quickstart, Ctrl+C de dung):
+   `quickstart.bat --no-webui` (muc 101).
 3. **Web UI tu mo:** cuoi luong chay (sau buoc 8), quickstart tu dong khoi dong
    server web UI (tien trinh con, ke thua mat khau MT5 + token
    Telegram tu bo nho) va mo trinh duyet o http://127.0.0.1:8000.
