@@ -304,7 +304,7 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
   python -m diamondx10 telegram-listen --once   # xử lý 1 đợt rồi thoát
   ```
 
-  Listener long-poll `getUpdates` (timeout 30 giây) và xử lý nút bấm:
+  Listener long-poll `getUpdates` (timeout 30 giây; timeout HTTP của client = poll + 15 giây, mặc định 45 giây, để long-poll không bị cắt giữa chừng — mục 102) và xử lý nút bấm. `get_updates` lỗi thì listener gom cảnh báo theo đợt (lần 1 + tóm tắt mỗi 20 lần liên tiếp) và backoff gấp đôi từ 5 giây, trần 30 giây, thay vì cảnh báo mỗi chu kỳ; poll thành công thì in 1 dòng khôi phục:
   nút "Place order" kiểm tra lại trước khi đặt — kill switch phải TẮT,
   tài khoản phải DEMO, đủ ký quỹ, giá thị trường lệch khỏi giá khuyến
   nghị không quá `telegram.max_entry_deviation_pct` (mặc định 1,0%) —

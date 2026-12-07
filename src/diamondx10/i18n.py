@@ -256,6 +256,9 @@ STRINGS = {
         "term.listener.demo_check_failed": "Listener: kiểm tra tài khoản demo thất bại: {exc}",
         "term.listener.autotrading_off": "CẢNH BÁO listener: AutoTrading đang TẮT trên terminal MT5 — nút [Place order] sẽ bị từ chối (retcode 10027) đến khi bật Algo Trading (Tools → Options → Expert Advisors → Allow automated trading).",
         "term.listener.get_updates_error": "LỖI listener get_updates: {exc}",
+        "term.listener.get_updates_failed": "CẢNH BÁO listener: không lấy được updates từ Telegram — thử lại sau {wait} giây.",
+        "term.listener.get_updates_failed_summary": "CẢNH BÁO listener: vẫn không lấy được updates từ Telegram ({n} lần liên tiếp).",
+        "term.listener.get_updates_recovered": "Listener Telegram: kết nối lại sau {n} lần lỗi.",
         "term.listener.update_error": "LỖI listener xử lý update: {exc}",
         "term.listener.stopped": "Listener dừng (Ctrl+C).",
         # --- Terminal: muse / muse-auto ---
@@ -916,6 +919,9 @@ STRINGS = {
         "term.listener.demo_check_failed": "Listener: demo account check failed: {exc}",
         "term.listener.autotrading_off": "WARNING listener: AutoTrading is OFF in the MT5 terminal — [Place order] will be refused (retcode 10027) until Algo Trading is turned on (Tools → Options → Expert Advisors → Allow automated trading).",
         "term.listener.get_updates_error": "ERROR listener get_updates: {exc}",
+        "term.listener.get_updates_failed": "WARNING listener: could not fetch updates from Telegram — retrying in {wait}s.",
+        "term.listener.get_updates_failed_summary": "WARNING listener: still could not fetch updates from Telegram ({n} consecutive failures).",
+        "term.listener.get_updates_recovered": "Telegram listener reconnected after {n} failed poll(s).",
         "term.listener.update_error": "ERROR listener handling update: {exc}",
         "term.listener.stopped": "Listener stopped (Ctrl+C).",
         # --- Terminal: muse / muse-auto ---

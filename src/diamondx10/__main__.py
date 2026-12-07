@@ -85,7 +85,7 @@ from .live import (
 from .portfolio import Portfolio
 from .posts import cmd_publish_post
 from .report import build_report, format_report
-from .signals import generate_signals
+from .signals import format_signal_line, generate_signals
 from .strategies import STRATEGIES, build_strategies, build_strategy
 from .synthesis import cmd_synthesize, cmd_verdict
 from .dpapi import cmd_forget_github_token, cmd_forget_password
@@ -2293,7 +2293,8 @@ def main(argv=None):
                 sig = generate_signals(args.desk, bars, symbol=symbol,
                                        cfg=cfg, strategies=strategies)
                 tprint("term.live.latest_price", cfg, symbol=symbol, entry=feed.latest_price(symbol))
-                tprint("term.live.signal", cfg, sig=sig)
+                # Quy tac 102 (v70): chi in 1 dong gon — xem live.py.
+                tprint("term.live.signal", cfg, sig=format_signal_line(sig))
                 if sig.get("levels"):
                     lv = sig["levels"]
                     tprint("term.live.levels", cfg, entry=f"{lv['entry']:.4f}", sl=f"{lv['sl']:.4f}", tp=f"{lv['tp']:.4f}", atr=f"{lv['atr']:.4f}")

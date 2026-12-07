@@ -41,10 +41,11 @@ class FakeResponse:
 
 def _capture_urlopen(monkeypatch, response=None):
     """Thay urlopen bang ban gia, tra dict ghi lai cac request da gui."""
-    seen = {"requests": []}
+    seen = {"requests": [], "timeouts": []}
 
     def fake_urlopen(request, timeout=None):
         seen["requests"].append(request)
+        seen["timeouts"].append(timeout)
         if isinstance(response, Exception):
             raise response
         return response if response is not None else FakeResponse()
@@ -240,13 +241,42 @@ def test_get_updates_without_offset_omits_it(monkeypatch):
     assert _payload(seen) == {"timeout": 30}
 
 
-def test_get_updates_http_error_returns_empty_no_raise(monkeypatch):
+def test_get_updates_http_error_returns_none_no_raise(monkeypatch):
+    # Muc 102 (v70): loi truyen tai tra None (khac [] cua poll lang le)
+    # de listener phan biet duoc va throttle canh bao + backoff.
     _capture_urlopen(monkeypatch,
                      response=urllib.error.URLError("mat mang"))
-    assert get_updates(token="tok123") == []
+    assert get_updates(token="tok123") is None
 
 
-def test_get_updates_not_ok_returns_empty(monkeypatch):
+def test_get_updates_not_ok_returns_none(monkeypatch):
     _capture_urlopen(monkeypatch, response=FakeResponse(
         status=200, body={"ok": False, "result": []}))
-    assert get_updates(token="tok123") == []
+    assert get_updates(token="tok123") is None
+
+
+def test_get_updates_missing_token_returns_none(monkeypatch):
+    monkeypatch.delenv("DIAMONDX10_TELEGRAM_TOKEN", raising=False)
+    assert get_updates(token=None, cfg=None) is None
+
+
+def test_get_updates_client_timeout_is_poll_plus_15(monkeypatch):
+    # Muc 102 (v70): long-poll 30 giay can client timeout 45 giay —
+    # timeout mac dinh 10 giay cat ngang va bao "read operation
+    # timed out" moi chu ky.
+    seen = _capture_urlopen(monkeypatch, response=FakeResponse(
+        body={"ok": True, "result": []}))
+    assert get_updates(offset=42, timeout=30, token="tok123") == []
+    assert seen["timeouts"] == [45]
+    seen = _capture_urlopen(monkeypatch, response=FakeResponse(
+        body={"ok": True, "result": []}))
+    assert get_updates(timeout=5, token="tok123") == []
+    assert seen["timeouts"] == [20]
+
+
+def test_send_message_keeps_default_timeout(monkeypatch):
+    # Cac lenh ngan (send/edit/answer) giu timeout mac dinh 10 giay;
+    # chi getUpdates (long-poll) moi co timeout rieng.
+    seen = _capture_urlopen(monkeypatch)
+    assert send_message("hello", token="tok123", chat_id="456") is True
+    assert seen["timeouts"] == [10]

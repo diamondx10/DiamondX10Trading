@@ -73,3 +73,38 @@ def generate_signals(desk, bars, strategies=None, *, symbol=None,
         result["symbol"] = symbol
         result["params"] = dict(strat.params)
     return result
+
+
+def format_signal_line(sig):
+    """1 dong gon cho log terminal: action + reason + tom tat pattern.
+
+    Quy tac 102 (v70): KHONG bao gio in nguyen dict tin hieu — dict
+    `patterns` gom moi mau hinh tren 60 bar lam dump log moi chu ky
+    M15. Chi lay action, reason va tom tat ngan tu pattern_summary
+    (so mau hinh tang/giam + diem -1..1). Thieu khoa / patterns rong
+    / sig khong phai dict thi van tra 1 dong hop le, khong raise
+    (dong log khong bao gio duoc lam hong chu ky live).
+    """
+    if not isinstance(sig, dict):
+        return str(sig)
+    action = sig.get("action") or "?"
+    reason = sig.get("reason") or ""
+    patterns = sig.get("patterns")
+    if patterns:
+        try:
+            summary, score = pattern_summary(patterns)
+        except Exception:  # noqa: BLE001 — pattern la thi dung diem da co
+            summary = "khong co mau hinh"
+            score = sig.get("pattern_score")
+    else:
+        summary = "khong co mau hinh"
+        score = sig.get("pattern_score")
+    try:
+        score = float(score if score is not None else 0.0)
+    except (TypeError, ValueError):
+        score = 0.0
+    line = str(action)
+    if reason:
+        line += " — " + str(reason)
+    line += " | patterns: %s (score %+.2f)" % (summary, score)
+    return line

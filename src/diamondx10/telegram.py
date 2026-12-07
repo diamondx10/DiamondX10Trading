@@ -88,11 +88,20 @@ def _resolve_chat_id(cfg, chat_id=None):
     return str(((cfg or {}).get("telegram") or {}).get("chat_id") or "")
 
 
-def _post(method, payload, token):
+def _post(method, payload, token, timeout=None, quiet=False):
     """POST 1 lenh Bot API, tra (status, body) hoac (None, None) khi loi.
 
     Khong bao gio raise — loi mang / timeout / JSON loi chi in canh bao.
+    timeout: thoi gian cho HTTP (giay); mac dinh TIMEOUT_SECONDS.
+    Quy tac 102 (v70): getUpdates la long-poll (timeout 30 giay) nen
+    phai goi _post voi timeout rieng = poll + 15 (45 giay) — timeout
+    mac dinh 10 giay cat ngang long-poll truoc khi Telegram tra ve,
+    gay canh bao "read operation timed out" moi chu ky. quiet=True
+    thi khong in canh bao o day (caller tu chiu trach nhiem bao loi
+    theo chinh sach cua no — listener gom canh bao theo dot, muc 102).
     """
+    if timeout is None:
+        timeout = TIMEOUT_SECONDS
     data = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(
         f"{TELEGRAM_API}/bot{token}/{method}",
@@ -100,12 +109,13 @@ def _post(method, payload, token):
         headers={"Content-Type": "application/json"},
         method="POST")
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as resp:
+        with urllib.request.urlopen(request, timeout=timeout) as resp:
             body = json.loads(resp.read().decode("utf-8") or "{}")
             return resp.status, body
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError,
             OSError, ValueError) as exc:  # noqa: BLE001 — gui loi thi bao, khong crash
-        print(f"CANH BAO Telegram: khong goi duoc {method} ({exc}).")
+        if not quiet:
+            print(f"CANH BAO Telegram: khong goi duoc {method} ({exc}).")
         return None, None
 
 
@@ -235,21 +245,35 @@ def edit_message_reply_markup(chat_id, message_id, reply_markup=None, *,
 def get_updates(offset=None, timeout=30, *, token=None, cfg=None):
     """Lay cac update moi tu Bot API (long polling).
 
-    Tra list "result"; loi mang / HTTP / JSON thi tra [] — KHONG raise.
+    Tra list "result" khi goi thanh cong (co the la [] khi khong co
+    update moi); tra None khi LOI (mang / timeout / HTTP / JSON /
+    thieu token) — KHONG raise. Hop dong None-vs-[] (muc 102): caller
+    phan biet duoc "poll lang le" voi "khong lay duoc updates" de
+    throttle canh bao + backoff, thay vi in canh bao moi chu ky.
+
+    Timeout HTTP = timeout + 15 giay (muc 102): long-poll 30 giay
+    can client timeout 45 giay, neu khong urllib cat o 10 giay mac
+    dinh va moi chu ky deu bao "read operation timed out". Loi
+    truyen tai khong in o day (_post quiet=True) — listener gom
+    canh bao theo dot; loi HTTP (status != None, ok != true) van
+    in 1 dong nhu cu.
     """
     token = _resolve_token(cfg, token)
     if not token:
-        print("CANH BAO Telegram: thieu token — khong lay duoc updates.")
-        return []
+        # Khong in o day (muc 102): get_updates chay trong vong lap
+        # listener — in moi chu ky lai thanh spam; caller (listener)
+        # gom canh bao theo dot.
+        return None
     payload = {"timeout": timeout}
     if offset is not None:
         payload["offset"] = offset
-    status, body = _post("getUpdates", payload, token)
+    status, body = _post("getUpdates", payload, token,
+                         timeout=timeout + 15, quiet=True)
     if status is None or not _ok(status, body):
         if status is not None:
             print(f"CANH BAO Telegram: getUpdates that bai "
                   f"(HTTP {status}, tra ve: {body}).")
-        return []
+        return None
     result = body.get("result")
     return result if isinstance(result, list) else []
 

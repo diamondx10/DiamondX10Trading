@@ -50,7 +50,7 @@ from .risk import (
     in_no_trade_window,
     today_pnl_from_log,
 )
-from .signals import generate_signals
+from .signals import format_signal_line, generate_signals
 from .strategies import build_strategy, build_strategies
 from .synthesis import (
     _verdict_age_hours,
@@ -778,7 +778,10 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
                 "reason": f"could not compute signal/price: {exc}"})
     tprint("term.live.latest_price", cfg, symbol=symbol, entry=entry)
-    tprint("term.live.signal", cfg, sig=sig)
+    # Quy tac 102 (v70): chi in 1 dong gon (action + reason + tom tat
+    # pattern) — KHONG in nguyen dict tin hieu (dict `patterns` lam
+    # dump log moi chu ky M15).
+    tprint("term.live.signal", cfg, sig=format_signal_line(sig))
     # TA sync (muc 83): chi bao + tin hieu + trend H1 cua chu ky nay.
     _ctx = sig.get("context") if isinstance(sig.get("context"), dict) else {}
     _ta["indicators"] = {

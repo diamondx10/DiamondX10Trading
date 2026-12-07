@@ -42,6 +42,14 @@ from .i18n import t, tprint
 DEFAULT_MAX_ENTRY_DEVIATION_PCT = 1.0
 EMPTY_KEYBOARD = {"inline_keyboard": []}
 
+# Quy tac 102 (v70): get_updates loi — throttle canh bao + backoff.
+# get_updates tra None khi loi truyen tai (khac [] cua poll lang le).
+# Canh bao dung 1 lan / dot loi (lan 1 + tom tat moi 20 lan lien
+# tiep); khoi phuc in 1 dong "reconnected". Nghi sau loi tang gap
+# doi tu interval_sec, tran LISTENER_BACKOFF_MAX_SEC giay.
+LISTENER_BACKOFF_MAX_SEC = 30
+LISTENER_WARN_EVERY_N_FAILURES = 20
+
 # Ly do tu kho lenh cho (pending.py, tieng Viet khong dau — giu nguyen
 # ben trong store) dich sang ngon ngu Telegram: chi text nguoi dung
 # thay tren Telegram moi doi, logic/store khong doi. place_pending_order
@@ -953,6 +961,10 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
     once : True thi chi xu ly dung 1 batch (1 lan goi get_updates)
         roi tra ve; False thi lap den khi Ctrl+C.
     interval_sec : nghi giua cac vong long-poll (mac dinh 5).
+    get_updates loi (tra None, khac [] cua poll lang le — muc 102):
+    canh bao dung 1 lan / dot loi (lan 1 + tom tat moi 20 lan lien
+    tiep), nghi sau loi tang gap doi tu interval_sec (tran 30 giay),
+    khoi phuc in 1 dong; che do once thi tra 1 ngay sau canh bao.
     kill_switch_path : duong dan file kill-switch.json (mac dinh file
         that); truyen duong dan tam de test.
     price_fn : ham lay gia theo symbol (mac dinh doc
@@ -998,18 +1010,41 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
         except Exception:  # noqa: BLE001 — canh bao best-effort
             pass
     offset = None
+    failures = 0  # so lan get_updates loi LIEN TIEP (muc 102)
     try:
         while True:
+            updates = None
+            error = None
             try:
                 updates = tg.get_updates(offset=offset, timeout=30,
-                                       cfg=cfg)
+                                         cfg=cfg)
             except Exception as exc:  # noqa: BLE001 — get_updates loi
-                tprint("term.listener.get_updates_error", cfg, exc=exc)
+                error = exc
+            if updates is None:
+                # Loi lay updates (None) — khac poll lang le ([]):
+                # canh bao theo dot + backoff, thay vi in moi chu ky.
+                failures += 1
+                wait = min(LISTENER_BACKOFF_MAX_SEC,
+                           interval_sec * (2 ** (failures - 1)))
+                if failures == 1:
+                    if error is not None:
+                        tprint("term.listener.get_updates_error", cfg,
+                               exc=error)
+                    else:
+                        tprint("term.listener.get_updates_failed", cfg,
+                               wait=wait)
+                elif failures % LISTENER_WARN_EVERY_N_FAILURES == 0:
+                    tprint("term.listener.get_updates_failed_summary",
+                           cfg, n=failures)
                 if once:
                     return 1
-                time.sleep(interval_sec)
+                time.sleep(wait)
                 continue
-            for update in updates or []:
+            if failures:
+                tprint("term.listener.get_updates_recovered", cfg,
+                       n=failures)
+                failures = 0
+            for update in updates:
                 try:
                     _handle_update(tg, cfg, mt5, store, update,
                                    kill_switch_path=kill_switch_path,

@@ -28,14 +28,13 @@ File nay them:
       chi con khi goi build_report/format_report truc tiep).
 
 Ghi chu ve gioi han da biet (honest limit, xem quy tac 67):
-`term.live.signal` in NGUYEN dict tin hieu (ly do chien luoc +
-chi tiet pattern bang tieng Viet khong dau, VD 'RSI cuc doan ...
-khong mo lenh moi', 'doji: gia mo va gia dong gan bang nhau') va
-cac chuoi `reason` cung trong live.py ('Kill switch dang bat ...')
-duoc chen vao template da dich — nen output EN van lan tieng Viet
-o cac dong do. Day la du lieu / ly do noi bo chua dich, khong phai
-template term.* — test o day khang dinh hanh vi hien tai de viec
-sua sau nay nhin thay duoc, KHONG coi do la dat.
+`term.live.signal` IN 1 dong gon tu muc 102 (v70: action + reason +
+tom tat pattern, KHONG in nguyen dict tin hieu) — nhung ly do chien
+luoc + tom tat pattern van bang tieng Viet khong dau (VD 'khong mo
+lenh moi', 'mau hinh tang') nen output EN van lan tieng Viet o dong
+do. Day la du lieu / ly do noi bo chua dich, khong phai template
+term.* — test o day khang dinh hanh vi hien tai de viec sua sau nay
+nhin thay duoc, KHONG coi do la dat.
 """
 import csv
 import importlib.util
@@ -282,9 +281,9 @@ _VI_NODIACRITIC_FRAGMENTS = [
 
 
 def _translated_lines(out):
-    """Chi cac dong terminal dich bang term.*: bo dong in NGUYEN dict
-    tin hieu (du lieu chien luoc chua dich, xem ghi chu dau file) —
-    tien to cua no cung dich theo ngon ngu (Signal: / Tín hiệu:)."""
+    """Chi cac dong terminal dich bang term.*: bo dong `Signal:` gon
+    (du lieu chien luoc chua dich, xem ghi chu dau file) — tien to
+    cua no cung dich theo ngon ngu (Signal: / Tín hiệu:)."""
     return "\n".join(
         line for line in out.splitlines()
         if not line.startswith(("Signal:", "Tín hiệu:")))
@@ -531,7 +530,7 @@ def test_testrun_markers_identical_both_languages(tmp_path, capsys):
 EXPECTED_TERM_COUNTS = {
     "live": 49,
     "cli": 133,
-    "listener": 20,
+    "listener": 23,
     "muse": 53,
     "quickstart": 121,
     "testrun": 70,
@@ -544,11 +543,11 @@ def test_term_key_counts_per_prefix():
     for lang in ("vi", "en"):
         term_keys = [k for k in STRINGS[lang]
                      if k.startswith("term.")]
-        assert len(term_keys) == 481, (
-            f"{lang}: term.* = {len(term_keys)}, khong phai 481")
-        assert len(STRINGS[lang]) == 598, (
+        assert len(term_keys) == 484, (
+            f"{lang}: term.* = {len(term_keys)}, khong phai 484")
+        assert len(STRINGS[lang]) == 601, (
             f"{lang}: tong khoa = {len(STRINGS[lang])}, "
-            "khong phai 598")
+            "khong phai 601")
         for prefix, expected in EXPECTED_TERM_COUNTS.items():
             got = len([k for k in term_keys
                        if k.startswith(f"term.{prefix}.")])
@@ -563,10 +562,12 @@ def test_term_key_counts_per_prefix():
 def test_known_untranslated_payloads_documented(
         monkeypatch, tmp_path, capsys):
     """KHANG DINH hanh vi hien tai (gioi han da biet, quy tac 67):
-    - Dong `Signal:` in NGUYEN dict tin hieu: chi tiet pattern bang
-      tieng Viet khong dau o CA 2 ngon ngu (pattern "detail" trong
-      patterns.py — chi in ra terminal, KHONG nam trong result['reason']
-      nen KHONG bao gio len Telegram).
+    - Dong `Signal:` tu muc 102 (v70) chi la 1 dong gon (action +
+      reason + tom tat pattern) — KHONG con in nguyen dict tin hieu,
+      KHONG con chi tiet pattern bang tieng Viet khong dau o CA 2
+      ngon ngu (pattern "detail" trong patterns.py khong bao gio len
+      terminal nua, va cung KHONG nam trong result['reason'] nen KHONG
+      bao gio len Telegram).
     - Ly do cung `Kill switch is on — no new orders` trong live.py da
       dich sang tieng Anh (muc 85, v47): dong EN khong con manh tieng
       Viet nao tu ly do chan.
@@ -581,12 +582,18 @@ def test_known_untranslated_payloads_documented(
                  if ln.startswith(("Signal:", "Tín hiệu:"))]
     assert len(signal_en) == 1
     assert "khong mo lenh moi" not in signal_en[0]
-    assert "doji: gia mo va gia dong gan bang nhau" in signal_en[0]
+    # Muc 102 (v70): khong dump dict, khong chi tiet pattern.
+    assert "{" not in signal_en[0]
+    assert "doji: gia mo va gia dong gan bang nhau" not in signal_en[0]
+    assert "| patterns: " in signal_en[0]
+    assert "(score " in signal_en[0]
     _run_flat_loop(monkeypatch, tmp_path, "vi")
     out_vi = capsys.readouterr().out
     signal_vi = [ln for ln in out_vi.splitlines()
                  if ln.startswith(("Signal:", "Tín hiệu:"))]
     assert "khong mo lenh moi" not in signal_vi[0]
+    assert "{" not in signal_vi[0]
+    assert "doji: gia mo va gia dong gan bang nhau" not in signal_vi[0]
 
     log_path = tmp_path / "decisions-log.csv"
     monkeypatch.setattr(decisions, "LOG", log_path)
