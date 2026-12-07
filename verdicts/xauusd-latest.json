@@ -2,17 +2,15 @@
   "desk": "xauusd",
   "analyst": "Yumi",
   "direction": "neutral",
-  "confidence": 0.505,
+  "confidence": 0.5,
   "drivers": [
-    "Gold Extends Gains Ahead Of US Jobs Report (Nasdaq — Commodities)",
-    "Gold Soars Amid Plunge In Cryptocurrency, Slump In Crude Oil (Nasdaq — Commodities)"
+    "No clearly gold-positive headline in this window — no bullish driver from news."
   ],
   "risks": [
-    "Gold Advances As Investors Parse Fed Rate Hike Possibilities Amid Soft U.S. Jobs Data (Nasdaq — Commodities)",
-    "Gold Slumps As Dollar Rallies Ahead Of US Jobs Report (Nasdaq — Commodities)",
-    "EXCLUSIVE: Indian lenders seek RBI relief as gold price slump strains borrowers, sources say - Reuters (Google News — Gold)"
+    "No clearly gold-negative headline in this window — no bearish risk from news."
   ],
-  "note": "Auto verdict (gen-verdict.py, v41) for desk xauusd: neutral conf 0.51 from 21 gold headlines (news score +0.5, bull +5.0 / bear -4.5, price nudge +0.0 on +0.29% move). Spot gold $3,795.15. Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10). FA direction only — no fresh TA (local Dukascopy bars end 2026-11-30); entry prices still come from MT5.",
-  "created_utc": "2026-12-04T22:25:58.990592+00:00",
-  "news_impacts": []
+  "note": "Auto verdict (gen-verdict.py, v41) for desk xauusd: neutral conf 0.50 from 5 gold headlines (news score +0.0, bull +0.0 / bear -0.0, price nudge +0.0 on -0.49% move). Spot gold $3,776.50. Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10). FA direction only — no fresh TA (local Dukascopy bars end 2026-11-30); entry prices still come from MT5.",
+  "created_utc": "2026-12-07T03:26:27.656535+00:00",
+  "news_impacts": [],
+  "symbol": "XAUUSD"
 }
