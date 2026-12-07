@@ -563,6 +563,33 @@ synthesis:
   verdict_max_age_hours: 24
   require_fa: false
   fa_high_confidence: 0.6
+# Quan ly danh muc vi the MO (muc 99 — Yuling review danh muc, xem
+# docs/trading-principles.md muc 99 va docs/live-loop.md §6). Sau moi
+# chu ky live, he thong review TUNG vi the dang mo tren MT5: tin hieu
+# moi mau thuan voi vi the (mo 1-2 gio truoc) thi de xuat DONG SOM
+# qua Telegram — Phu bam [Close now] / [Keep holding] moi thuc thi
+# (listener xu ly, tai kiem tra kill switch + cong tai khoan + vi the
+# con mo). Moi review deu ghi decisions log PORTFOLIO-REVIEW; Telegram
+# chi gui theo canh (vao watch / co khuyen nghi dong moi), khong spam.
+portfolio:
+  # Bat/tat toan bo review danh muc.
+  enabled: true
+  # Dong som khi tin hieu TA cua chu ky NGUOC huong vi the
+  # (TA SELL voi vi the long, TA BUY voi vi the short).
+  close_on_ta_flip: true
+  # Dong som khi nhan dinh FA MANH nguoc huong vi the theo nguong
+  # rule 39 (FA sell confidence >= synthesis.fa_high_confidence voi
+  # vi the long; FA buy >= nguong voi vi the short — ke ca truong hop
+  # BLOCKED-FA-CONFLICT lien quan huong cua vi the).
+  close_on_fa_strong_opposite: true
+  # Canh bao WATCH (chi thong tin, khong nut) khi P/L tam tinh
+  # <= -watch_loss_r R (R = rui ro ke hoach tu khoang SL x volume).
+  watch_loss_r: 0.5
+  # Canh bao WATCH khi tuoi vi the >= watch_age_frac x max_hold_bars
+  # cua symbol (ty le thoi gian giu toi da).
+  watch_age_frac: 0.75
+  # Thoi han (phut) cua 1 khuyen nghi dong cho tren Telegram.
+  telegram_ttl_min: 15
 # Canh bao Telegram (Phase D — xem docs/live-loop.md).
 # Mac dinh TAT (enabled: false): chi gui khi user bat len + co token/chat_id.
 # Token KHONG ghi vao file nay: dat bien moi truong ten trong

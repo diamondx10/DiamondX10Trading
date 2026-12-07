@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 
 from . import audit as audit_mod
 from . import outcomes as outcomes_mod
+from . import portfolio_review
 from . import ta_sync
 from . import telegram as telegram_mod
 from .ai import live_hook as ai_hook
@@ -1421,10 +1422,66 @@ def desk_start_offset(cfg, desk, schedule=None):
     return min(offsets) if offsets else 0
 
 
+def _run_portfolio_review(cfg, desk, symbol, *, feed, mt5, result,
+                          manager, telegram=None, now=None,
+                          verdict_store=None, timeframe="M15",
+                          close_store=None, state_path=None):
+    """Review danh muc vi the mo sau chu ky cua 1 symbol (muc 99).
+
+    Lay TA signal cua chu ky (result["ta_sync"]["ta_signal"], roi
+    xuong result["action"]) + nhan dinh PTCB CON TUOI cho symbol
+    (qua han verdict_max_age_hours thi coi nhu khong co FA — giong
+    cong FA cua lenh moi), roi giao cho portfolio_review: doc vi the
+    mo tren MT5, ghi decisions log PORTFOLIO-REVIEW tung vi the, gui
+    Telegram dong som / watch theo canh. Gui Telegram dung ham tiem
+    vao cua chu ky neu co (nhu _maybe_send_alert), khong thi
+    telegram.send_message khi telegram.enabled bat. Loi o day chi
+    duoc ghi log o diem goi — ham nay tu nuot loi doc verdict /
+    dung chien luoc, con run_portfolio_review khong raise vi doc
+    vi the.
+    """
+    ta_signal = (result.get("ta_sync") or {}).get("ta_signal") \
+        or result.get("action")
+    verdict = None
+    try:
+        candidate = load_verdict_for_symbol(verdict_store, symbol, desk)
+    except (ValueError, OSError):
+        candidate = None
+    if candidate is not None:
+        age = _verdict_age_hours(candidate)
+        try:
+            max_age = float(((cfg or {}).get("synthesis") or {}).get(
+                "verdict_max_age_hours", 24))
+        except (TypeError, ValueError):
+            max_age = 24.0
+        if age is None or age <= max_age:
+            verdict = candidate
+    try:
+        strat = build_strategy(desk, symbol=symbol, cfg=cfg)
+        max_hold = int((strat.params or {}).get("max_hold_bars") or 0)
+    except Exception:  # noqa: BLE001 — khong lay duoc thi bo watch tuoi
+        max_hold = 0
+    send = None
+    if telegram is not None:
+        send = telegram
+    elif telegram_mod.telegram_enabled(cfg):
+        def send(text, reply_markup=None):
+            return telegram_mod.send_message(
+                text, cfg=cfg, reply_markup=reply_markup)
+    return portfolio_review.run_portfolio_review(
+        cfg, desk, symbol, mt5=mt5, feed=feed, ta_signal=ta_signal,
+        fa_verdict=verdict, manager=manager, now=now,
+        close_store=close_store, state_path=state_path, send=send,
+        max_hold_bars=max_hold,
+        bar_minutes=portfolio_review.bar_minutes_for_timeframe(timeframe),
+        contract_size=CONTRACT_SIZES.get(desk, 100000))
+
+
 def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                    mt5_module=None, telegram=None, feed_factory=None,
                    volume=None, now=None, verdict_store=None,
                    recommend_only=False, pending_store=None,
+                   pending_close_store=None, review_state_path=None,
                    test_mode=False, symbol_offsets=None,
                    cycle_epoch=None, sleep_fn=None, now_fn=None):
     """Chay 1 chu ky live: moi symbol cua desk, 60 nen M15.
@@ -1436,7 +1493,9 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     (nguoi goi in loi sach, khong traceback).
     recommend_only: True thi ep che do khuyen nghi cho ca chu ky (co
     `live --recommend-only`); pending_store: PendingOrderStore truyen
-    vao (de test).
+    vao (de test). pending_close_store / review_state_path (muc 99):
+    store khuyen nghi dong som + file state review danh muc truyen
+    vao (de test); mac dinh file that trong decisions/.
     Von live (muc 75): khi capital.use_demo_balance bat, von desk
     giai tu SO DU DEMO doc duoc o lan mo feed dau tien — khong doc
     duoc thi GIU ca chu ky (khong phat khuyen nghi, ghi loi tung
@@ -1592,6 +1651,20 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                 ta_sync.sync_result(cfg, desk, result)
             except Exception:  # noqa: BLE001 — phong thu lop cuoi
                 pass
+            # Quan ly danh muc (muc 99): Yuling review vi the dang mo
+            # ngay sau khi tong hop TA+FA cua chu ky — de xuat dong
+            # som khi tin hieu mau thuan voi vi the. NGOAI duong quyet
+            # dinh: loi review khong bao gio lam hong chu ky.
+            try:
+                _run_portfolio_review(
+                    cfg, desk, symbol, feed=feed, mt5=mt5, result=result,
+                    manager=manager, telegram=telegram, now=now,
+                    verdict_store=verdict_store, timeframe=timeframe,
+                    close_store=pending_close_store,
+                    state_path=review_state_path)
+            except Exception as exc:  # noqa: BLE001 — phong thu lop cuoi
+                tprint("term.live.portfolio_review_warn", cfg,
+                       symbol=symbol, exc=exc)
             try:
                 save_guard_and_positions(guard, positions)
             except Exception as exc:  # noqa: BLE001 — khong crash chu ky vi ghi state

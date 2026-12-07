@@ -338,6 +338,118 @@ def format_signal_alert(result, desk, manager=None, recommended=False,
     return "\n".join(lines)
 
 
+def close_keyboard(close_id, lang=None, cfg=None):
+    """Ban phim inline cho 1 khuyen nghi DONG SOM (muc 99): nut dong
+    ngay + nut giu tiep.
+
+    callback_data chi mang id ngan ("cls:<id>" / "keep:<id>") —
+    KHONG mang tham so (tham so nam trong decisions/pending-closes.json,
+    listener tra theo id). lang mac dinh doc config (Telegram luon
+    tieng Anh theo quy tac 68 — caller truyen "en").
+    """
+    lang = resolve_language(lang, cfg)
+    return {"inline_keyboard": [
+        [{"text": t("tg.close_button", lang),
+          "callback_data": f"cls:{close_id}"},
+         {"text": t("tg.keep_button", lang),
+          "callback_data": f"keep:{close_id}"}],
+    ]}
+
+
+def _portfolio_position_lines(position, decision, symbol, lang):
+    """Cac dong mo ta vi the dung chung cho tin dong som + watch."""
+    lines = [t("tg.portfolio_position", lang,
+               ticket=position.get("ticket"),
+               side=position.get("side"),
+               symbol=symbol or position.get("symbol") or "?",
+               volume=_fmt_number(position.get("volume")),
+               entry=_fmt_number(position.get("entry")))]
+    if position.get("sl") or position.get("tp"):
+        lines.append(t("tg.sl_tp", lang,
+                       sl=_fmt_number(position.get("sl")),
+                       tp=_fmt_number(position.get("tp"))))
+    if position.get("current") is not None:
+        pnl = position.get("profit")
+        pnl_r = decision.get("pnl_r")
+        lines.append(t(
+            "tg.portfolio_market", lang,
+            price=_fmt_number(position.get("current")),
+            pnl=_fmt_number(pnl),
+            pnl_r=(f"{pnl_r:+.2f}" if pnl_r is not None else "?")))
+    opened = position.get("opened_epoch")
+    age_frac = decision.get("age_frac")
+    if opened:
+        from datetime import datetime, timezone
+        age_seconds = max(
+            0.0, datetime.now(timezone.utc).timestamp() - float(opened))
+        if age_seconds >= 3600:
+            age_txt = f"{age_seconds / 3600:.1f}h"
+        else:
+            age_txt = f"{age_seconds / 60:.0f}m"
+        if age_frac is not None:
+            lines.append(t("tg.portfolio_age", lang, age=age_txt,
+                           pct=f"{age_frac:.0%}"))
+        else:
+            lines.append(t("tg.portfolio_age_plain", lang, age=age_txt))
+    return lines
+
+
+def _portfolio_state_line(ta_signal, fa_verdict, lang):
+    """Dong trang thai TA/FA hien tai cho tin danh muc."""
+    ta = (ta_signal or "HOLD")
+    if isinstance(fa_verdict, dict):
+        fa = (f"{fa_verdict.get('direction') or 'none'} "
+              f"{_fmt_number(fa_verdict.get('confidence'))}")
+    else:
+        fa = "none"
+    return t("tg.portfolio_state", lang, ta=ta, fa=fa)
+
+
+def format_portfolio_close_alert(position, decision, ta_signal,
+                                 fa_verdict, symbol=None, close_id=None,
+                                 ttl_min=15, lang=None, cfg=None):
+    """Tin khuyen nghi DONG SOM cua Yuling (muc 99) kem nut bam.
+
+    position: dict vi the da chuan hoa (portfolio_review); decision:
+    ket qua review_position (reasons/pnl_r/age_frac). Tin ghi ro vi
+    the, gia/P&L hien tai, ly do mau thuan va trang thai TA/FA —
+    nguoi dung quyet dinh bang nut [Close now] / [Keep holding]
+    (listener xu ly). Luon tieng Anh khi caller truyen lang="en"
+    (quy tac 68).
+    """
+    lang = resolve_language(lang, cfg)
+    lines = [t("tg.portfolio_close_header", lang),
+             t("tg.portfolio_close_recommendation", lang)]
+    lines += _portfolio_position_lines(position, decision, symbol, lang)
+    lines.append(t("tg.portfolio_reasons", lang))
+    for reason in decision.get("reasons") or []:
+        lines.append(f"- {reason}")
+    lines.append(_portfolio_state_line(ta_signal, fa_verdict, lang))
+    if close_id:
+        lines.append(t("tg.portfolio_close_id", lang, id=close_id,
+                       ttl=_fmt_number(ttl_min)))
+    return "\n".join(lines)
+
+
+def format_portfolio_watch_alert(position, decision, ta_signal,
+                                 fa_verdict, symbol=None, lang=None,
+                                 cfg=None):
+    """Tin WATCH danh muc (muc 99) — CHI THONG TIN, khong nut bam.
+
+    Gui 1 lan khi vi the buoc vao trang thai watch (lo tam tinh cham
+    nguong R hoac tuoi vi the cham nguong max hold).
+    """
+    lang = resolve_language(lang, cfg)
+    lines = [t("tg.portfolio_watch_header", lang),
+             t("tg.portfolio_watch_note", lang)]
+    lines += _portfolio_position_lines(position, decision, symbol, lang)
+    lines.append(t("tg.portfolio_reasons", lang))
+    for reason in decision.get("reasons") or []:
+        lines.append(f"- {reason}")
+    lines.append(_portfolio_state_line(ta_signal, fa_verdict, lang))
+    return "\n".join(lines)
+
+
 def format_post_summary(post, lang=None, cfg=None):
     """Tom tat 1 bai phan tich de gui qua Telegram (CHI THONG TIN).
 

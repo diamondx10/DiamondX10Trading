@@ -33,7 +33,7 @@ duoc truyen vao (de test) hoac import lazy luc chay — xem run_listener.
 """
 import time
 
-from . import execution, killswitch
+from . import execution, killswitch, portfolio_review
 from .data.mt5_feed import (build_symbol_map, resolve_mt5_symbol,
                             resolve_mt5_terminal_path)
 from .decisions import log_decision
@@ -51,6 +51,9 @@ _REASON_EN = {
     "khong tim thay lenh": "Order not found",
     "lenh da het han": "Order expired",
     "lenh da duoc xu ly": "Order already processed",
+    "khong tim thay khuyen nghi dong": "Close request not found",
+    "khuyen nghi dong da het han": "Close request expired",
+    "khuyen nghi dong da duoc xu ly": "Close request already processed",
 }
 
 _REASON_VI = {
@@ -60,6 +63,12 @@ _REASON_VI = {
     "Order not found": "Không tìm thấy lệnh",
     "Order expired": "Lệnh đã hết hạn",
     "Order already processed": "Lệnh đã được xử lý",
+    "khong tim thay khuyen nghi dong": "Không tìm thấy yêu cầu đóng",
+    "khuyen nghi dong da het han": "Yêu cầu đóng đã hết hạn",
+    "khuyen nghi dong da duoc xu ly": "Yêu cầu đóng đã được xử lý",
+    "Close request not found": "Không tìm thấy yêu cầu đóng",
+    "Close request expired": "Yêu cầu đóng đã hết hạn",
+    "Close request already processed": "Yêu cầu đóng đã được xử lý",
 }
 
 # Ly do tieng Anh (tu place_pending_order) -> khoa i18n de dich sang
@@ -80,6 +89,14 @@ _LISTENER_REASON_KEYS = {
     "Could not get market price": "listener.no_market_price",
     "Ignored": "listener.ignored",
     "Error reading pending order": "listener.error_reading",
+    "Position closed": "listener.position_closed",
+    "Position no longer open": "listener.position_gone",
+    "Position side changed": "listener.position_side_changed",
+    "Could not verify the open position": "listener.position_not_verified",
+    "Close request not found": "listener.close_not_found",
+    "Close request expired": "listener.close_expired",
+    "Close request already processed": "listener.close_processed",
+    "Error reading pending close": "listener.error_reading",
 }
 
 
@@ -107,6 +124,10 @@ def _translate_listener_reason(reason, lang):
     if reason.startswith(failed_prefix):
         return (t("listener.order_failed_prefix", lang)
                 + reason[len(failed_prefix):])
+    close_prefix = "Close failed: "
+    if reason.startswith(close_prefix):
+        return (t("listener.close_failed_prefix", lang)
+                + reason[len(close_prefix):])
     return reason
 
 
@@ -465,6 +486,313 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
             "kind": "placed"}
 
 
+def _lookup_open_position(mt5, ticket):
+    """Tra cuu vi the dang mo theo ticket tren MT5 (muc 99).
+
+    Tra (position_dict | None, verified): verified=False khi khong
+    doc duoc MT5 (khong co positions_get / goi loi / vi the khong
+    chuan hoa duoc) — nguoi goi TU CHOI thay vi doan; verified=True
+    + position None nghia la vi the da dong / bien mat khoi MT5.
+    """
+    if mt5 is None:
+        return None, False
+    get = getattr(mt5, "positions_get", None)
+    if not callable(get):
+        return None, False
+    try:
+        raws = get(ticket=ticket)
+    except TypeError:
+        try:
+            raws = [raw for raw in (get() or [])
+                    if portfolio_review._field(raw, "ticket") == ticket]
+        except Exception:  # noqa: BLE001 — khong xac minh duoc
+            return None, False
+    except Exception:  # noqa: BLE001 — khong xac minh duoc
+        return None, False
+    if not raws:
+        return None, True
+    pos = portfolio_review.normalize_position(raws[0])
+    if pos is None:
+        return None, False
+    return pos, True
+
+
+def close_pending_position(cfg, mt5, store, close_id,
+                           kill_switch_path=None):
+    """Dong 1 vi the theo khuyen nghi dong som (muc 99) — phan loai.
+
+    Kiem tra lai khi Phu bam [Close now] (cls:<id>): resolve khuyen
+    nghi dong -> kill switch -> cong tai khoan (execution.account_
+    gate) -> vi the CON MO dung ticket + dung huong -> dong bang
+    execution.close_position (deal nguoc huong, toan bo volume).
+    Khuyen nghi dong duoc danh dau da dung (mark_used) o MOI duong
+    ket thuc; chi resolve that bai (not_found / error) la khong co
+    gi de danh dau.
+
+    Tra {"ok", "ticket", "reason", "kind"} (+ "price"/"pnl" khi dong
+    xong, "error" khi MT5 tu choi):
+      kind "closed"   — da dong, ticket la ticket vi the.
+      kind "gone"     — vi the da dong tu truoc / khong con tren MT5.
+      kind "refused"  — kill switch, cong tai khoan, huong da doi,
+        hoac khong xac minh duoc vi the.
+      kind "failed"   — MT5 tu choi dong (reason chua text retcode).
+      kind "not_found" / "error" — resolve that bai / store hong.
+    """
+    try:
+        record, reason = store.resolve(close_id)
+    except Exception as exc:  # noqa: BLE001 — store hong cung khong crash
+        tprint("term.listener.resolve_error", cfg, order_id=close_id, exc=exc)
+        return {"ok": False, "ticket": None,
+                "reason": "Error reading pending close", "kind": "error"}
+    if record is None:
+        return {"ok": False, "ticket": None,
+                "reason": _to_telegram_reason(
+                    reason or "khong tim thay khuyen nghi dong"),
+                "kind": "not_found"}
+    ticket = record.get("ticket")
+    symbol = record.get("symbol")
+    side = record.get("side")
+    desk = record.get("desk") or "DEMO"
+    manager = record.get("manager") or ""
+
+    def _finish(status, result):
+        try:
+            store.mark_used(close_id, status)
+        except Exception as exc:  # noqa: BLE001 — chi ghi log
+            tprint("term.listener.mark_cancelled_error", cfg,
+                   order_id=close_id, exc=exc)
+        return result
+
+    # 1. Kill switch.
+    try:
+        engaged = killswitch.is_engaged(kill_switch_path)
+    except Exception as exc:  # noqa: BLE001 — doc loi thi chan
+        tprint("term.listener.kill_switch_error", cfg, exc=exc)
+        engaged = True
+    if engaged:
+        return _finish("refused", {"ok": False, "ticket": ticket,
+                                   "reason": "Kill switch is ON",
+                                   "kind": "refused"})
+    # 2. Cong tai khoan (account_gate: demo, hoac profile duoc phep
+    #    non-demo — FTMO; chap nhan qua co thi canh bao nhu luong mo).
+    _ensure_mt5_connected(mt5, cfg)
+    account_info = None
+    server = None
+    if mt5 is not None and hasattr(mt5, "account_info"):
+        try:
+            account_info = mt5.account_info()
+            server = getattr(account_info, "server", None)
+        except Exception as exc:  # noqa: BLE001 — khong doc duoc thi chan
+            tprint("term.listener.account_info_error", cfg, exc=exc)
+            account_info = None
+    try:
+        allowed, via_flag = execution.account_gate(
+            cfg, mt5, account_info, server)
+    except Exception as exc:  # noqa: BLE001 — kiem tra loi thi chan
+        tprint("term.listener.demo_check_failed", cfg, exc=exc)
+        allowed, via_flag = False, False
+    if not allowed:
+        return _finish("refused", {"ok": False, "ticket": ticket,
+                                   "reason": "Not a demo account",
+                                   "kind": "refused"})
+    if via_flag:
+        try:
+            execution.warn_non_demo_accepted(cfg, account_info, server)
+        except Exception:  # noqa: BLE001 — canh bao best-effort
+            pass
+    # 2b. Ten tren broker (de khop symbol vi the + dong dung symbol).
+    mt5_cfg = (cfg or {}).get("mt5") or {}
+    resolve_server = mt5_cfg.get("server") or server
+    suffix = mt5_cfg.get("symbol_suffix", "auto")
+    broker_symbol = symbol
+    if mt5 is not None:
+        try:
+            resolved = build_symbol_map(
+                mt5, [symbol], resolve_server, suffix).get(symbol)
+        except Exception as exc:  # noqa: BLE001 — roi xuong ten chuan
+            tprint("term.listener.symbol_map_error", cfg, exc=exc)
+            resolved = None
+        if resolved is not None:
+            broker_symbol = resolved
+    # 3. Vi the con mo dung ticket + dung huong khong?
+    pos, verified = _lookup_open_position(mt5, ticket)
+    if not verified:
+        return _finish("refused", {
+            "ok": False, "ticket": ticket,
+            "reason": "Could not verify the open position",
+            "kind": "refused"})
+    if pos is None:
+        log_decision(symbol, "PORTFOLIO-CLOSE",
+                     f"Telegram cls:{close_id} ticket {ticket} — "
+                     f"position already closed or gone, nothing to "
+                     f"close",
+                     desk=desk, manager=manager)
+        return _finish("gone", {"ok": False, "ticket": ticket,
+                                "reason": "Position no longer open",
+                                "kind": "gone"})
+    if (pos.get("side") != side or (pos.get("symbol") and
+            pos["symbol"] not in (symbol, broker_symbol))):
+        return _finish("refused", {"ok": False, "ticket": ticket,
+                                   "reason": "Position side changed",
+                                   "kind": "refused"})
+    # 4. Dong vi the (deal nguoc huong, toan bo volume).
+    try:
+        result = execution.close_position(
+            mt5, symbol=symbol, position=pos, desk=desk, manager=manager,
+            cfg=cfg, account_info=account_info, server=server,
+            broker_symbol=broker_symbol)
+    except Exception as exc:
+        tprint("term.listener.place_order_error", cfg, order_id=close_id,
+               exc=exc)
+        return _finish("failed", {"ok": False, "ticket": ticket,
+                                  "reason": f"Close failed: {exc}",
+                                  "kind": "failed", "error": str(exc)})
+    pnl = result.get("pnl")
+    try:
+        store.mark_used(close_id, "closed",
+                        close_price=result.get("price"), pnl=pnl)
+    except Exception as exc:  # noqa: BLE001 — da dong, chi ghi log
+        tprint("term.listener.mark_placed_error", cfg, order_id=close_id,
+               exc=exc)
+    pnl_txt = f"{pnl:.2f}" if isinstance(pnl, (int, float)) else str(pnl)
+    log_decision(symbol, "PORTFOLIO-CLOSED-VIA-TELEGRAM",
+                 f"Telegram cls:{close_id} ticket {ticket} — closed "
+                 f"{side} {symbol} {record.get('volume')} lot @ "
+                 f"{result.get('price')} (realized P/L {pnl_txt} USD)",
+                 desk=desk, manager=manager)
+    return {"ok": True, "ticket": ticket, "reason": "Position closed",
+            "kind": "closed", "price": result.get("price"), "pnl": pnl}
+
+
+def _resolve_close(tg, store, callback_query_id, chat_id, message_id,
+                   orig_text, close_id, cfg=None):
+    """Resolve khuyen nghi dong — nhu _resolve_order nhung dung thong
+    diep dong som (muc 99). Tra (record, True) / (None, False)."""
+    try:
+        record, reason = store.resolve(close_id)
+    except Exception as exc:  # noqa: BLE001 — store hong cung khong crash
+        tprint("term.listener.resolve_error", cfg, order_id=close_id, exc=exc)
+        # Rule 68: Telegram is ALWAYS English.
+        lang = "en"
+        err = t("listener.error_reading", lang)
+        _answer(tg, callback_query_id, err, cfg=cfg)
+        _edit_message(tg, chat_id, message_id,
+                      (orig_text or "") + "\n\n" + err + ".",
+                      cfg=cfg)
+        return None, False
+    if record is None:
+        # Rule 68: Telegram is ALWAYS English.
+        lang = "en"
+        reason = _to_telegram_reason(
+            reason or "khong tim thay khuyen nghi dong", lang)
+        _answer(tg, callback_query_id, reason, cfg=cfg)
+        _edit_message(tg, chat_id, message_id,
+                      (orig_text or "") + "\n\n"
+                      + t("listener.could_not_process_close", lang,
+                          reason=reason),
+                      cfg=cfg)
+        return None, False
+    return record, True
+
+
+def _handle_keep(tg, store, callback_query_id, chat_id, message_id,
+                 orig_text, close_id, record, cfg=None):
+    """Nut [Keep holding] (keep:<id>, muc 99): tieu thu khuyen nghi
+    dong + ghi nho tap ly do da tu choi vao state review (live khong
+    nhac lai CUNG tap ly do; tap ly do doi thi nhac lai)."""
+    try:
+        store.mark_used(close_id, "kept")
+    except Exception as exc:  # noqa: BLE001 — chi ghi log
+        tprint("term.listener.mark_cancelled_error", cfg,
+               order_id=close_id, exc=exc)
+    ticket = record.get("ticket")
+    try:
+        state = portfolio_review.load_review_state()
+        entry = state.get(str(ticket)) or {}
+        entry["declined_reasons"] = sorted(record.get("reasons") or [])
+        state[str(ticket)] = entry
+        portfolio_review.save_review_state(state)
+    except Exception as exc:  # noqa: BLE001 — ghi nho loi thi chi log
+        tprint("term.listener.mark_cancelled_error", cfg,
+               order_id=close_id, exc=exc)
+    log_decision(record.get("symbol"), "PORTFOLIO-KEEP",
+                 f"Telegram keep:{close_id} ticket {ticket} — position "
+                 f"kept open by user choice",
+                 desk=record.get("desk") or "DEMO",
+                 manager=record.get("manager") or "")
+    # Rule 68: Telegram is ALWAYS English.
+    lang = "en"
+    kept = t("listener.position_kept", lang)
+    _answer(tg, callback_query_id, kept, cfg=cfg)
+    _edit_message(tg, chat_id, message_id,
+                  (orig_text or "") + "\n\n" + kept + ".", cfg=cfg)
+
+
+def _handle_close(tg, cfg, mt5, store, callback_query_id, chat_id,
+                  message_id, orig_text, close_id,
+                  kill_switch_path=None):
+    """Dong vi the cls: — goi core close_pending_position roi tra
+    loi Telegram theo ket qua (dong xong / da dong tu truoc / tu
+    choi / MT5 tu choi kem text retcode)."""
+    result = close_pending_position(
+        cfg, mt5, store, close_id, kill_switch_path=kill_switch_path)
+    kind = result.get("kind")
+    reason = result.get("reason") or ""
+    # Rule 68: Telegram is ALWAYS English.
+    lang = "en"
+    reason_t = _translate_listener_reason(reason, lang)
+    if kind == "closed":
+        pnl = result.get("pnl")
+        pnl_txt = (f"{pnl:+.2f}" if isinstance(pnl, (int, float))
+                   else "?")
+        _edit_message(tg, chat_id, message_id,
+                      t("listener.position_closed_heading", lang,
+                        ticket=result.get("ticket"))
+                      + f"\n{orig_text or ''}"
+                      + f"\n\nClosed @ {result.get('price')} — "
+                        f"realized P/L {pnl_txt} USD.",
+                      cfg=cfg)
+        _answer(tg, callback_query_id,
+                t("listener.position_closed", lang), cfg=cfg)
+        return
+    if kind == "gone":
+        _answer(tg, callback_query_id,
+                t("listener.position_gone", lang), cfg=cfg)
+        _edit_message(tg, chat_id, message_id,
+                      (orig_text or "") + "\n\n"
+                      + t("listener.position_gone_note", lang),
+                      cfg=cfg)
+        return
+    if kind == "not_found":
+        _answer(tg, callback_query_id, reason_t, cfg=cfg)
+        _edit_message(tg, chat_id, message_id,
+                      (orig_text or "") + "\n\n"
+                      + t("listener.could_not_process_close", lang,
+                          reason=reason_t),
+                      cfg=cfg)
+        return
+    if kind == "error":
+        _answer(tg, callback_query_id, reason_t, cfg=cfg)
+        _edit_message(tg, chat_id, message_id,
+                      (orig_text or "") + "\n\n" + reason_t + ".",
+                      cfg=cfg)
+        return
+    if kind == "failed":
+        _answer(tg, callback_query_id, reason_t[:180], cfg=cfg)
+        _edit_message(tg, chat_id, message_id,
+                      (orig_text or "") + "\n\n"
+                      + t("listener.could_not_close", lang,
+                          reason=result.get("error") or reason_t),
+                      cfg=cfg)
+        return
+    # refused
+    _answer(tg, callback_query_id, reason_t, cfg=cfg)
+    _edit_message(tg, chat_id, message_id,
+                  (orig_text or "") + "\n\n"
+                  + t("listener.could_not_close", lang, reason=reason_t),
+                  cfg=cfg)
+
+
 def _handle_place(tg, cfg, mt5, store, callback_query_id, chat_id,
                   message_id, orig_text, order_id, order,
                   kill_switch_path=None, price_fn=None):
@@ -514,7 +842,8 @@ def _handle_place(tg, cfg, mt5, store, callback_query_id, chat_id,
 
 
 def _handle_callback(tg, cfg, mt5, store, update,
-                     kill_switch_path=None, price_fn=None):
+                     kill_switch_path=None, price_fn=None,
+                     close_store=None):
     """Xu ly 1 update co callback_query. Khong raise."""
     cb = update.get("callback_query") or {}
     callback_query_id = cb.get("id")
@@ -531,6 +860,32 @@ def _handle_callback(tg, cfg, mt5, store, update,
         tprint("term.listener.unauthorized_callback", cfg, chat_id=chat_id)
         return
     data = cb.get("data") or ""
+    # Khuyen nghi dong som (muc 99): cls:<id> / keep:<id> — store
+    # rieng (pending-closes.json), cung cong uy quyen chat o tren.
+    if data.startswith("cls:") or data.startswith("keep:"):
+        close_kind = "cls" if data.startswith("cls:") else "keep"
+        close_id = data.split(":", 1)[1]
+        if not close_id:
+            _answer(tg, callback_query_id,
+                    t("listener.invalid_order", "en"), cfg=cfg)
+            return
+        closes = close_store
+        if closes is None:
+            closes = portfolio_review.PendingCloseStore()
+        record, ok = _resolve_close(tg, closes, callback_query_id,
+                                    chat_id, message_id, orig_text,
+                                    close_id, cfg=cfg)
+        if not ok:
+            return
+        if close_kind == "keep":
+            _handle_keep(tg, closes, callback_query_id, chat_id,
+                         message_id, orig_text, close_id, record,
+                         cfg=cfg)
+        else:
+            _handle_close(tg, cfg, mt5, closes, callback_query_id,
+                          chat_id, message_id, orig_text, close_id,
+                          kill_switch_path=kill_switch_path)
+        return
     if data.startswith("ord:"):
         kind, order_id = "ord", data[len("ord:"):]
     elif data.startswith("skip:"):
@@ -557,7 +912,8 @@ def _handle_callback(tg, cfg, mt5, store, update,
 
 
 def _handle_update(tg, cfg, mt5, store, update,
-                   kill_switch_path=None, price_fn=None):
+                   kill_switch_path=None, price_fn=None,
+                   close_store=None):
     """Xu ly 1 update: chi callback_query moi xu ly, con lai bo qua.
     Khong raise — moi loi deu ghi log roi tra ve."""
     if not isinstance(update, dict):
@@ -566,12 +922,13 @@ def _handle_update(tg, cfg, mt5, store, update,
     if "callback_query" not in update:
         return  # update thuong (tin nhan, ...) — bo qua lang le
     _handle_callback(tg, cfg, mt5, store, update,
-                     kill_switch_path=kill_switch_path, price_fn=price_fn)
+                     kill_switch_path=kill_switch_path, price_fn=price_fn,
+                     close_store=close_store)
 
 
 def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
                  once=False, interval_sec=5, kill_switch_path=None,
-                 price_fn=None):
+                 price_fn=None, close_store=None):
     """Chay listener Telegram: long-poll get_updates, xu ly nut bam.
 
     Parameters
@@ -590,6 +947,9 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
         xac minh duoc demo/gia).
     pending_store : PendingOrderStore (that hoac gia) — neu None thi
         tao PendingOrderStore() mac dinh.
+    close_store : PendingCloseStore (muc 99, khuyen nghi dong som) —
+        neu None thi tao PendingCloseStore() mac dinh; xu ly callback
+        cls:<id> / keep:<id> song song voi ord:/skip:.
     once : True thi chi xu ly dung 1 batch (1 lan goi get_updates)
         roi tra ve; False thi lap den khi Ctrl+C.
     interval_sec : nghi giua cac vong long-poll (mac dinh 5).
@@ -616,6 +976,9 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
     if store is None:
         from .pending import PendingOrderStore
         store = PendingOrderStore()
+    closes = close_store
+    if closes is None:
+        closes = portfolio_review.PendingCloseStore()
     mt5 = mt5_module
     if mt5 is None:
         try:
@@ -650,7 +1013,7 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
                 try:
                     _handle_update(tg, cfg, mt5, store, update,
                                    kill_switch_path=kill_switch_path,
-                                   price_fn=price_fn)
+                                   price_fn=price_fn, close_store=closes)
                 except Exception as exc:  # noqa: BLE001 — 1 update xau
                     tprint("term.listener.update_error", cfg, exc=exc)
                 if isinstance(update, dict):

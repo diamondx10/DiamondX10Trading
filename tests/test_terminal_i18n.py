@@ -523,9 +523,13 @@ def test_testrun_markers_identical_both_languages(tmp_path, capsys):
 # .non_demo_accepted -> live 47; term.* 473, tong khoa 564.
 # v65 (muc 97 — reset state khi doi tai khoan): +1 term.live
 # .account_state_reset -> live 48; term.* 474, tong khoa 565.
+# v67 (muc 99 — quan ly danh muc): +1 term.live
+# .portfolio_review_warn -> live 49; term.* 475, tong khoa 592
+# (+13 khoa tg.portfolio*/tg.close_button/tg.keep_button + 13 khoa
+# listener.position_*/listener.close_* ngoai nhom term.*).
 
 EXPECTED_TERM_COUNTS = {
-    "live": 48,
+    "live": 49,
     "cli": 133,
     "listener": 20,
     "muse": 53,
@@ -540,11 +544,11 @@ def test_term_key_counts_per_prefix():
     for lang in ("vi", "en"):
         term_keys = [k for k in STRINGS[lang]
                      if k.startswith("term.")]
-        assert len(term_keys) == 474, (
-            f"{lang}: term.* = {len(term_keys)}, khong phai 474")
-        assert len(STRINGS[lang]) == 565, (
+        assert len(term_keys) == 475, (
+            f"{lang}: term.* = {len(term_keys)}, khong phai 475")
+        assert len(STRINGS[lang]) == 592, (
             f"{lang}: tong khoa = {len(STRINGS[lang])}, "
-            "khong phai 565")
+            "khong phai 592")
         for prefix, expected in EXPECTED_TERM_COUNTS.items():
             got = len([k for k in term_keys
                        if k.startswith(f"term.{prefix}.")])

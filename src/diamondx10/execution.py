@@ -336,3 +336,135 @@ def check_symbols_available(mt5, symbols, server=None, suffix=None):
             name = resolve_mt5_symbol(symbol, server, suffix)
         (have if mt5.symbol_info(name) is not None else missing).append(symbol)
     return have, missing
+
+
+def _tick_field(tick, name):
+    """Doc 1 truong tick (object co attribute hoac dict) -> float|None."""
+    value = tick.get(name) if isinstance(tick, dict) else getattr(
+        tick, name, None)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _deal_field(deal, name):
+    """Doc 1 truong deal lich su (object/dict) -> float (mac dinh 0)."""
+    value = deal.get(name) if isinstance(deal, dict) else getattr(
+        deal, name, None)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _realized_pnl(mt5, ticket, fallback):
+    """P/L da thuc hien cua 1 vi the vua dong, doc tu lich su deal.
+
+    history_deals_get(position=ticket) -> tong profit + swap +
+    commission. Doc khong duoc (ban gia / API loi / khong co deal)
+    thi roi ve P/L tam tinh cuoi cung cua vi the (fallback).
+    """
+    deals_fn = getattr(mt5, "history_deals_get", None)
+    if callable(deals_fn):
+        try:
+            deals = deals_fn(position=ticket)
+        except TypeError:
+            deals = None
+        except Exception:  # noqa: BLE001 — P/L chi de bao cao
+            deals = None
+        if deals:
+            total = 0.0
+            for deal in deals:
+                total += (_deal_field(deal, "profit")
+                          + _deal_field(deal, "swap")
+                          + _deal_field(deal, "commission"))
+            return total
+    try:
+        return float(fallback)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
+                   account_info=None, server=None, broker_symbol=None,
+                   deviation=20):
+    """Dong 1 vi the MT5 dang mo (muc 99 — dong som theo review Yuling).
+
+    position: dict vi the da chuan hoa (portfolio_review.normalize_
+    position): {ticket, side, volume, profit, ...}. Gui deal NGUOC
+    huong cho TOAN BO volume, gan vao ticket (truong "position") de
+    MT5 dong dung vi the do (ke ca khi co vi the hedge doi xung).
+
+    Kiem tra tai khoan DEMO truoc nhu place_demo_order (check_demo_
+    only — cung cong tai khoan cho ca mo va dong). Gia dong lay tu
+    tick: dong LONG bang bid, dong SHORT bang ask. Retcode khac
+    TRADE_RETCODE_DONE thi raise RuntimeError kem retcode + comment
+    (listener hien nguyen van len Telegram nhu luong dat lenh).
+
+    Tra {"status": "CLOSED", "request", "order", "price", "pnl",
+    "retcode"} va ghi 1 dong decisions log "CLOSE".
+    """
+    side = str(position.get("side") or "").upper()
+    ticket = position.get("ticket")
+    try:
+        volume = float(position.get("volume"))
+    except (TypeError, ValueError):
+        volume = 0.0
+    if side not in ("BUY", "SELL"):
+        raise ValueError(f"Khong ro huong vi the de dong: {side!r}")
+    if ticket is None:
+        raise ValueError("Thieu ticket vi the de dong")
+    if volume <= 0:
+        raise ValueError(f"Volume vi the khong hop le: {volume}")
+    cfg = cfg if cfg is not None else {"mt5": {"demo_only": True}}
+    check_demo_only(cfg, mt5, account_info, server)
+    tick = None
+    tick_fn = getattr(mt5, "symbol_info_tick", None)
+    if callable(tick_fn):
+        try:
+            tick = tick_fn(broker_symbol or symbol)
+        except Exception:  # noqa: BLE001 — bao loi ro o duoi
+            tick = None
+    price = None
+    if tick is not None:
+        price = _tick_field(tick, "bid" if side == "BUY" else "ask")
+    if price is None or price <= 0:
+        raise RuntimeError(
+            f"Could not get market price to close {symbol} "
+            f"ticket {ticket}")
+    order_type = (getattr(mt5, "ORDER_TYPE_SELL", 1) if side == "BUY"
+                  else getattr(mt5, "ORDER_TYPE_BUY", 0))
+    request = {
+        "action": getattr(mt5, "TRADE_ACTION_DEAL", 1),
+        "symbol": broker_symbol or symbol,
+        "volume": volume,
+        "type": order_type,
+        "position": ticket,
+        "price": price,
+        "deviation": int(deviation),
+        "magic": 20261126,
+        "comment": "DiamondX10 CLOSE (rule 99)",
+        "type_time": getattr(mt5, "ORDER_TIME_GTC", 0),
+        "type_filling": getattr(mt5, "ORDER_FILLING_IOC", 1),
+    }
+    result = mt5.order_send(request)
+    if result is None:
+        raise RuntimeError(
+            f"MT5 order_send returned None. MT5 error: {mt5.last_error()}")
+    retcode = getattr(result, "retcode", None)
+    if retcode != getattr(mt5, "TRADE_RETCODE_DONE", 10009):
+        comment = getattr(result, "comment", "") or ""
+        raise RuntimeError(
+            f"MT5 rejected the close of {symbol} ticket {ticket}: "
+            f"retcode={retcode}, comment={comment}")
+    pnl = _realized_pnl(mt5, ticket, position.get("profit"))
+    log_decision(
+        symbol, "CLOSE",
+        f"CLOSE {side} {symbol} {volume:g} lot @ {price} "
+        f"(ticket {ticket}) realized P/L {pnl:.2f} USD "
+        f"(portfolio review, rule 99)",
+        desk=desk, manager=manager)
+    return {"status": "CLOSED", "request": request,
+            "order": getattr(result, "order", None), "price": price,
+            "pnl": pnl, "retcode": retcode}

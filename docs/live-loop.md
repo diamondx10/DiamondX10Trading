@@ -322,6 +322,24 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
   tài khoản DEMO, ký quỹ và độ lệch giá được kiểm tra LẠI (không dùng
   kết quả kiểm tra lúc gửi khuyến nghị).
 
+- **Khuyến nghị ĐÓNG SỚM vị thế mở (mục 99 — Yuling review danh
+  mục):** cùng listener, cùng mô hình nút bấm, nhưng cho vị thế ĐANG
+  MỞ. Sau mỗi chu kỳ, live review từng vị thế mở trên MT5 (xem
+  `docs/trading-principles.md` mục 99; ngưỡng trong block `portfolio:`
+  của config): khi tín hiệu TA/FA mới mâu thuẫn với vị thế, live tạo
+  1 khuyến nghị đóng trong `decisions/pending-closes.json` và gửi tin
+  "PORTFOLIO REVIEW — Yuling" kèm 2 nút **Close now** (`cls:<id>`) và
+  **Keep holding** (`keep:<id>`). Bấm Close now: listener kiểm tra
+  LẠI (khuyến nghị còn hạn + chưa dùng, kill switch TẮT, cổng tài
+  khoản, vị thế còn mở đúng ticket + đúng hướng) rồi đóng toàn bộ
+  volume qua MT5 và sửa tin nhắn thành "POSITION CLOSED — ticket #X"
+  kèm giá đóng + P/L đã thực hiện; vị thế đã đóng từ trước thì báo
+  "Position no longer open". Bấm Keep holding: sửa tin thành "Kept —
+  position left open by your choice" và tiêu thụ khuyến nghị. Cảnh
+  báo WATCH (lỗ tạm tính chạm ngưỡng R / vị thế gần hết tuổi giữ tối
+  đa) chỉ là tin thông tin, không nút. Mọi review đều ghi log
+  `PORTFOLIO-REVIEW` vào decisions log.
+
 ## 7. Giới hạn cần biết
 
 - **Trên Linux không có MT5:** `live` báo lỗi sạch 1 dòng
@@ -356,8 +374,13 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
   `get_updates()`, `answer_callback_query()`, `edit_message_text()`.
 - `src/diamondx10/pending.py` — `PendingOrderStore`,
   `decisions/pending-orders.json` (lệnh chờ xác nhận).
+- `src/diamondx10/portfolio_review.py` — review danh mục vị thế mở
+  (mục 99): `review_position()`, `PendingCloseStore`
+  (`decisions/pending-closes.json`), state edge-trigger
+  (`decisions/portfolio-review-state.json`), `run_portfolio_review()`.
 - `src/diamondx10/listener.py` — `run_listener()`, lệnh
-  `telegram-listen` (long-poll nút bấm, đặt lệnh DEMO theo lệnh chờ).
+  `telegram-listen` (long-poll nút bấm, đặt lệnh DEMO theo lệnh chờ;
+  đóng vị thế theo khuyến nghị đóng `cls:<id>` / `keep:<id>` — mục 99).
 - `src/diamondx10/__main__.py` — lệnh `live`, nhánh `mt5-trade` gọi
   `process_symbol()`, lệnh `telegram-listen`.
 - `tests/test_live.py`, `tests/test_live_fa.py`, `tests/test_telegram.py`,
@@ -366,4 +389,5 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
 - `docs/trading-principles.md` mục 31 (vòng lặp live [ĐÃ CÓ]),
   mục 39–40 (tổng hợp Yuling + cổng PTCB), mục 41–44 (chế độ khuyến
   nghị + nút đặt lệnh + giao diện Telegram luôn tiếng Anh),
-  mục 51 (song ngữ Anh/Việt — SUPERSEDED, xem mục 68).
+  mục 51 (song ngữ Anh/Việt — SUPERSEDED, xem mục 68),
+  mục 99 (quản lý danh mục vị thế mở — review + đóng sớm qua Telegram).
