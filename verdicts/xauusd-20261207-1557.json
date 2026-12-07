@@ -1,0 +1,144 @@
+{
+  "desk": "xauusd",
+  "analyst": "Yuling Pan",
+  "direction": "neutral",
+  "confidence": 0.55,
+  "drivers": [
+    "Dec 9 FOMC: a 25bp hike is ~95% priced (5% chance of 50bp, CME FedWatch via Reuters, Dec 7) — the statement and projections, not the decision, are the tradable catalyst.",
+    "Soft November NFP (unexpected -6K jobs vs +88K expected; Sep-Oct revised down 78K) trimmed 2027 hike expectations from three hikes to two (Reuters, Dec 7), a marginal dovish offset that keeps the dollar from running away.",
+    "Range $3,750-$3,800 intact: Monday's intraday high of $3,822.83, the highest since Nov 18, was rejected and spot faded to $3,762.98 at this fetch (Business Insider deep-read, Dec 7; Reuters, Dec 7).",
+    "The two genuinely new items this window add nothing: the Business Insider price headline (Dec 7) only confirms the day's range fade, and the UBS Kinross miner-equity target cut to $26 (Dec 7) is not a bullion call.",
+    "No fresh institutional bullion call this window: the standing Dec 6 consensus median is $4,600 across seven desks (unverified-external); a targeted search this run corroborated it and the standing UBS/Goldman cuts, with nothing new."
+  ],
+  "risks": [
+    "A hawkish FOMC statement confirming two-plus 2027 hikes would firm the dollar and break gold below $3,750.",
+    "A hot November CPI on Dec 10 (08:30 ET) would extend the hiking-path repricing and pressure gold further.",
+    "A dovish surprise (pause language) against one-sided hike pricing risks a sharp upside squeeze through $3,800.",
+    "Thin pre-FOMC liquidity: range-edge moves before Wednesday may be false breaks."
+  ],
+  "note": "Kathy (macro): No dedicated macro-policy items in this dump, so the macro read comes from inside the gold coverage. Nothing new since the soft NFP: the Dec 9 25bp hike stays ~95% priced (5% chance of 50bp, CME FedWatch via Reuters, Dec 7) and the market now prices two further hikes in 2027, not three. Yields are edging up and the dollar sits near its yearly highs (Nasdaq, Dec 7, already analysed); the FXStreet fresh-test piece (Dec 7, excerpt read) confirms the hike is fully priced and the dot plot plus the Chair's press conference are the clarity event after the soft NFP. Lean neutral with a marginal dovish undercurrent; the single most important item is the FXStreet fresh-test piece — the statement, not the decision, moves gold. Yumi (gold market): Two genuinely new items this window, neither a driver: the Business Insider price headline (Dec 7, deep-read via search) only confirms the day's picture — open ~$3,795, high $3,823 (highest since Nov 18), faded to ~$3,758–3,771 as the firm dollar weighed — and the standing items add nothing new: the Reuters retreat piece, the Nasdaq dip piece and the OCBC haven excerpt are already in the narrative; the FT Russia-A7 gold-for-oil item is geopolitical colour, not a price driver; the Fortune item is a price-only snapshot screened as noise. Spot $3,762.98 at fetch, still inside $3,750–$3,800. Lean neutral, range-bound; the single most important item is the day's rejection of $3,823 — the range cap holds. Rich (recommendations): One genuinely new item this window: UBS cuts the Kinross Gold miner-equity target to $26 from $28 and maintains Buy (Dec 7) — a miner-equity call, not a bullion call, negligible weight for spot gold. The rest were already analysed: the FOREX.com items are a duplicated republication, the Argonaut PDI AU$6.80 item is another miner-equity target, and CryptoRank and the Times of India are content-farm price-prediction noise, flagged as such and never treated as drivers. A targeted search found no fresh institutional bullion call: the Dec 6 consensus aggregation (unverified-external) corroborates the standing median $4,600 across seven desks (UBS $5,000 high, Goldman $4,150 low), and the UBS Dec 1 cut (end-2026 $4,250, end-2027 $5,000 kept) and Goldman end-2027 cut to $4,650 stand unchanged. Lean neutral; the expectations backdrop is unchanged, lagging, never the sole driver. Synthesis: Hold neutral at 0.55. No new catalyst in this window — both genuinely new items confirm the range rather than breaking it, and the macro, market and recommendations beats all point the same way: wait for Wednesday. What would change the call: a hawkish FOMC statement/dot plot confirming two-plus 2027 hikes (bearish, break below $3,750) or pause language/a dovish surprise (bullish, break above $3,800); a hot or soft CPI on Dec 10 would extend or relieve the same read. Spot $3,762.98 at fetch.",
+  "created_utc": "2026-12-07T15:57:56.820663+00:00",
+  "news_impacts": [
+    {
+      "news_id": "38df7dd569a8f1c49c3cf0346fa35af0",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Rich] [FXEmpire, Dec 7] Gold and Silver Price Forecast: Rebound Faces a Fed Hike and CPI Test — already analysed; frames the week as the hike-plus-CPI test for the rebound; retail technical framing, not a bank call; consistent with the standing range read.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "15a82372726c5e75b44e2c1ee467d203",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Rich] [Investing.com, Dec 7] Gold prices retreat as investors weigh Fed tightening outlook — thin item, no pub date in the dump, already analysed; retreat on the tightening outlook adds nothing beyond the known range fade.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "8a287ec468b01a89342cbc38110a6632",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Rich] [CryptoRank, Dec 6] Gold Price Prediction: Can Gold Recover to $4,000 as Investors Reduce Risk? — content-farm price-prediction piece, already analysed; flagged as noise, never treated as a driver.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c6545fa93ce51513d4684cca5351613c",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Rich] [FOREX.com, Dec 7, 10:45 UTC] EUR/USD, Gold Forecast: Two trades to Watch — already analysed; republication of the piece read in full at 20:58 SGT; confirms the range, breaks nothing.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "4f3dc7c40882d60b521ccd57e0402edf",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Rich] [FOREX.com, Dec 7, 12:01 UTC] EUR/USD, Gold Forecast: Two trades to Watch — duplicate of the 10:45 FOREX.com item above; no separate weight.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "01bcac0fa040f5425dc9adbd113f98ed",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Rich] [Times of India, Dec 7] Gold price prediction today: What's the gold outlook for December 7, 2026 week? — content-farm price-prediction piece, already analysed; flagged as noise, never treated as a driver.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "8f2014b28abc57ddbdef00e555dcc512",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Rich] [Marketscreener, Dec 7, 14:52 UTC] UBS Adjusts Kinross Gold Price Target to $26 From $28, Maintains Buy Rating — genuinely new this window; a gold-miner equity target cut, not a bullion call; Buy maintained, negligible weight for spot gold.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "93e22d21f41fa6bbad14fa209769e416",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Rich] [Marketscreener, Dec 7, 03:26 UTC] Argonaut Securities Adjusts PDI Gold's Price Target to AU$6.80 — already analysed; small-cap miner-equity call, not a spot-gold signal.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "a1d667c854fff56299a1b8f7ed1c9bc1",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Business Insider, Dec 7, 14:32 UTC] Gold Price Today — genuinely new this window; bare price headline, deep-read via search: spot opened ~$3,795, spiked to $3,823 (highest since Nov 18), faded to ~$3,758–3,771 as the firm dollar weighed; confirms the $3,750–$3,800 range with the high rejected.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "07f7fb496a976083a8c69d9ec45fc000",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Reuters, Dec 7, 14:22 UTC] Gold retreats from two-week high; Fed rate decision in focus — already analysed; retreat from the two-week high into the Fed decision; the range confirmed, not broken.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "36855c91edd9eb13f52730b9f0471b0e",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Fortune, Dec 7, 14:03 UTC] Current price of gold as of December 7, 2026 — already analysed; price-only snapshot, no analysis; screened as noise.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "38b86886da1118136c3258009f158acb",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FT, Dec 7] Russia's A7 payments group met senior Ghanaians over gold-for-oil deal — already analysed; geopolitical/financial-plumbing colour, no near-term driver for spot gold.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "64dc402557f7919ecbd41ae3fef20539",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Nasdaq, Dec 7, 10:12 UTC] Gold Dips From Two-week Highs Ahead Of Fed Meeting — already analysed; yields edging up, dollar near its highest levels of the year; the dip is Fed anticipation, not a regime break.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "dae272ff07d2c2ff6f68fd84787e2bd5",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FXStreet, Dec 7, 11:04 UTC] Gold faces a fresh test with Fed decision and inflation data looming — excerpt read; gold stalls after three straight daily gains, ~$3,757 at writing against the $3,823 intraday high, a softer dollar cushioning the downside; the week's test is the Fed decision plus CPI.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "9b96226c71a774a869afcfe303d1a339",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FXStreet, Dec 7, 11:24 UTC] Gold: Haven appeal strengthens versus crypto – OCBC — excerpt read; OCBC: gold regaining haven appeal as Bitcoin faces quantum-security concerns; elevated real yields and a firm dollar still limit a smooth recovery, end-2027 target $4,500, support $3,500; constructive multi-year backdrop, not a near-term driver.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "XAUUSD"
+}
