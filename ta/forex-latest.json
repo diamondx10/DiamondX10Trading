@@ -1,19 +1,19 @@
 {
   "desk": "forex",
   "symbol": "EURUSD",
-  "updated_utc": "2026-12-07T02:16:00.017753+00:00",
-  "cycle_time_utc": "2026-12-07T02:16:00.014752+00:00",
-  "stamp": "20261207-0216",
+  "updated_utc": "2026-12-07T02:31:00.019372+00:00",
+  "cycle_time_utc": "2026-12-07T02:31:00.016372+00:00",
+  "stamp": "20261207-0231",
   "indicators": {
-    "sma10": 1.08243625,
-    "sma30": 1.082314761904762,
-    "rsi": 50.120481927708944,
-    "adx": 16.382316775119982,
-    "atr_pct": 0.0004786818225034583,
+    "sma10": 1.0823175,
+    "sma30": 1.0822552380952382,
+    "rsi": 42.519685039371225,
+    "adx": 16.813716110564062,
+    "atr_pct": 0.0004483434403194989,
     "h1_trend": "up"
   },
   "ta_signal": "HOLD",
-  "ta_reason": "ADX(14) (16.4) < adx_min 40 — not enough trend, no new orders",
+  "ta_reason": "ADX(14) (16.8) < adx_min 40 — not enough trend, no new orders",
   "fa": null,
   "ai": null,
   "gates": {
@@ -24,7 +24,7 @@
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "ADX(14) (16.4) < adx_min 40 — not enough trend, no new orders",
+  "reason": "ADX(14) (16.8) < adx_min 40 — not enough trend, no new orders",
   "price": null,
   "sl": null,
   "tp": null,
