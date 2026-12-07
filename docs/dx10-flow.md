@@ -76,6 +76,14 @@ thi ghi ro o duoi.
    `allow_non_demo: true` (ship chi cho ho so ftmo) — moi lan
    chap nhan deu in canh bao WARNING va ghi decisions log
    (NON-DEMO-ACCEPTED); Exness van demo-only nhu cu.
+   Tu v66 (muc 98): CHALLENGE CONFIG cho FTMO Challenge Phase 1
+   — live chi chay 1 tien trinh (1 desk active: xauusd) voi
+   XAUUSD (XA-M1.FTMO1, moi gio, khong cong sang); EURUSD ve
+   RESEARCH ONLY (params EU-P1 + cong sang giu nguyen cho
+   backtest, khong live, khong verdict mac dinh); risk XAUUSD
+   1,5% von desk = 150,00 USD/lenh tren tai khoan 10.000 USD.
+   Config nay CHI cho Phase 1 — quay lai bo 2 desk XA-M1/EU-P1
+   (muc 94) sau challenge la quyet dinh rieng cua Phu.
    Muon bat OTP lai: doi `webui.require_auth: true` trong
    config.yaml (khong can restart server — config doc moi moi
    request); muon tat tu khoi dong: `webui.auto_start: false`.
@@ -101,16 +109,16 @@ thi ghi ro o duoi.
    `quickstart.bat` thuong (khong `test`): chi tin hieu vuot qua moi
    cua moi co khuyen nghi.
 
-   **Von live (muc 75 + 94):** live tinh size theo SO DU DEMO MT5 that
+   **Von live (muc 75 + 94 + 98):** live tinh size theo SO DU DEMO MT5 that
    (`account_info().balance`) chia deu cho cac desk DANG CHAY LIVE
-   (`capital.active_desks`) — tu v60 con 2 desk (xauusd / forex)
-   nen balance 10.000 USD -> 5.000,00 USD/desk; moi desk
-   dung 1 symbol live nen risk/lenh: XAUUSD 10% = 500,00 USD,
-   EURUSD 3% = 150,00 USD; thay cho von mo
-   phong 2.500/desk trong config. Them/bot desk trong
-   `capital.active_desks` thi so du tu chia lai. Backtest/optimizer
-   van dung von mo phong 10.000 USD. Khong doc duoc so du -> live
-   GIU, khong phat khuyen nghi.
+   (`capital.active_desks`) — tu v66 con 1 desk (xauusd)
+   nen balance 10.000 USD -> 10.000,00 USD/desk; desk dung 1
+   symbol live nen risk/lenh: XAUUSD 1,5% = 150,00 USD (FTMO1,
+   muc 98 — muc cu 10% = 500,00 USD da bo vi bang dung gioi han
+   lo/ngay FTMO); thay cho von mo phong 2.500/desk trong config.
+   Them/bot desk trong `capital.active_desks` thi so du tu chia
+   lai. Backtest/optimizer van dung von mo phong 10.000 USD.
+   Khong doc duoc so du -> live GIU, khong phat khuyen nghi.
 
 **Cac tien trinh chay song song tren CUNG 1 may Windows:**
 (1) MT5 terminal Exness (demo), (2) quickstart (o tien canh, giu

@@ -114,7 +114,9 @@ def test_ftmo1_config_file_contents():
     assert scoped(ft, "BTCUSD") == scoped(base, "BTCUSD")
 
     assert ft["risk"]["per_symbol_pct"]["XAUUSD"] == 1.5
-    assert base["risk"]["per_symbol_pct"]["XAUUSD"] == 10.0
+    # Tu v66 (muc 98): config live (base) DA ap dung FTMO1 nen
+    # risk XAUUSD cua base cung la 1.5 (truoc v66 la 10.0).
+    assert base["risk"]["per_symbol_pct"]["XAUUSD"] == 1.5
     # Kho lich su van la data/history.db nhu config live.
     assert ft["history"]["db_path"] == base["history"]["db_path"]
     # Params symbol khac khong doi.

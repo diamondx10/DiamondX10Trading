@@ -21,24 +21,26 @@ fund:
 # Von LIVE (xem docs/trading-principles.md, muc 75 — Phu chot
 # phuong an A ngay 2026-12-03; mo rong 5 desk o muc 90, v55; thu
 # hep con 3 desk o muc 93, v58; thu hep con 2 desk o muc 94,
-# v60): live tinh size theo SO DU DEMO MT5 THAT
+# v60; thu hep con 1 desk o muc 98, v66 — CHI XAUUSD cho FTMO
+# Challenge Phase 1): live tinh size theo SO DU DEMO MT5 THAT
 # (account_info().balance) chia deu cho cac desk DANG CHAY LIVE
-# (active_desks) — tu v60 chi 2 desk co symbol duoc live (xauusd,
-# forex) nen moi desk nhan balance/2 (balance 10.000 USD ->
-# 5.000,00 USD/desk). Moi desk chi con dung 1 symbol live nen
-# symbol nhan ca von desk: XAUUSD risk 10% = 500,00 USD/lenh;
-# EURUSD risk 3% = 150,00 USD/lenh. Risk % theo bang
-# per_symbol_pct KHONG doi. Desk crypto / us_securities / oil
-# van co trong fund.desks (von mo phong cho backtest/optimizer)
-# nhung KHONG chay live tu v60 — symbol cua chung chi o muc
-# data + backtest + nghien cuu (BTCUSD tu v60 chi research-only,
+# (active_desks) — tu v66 chi 1 desk (xauusd) nen desk vang nhan
+# TOAN BO balance (balance 10.000 USD -> 10.000,00 USD/desk).
+# Moi desk chi con dung 1 symbol live nen symbol nhan ca von
+# desk: XAUUSD risk 1,5% = 150,00 USD/lenh (muc 98 — FTMO1).
+# Risk % theo bang per_symbol_pct KHONG doi. Desk forex /
+# crypto / us_securities / oil van co trong fund.desks (von mo
+# phong cho backtest/optimizer) nhung KHONG chay live tu v66 —
+# symbol cua chung chi o muc data + backtest + nghien cuu
+# (EURUSD tu v66 chi research-only, params EU-P1 + cong sang
+# GIU NGUYEN cho backtest; BTCUSD tu v60 chi research-only,
 # khong con verdict). Von mo phong 10.000 USD o tren CHI dung
 # cho backtest/optimizer (co so mo phong khong doi). Khong doc
 # duoc so du -> live GIU (hold), khong phat khuyen nghi, khong
 # bao gio am tham roi ve von mo phong.
 capital:
   use_demo_balance: true
-  active_desks: [xauusd, forex]
+  active_desks: [xauusd]
 risk:
   max_risk_per_trade_pct: 1.0
   # Rui ro RIENG theo symbol (% von cua symbol do). Chi nhung symbol can
@@ -53,7 +55,7 @@ risk:
   # (tool bao volume 0 chu khong tu tang rui ro) — luc do nhom quyet lai so.
   per_symbol_pct:
     EURUSD: 3.0
-    XAUUSD: 10.0
+    XAUUSD: 1.5
     BTCUSD: 8.0
     # 3 dong duoi = muc chung 1% ghi ro (rule P1 cua dot san
     # per-symbol, muc 91): de bang risk tu chua du thong tin.
@@ -171,21 +173,29 @@ strategy:
     # max hold 144. Gop: WR 55,2%, +612/1000 o risk 3%, 17/35 thang
     # lai — mien tru tieu chi thang lai kieu R2 (xem muc 91).
     EURUSD: {sma_fast: 8, sma_slow: 21, rsi_buy_low: 60, rsi_buy_high: 80, rsi_sell_low: 30, rsi_sell_high: 50, rsi_extreme_high: 80, rsi_extreme_low: 20, atr_sl_mult: 3.5, tp_mult: 1.5, trail_mult: 1.5, trailing_enabled: 0, max_hold_bars: 144, adx_min: 40, min_atr_pct: 0.001}
-    # XA-M1 (muc 94, v60 — Phu chot 2026-12-06): rule thang dot
-    # san TRONG KHUNG SANG MY (08:00-12:00 ET) — SMA 12/34 + RSI
-    # mua 50-70 / ban 25-50 + cuc tri 85/15 + ADX>=35 + ATR%>=
-    # 0,0003 + loc H1 BAT + SL 3.5xATR / TP 1.25xSL (R:R 1,25:1)
-    # + trailing TAT, max hold 72, CUNG 3 soft rule D1 o duoi
-    # (regime countertrend + persist >= 3 + ADX D1 >= 20) va cong
-    # sang xauusd-morning-gate. Engine kiem chung Dukascopy 35
-    # thang: gop WR 64,6%, +1.982/1000 o risk 10%, 18/35 thang
-    # lai, thang te nhat -107 — 3/4 tieu chi ca 3 nam (chi rot
-    # tieu chi thang lai, gioi han cau truc cua cua so 4 gio).
-    # R2 (muc 89) bi thay lam phuong phap live; config truoc v60
-    # backup tai docs/rule-backups/config.example.r2-pre-refocus.2026-12-06.yaml.
-    # CHUA xac nhan tren Exness — Phu chay
-    # backtest-xauusd-m1-exness.bat truoc khi tin live.
-    XAUUSD: {sma_fast: 12, sma_slow: 34, rsi_buy_low: 50, rsi_buy_high: 70, rsi_sell_low: 25, rsi_sell_high: 50, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 3.5, tp_mult: 1.25, trail_mult: 2.0, trailing_enabled: 0, max_hold_bars: 72, adx_min: 35, min_atr_pct: 0.0003}
+    # XA-M1.FTMO1 (muc 98, v66 — Phu duyet 2026-12-07): rule
+    # DE PASS FTMO Challenge Phase 1, XAUUSD-only, MOI GIO
+    # (khong cong gio): SMA 10/34 + RSI mua 50-75 / ban 30-45 +
+    # cuc tri 85/15 + ADX>=35 + ATR%>=0,0003 + loc H1 BAT +
+    # SL 3.0xATR / TP 2.0xSL (R:R 2:1) + trailing TAT, max hold
+    # 144, CUNG 3 soft rule D1 o duoi (regime countertrend +
+    # persist >= 3 + ADX D1 >= 20) — KHONG cong sang
+    # xauusd-morning-gate (FTMO1 giao dich moi gio thi truong
+    # mo). San boi dot san FTMO1 2026-12-07, xac nhan tren feed
+    # FTMO: 166 lenh / WR 53,0% / +63,16R (35 thang); simulator
+    # challenge (Dukascopy): pass 97,1% (monthly) / 97,4%
+    # (weekly), BREACH 0%, median 46 ngay, dip sau nhat $524 —
+    # xem ~/workspace/dx10-gold-analysis/hunt-ftmo1.md va
+    # hunted-rules/XA-M1.FTMO1/rule.yaml. Risk 1,5% = $150/lenh
+    # tren tai khoan $10.000 (desk duy nhat) — muc risk nay CHI
+    # dung khi XAUUSD la desk live duy nhat.
+    # XA-M1 goc (muc 94, v60 — khung sang My 08:00-12:00 ET)
+    # van nguyen van tai rules/XA-M1/rule.yaml (tren GitHub) va
+    # trong config backup
+    # docs/rule-backups/config.example.xa-m1-eup1-pre-ftmo1.2026-12-07.yaml.
+    # Config truoc v60 (R2) backup tai
+    # docs/rule-backups/config.example.r2-pre-refocus.2026-12-06.yaml.
+    XAUUSD: {sma_fast: 10, sma_slow: 34, rsi_buy_low: 50, rsi_buy_high: 75, rsi_sell_low: 30, rsi_sell_high: 45, rsi_extreme_high: 85, rsi_extreme_low: 15, atr_sl_mult: 3.0, tp_mult: 2.0, trail_mult: 2.0, trailing_enabled: 0, max_hold_bars: 144, adx_min: 35, min_atr_pct: 0.0003}
     # BTC-P1 (muc 91, v56 — Phu duyet 2026-12-05): pattern R2 chay
     # duoc tren BTC — SMA 9/21 + RSI 55-70 / 25-45 + ADX>=50 +
     # SL 2.5xATR / TP 1.25xSL + trailing TAT + 2 soft rule D1 o
@@ -244,8 +254,9 @@ strategy:
   # v60 (muc 94): cong sang My quay lai o dang NEO MUI GIO — khoa
   # `tz: America/New_York` trong condition lam hours doc theo gio
   # New York, tu dong theo DST (engine v5 trong soft_rules.py);
-  # 2 rule xauusd-morning-gate / eurusd-morning-gate o duoi khoa
-  # lenh moi vao 08:00-12:00 ET cho ca 2 symbol live.
+  # rule eurusd-morning-gate o duoi khoa lenh moi EURUSD vao
+  # 08:00-12:00 ET. Cong sang XAUUSD (xauusd-morning-gate) da GO
+  # tu v66 (muc 98): FTMO1 giao dich MOI GIO thi truong mo.
   # Condition v3 (muc 87 — A3, v50): d1_countertrend {sma_period}
   # chan lenh NGUOC trend D1 (SELL khi D1 close > SMA, BUY khi D1
   # close < SMA); thieu bar D1 thi khong chan (fail-open).
@@ -257,18 +268,17 @@ strategy:
   # Blackout earnings / phien dung co che cung no_trade_events.
   # Rule go sai bao loi LOUD khi load config, khong lang le bo qua.
   soft_rules:
-    # Cong sang My (muc 94, v60 — Phu chot 2026-12-06): ca 2 symbol
-    # live chi mo lenh moi 08:00-12:00 gio New York (Thu 2 - Thu 6
+    # Cong sang My (muc 94, v60 — Phu chot 2026-12-06): EURUSD
+    # chi mo lenh moi 08:00-12:00 gio New York (Thu 2 - Thu 6
     # theo ngay thi truong; cua so trong ngay nen khong can dieu
     # kien thu — ngay khong co bar thi khong co lenh). hours doc
     # theo `tz` (engine v5): mua dong EST cua = 13:00-17:00 UTC,
     # mua he EDT cua = 12:00-16:00 UTC, tu dong theo DST. effect
     # require: ngoai cua -> HOLD, khong mo lenh moi (dong lenh dang
     # mo khong bi anh huong — soft rule chi tac dong lenh MOI).
-    - name: xauusd-morning-gate
-      scope: {symbol: XAUUSD}
-      effect: require
-      condition: {type: hour_window, hours: [8, 9, 10, 11], tz: "America/New_York"}
+    # Tu v66 (muc 98): cong sang XAUUSD da GO — FTMO1 giao dich
+    # moi gio; chi eurusd-morning-gate con lai (EURUSD hien
+    # research-only, gate GIU NGUYEN cho backtest).
     - name: eurusd-morning-gate
       scope: {symbol: EURUSD}
       effect: require
@@ -512,25 +522,30 @@ mt5:
 #   chu ky M15 — symbol thu i (thu tu desk trong capital.active_desks,
 #   roi thu tu symbol trong data.symbols, chi tinh symbol DUOC LIVE —
 #   muc 91) chay o bien nen + i*step. Mac dinh 60 -> tu v60 (muc 94)
-#   2 symbol live o XAUUSD +0, EURUSD +60 giay. Moi desk 1 process
-#   live rieng, can chinh theo dong ho tuong (khong troi).
+#   2 symbol live o XAUUSD +0, EURUSD +60 giay; tu v66 (muc 98) chi
+#   1 symbol live (XAUUSD +0) nen lech pha tam thoi khong co tac
+#   dung. Moi desk 1 process live rieng, can chinh theo dong ho
+#   tuong (khong troi).
 # symbol_offsets_seconds: ghi de offset tung symbol (giay) neu can.
 # enabled_symbols (muc 91, v56; thu hep o muc 93, v58; thu hep
-#   tiep o muc 94, v60): DANH SACH DUY NHAT duoc chay live (phat
-#   khuyen nghi + tinh von + co moc lech pha). Tu v60 chi con 2
-#   symbol: XAUUSD (XA-M1) + EURUSD (EU-P1) — Phu chot 2026-12-06
-#   khi refocus he thong vao khung sang My (muc 94). BTCUSD rut
-#   khoi live thanh RESEARCH-ONLY (van o data.symbols + params
-#   BTC-P1 cho backtest/nghien cuu; khong con sinh verdict).
-#   INTC / NVDA / USOIL / AMD / UKOIL / ETHUSD / BNBUSD van o
-#   trong data.symbols (data + backtest + nghien cuu) nhung KHONG
+#   tiep o muc 94, v60; thu hep con 1 symbol o muc 98, v66):
+#   DANH SACH DUY NHAT duoc chay live (phat khuyen nghi + tinh
+#   von + co moc lech pha). Tu v66 chi con 1 symbol: XAUUSD
+#   (XA-M1.FTMO1) — Phu chot 2026-12-07 cho FTMO Challenge
+#   Phase 1 ("tap trung vao xauusd", khong EURUSD o Phase 1).
+#   EURUSD (EU-P1) rut khoi live thanh RESEARCH-ONLY (van o
+#   data.symbols + params EU-P1 + cong sang cho backtest/nghien
+#   cuu; khong con sinh verdict mac dinh — xem muc 98).
+#   BTCUSD tu v60 (muc 94) cung RESEARCH-ONLY. INTC / NVDA /
+#   USOIL / AMD / UKOIL / ETHUSD / BNBUSD van o trong
+#   data.symbols (data + backtest + nghien cuu) nhung KHONG
 #   live. Bo khoa nay (hoac de rong) thi moi symbol trong
 #   data.symbols deu live nhu cu.
 live:
   timeframe: M15
   interval_min: 15
   stagger_step_seconds: 60
-  enabled_symbols: ["XAUUSD", "EURUSD"]
+  enabled_symbols: ["XAUUSD"]
 # Che do khuyen nghi (xem docs/live-loop.md §6).
 # require_confirmation: true thi tool KHONG tu dat lenh khi co tin hieu:
 #   chi gui khuyen nghi Telegram kem nut "Dat lenh", cho bam nut moi dat

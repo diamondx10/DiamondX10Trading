@@ -180,13 +180,13 @@ def test_per_symbol_table_from_example_yaml():
                    "tp_mult": 1.5, "trail_mult": 1.5,
                    "trailing_enabled": 0, "max_hold_bars": 144,
                    "adx_min": 40, "min_atr_pct": 0.001},
-        # XA-M1 (muc 94, v60).
-        "XAUUSD": {"sma_fast": 12, "sma_slow": 34, "rsi_buy_low": 50,
-                   "rsi_buy_high": 70, "rsi_sell_low": 25,
-                   "rsi_sell_high": 50, "rsi_extreme_high": 85,
-                   "rsi_extreme_low": 15, "atr_sl_mult": 3.5,
-                   "tp_mult": 1.25, "trail_mult": 2.0,
-                   "trailing_enabled": 0, "max_hold_bars": 72,
+        # XA-M1.FTMO1 (muc 98, v66).
+        "XAUUSD": {"sma_fast": 10, "sma_slow": 34, "rsi_buy_low": 50,
+                   "rsi_buy_high": 75, "rsi_sell_low": 30,
+                   "rsi_sell_high": 45, "rsi_extreme_high": 85,
+                   "rsi_extreme_low": 15, "atr_sl_mult": 3.0,
+                   "tp_mult": 2.0, "trail_mult": 2.0,
+                   "trailing_enabled": 0, "max_hold_bars": 144,
                    "adx_min": 35, "min_atr_pct": 0.0003},
         # BTC-P1 (muc 91, v56).
         "BTCUSD": {"sma_fast": 9, "sma_slow": 21, "rsi_buy_low": 55,

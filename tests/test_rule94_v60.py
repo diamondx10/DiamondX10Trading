@@ -68,26 +68,29 @@ def _epoch(year, month, day, hour):
 
 # ---------------------------------------------------------- live set
 def test_shipped_live_set_is_two_symbols():
+    # Ten test giu tu v60 (bo 2). Tu v66 (muc 98): tap live con
+    # 1 symbol — XAUUSD (XA-M1.FTMO1); EURUSD rut thanh
+    # research-only cho FTMO Challenge Phase 1.
     cfg = _shipped_cfg()
-    assert cfg["live"]["enabled_symbols"] == ["XAUUSD", "EURUSD"]
-    assert live_enabled_symbols(cfg) == {"XAUUSD", "EURUSD"}
-    assert active_live_desks(cfg) == ["xauusd", "forex"]
-    assert symbol_schedule(cfg) == {"XAUUSD": 0, "EURUSD": 60}
+    assert cfg["live"]["enabled_symbols"] == ["XAUUSD"]
+    assert live_enabled_symbols(cfg) == {"XAUUSD"}
+    assert active_live_desks(cfg) == ["xauusd"]
+    assert symbol_schedule(cfg) == {"XAUUSD": 0}
     assert _desk_symbols(cfg, "xauusd") == ["XAUUSD"]
-    assert _desk_symbols(cfg, "forex") == ["EURUSD"]
+    assert _desk_symbols(cfg, "forex") == []
     assert _desk_symbols(cfg, "crypto") == []
 
 
 def test_shipped_capital_split_two_desks():
     # Kiem qua code that: balance 10.000 chia 2 desk -> 5.000/desk;
     # moi desk 1 symbol live nen risk/lenh = ca von desk x risk %.
+    # Tu v66 (muc 98): con 1 desk -> 10.000/desk, XAUUSD 1,5% = 150.
     cfg = _shipped_cfg()
     total, caps = resolve_live_capital(cfg, _Account(10000.0))
     assert total == pytest.approx(10000.0)
-    assert caps == {"xauusd": pytest.approx(5000.0),
-                    "forex": pytest.approx(5000.0)}
-    expected_risk = {"XAUUSD": 500.00, "EURUSD": 150.00}
-    for desk, symbol in (("xauusd", "XAUUSD"), ("forex", "EURUSD")):
+    assert caps == {"xauusd": pytest.approx(10000.0)}
+    expected_risk = {"XAUUSD": 150.00}
+    for desk, symbol in (("xauusd", "XAUUSD"),):
         symbols = _desk_symbols(cfg, desk)
         assert symbols == [symbol]
         per_symbol = split_desk_capital(caps[desk], len(symbols))
@@ -97,30 +100,31 @@ def test_shipped_capital_split_two_desks():
 
 # ---------------------------------------------------------- XA-M1
 def test_shipped_xauusd_is_xa_m1_verbatim():
+    # Ten test giu tu v60. Tu v66 (muc 98): XA-M1 thay bang
+    # XA-M1.FTMO1 (SMA 10/34, RSI 50-75/30-45, SL 3.0 / TP 2.0,
+    # max hold 144) + risk 1,5%.
     cfg = _shipped_cfg()
     xa = build_strategy("xauusd", symbol="XAUUSD", cfg=cfg)
     p = xa.params
-    assert (p["sma_fast"], p["sma_slow"]) == (12, 34)
-    assert (p["rsi_buy_low"], p["rsi_buy_high"]) == (50, 70)
-    assert (p["rsi_sell_low"], p["rsi_sell_high"]) == (25, 50)
+    assert (p["sma_fast"], p["sma_slow"]) == (10, 34)
+    assert (p["rsi_buy_low"], p["rsi_buy_high"]) == (50, 75)
+    assert (p["rsi_sell_low"], p["rsi_sell_high"]) == (30, 45)
     assert (p["rsi_extreme_high"], p["rsi_extreme_low"]) == (85, 15)
-    assert p["atr_sl_mult"] == 3.5 and p["tp_mult"] == 1.25
-    assert p["trailing_enabled"] == 0 and p["max_hold_bars"] == 72
+    assert p["atr_sl_mult"] == 3.0 and p["tp_mult"] == 2.0
+    assert p["trailing_enabled"] == 0 and p["max_hold_bars"] == 144
     assert p["adx_min"] == 35 and p["min_atr_pct"] == 0.0003
-    assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == 10.0
+    assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == 1.5
 
 
 def test_shipped_xauusd_soft_rules_morning_plus_three_d1():
+    # Ten test giu tu v60. Tu v66 (muc 98): cong sang XAUUSD da
+    # GO — chi con 3 soft rule D1 (FTMO1 giao dich moi gio).
     cfg = _shipped_cfg()
     rules = resolve_soft_rules(cfg, "xauusd", "XAUUSD")
     assert [r["name"] for r in rules] == [
-        "xauusd-morning-gate", "xauusd-d1-regime-filter",
+        "xauusd-d1-regime-filter",
         "xauusd-d1-persist-gate", "xauusd-d1-adx-gate"]
     by_name = {r["name"]: r for r in rules}
-    gate = by_name["xauusd-morning-gate"]
-    assert gate["condition"] == MORNING_COND
-    assert gate["effect"] == "require"
-    assert gate["scope"] == {"symbol": "XAUUSD"}
     assert by_name["xauusd-d1-regime-filter"]["condition"] == {
         "type": "d1_countertrend", "sma_period": 20}
     assert by_name["xauusd-d1-persist-gate"]["condition"] == {
@@ -155,12 +159,13 @@ def test_shipped_eurusd_is_eu_p1_plus_morning_gate():
 
 
 # ------------------------------------------------- cong sang (hanh vi)
-@pytest.mark.parametrize("symbol,desk", [("XAUUSD", "xauusd"),
-                                         ("EURUSD", "forex")])
+@pytest.mark.parametrize("symbol,desk", [("EURUSD", "forex")])
 def test_shipped_morning_gate_dst_behaviour(symbol, desk):
     # Danh gia condition LAY TU CONFIG SHIP qua engine that:
     # mua dong (EST) cua 08:00-12:00 ET = 13:00-17:00 UTC;
     # mua he (EDT) cua = 12:00-16:00 UTC.
+    # Tu v66 (muc 98): chi EURUSD con cong sang (XAUUSD FTMO1
+    # giao dich moi gio, khong con hour_window).
     cfg = _shipped_cfg()
     rules = resolve_soft_rules(cfg, desk, symbol)
     cond = [r["condition"] for r in rules
@@ -194,7 +199,8 @@ def test_btcusd_research_only_coverage_kept():
     assert "BTCUSD" not in live_enabled_symbols(cfg)
     assert "BTCUSD" not in symbol_schedule(cfg)
     pairs = verdict_auto.watched_symbols(cfg)
-    assert {s for _d, s in pairs} == {"XAUUSD", "EURUSD"}
+    # Tu v66 (muc 98): tap live con XAUUSD (FTMO1).
+    assert {s for _d, s in pairs} == {"XAUUSD"}
 
 
 def test_ai_block_unchanged():

@@ -60,34 +60,36 @@ class _Account:
 def test_shipped_live_set_is_confirmed_three():
     # Ten test giu tu v58 (bo 3 xac nhan). Tu v60 (muc 94): tap
     # live con 2 symbol — XAUUSD (XA-M1) + EURUSD (EU-P1);
-    # BTCUSD rut thanh research-only.
+    # BTCUSD rut thanh research-only. Tu v66 (muc 98): tap live
+    # con 1 symbol — XAUUSD (XA-M1.FTMO1); EURUSD rut thanh
+    # research-only cho FTMO Challenge Phase 1.
     cfg = _shipped_cfg()
     # Thu tu trong config: XAUUSD dau tien.
     assert cfg["live"]["enabled_symbols"] == [
-        "XAUUSD", "EURUSD"]
+        "XAUUSD"]
     assert live_enabled_symbols(cfg) == {
-        "XAUUSD", "EURUSD"}
-    assert active_live_desks(cfg) == ["xauusd", "forex"]
+        "XAUUSD"}
+    assert active_live_desks(cfg) == ["xauusd"]
 
 
 def test_shipped_stagger_offsets_three_symbols():
     cfg = _shipped_cfg()
     assert symbol_schedule(cfg) == {
-        "XAUUSD": 0, "EURUSD": 60}
+        "XAUUSD": 0}
 
 
 def test_shipped_capital_split_three_desks():
     # Code that: resolve_live_capital chia balance cho
     # len(capital.active_desks) — tu v60 con 2 desk -> 5.000,00/desk
     # o balance 10.000; moi desk dung 1 symbol live nen symbol
-    # nhan ca von desk.
+    # nhan ca von desk. Tu v66 (muc 98) con 1 desk -> 10.000/desk,
+    # risk/lenh XAUUSD 1,5% = 150.
     cfg = _shipped_cfg()
     total, caps = resolve_live_capital(cfg, _Account(10000.0))
     assert total == pytest.approx(10000.0)
-    assert caps == {"xauusd": pytest.approx(5000.0),
-                    "forex": pytest.approx(5000.0)}
-    expected_risk = {"XAUUSD": 500.00, "EURUSD": 150.00}
-    for desk, symbol in (("xauusd", "XAUUSD"), ("forex", "EURUSD")):
+    assert caps == {"xauusd": pytest.approx(10000.0)}
+    expected_risk = {"XAUUSD": 150.00}
+    for desk, symbol in (("xauusd", "XAUUSD"),):
         symbols = _desk_symbols(cfg, desk)
         assert symbols == [symbol]
         per_symbol = split_desk_capital(caps[desk], len(symbols))
@@ -112,8 +114,9 @@ def test_watched_symbols_default_is_live_set():
     cfg = _shipped_cfg()
     pairs = verdict_auto.watched_symbols(cfg)
     # Tu v60 (muc 94): tap live con XAUUSD + EURUSD.
-    assert {s for _d, s in pairs} == {"XAUUSD", "EURUSD"}
-    assert {d for d, _s in pairs} == {"xauusd", "forex"}
+    # Tu v66 (muc 98): tap live con XAUUSD (FTMO1).
+    assert {s for _d, s in pairs} == {"XAUUSD"}
+    assert {d for d, _s in pairs} == {"xauusd"}
 
 
 def test_watched_symbols_desk_override_unfiltered():

@@ -113,14 +113,16 @@ def test_shipped_config_xauusd_r2_untouched():
     # Ten test giu tu v56 (R2 nguyen ven). Tu v60 (muc 94): XA-M1
     # THAY R2 lam phuong phap live XAUUSD — params + rule da doi
     # (xem tests/test_rule94_v60.py); risk 10% giu nguyen.
+    # Tu v66 (muc 98): XA-M1.FTMO1 thay XA-M1 — params FTMO1,
+    # chi 3 rule D1 (khong cong sang), risk 1,5%.
     cfg = load_config(str(REPO_ROOT / "config.example.yaml"))
     xa = build_strategy("xauusd", symbol="XAUUSD", cfg=cfg)
-    assert (xa.params["sma_fast"], xa.params["sma_slow"]) == (12, 34)
-    assert xa.params["adx_min"] == 35 and xa.params["max_hold_bars"] == 72
+    assert (xa.params["sma_fast"], xa.params["sma_slow"]) == (10, 34)
+    assert xa.params["adx_min"] == 35 and xa.params["max_hold_bars"] == 144
     assert [r["name"] for r in xa.soft_rules] == [
-        "xauusd-morning-gate", "xauusd-d1-regime-filter",
+        "xauusd-d1-regime-filter",
         "xauusd-d1-persist-gate", "xauusd-d1-adx-gate"]
-    assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == 10.0
+    assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == 1.5
 
 
 def test_shipped_config_live_set_is_three_symbols():
@@ -129,18 +131,20 @@ def test_shipped_config_live_set_is_three_symbols():
     # BTCUSD (BTC-P1); INTC/USOIL that bai tren Exness, NVDA chi
     # dat mot phan (WR < 45%) nen Phu khong chon. v60 (muc 94):
     # refocus con 2 symbol — XAUUSD (XA-M1) + EURUSD (EU-P1);
-    # BTCUSD rut thanh research-only.
+    # BTCUSD rut thanh research-only. v66 (muc 98): con 1 symbol
+    # — XAUUSD (XA-M1.FTMO1) cho FTMO Challenge Phase 1; EURUSD
+    # rut thanh research-only.
     cfg = load_config(str(REPO_ROOT / "config.example.yaml"))
     assert cfg["live"]["enabled_symbols"] == [
-        "XAUUSD", "EURUSD"]
+        "XAUUSD"]
     assert live_enabled_symbols(cfg) == {
-        "XAUUSD", "EURUSD"}
+        "XAUUSD"}
     assert symbol_schedule(cfg) == {
-        "XAUUSD": 0, "EURUSD": 60}
-    # capital.active_desks cung thu hep con 2 desk co symbol live
-    # (muc 94) — von demo chia deu cho 2 desk nay.
+        "XAUUSD": 0}
+    # capital.active_desks cung thu hep con 1 desk co symbol live
+    # (muc 98) — von demo khong chia nua, XAUUSD nhan toan bo.
     assert cfg["capital"]["active_desks"] == [
-        "xauusd", "forex"]
+        "xauusd"]
     assert _desk_symbols(cfg, "crypto") == []
     assert _desk_symbols(cfg, "us_securities") == []
     assert _desk_symbols(cfg, "oil") == []
