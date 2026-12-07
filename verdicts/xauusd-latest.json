@@ -9,8 +9,8 @@
   "risks": [
     "No clearly gold-negative headline in this window — no bearish risk from news."
   ],
-  "note": "Auto verdict (gen-verdict.py, v41) for desk xauusd: neutral conf 0.50 from 7 gold headlines (news score +0.0, bull +0.0 / bear -0.0, price nudge +0.0 on -0.16% move). Spot gold $3,759.15. Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10). FA direction only — no fresh TA (local Dukascopy bars end 2026-11-30); entry prices still come from MT5.",
-  "created_utc": "2026-12-07T05:56:49.708304+00:00",
+  "note": "Auto verdict (gen-verdict.py, v41) for desk xauusd: neutral conf 0.50 from 8 gold headlines (news score +0.0, bull +0.0 / bear -0.0, price nudge +0.0 on +0.21% move). Spot gold $3,767.15. Deterministic tier-weighted keyword scorer (tier1 x2 / tier2 x1 / tier3 x0.5, per-article cap +/-3.5, neutral band +/-10). FA direction only — no fresh TA (local Dukascopy bars end 2026-11-30); entry prices still come from MT5.",
+  "created_utc": "2026-12-07T06:26:16.735009+00:00",
   "news_impacts": [],
   "symbol": "XAUUSD"
 }
