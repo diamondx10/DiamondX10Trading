@@ -996,7 +996,11 @@ def _write_config(server, login, telegram_enabled=False, telegram_chat_id="",
     """
     example = ROOT / "config.example.yaml"
     text = example.read_text(encoding="utf-8")
-    text = text.replace("provider: simulated", "provider: mt5", 1)
+    # Neo vao dong config that (newline + indent): needle tran
+    # "provider: simulated" trung dong COMMENT "# provider: simulated
+    # | mt5" o tren truoc, khien config sinh ra giu provider simulated
+    # va step 6 dry-run chet (muc 96).
+    text = text.replace("\n  provider: simulated", "\n  provider: mt5", 1)
     text = text.replace("login: 0", f"login: {login}", 1)
     text = text.replace('server: ""', f'server: "{server}"', 1)
     text = _apply_telegram_to_config_text(text, telegram_enabled,

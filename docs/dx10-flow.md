@@ -14,7 +14,8 @@ thi ghi ro o duoi.
    login, mat khau nhap an — lan dau hoi 1 lan roi tu luu MA HOA
    bang DPAPI, lan sau khong hoi nua, muc 81; xoa mat khau da luu:
    `python -m diamondx10 forget-password`; xem `docs/mt5-demo.md`
-   §0) -> kiem tra demo -> dry-run -> hoi
+   §0) -> kiem tra demo -> dry-run (buoc 6; config.yaml sinh ra
+   phai co data.provider: mt5 — muc 96) -> hoi
    Telegram (token bot + chat_id, Enter de bo qua) -> token GitHub
    cho TA sync (muc 83: lan dau hoi 1 lan roi tu luu MA HOA bang
    DPAPI, lan sau khong hoi nua; Enter de bo qua — live van chay,

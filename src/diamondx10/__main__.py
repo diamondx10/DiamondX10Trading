@@ -102,6 +102,14 @@ def _mt5_context(cfg, desk, symbol=None, mt5_module=None):
 
     mt5 = load_mt5(mt5_module)
     feed = build_feed(cfg, desk, symbol=symbol, mt5_module=mt5_module)
+    if not hasattr(feed, "account_info"):
+        # Provider 'simulated' (SimulatedFeed) khong co tai khoan MT5 —
+        # bao ValueError ro rang (vong dry-run catch ValueError) thay vi
+        # AttributeError traceback (muc 96).
+        raise ValueError(
+            "data.provider is 'simulated' — mt5-dry-run/mt5-trade need a "
+            "real MT5 feed; set data.provider: mt5 in config.yaml."
+        )
     account = feed.account_info()
     server = (cfg.get("mt5") or {}).get("server") or ""
     return feed, mt5, account, server
