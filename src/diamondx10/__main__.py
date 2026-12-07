@@ -1243,6 +1243,11 @@ def main(argv=None):
                         "(nen that tu kho lich su Phase A/C)")
     b.add_argument("--timeframe", default="M15",
                    help="khung nen khi --source history (mac dinh M15)")
+    b.add_argument("--config", default=None, metavar="PATH",
+                   help="doc config tu file nay thay cho config.yaml "
+                        "(vd config.ftmo1.yaml de kiem chung rule "
+                        "XA-M1.FTMO1 — v63); file khong ton tai thi "
+                        "bao loi, KHONG am tham roi ve config mac dinh")
     c = sub.add_parser("compare",
                        help="so sanh chien luoc bang walk-forward, "
                             "chi tinh OOS (mo phong)")
@@ -1746,6 +1751,20 @@ def main(argv=None):
         tprint("term.cli.demo_done", cfg)
     elif args.cmd == "backtest":
         try:
+            if getattr(args, "config", None):
+                # --config (v63): nap lai cfg tu file chi dinh (vd
+                # config.ftmo1.yaml) de kiem chung 1 rule chua nam
+                # trong config live. File thieu -> loi LOUD, khong
+                # roi ve config mac dinh (load_config tu roi ve
+                # config.example.yaml khi path khong ton tai — o day
+                # phai chan truoc de tranh kiem chung nham rule).
+                if not Path(args.config).exists():
+                    raise ValueError(
+                        f"--config: khong tim thay file {args.config!r} "
+                        "— kiem tra lai duong dan (khong dung config "
+                        "mac dinh, tranh kiem chung nham rule)")
+                cfg = dict(load_config(args.config))
+                cfg["language"] = "en"
             start = (_parse_backtest_date(args.from_date, "from")
                      if args.from_date else None)
             end = (_parse_backtest_date(args.to_date, "to")
