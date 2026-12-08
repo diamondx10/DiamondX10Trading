@@ -1,19 +1,19 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-08T04:30:00.011634+00:00",
-  "cycle_time_utc": "2026-12-08T04:30:00.006135+00:00",
-  "stamp": "20261208-0430",
+  "updated_utc": "2026-12-08T04:45:00.014972+00:00",
+  "cycle_time_utc": "2026-12-08T04:45:00.009971+00:00",
+  "stamp": "20261208-0445",
   "indicators": {
-    "sma10": 3781.017,
-    "sma30": 3777.52,
-    "rsi": 58.178084201261555,
-    "adx": 17.079446780208205,
-    "atr_pct": 0.0028068843148753024,
+    "sma10": 3780.0379999999996,
+    "sma30": 3777.8314705882353,
+    "rsi": 48.08110065170179,
+    "adx": 15.916522933219156,
+    "atr_pct": 0.0027015751364227346,
     "h1_trend": "down"
   },
   "ta_signal": "HOLD",
-  "ta_reason": "ADX(14) (17.1) < adx_min 35 — not enough trend, no new orders",
+  "ta_reason": "ADX(14) (15.9) < adx_min 35 — not enough trend, no new orders",
   "fa": null,
   "ai": null,
   "gates": {
@@ -24,7 +24,7 @@
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "ADX(14) (17.1) < adx_min 35 — not enough trend, no new orders",
+  "reason": "ADX(14) (15.9) < adx_min 35 — not enough trend, no new orders",
   "price": null,
   "sl": null,
   "tp": null,
