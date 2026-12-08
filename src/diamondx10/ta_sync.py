@@ -154,9 +154,12 @@ def build_record(*, cfg=None, desk, symbol, cycle_time, state=None,
     """Xay ban ghi TA cho 1 symbol trong 1 chu ky (thuan, khong I/O).
 
     state: dict tich luy trong live.process_symbol (indicators,
-    ta_signal, ta_reason, h1_trend, ai, fa, gates). result: dict ket
-    qua process_symbol tra ve (status/reason/price/sl/tp/volume/
-    risk_usd/pending_id). Thieu du lieu -> null, khong bao gio raise.
+    ta_signal, ta_reason, h1_trend, d1_trend, d1_adx, ai, fa, gates).
+    result: dict ket qua process_symbol tra ve (status/reason/price/
+    sl/tp/volume/risk_usd/pending_id). Thieu du lieu -> null, khong
+    bao gio raise. d1_trend/d1_adx (muc 103, v72): trang thai D1 live
+    DA tinh cho cac soft rule D1 — cung dinh dang voi h1_trend
+    ('up'/'down'/'flat'); thieu -> null.
     """
     state = state if isinstance(state, dict) else {}
     result = result if isinstance(result, dict) else {}
@@ -177,6 +180,11 @@ def build_record(*, cfg=None, desk, symbol, cycle_time, state=None,
         h1_trend = _to_str(h1_trend.get("direction"))
     else:
         h1_trend = _to_str(h1_trend)
+    d1_trend = state.get("d1_trend")
+    if isinstance(d1_trend, dict):
+        d1_trend = _to_str(d1_trend.get("direction"))
+    else:
+        d1_trend = _to_str(d1_trend)
     record = {
         "desk": str(desk),
         "symbol": str(symbol),
@@ -190,6 +198,8 @@ def build_record(*, cfg=None, desk, symbol, cycle_time, state=None,
             "adx": _to_float(indicators.get("adx")),
             "atr_pct": _to_float(indicators.get("atr_pct")),
             "h1_trend": h1_trend,
+            "d1_trend": d1_trend,
+            "d1_adx": _to_float(state.get("d1_adx")),
         },
         "ta_signal": _to_str(state.get("ta_signal")),
         "ta_reason": _to_str(state.get("ta_reason")),

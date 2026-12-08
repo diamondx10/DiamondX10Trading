@@ -665,7 +665,8 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # loi som (chi bao null, quyet dinh ERROR). Day len GitHub nam o
     # run_live_cycle, NGOAI duong quyet dinh giao dich.
     _ta = {"indicators": None, "ta_signal": None, "ta_reason": None,
-           "h1_trend": None, "ai": None, "fa": None,
+           "h1_trend": None, "d1_trend": None, "d1_adx": None,
+           "ai": None, "fa": None,
            "gates": {"kill_switch": None, "session": None,
                      "market_closed": None, "margin": None,
                      "trade_allowed": None}}
@@ -792,6 +793,16 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     _ta["ta_reason"] = sig.get("reason")
     _htf = sig.get("htf_trend")
     _ta["h1_trend"] = _htf.get("direction") if isinstance(_htf, dict) else None
+    # TA sync (muc 103, v72): phoi trang thai D1 live DA tinh o tren
+    # cho cac soft rule D1 (d1_regimes + d1_adx) vao ban ghi — dung
+    # lai gia tri, KHONG tinh lai lan hai. d1_regimes la dict theo
+    # sma_period cua cac rule d1_countertrend; nhieu period thi lay
+    # period nho nhat (XAUUSD chi co 1 rule: sma_period 20). Khong co
+    # rule D1 / thieu bar D1 -> None -> ban ghi null (fail-open nhu
+    # chinh cac soft rule).
+    if isinstance(d1_regimes, dict) and d1_regimes:
+        _ta["d1_trend"] = d1_regimes[sorted(d1_regimes)[0]]
+    _ta["d1_adx"] = d1_adx
     _ta["gates"]["session"] = ta_sync.session_open(
         cfg, symbol, _ctx.get("hour_utc"), _ctx.get("bar_time"))
     # (5b) Du doan AI outcome (muc 65) — CHI LA BOI CANH: gan

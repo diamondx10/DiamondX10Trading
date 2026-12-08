@@ -79,7 +79,7 @@ def _state_buy():
         "indicators": {"sma_fast": 3640.1, "sma_slow": 3635.5, "rsi": 61.0,
                        "adx": 33.2, "atr_pct": 0.05},
         "ta_signal": "BUY", "ta_reason": "SMA 10 > SMA 30, RSI 61",
-        "h1_trend": "up",
+        "h1_trend": "up", "d1_trend": "up", "d1_adx": 27.4,
         "ai": {"win_prob": 0.52, "blocked": False},
         "fa": {"direction": "buy", "confidence": 0.615, "factor": 1.0,
                "blocked": False, "status": "ok"},
@@ -112,7 +112,8 @@ def test_build_record_schema():
     assert rec["cycle_time_utc"].startswith("2026-12-04T07:15")
     assert rec["indicators"] == {"sma10": 3640.1, "sma30": 3635.5,
                                  "rsi": 61.0, "adx": 33.2, "atr_pct": 0.05,
-                                 "h1_trend": "up"}
+                                 "h1_trend": "up", "d1_trend": "up",
+                                 "d1_adx": 27.4}
     assert rec["ta_signal"] == "BUY"
     assert rec["fa"] == {"direction": "buy", "confidence": 0.615,
                          "factor": 1.0, "blocked": False, "status": "ok"}
@@ -135,13 +136,37 @@ def test_build_record_missing_data_nulls_no_raise():
                                state=None, result=None)
     assert rec["indicators"] == {"sma10": None, "sma30": None, "rsi": None,
                                  "adx": None, "atr_pct": None,
-                                 "h1_trend": None}
+                                 "h1_trend": None, "d1_trend": None,
+                                 "d1_adx": None}
     assert rec["ta_signal"] is None and rec["fa"] is None
     assert rec["ai"] is None and rec["decision"] is None
     assert rec["gates"] == {"kill_switch": None, "session": None,
                             "market_closed": None, "margin": None,
                             "trade_allowed": None}
     assert rec["price"] is None and rec["pending_order_id"] is None
+
+
+def test_build_record_d1_fields_forms():  # muc 103, v72
+    when = datetime(2026, 12, 4, 7, 15, tzinfo=timezone.utc)
+    # Dang dict {direction} (nhu h1_trend dict) -> lay direction.
+    state = _state_buy()
+    state["d1_trend"] = {"direction": "down"}
+    rec = ta_sync.build_record(cfg={}, desk="xauusd", symbol="XAUUSD",
+                               cycle_time=when, state=state,
+                               result=_result_recommended())
+    assert rec["indicators"]["d1_trend"] == "down"
+    assert rec["indicators"]["d1_adx"] == 27.4
+    # d1_adx khong phai so -> None, khong raise; d1_trend 'flat' giu
+    # nguyen (consumer VM map 'flat' -> 0).
+    state = _state_buy()
+    state["d1_trend"] = "flat"
+    state["d1_adx"] = "khong-phai-so"
+    rec = ta_sync.build_record(cfg={}, desk="xauusd", symbol="XAUUSD",
+                               cycle_time=when, state=state,
+                               result=_result_recommended())
+    assert rec["indicators"]["d1_trend"] == "flat"
+    assert rec["indicators"]["d1_adx"] is None
+    json.dumps(rec)
 
 
 # --- session_open -----------------------------------------------------

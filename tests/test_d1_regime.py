@@ -405,6 +405,70 @@ def test_live_d1_fetched_from_feed(_tmp_decisions, tmp_path):
     assert result["status"] == "HELD"
     assert "xauusd-d1-regime-filter" in result["reason"]
     assert mt5.sent_orders == []
+
+
+# --- TA sync phoi D1 (muc 103, v72) --------------------------------------
+
+def _cfg_d1_full():
+    """Cfg nhu _cfg_d1_only + ca 3 rule D1 cua FTMO1 (regime + persist
+    + adx) de luong D1 (d1_adx) cung duoc tinh."""
+    cfg = _cfg_d1_only()
+    cfg["strategy"]["soft_rules"] = [
+        dict(D1_RULE),
+        {"name": "xauusd-d1-persist-gate", "scope": {"symbol": "XAUUSD"},
+         "effect": "block",
+         "condition": {"type": "d1_persist_min", "days": 3}},
+        {"name": "xauusd-d1-adx-gate", "scope": {"symbol": "XAUUSD"},
+         "effect": "block",
+         "condition": {"type": "d1_adx_min", "value": 20}},
+    ]
+    return cfg
+
+
+def test_live_ta_sync_record_carries_d1_trend(_tmp_decisions, tmp_path):
+    from test_live import FakeLiveFeed, FakeMT5Live
+
+    cfg = _cfg_d1_only()
+    mt5 = FakeMT5Live()
+    feed = FakeLiveFeed(_epoch_bars(_sell_closes()), latest=95.0, mt5=mt5)
+    outcome_path = tmp_path / "signal-outcomes.jsonl"
+    result = _call_xauusd(cfg, mt5, feed, outcome_path,
+                          d1_bars=_daily_bars(45))
+    ind = result["ta_sync"]["indicators"]
+    # Bar D1 tang deu -> regime 'up' — cung gia tri soft rule da dung.
+    assert ind["d1_trend"] == "up"
+    # Cfg chi co rule regime -> chua tinh luong D1 -> d1_adx null.
+    assert ind["d1_adx"] is None
+
+
+def test_live_ta_sync_record_carries_d1_adx(_tmp_decisions, tmp_path):
+    from test_live import FakeLiveFeed, FakeMT5Live
+
+    cfg = _cfg_d1_full()
+    mt5 = FakeMT5Live()
+    feed = FakeLiveFeed(_epoch_bars(_sell_closes()), latest=95.0, mt5=mt5)
+    outcome_path = tmp_path / "signal-outcomes.jsonl"
+    result = _call_xauusd(cfg, mt5, feed, outcome_path,
+                          d1_bars=_daily_bars(45))
+    ind = result["ta_sync"]["indicators"]
+    assert ind["d1_trend"] == "up"
+    assert isinstance(ind["d1_adx"], float) and ind["d1_adx"] > 0
+
+
+def test_live_ta_sync_record_d1_null_when_bars_missing(_tmp_decisions,
+                                                       tmp_path):
+    from test_live import FakeLiveFeed, FakeMT5Live
+
+    cfg = _cfg_d1_full()
+    mt5 = FakeMT5Live()
+    feed = FakeLiveFeed(_epoch_bars(_sell_closes()), latest=95.0, mt5=mt5)
+    outcome_path = tmp_path / "signal-outcomes.jsonl"
+    result = _call_xauusd(cfg, mt5, feed, outcome_path)
+    ind = result["ta_sync"]["indicators"]
+    assert ind["d1_trend"] is None and ind["d1_adx"] is None
+    assert result["status"] == "TRADED"  # fail-open nhu chinh soft rule
+
+
 def test_run_segment_d1_blocks_counter_trend_trade():
     strat = _strategy_with_d1_rule()
     bars = _m15_sell_bars(n=200)
