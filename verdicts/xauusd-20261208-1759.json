@@ -1,0 +1,259 @@
+{
+  "desk": "xauusd",
+  "analyst": "Yuling Pan",
+  "direction": "neutral",
+  "confidence": 0.7,
+  "drivers": [
+    "Dec 9 FOMC: a 25bp hike is fully priced (~95% per Reuters, Dec 7; 5% chance of a 50bp hike, CME FedWatch) — the statement, the dot plot and the press conference, not the decision, are the tradable catalyst.",
+    "Five genuinely new items this window, none a catalyst: the Reuters retreats wire re-enters (Dec 7, 19:12 UTC) — spot fell 0.8-1% to ~$3,759.57 after Monday's $3,822.83 high, with the 25bp hike fully priced and a ~65% chance of another in January; Gold Fields drops its $26B Northern Star bid (Mining.com, Dec 8, 14:42 UTC) after the board's unanimous rejection — miner M&A, no bullion supply impact; the Fortune Dec 7 price snapshot and the CME Group futures listing add no analysis; the BofA Royal Gold target cut to $219 from $222 is a miner-equity call, not a bullion call.",
+    "Range $3,750-$3,800 intact: spot $3,772.44 at this round's fetch; Monday's three-week high above $3,820 was rejected and downside attempts held above $3,755 (FXStreet, Dec 8, 09:44 and 11:11 UTC).",
+    "ING (via FXStreet, Dec 8, 09:44 UTC): little dollar upside from the announcement, and the median dot plot is expected to show just one more hike in 2027 — that trims the hawkish tail and is mildly bullish colour, but still range-bound ahead of the decision.",
+    "Expectations backdrop unchanged: seven-desk median Dec-2026 target $4,600 (unverified-external, corroborated again this round via the FX Bank Forecast Dec 6 consensus check: Goldman $4,150, UBS $5,000, JPM $4,500, CIBC $4,500, Deutsche Bank $4,600, HSBC $4,750, RBC $4,929); the targeted search found no fresh institutional bullion call; Beinsure corroborates the Goldman Dec-2026 cut to $4,150 from $4,650 and UBS Dec-2026 $4,500 / Dec-2027 $5,000.",
+    "The dollar rebound caps the upside for now: DXY around 104.85, close to its 21-month high of 105.31 (FXStreet, Dec 8, 11:11 UTC).",
+    "Structural support unchanged: the PBoC has extended its gold purchases to 25 consecutive months — a slow-burn bid, not a trigger for this cycle."
+  ],
+  "risks": [
+    "A hawkish FOMC statement/dot plot confirming two-plus 2027 hikes would firm the dollar and break gold below $3,750.",
+    "A hot November CPI on Dec 10 (08:30 ET) would extend the hiking-path repricing and pressure gold further.",
+    "A dovish surprise (pause language) against one-sided hike pricing risks a sharp upside squeeze through $3,800.",
+    "Thin pre-FOMC liquidity: range-edge moves before Wednesday may be false breaks.",
+    "The tech sell-off is two-sided for gold: risk-off supports haven demand, but broad liquidation can drag it down with equities."
+  ],
+  "note": "Kathy (macro): No dedicated macro-policy article in this dump again — the feed returned no macro-policy piece, so Kathy worked from the macro content inside the gold coverage, and it is unchanged. A 25bp hike tomorrow is fully priced (~95% per Reuters, Dec 7; 5% chance of a 50bp hike, CME FedWatch), with one to two further hikes now expected in early 2027; ING (via FXStreet, Dec 8, 09:44 UTC) cautions that the median dot plot is expected to show just one more hike in 2027 and sees little dollar upside from the announcement — that trims the hawkish tail without changing the regime. The dollar sits near its 21-month high (DXY around 104.85 against 105.31, FXStreet, Dec 8, 11:11 UTC), which caps gold's upside until the statement lands. Mini-conclusion: the macro regime is unchanged — a pre-FOMC holding pattern, and the statement and dots tomorrow are the only macro event that can move the call; lean neutral, with the balance of risks two-sided. Yumi (gold market): Gold is still pinned in the $3,750-$3,800 range: spot $3,772.44 at this round's fetch, Monday's three-week high above $3,820 rejected, downside attempts held above $3,755 (FXStreet, Dec 8). The window's five genuinely new items add no driver: the Reuters retreats wire re-enters (spot fell 0.8% to $3,759.57 after the $3,822.83 high — range confirmation with a downward tilt), Gold Fields drops its $26B Northern Star bid after the board's unanimous rejection (miner M&A, a symptom of gold's slide rather than a driver), and the Fortune Dec 7 snapshot, the CME futures listing and the BofA Royal Gold miner-equity cut are price markers or sector news. The rest of the beat is standing colour: the FT's 'anti-robot trade' frames gold as a hedge against automation-driven disruption (mildly bullish structural colour), and the mining items (Northern Star rejecting Gold Fields, Barrick's Pascua-Lama closure, Eldorado copper shipments) are sector news with no near-term spot impact. Mini-conclusion: the gold market itself is waiting — no fresh flow, no fresh demand signal, range intact; lean neutral with a mild bearish tilt from the retreat and the firm dollar. Rich (recommendations): No fresh institutional bullion call again — the targeted search returns only the standing seven-desk consensus (median Dec-2026 $4,600, FX Bank Forecast, Dec 6: Goldman $4,150, UBS $5,000, JPM $4,500, CIBC $4,500, Deutsche Bank $4,600, HSBC $4,750, RBC $4,929 — unverified-external), with the aggregators still disagreeing on older vintages (Goldman $4,900, JPM $6,000, UBS $5,200) and discarded; Beinsure corroborates the Goldman Dec-2026 cut to $4,150 from $4,650 and UBS Dec-2026 $4,500 / Dec-2027 $5,000. Inside the dump, the FXStreet stalls piece (Dec 8, 09:44 UTC) keeps its near-term bullish structure above $3,755, and the FOREX.com dollar-limits piece argues the Fed decision and CPI could expose the limits of dollar strength — both mildly bullish colour. The rest is noise, flagged as such: the CryptoRank and Times of India prediction pieces are content-farm format with no institutional call inside, and the UBS Kinross ($26 from $28, Buy maintained), Argonaut PDI and BofA Royal Gold ($219 from $222) targets are miner-equity calls, not bullion drivers. Mini-conclusion: the expectations backdrop is unchanged and still bullish at long range, but it is a backdrop, not a trigger for this cycle; lean neutral-to-mildly-bullish. Synthesis: The team holds neutral at 0.70. FA-SCORE-1 (shadow): Điểm hướng FA 0.483 (48.3%), formula direction neutral, formula confidence 0.78 (78%). Beat scores: macro — no items in this dump (weight redistributed); gold market 0.445 (44.5%); recommendations 0.549 (54.9%). The items that moved the score most are the Reuters retreats wire -1 (re-entering at full fresh weight as an established outlet) on the bearish side, against the FT anti-robot piece +1, the FXStreet stalls piece +1 (ING dot read) and the FOREX.com dollar-limits piece +1 on the bullish side; the score moved from 0.493 (49.3%) at 01:30 to 0.483 (48.3%) as the Reuters -1 re-entered and the Gold Fields bid-collapse (0), CME listing (0) and BofA miner-equity cut (0) entered at full fresh weight, while the Economic Times prediction piece (0) dropped out; the gold beat eased from 0.460 (46.0%) to 0.445 (44.5%) and the recommendations beat from 0.553 (55.3%) to 0.549 (54.9%). Confidence is held at 0.70, unchanged from the 01:30 round, because the balancing evidence is unchanged on both sides — this window added five genuinely new items but no genuine catalyst at all (a re-entered retreat wire, a collapsed miner bid, two price markers and a miner-equity cut), spot sits mid-range, and tomorrow's FOMC caps any stronger call. Dịch (Mai Hoa): quẻ Hỏa Phong Đỉnh (số 50), hào động 3, quẻ biến Hỏa Thủy Vị Tế — the cast is unchanged from the 01:00 and 01:30 rounds because the hour branch is still Sửu (01:00-03:00 SGT) and the lunar day (11th month, day 1) is unchanged, so the moment's hexagram is the same. Đỉnh is the Cauldron, the vessel being remade: the fire below is lit and the contents are cooking, but line 3 changes the handles, so the vessel cannot yet be lifted — the push toward $3,800 is underway but the means to carry it higher are still being refitted; the change to Vị Tế (Before Completion) says the crossing is not finished — the Fed decision tomorrow is the far bank not yet reached, so wait and discern rather than force the move. The Dịch lean is balanced-waiting. What would change the call: a hawkish dot plot pencilling in two-plus 2027 hikes would turn the call bearish toward $3,750 and below; a dovish surprise, or a soft CPI on Dec 10, would turn it bullish through $3,800. Spot $3,772.44.",
+  "created_utc": "2026-12-08T17:59:00+00:00",
+  "news_impacts": [
+    {
+      "news_id": "4065211832b1084c6e219cc94f9eeec5",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.7,
+      "summary": "[Kathy] [Reuters, Dec 7, 19:12 UTC] Gold retreats from over two-week high, Fed rate decision in focus — re-enters the dump this round; deep-read via search (syndication): spot fell 0.8% to $3,759.57 after hitting $3,822.83, its highest since Nov 18, as the dollar held near its highest levels of the year; traders price a 95% chance of a 25bp hike and 5% of 50bp, with the 2027 hike count trimmed from three to two after the soft NFP. Why it matters: the retreat plus the firm dollar is the bearish side of the pre-FOMC balance — range confirmation with a downward tilt; scored -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "5d28f04e604401b1fc99eea775044189",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.7,
+      "summary": "[Kathy] [FXStreet, Dec 8, 11:11 UTC] Gold consolidates below $3,800 amid pre-Fed caution, US Dollar rebound — body excerpt read again: gold treads water around $3,786 after touching $3,823 on Monday (highest since Nov 18) while DXY rebounds to ~104.85, near its 21-month high of 105.31; a 25bp hike Wednesday is widely expected, lifting the range to 4.00%-4.25%, with the dot plot the real question. Why it matters: the dollar rebound is the near-term cap on gold and the hike is fully priced, so the read is wait-for-the-statement — mildly bearish pressure inside a held range; scored -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "60868e45d25a774e9e27a80ab053b36a",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [USA Today, Dec 8, 14:14 UTC] Gold Price Today on December 08, 2026 — daily price snapshot, headline-only, no analysis. Why it matters: price marker only; adds no driver and is scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "7abb8a413c97bc10ff447aa1032ca355",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Yahoo Finance, Dec 8, 12:19 UTC] Gold prices open lower ahead of Fed meeting later today — daily price colour, headline-only. Why it matters: confirms the pre-Fed caution tone without adding a driver; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "36855c91edd9eb13f52730b9f0471b0e",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Fortune, Dec 7, 14:03 UTC] Current price of gold as of December 7, 2026 — price snapshot, re-enters the dump this round; already deep-read in an earlier window (open $3,817, high $3,821, low $3,749, close ~$3,779 — the $3,750 floor held, $3,800 rejected). Why it matters: a price marker, not a driver; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "20b2ef902af3ac832dacf672b2f8bc01",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Fortune, Dec 8, 14:09 UTC] Current price of gold as of December 8, 2026 — headline-only price snapshot; deepened by search in the previous round, which returned only corroborating spot context (~$3,777-$3,782 across public price pages) and no analysis. Why it matters: a price marker, not a catalyst; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "602b54eac315d64ab51194f310ce8757",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.7,
+      "summary": "[Yumi] [FT, Dec 8, 06:30 UTC] Gold, the anti-robot trade? — frames gold as the hedge against automation-driven disruption. Why it matters: mildly bullish structural colour — gold as the trade against a machine-driven world — but a framing piece, not a near-term trigger; scored +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "38b86886da1118136c3258009f158acb",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [FT, Dec 7, 05:00 UTC] Russia's A7 payments group met senior Ghanaians over gold-for-oil deal — high-level talks on Moscow's sanctions-evasion network using gold-for-oil. Why it matters: geopolitical background with no near-term spot-gold driver; standing context, scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "4912247a751a9553972ecfff31e26f7b",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Nasdaq, Dec 8, 09:59 UTC] Gold Holds Steady As Fed Begins Two-day Meeting — gold held steady on Tuesday after retreating from a more than two-week high. Why it matters: the range holds and the meeting has begun; steady, not directional; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "7342115855b46dbe22da3ce1e469bc3d",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Nasdaq, Dec 7, 18:45 UTC] Gold Ticks Lower As Investors Focus On Fed's Upcoming Interest Rate Decision — gold roughly flat on Monday, offsetting three sessions of gains, as traders parse Friday's weaker-than-anticipated NFP data, which raised doubts about the Fed's ability to tighten. Why it matters: flat price with a dovish-tilted detail (NFP doubts on tightening) balanced against Fed focus — net neutral; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "64dc402557f7919ecbd41ae3fef20539",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Nasdaq, Dec 7, 10:12 UTC] Gold Dips From Two-week Highs Ahead Of Fed Meeting — gold pulled back from two-week highs as Treasury yields edged up and the dollar held near its highest levels of the year. Why it matters: yields-plus-dollar pressure is the bearish side of the pre-FOMC balance; scored -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "760c7df0552b2183356fbc59950b189e",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Mining.com, Dec 8, 14:42 UTC] Gold Fields drops $26B bid for Australia's top gold miner — genuinely new this round; deep-read via search: Gold Fields walked away hours after Northern Star's board unanimously rejected the sweetened A$39.3B ($25.9B) offer, ending a near-three-month pursuit; the revised offer was little changed from September, partly because the fall in gold prices weighed on mining stocks. Why it matters: miner M&A sector news — the collapsed deal is a symptom of gold's slide, not a driver of spot gold; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "3eabb56d97754645c70f694f1afbe592",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Mining.com, Dec 7, 20:50 UTC] Eldorado Gold starts copper concentrate shipments from Skouries mine to Aurubis smelter — commencement of shipments into the European processing market. Why it matters: copper, not gold, and operational news — no spot-gold driver; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "00cf00d2bc4b3d953004ec30bc770c23",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Mining.com, Dec 7, 19:08 UTC] Northern Star Resources board unanimously rejects Gold Fields takeover bid — the board resisted despite a sweeter offer for Australia's biggest gold miner. Why it matters: miner M&A sector colour only, no bullion-price driver; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "e80f1134e7381e6972eab06ad3381f1b",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Mining.com, Dec 7, 13:33 UTC] Barrick's $8 billion gold dream faces a $136 million final chapter — Chilean authorities backed an 11-year restoration programme for the Pascua-Lama site. Why it matters: a long-term project closure with no near-term supply impact on spot gold; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "273bf25c79f581740a7ecfba4cd9a512",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [CME Group, Dec 7, 08:00 UTC] Gold futures pull back from $3,800 ahead of FOMC and CPI data — futures listing page, no news content beyond the headline. Why it matters: range confirmation in headline form only; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "752310064e9ae8c2b5c68ee87fcabf71",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.7,
+      "summary": "[Yumi] [FXStreet, Dec 7, 16:24 UTC] Why is Gold correcting as Bitcoin steadies? — cross-asset colour piece on gold correcting while Bitcoin steadies. Why it matters: a correction/rotation narrative that leans mildly bearish for gold's near-term momentum; scored -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "38df7dd569a8f1c49c3cf0346fa35af0",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [FXEmpire, Dec 7, 12:42 UTC] Gold and Silver Price Forecast: Rebound Faces a Fed Hike and CPI Test — forecast-format headline, no institutional call inside. Why it matters: frames the week as a Fed-plus-CPI test, which is true but already the team's standing read; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "58bf875dbf7eace209055291de53241d",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [Investing.com] Gold prices mixed as investors weigh Fed outlook ahead of policy meeting — headline deep-read in an earlier round (search): spot fell 0.2% to $3,774.75 while US gold futures rose 0.4% to $3,799.75. Why it matters: genuinely mixed — spot and futures pulling opposite ways into the Fed — and the PBoC's 25th consecutive month of buying stands behind it as slow-burn support; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "7a1969725068450aba2abc2587ddbeba",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.7,
+      "summary": "[Rich] [FXStreet, Dec 8, 09:44 UTC] Gold Price Forecast: XAU/USD stalls below $3,800 within a near-term bullish structure — body excerpt read again: consolidating just below $3,800 after Monday's fresh three-week highs above $3,820, downside attempts held above $3,755; futures have fully priced a 25bp hike plus one to two more in early 2027, which ING warns might be excessive, and ING sees little dollar upside from the announcement. Why it matters: the near-term structure stays bullish and the ING dot read trims the hawkish tail — the most bullish item in the window; scored +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "e000cc057741f5026d101a250be71f5e",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [FOREX.com, Dec 7, 10:45 UTC] EUR/USD, Gold Forecast: Two trades to Watch — forecast-format headline, no institutional bullion call inside. Why it matters: noise-format, no driver; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "f4b14f75559ca3e0998e71d93cfe866f",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.7,
+      "summary": "[Rich] [FOREX.com, Dec 7, 16:45 UTC] Gold forecast: Fed decision and CPI could expose limits to dollar strength — the title itself argues the Fed decision and CPI could expose the limits of dollar strength. Why it matters: a mildly bullish claim for gold — if dollar strength is capped, the pre-FOMC cap on gold loosens after the events; scored +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "8a287ec468b01a89342cbc38110a6632",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [CryptoRank, Dec 6, 18:18 UTC] Gold Price Prediction: Can Gold Recover to $4,000 as Investors Reduce Risk? — content-farm prediction format. Why it matters: noise, flagged as such — no institutional call, no driver; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "2d360295c111a16b6bdcffcb1c768390",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [TMGM, Dec 7, 16:37 UTC] Bitcoin vs Gold Outlook: BTC rebounds as XAU retreats below $3,800 — cross-asset outlook, headline-only. Why it matters: colour on the crypto-gold rotation, not an institutional bullion call; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "01bcac0fa040f5425dc9adbd113f98ed",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [The Times of India, Dec 7, 06:10 UTC] Gold price prediction today: What's the gold outlook for December 7, 2026 week? — daily prediction-format piece. Why it matters: noise, flagged as such — no institutional call; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "70fceb079d4fdef571ffc94166fe58be",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [The Times of India, Dec 8, 06:24 UTC] Gold price prediction today: Should you buy gold on dips? Check December 8, 2026 outlook — daily prediction-format piece. Why it matters: noise, flagged as such — no institutional call; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "93e22d21f41fa6bbad14fa209769e416",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [Marketscreener/Argonaut Securities, Dec 7, 03:26 UTC] Argonaut Securities Adjusts PDI Gold's Price Target to AU$6.80 — a miner-equity target, not a bullion call. Why it matters: not a driver for spot gold; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "8f2014b28abc57ddbdef00e555dcc512",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [Marketscreener/UBS, Dec 7, 14:52 UTC] UBS Adjusts Kinross Gold Price Target to $26 From $28, Maintains Buy Rating — a miner-equity target cut with the Buy rating maintained. Why it matters: a miner-equity call, not a bullion driver; scored 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "4d8e60dbc9c524b55fd399efce2948ea",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [TipRanks/BofA, Dec 7, 12:50 UTC] Royal Gold price target lowered to $219 from $222 at BofA — genuinely new this round; a miner-equity target cut, re-entering the dump after dropping out at 00:30. Why it matters: a miner-equity call, not a bullion driver; scored 0.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "XAUUSD"
+}
