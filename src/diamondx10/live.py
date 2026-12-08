@@ -16,6 +16,7 @@ import time
 from datetime import datetime, timezone
 
 from . import audit as audit_mod
+from . import long_break_flat
 from . import outcomes as outcomes_mod
 from . import portfolio_review
 from . import ta_sync
@@ -1500,6 +1501,33 @@ def _run_portfolio_review(cfg, desk, symbol, *, feed, mt5, result,
         realized_today=realized_today)
 
 
+def _run_long_break_flat(cfg, desk, symbol, *, feed, mt5, account=None,
+                         server=None, manager="", telegram=None,
+                         now=None):
+    """Tat toan cuong buc truoc quang nghi dai cho 1 symbol (muc 104).
+
+    Chay ngay sau review danh muc cua chu ky: neu thoi gian ET dang
+    trong cua so dong truoc 1 quang nghi > 2 gio (dong cua Thu Sau /
+    le My dong som / toi truoc ngay nghi ca ngay) thi dong MOI vi the
+    mo cua symbol — TU DONG, khong cho bam nut (co che tuan thu luat
+    funded Standard cua FTMO, khac dong som de xuat muc 99). Gui tin
+    Telegram dung CUNG duong gui nhu review danh muc (ham tiem vao
+    cua chu ky, khong thi telegram.send_message khi bat) — tin thong
+    tin nhu WATCH, khong nut. Loi o day chi ghi log o diem goi —
+    run_long_break_flat tu nuot loi dong tung vi the.
+    """
+    send = None
+    if telegram is not None:
+        send = telegram
+    elif telegram_mod.telegram_enabled(cfg):
+        def send(text, reply_markup=None):
+            return telegram_mod.send_message(
+                text, cfg=cfg, reply_markup=reply_markup)
+    return long_break_flat.run_long_break_flat(
+        cfg, desk, symbol, mt5=mt5, feed=feed, manager=manager,
+        now=now, send=send, account_info=account, server=server)
+
+
 def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                    mt5_module=None, telegram=None, feed_factory=None,
                    volume=None, now=None, verdict_store=None,
@@ -1687,6 +1715,19 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                     state_path=review_state_path)
             except Exception as exc:  # noqa: BLE001 — phong thu lop cuoi
                 tprint("term.live.portfolio_review_warn", cfg,
+                       symbol=symbol, exc=exc)
+            # Tat toan truoc quang nghi dai (muc 104): dong cuong buc
+            # moi vi the mo khi dang trong cua so truoc quang nghi
+            # > 2 gio (cuoi tuan / nghi le dai) — tuan thu luat FTMO
+            # funded Standard, TU DONG khong cho duyet. NGOAI duong
+            # quyet dinh: loi o day khong bao gio lam hong chu ky.
+            try:
+                _run_long_break_flat(
+                    cfg, desk, symbol, feed=feed, mt5=mt5,
+                    account=account, server=server, manager=manager,
+                    telegram=telegram, now=now)
+            except Exception as exc:  # noqa: BLE001 — phong thu lop cuoi
+                tprint("term.live.long_break_flat_warn", cfg,
                        symbol=symbol, exc=exc)
             try:
                 save_guard_and_positions(guard, positions)

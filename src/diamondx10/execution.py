@@ -388,7 +388,7 @@ def _realized_pnl(mt5, ticket, fallback):
 
 def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
                    account_info=None, server=None, broker_symbol=None,
-                   deviation=20):
+                   deviation=20, reason_label=None, order_comment=None):
     """Dong 1 vi the MT5 dang mo (muc 99 — dong som theo review Yuling).
 
     position: dict vi the da chuan hoa (portfolio_review.normalize_
@@ -401,6 +401,12 @@ def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
     tick: dong LONG bang bid, dong SHORT bang ask. Retcode khac
     TRADE_RETCODE_DONE thi raise RuntimeError kem retcode + comment
     (listener hien nguyen van len Telegram nhu luong dat lenh).
+
+    reason_label / order_comment (muc 104): nhan ly do ghi vao
+    decisions log + comment gan len lenh MT5 — mac dinh None giu
+    nguyen van ban muc 99 ("portfolio review, rule 99" /
+    "DiamondX10 CLOSE (rule 99)"); duong tat toan cuong buc muc 104
+    truyen nhan LONG-BREAK-FLAT cua no.
 
     Tra {"status": "CLOSED", "request", "order", "price", "pnl",
     "retcode"} va ghi 1 dong decisions log "CLOSE".
@@ -444,7 +450,7 @@ def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
         "price": price,
         "deviation": int(deviation),
         "magic": 20261126,
-        "comment": "DiamondX10 CLOSE (rule 99)",
+        "comment": order_comment or "DiamondX10 CLOSE (rule 99)",
         "type_time": getattr(mt5, "ORDER_TIME_GTC", 0),
         "type_filling": getattr(mt5, "ORDER_FILLING_IOC", 1),
     }
@@ -463,7 +469,7 @@ def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
         symbol, "CLOSE",
         f"CLOSE {side} {symbol} {volume:g} lot @ {price} "
         f"(ticket {ticket}) realized P/L {pnl:.2f} USD "
-        f"(portfolio review, rule 99)",
+        f"({reason_label or 'portfolio review, rule 99'})",
         desk=desk, manager=manager)
     return {"status": "CLOSED", "request": request,
             "order": getattr(result, "order", None), "price": price,

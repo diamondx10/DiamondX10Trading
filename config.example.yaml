@@ -606,6 +606,61 @@ portfolio:
   # hoat khi ngay that su xau.
   daily_loss_escalate_usd: 350
   daily_loss_close_all_usd: 425
+# Tat toan cuong buc truoc QUANG NGHI THI TRUONG DAI (muc 104, v73 —
+# xem docs/trading-principles.md muc 104 va docs/live-loop.md §6):
+# luat FTMO Account (funded) loai Standard cam giu vi the qua moi
+# quang nghi thi truong dai hon 2 gio (cuoi tuan, nghi le dai); Phu
+# lenh 2026-12-08 ap dung ngay tu giai doan Challenge (phuong an C
+# cua audit ftmo-intraday — da do: 180 lenh, +74,27R, mo phong
+# challenge 97,1%/96,1%, 0 breach, in-sample Dukascopy). Co che CHI
+# DONG vi the (khong mo lenh, khong doi tin hieu/sizing): trong cua
+# so close_lead_minutes phut ngay truoc khi quang nghi > nguong bat
+# dau, live dong TOAN BO vi the mo cua symbol duoc bat, o gia thi
+# truong, TU DONG khong cho bam nut (co che tuan thu, khac dong som
+# de xuat muc 99), ghi decisions log LONG-BREAK-FLAT + gui 1 tin
+# Telegram thong tin (cung duong WATCH muc 99). Quang nghi ngay
+# 17:00-18:00 ET (1 gio) KHONG bao gio kich hoat.
+long_break_flat:
+  # Cong tong cua co che.
+  enabled: true
+  # Chi quang nghi dai hon so gio nay moi kich hoat (luat FTMO: > 2).
+  break_threshold_hours: 2
+  # Cua so dong: bat dau truoc gio dong cua bao nhieu phut (dong o
+  # gia thi truong trong cua so nay la xap xi duoc chap nhan cua
+  # phep do backtest — walker dong o gia dong cua bar cuoi).
+  close_lead_minutes: 15
+  # Ngay nghi CA NGAY (gio ET, thi truong vang dong cua tron ngay):
+  # live tat toan o cua so truoc 17:00 ET cua ngay giao dich lien
+  # truoc. Danh sach 12/2026-12/2027 theo lich le My / CME Globex —
+  # PHAI ra soat dinh ky (doi chieu FTMO Trading Updates truoc moi
+  # mua le), vi FTMO co the lech lich CME.
+  holiday_dates_et:
+    - "2026-12-25"  # Giangsinh (Thu Sau)
+    - "2027-01-01"  # Tet duong lich (Thu Sau)
+    - "2027-04-02"  # Good Friday
+    - "2027-12-24"  # Giangsinh bu (Thu Sau; 25/12/2027 la Thu Bay)
+  # Ngay DONG CUA SOM: ngay ET -> gio dong cua ET cua phien do.
+  # Nghi 3,5-4,5 gio toi 18:00 ET cung ngay (hoac dai hon neu hom
+  # sau nghi ca ngay / la cuoi tuan) — deu > nguong 2 gio. Gio dong
+  # lay theo phep phat hien quang nghi tren du lieu Dukascopy cua
+  # audit (bar cuoi 14:15 ET -> dong 14:30; dem Giangsinh bar cuoi
+  # 13:30 -> dong 13:45) — PHAI ra soat dinh ky nhu tren.
+  early_close_et:
+    "2026-12-24": "13:45"  # dem Giangsinh
+    "2027-01-18": "14:30"  # MLK Day
+    "2027-02-15": "14:30"  # Presidents Day
+    "2027-05-31": "14:30"  # Memorial Day
+    "2027-06-18": "14:30"  # Juneteenth bu (19/6/2027 la Thu Bay)
+    "2027-07-05": "14:30"  # Quoc khanh My bu (4/7/2027 la Chu nhat)
+    "2027-09-06": "14:30"  # Labor Day
+    "2027-11-25": "14:30"  # Thanksgiving
+    "2027-12-23": "13:45"  # dem Giangsinh (24/12/2027 nghi ca ngay)
+    "2027-12-31": "13:45"  # dem Tet duong lich bu (1/1/2028 la Thu Bay)
+  # Bat/tat RIENG theo symbol (opt-in: symbol khong liet ke = tat).
+  # Khoa rieng ghi de khoa chung o tren neu can. Hien chi XAUUSD
+  # live (muc 98) nen chi XAUUSD bat.
+  per_symbol:
+    XAUUSD: {enabled: true}
 # Canh bao Telegram (Phase D — xem docs/live-loop.md).
 # Mac dinh TAT (enabled: false): chi gui khi user bat len + co token/chat_id.
 # Token KHONG ghi vao file nay: dat bien moi truong ten trong

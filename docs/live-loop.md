@@ -353,6 +353,25 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
   P/L thực hiện không có (mô phỏng) thì bỏ qua leo thang, log ghi
   rõ. Xem `docs/trading-principles.md` mục 100.
 
+- **Tất toán cưỡng bức trước quãng nghỉ dài (mục 104 — tuân thủ
+  FTMO, TỰ ĐỘNG, không nút bấm):** cùng chu kỳ, ngay sau review danh
+  mục, live kiểm tra cơ chế `long_break_flat` (block
+  `long_break_flat:` trong config; xem `docs/trading-principles.md`
+  mục 104): nếu giờ ET đang trong cửa sổ `close_lead_minutes` phút
+  trước khi một quãng nghỉ thị trường **> 2 giờ** bắt đầu — đóng cửa
+  thứ Sáu 17:00 ET, ngày lễ Mỹ đóng cửa sớm (`early_close_et`), tối
+  trước ngày nghỉ cả ngày (`holiday_dates_et`) — live đóng **toàn
+  bộ** vị thế mở của symbol được bật (hiện chỉ XAUUSD) ở giá thị
+  trường qua `execution.close_position`, **không chờ duyệt** (đây
+  là van tuân thủ luật funded Standard của FTMO, khác hẳn khuyến
+  nghị đóng sớm mục 99 ở trên). Quãng nghỉ ngày 17:00–18:00 ET
+  (1 giờ) không bao giờ kích hoạt. Mỗi lần đóng ghi decisions log
+  `CLOSE` với lý do `LONG-BREAK-FLAT`; đóng thất bại ghi
+  `LONG-BREAK-FLAT-FAILED` và thử lại ở chu kỳ sau còn trong cửa
+  sổ. Sau chu kỳ có đóng/thất bại, live gửi 1 tin Telegram **thông
+  tin** (cùng đường gửi như tin WATCH — không nút, không stream
+  mới). Lỗi cơ chế không làm hỏng chu kỳ live.
+
 ## 7. Giới hạn cần biết
 
 - **Trên Linux không có MT5:** `live` báo lỗi sạch 1 dòng
@@ -391,6 +410,10 @@ thì lệnh mới được đặt (xem `docs/trading-principles.md` mục 41–4
   (mục 99): `review_position()`, `PendingCloseStore`
   (`decisions/pending-closes.json`), state edge-trigger
   (`decisions/portfolio-review-state.json`), `run_portfolio_review()`.
+- `src/diamondx10/long_break_flat.py` — tất toán cưỡng bức trước
+  quãng nghỉ thị trường dài (mục 104): `long_break_cfg()`,
+  `flat_break_at()`, `run_long_break_flat()`; điểm dán
+  `live._run_long_break_flat()` chạy sau review danh mục mỗi chu kỳ.
 - `src/diamondx10/listener.py` — `run_listener()`, lệnh
   `telegram-listen` (long-poll nút bấm, đặt lệnh DEMO theo lệnh chờ;
   đóng vị thế theo khuyến nghị đóng `cls:<id>` / `keep:<id>` — mục 99).
