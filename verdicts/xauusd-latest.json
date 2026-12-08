@@ -4,12 +4,11 @@
   "direction": "neutral",
   "confidence": 0.55,
   "drivers": [
-    "Dec 9 FOMC: a 25bp hike is ~95% priced (Reuters, Dec 7, 19:12 UTC; FXStreet, Dec 7, 23:19 UTC: the 25bp hike is fully priced, target range to 4.00%-4.25%) — the statement, dot plot and Chair Warsh's press conference, not the decision, are the tradable catalyst.",
-    "Soft November NFP (unexpected -6K jobs vs +90K expected; Sep-Oct revised down a combined 78K; unemployment edged down to 4.0%) trimmed 2027 hike pricing from three hikes to two — a marginal dovish shift; the labour market is viewed as stable with the Fed focused on curbing inflation, so the dovish offset stays marginal (FXStreet, Dec 7, 18:16 UTC).",
+    "Dec 9 FOMC: a 25bp hike is fully priced (FXStreet, Dec 8, 02:34 UTC: fully priced, 5.4% chance of a 50bp hike; target range to 4.00%-4.25%) — the statement, the dot plot and Chair Warsh's press conference, not the decision, are the tradable catalyst.",
+    "Soft November NFP (unexpected -6K jobs vs +90K expected; unemployment edged down to 4.0%; prior two months revised down a combined 78K) trimmed 2027 hike pricing from three hikes to two — a marginal dovish shift; the labour market is viewed as stable with the Fed focused on curbing inflation, so the dovish offset stays marginal (FXStreet, Dec 7, 18:16 UTC).",
     "Dollar softening plus easing inflation expectations (DXY reversed below 105.00 to 104.66; NY Fed Survey of Consumer Expectations showed credit and jobs difficulties while inflation expectations eased) — a second marginal dovish offset; but gold still fell while the dollar fell, so hike expectations, not the dollar, cap the rise (FXStreet, Dec 7, 21:34 UTC).",
-    "Range $3,750-$3,800 intact: spot $3,782.65 at the 03:25 UTC fetch; Bloomberg (Dec 7, 23:30 UTC, deep-read via search) has gold steadying near $3,790 after Monday's 0.4% slip, the three-day advance arrested by the AI-equity slump.",
-    "New two-sided wrinkle: weakness in AI-related equities and the need to raise cash limited gold demand — equity selloffs can prompt gold liquidation to cover losses (Bloomberg, Dec 7, 23:30 UTC; FXStreet, Dec 7, 21:34 UTC) — risk-off haven support versus broad liquidation drag.",
-    "Central-bank buying stays strong (World Gold Council: Q3 2026 purchases ~321 tonnes, +42% year-on-year; PBoC extended its gold-buying streak to 25 months in November, per Bloomberg) — supportive medium-term, not a near-term driver."
+    "Range $3,750-$3,800 intact: spot $3,788.22 at the 03:57 UTC fetch; gold snapped its three-day winning streak and retreated below $3,800 on profit-taking after the more than two-week high near $3,823 (FXStreet, Dec 7, 23:19 UTC; Dec 7, 18:16 UTC).",
+    "New two-sided wrinkle, unchanged: pessimism around AI and tech stocks after NVIDIA's Huang testimony hit equities, with gold on the back foot and the dollar diving (FXStreet, Dec 7, 21:34 UTC) — risk-off haven support versus broad liquidation drag; silver's rebound to near $46.00 despite hike expectations (FXStreet, Dec 8, 02:34 UTC) shows precious metals finding buyers even into the hike, but caution ahead of the Fed caps follow-through."
   ],
   "risks": [
     "A hawkish FOMC statement/dot plot confirming two-plus 2027 hikes would firm the dollar and break gold below $3,750.",
@@ -18,9 +17,17 @@
     "Thin pre-FOMC liquidity: range-edge moves before Wednesday may be false breaks.",
     "The AI/tech sell-off is two-sided for gold: risk-off supports haven demand, but broad liquidation can drag it down with equities."
   ],
-  "note": "Kathy (macro): No dedicated macro-policy items in this dump — the Google News Fed/CPI feed returned only the Bloomberg gold piece, so the macro read again comes from inside the gold coverage. The FXStreet excerpts read again this run carry the standing picture: the 25bp hike is fully priced, target range to 4.00%-4.25%, and Chair Warsh's press conference is the watch item, with a weak jobs report able to brake further tightening (Dec 7, 23:19 UTC); November NFP came in at -6K jobs versus +90K expected, unemployment at 4.0%, DXY at 104.66 (Dec 7, 18:16 UTC); DXY fell below 105.00 while the NY Fed survey showed credit and jobs difficulties with inflation expectations easing (Dec 7, 21:34 UTC). Nothing new — the marginal dovish offset stands, the hike is priced, and the statement and dot plot on Dec 9 are the event. Yumi (gold market): The window's one genuinely new item is the Bloomberg piece (Dec 7, 23:30 UTC), deep-read via search: gold steadied near $3,790 after slipping 0.4% on Monday, the three-day advance arrested by the AI-equity slump, and equity selloffs can prompt gold liquidation to cover losses; the 25bp hike is fully priced and the market now asks how aggressively the Fed raises in early 2027, with Thursday's CPI also watched. Spot $3,782.65 at the 03:25 UTC fetch, still inside $3,750-$3,800. The four FXStreet excerpts were read again this run and confirm the range — retreat below $3,800 on profit-taking, surrender of $3,800 even as the dollar fell, the fresh test stalling near $3,757. Range confirmed, not broken. Rich (recommendations): No fresh institutional call this window — a targeted search found no new bank bullion call beyond the standing consensus (median ~$4,600 for end-2026; UBS end-2026 $4,250 cut Dec 1 with end-2027 $5,000 kept; Goldman end-2027 $4,650; JPMorgan ~$4,600 end-2027; Bank of America 2027 average $4,813 — unverified-external). This run's search results were mostly stale aggregations carrying older, conflicting numbers and were discarded. The window's recommendations items are all already analysed: FOREX.com retail-broker pieces, the CryptoRank and Times of India content-farm price-prediction pieces (noise), the TMGM Bitcoin-vs-Gold broker piece, and two miner-equity targets (UBS Kinross $26, Argonaut PDI AU$6.80) that are not bullion calls. The expectations backdrop is unchanged — lagging, never the sole driver. Synthesis: Neutral held at 0.55 — no new catalyst in this window. Gold is pinned in the $3,750-$3,800 pre-FOMC range, spot $3,782.65, with the 25bp hike priced and the market waiting on Wednesday's statement, dot plot and Warsh press conference, then Thursday's CPI. The bearish tilt into the FOMC remains, with the same two marginal dovish offsets (soft NFP trimming 2027 hikes to two; DXY below 105 with easing inflation expectations) and the same two-sided AI-equity wrinkle. What would change the call: a hawkish statement or dot plot confirming two-plus 2027 hikes breaks the range down through $3,750 (bearish); pause language or a soft CPI breaks it up through $3,800 (bullish). Spot $3,782.65.",
-  "created_utc": "2026-12-08T03:29:30+00:00",
+  "note": "Kathy (macro): The window's only new item is the FXStreet silver piece (Dec 8, 02:34 UTC), read in full: silver pares losses to ~$45.90 in Asian hours, the 25bp hike is fully priced (5.4% chance of 50bp, target range to 4.00%-4.25%), and the dot plot plus Chair Warsh's press conference are the watch items, with the soft November jobs data prompting traders to reassess the hiking path. Nothing new beyond that — the standing picture holds: November NFP came in at -6K jobs versus +90K expected, unemployment at 4.0%, DXY at 104.66 (FXStreet, Dec 7, 18:16 UTC); DXY fell below 105.00 while the NY Fed survey showed credit and jobs difficulties with inflation expectations easing (FXStreet, Dec 7, 21:34 UTC). The marginal dovish offset stands, the hike is priced, and the statement and dot plot on Dec 9 are the event. Yumi (gold market): No new gold-market items this window. The range is intact: spot $3,788.22 at the 03:57 UTC fetch, up from $3,759.65 at the 01:30 SGT fetch but still inside $3,750-$3,800. The FXStreet excerpts read again this run confirm the range — retreat below $3,800 on profit-taking after the more than two-week high, surrender of $3,800 even as the dollar fell, the fresh test stalling near $3,757. Sellers at $3,800, buyers at $3,750, no fresh physical or flow catalyst. Rich (recommendations): No fresh institutional call in the intake. A targeted search found only a Dec 6 consensus check (FX Bank Forecast): a seven-desk median December-2026 target of $4,600, with Goldman Sachs cut to $4,150, UBS at $5,000, JPMorgan $4,500 — all far above spot but stale year-end targets with weeks left in the year, noted as unverified-external, never a cited impact. The window's recommendations items are all already analysed: FOREX.com retail-broker pieces, the CryptoRank and Times of India content-farm price-prediction pieces (noise), the TMGM Bitcoin-vs-Gold broker piece, and two miner-equity targets (UBS Kinross $26, Argonaut PDI AU$6.80) that are not bullion calls. The expectations backdrop is unchanged — lagging, never the sole driver. Synthesis: Neutral held at 0.55 — no new catalyst in this window. Gold is pinned in the $3,750-$3,800 pre-FOMC range, spot $3,788.22, with the 25bp hike priced and the market waiting on Wednesday's statement, dot plot and Warsh press conference, then Thursday's CPI. The bearish tilt into the FOMC remains, with the same two marginal dovish offsets (soft NFP trimming 2027 hikes to two; DXY below 105 with easing inflation expectations) and the same two-sided AI-equity wrinkle, now joined by silver finding buyers near $46.00 despite the hike. What would change the call: a hawkish statement or dot plot confirming two-plus 2027 hikes breaks the range down through $3,750 (bearish); pause language or a soft CPI breaks it up through $3,800 (bullish). Spot $3,788.22.",
+  "created_utc": "2026-12-08T03:59:06+00:00",
   "news_impacts": [
+    {
+      "news_id": "4d350f6da8dc7d575cb216d7da586e23",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.55,
+      "summary": "[Kathy] [FXStreet — News, Dec 8, 02:34 UTC] Silver Price Forecast: XAG/USD rises to near $46.00 despite Fed rate hike expectations — Body excerpt read this run: silver pares losses to ~$45.90 in Asian hours; the 25bp hike is fully priced (5.4% chance of 50bp), target range to 4.00%-4.25%, and the dot plot plus Warsh's press conference are the watch items; the soft November jobs data has prompted traders to reassess the hiking path. The window's only genuinely new item — confirms the standing pricing, adds no new catalyst.",
+      "affected_symbol": null
+    },
     {
       "news_id": "38df7dd569a8f1c49c3cf0346fa35af0",
       "impact": "neutral",
@@ -34,7 +41,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.55,
-      "summary": "[Rich] [Investing.com — Commodities, Dec 8] Gold prices mixed as investors weigh Fed outlook ahead of policy meeting — Thin item with no body; already analysed — no new driver.",
+      "summary": "[Rich] [Investing.com — Commodities, no date] Gold prices mixed as investors weigh Fed outlook ahead of policy meeting — Thin item with no body; already analysed — no new driver.",
       "affected_symbol": null
     },
     {
@@ -106,7 +113,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.55,
-      "summary": "[Yumi] [Google News — Gold, Dec 7, 19:12 UTC] Gold retreats from over two-week high, Fed rate decision in focus - Reuters — Gold faded from the two-week high as the Dec 9 FOMC looms; already analysed, deep-read via search in a prior run: spot fell 0.8% to $3,759.57 after hitting $3,822.83, Feb futures $3,784.50, 95% 25bp / 5% 50bp — the fade from $3,823 is the day's anchor fact.",
+      "summary": "[Yumi] [Google News — Gold, Dec 7, 02:20 UTC] Gold retreats from over two-week high, Fed rate decision in focus - Reuters — Gold faded from the two-week high as the Dec 9 FOMC looms; already analysed, deep-read via search in a prior run: spot fell 0.8% to $3,759.57 after hitting $3,822.83, Feb futures $3,784.50, 95% 25bp / 5% 50bp — the fade from $3,823 is the day's anchor fact.",
       "affected_symbol": null
     },
     {
@@ -178,15 +185,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.55,
-      "summary": "[Yumi] [OilPrice.com, Dec 7, 10:00 UTC] The Oil Lesson Warren Buffett Wrote in 1979 — Buffett essay on money-printing versus oil; body excerpt read again this run; already analysed — a 1979-letter retrospective about oil, screened as noise, not a gold driver.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "09d86c6e9b27cd64eae91937ca342dc8",
-      "impact": "neutral",
-      "direction": "neutral",
-      "confidence": 0.55,
-      "summary": "[Yumi] [Google News — Fed/CPI (gold intake), Dec 7, 23:30 UTC] Gold Steadies as Focus Turns to Federal Reserve's Rate-Hike Path - Bloomberg — THE window's one genuinely new item, deep-read via search this run (Moneycontrol syndication of the Bloomberg piece): gold steadied near $3,790 after slipping 0.4% on Monday, the three-day advance arrested by the AI-equity slump; equity selloffs can prompt gold liquidation to cover losses; the 25bp hike is fully priced and the market now asks how aggressively the Fed raises in early 2027, with Thursday's CPI also watched; the PBoC extended its buying streak to 25 months. Confirms the range, breaks nothing — no new catalyst.",
+      "summary": "[Yumi] [OilPrice.com, Dec 7, 10:00 UTC] The Oil Lesson Warren Buffett Wrote in 1979 — Buffett essay on money-printing versus oil; already analysed — a 1979-letter retrospective about oil, screened as noise, not a gold driver.",
       "affected_symbol": null
     },
     {
@@ -211,14 +210,6 @@
       "direction": "neutral",
       "confidence": 0.55,
       "summary": "[Kathy] [FXStreet — News, Dec 7, 18:16 UTC] Gold price surrenders $3,800 as Fed decision, US CPI lurk — Body excerpt read this run: gold snaps three days of gains, dropping nearly 0.80% even though November NFP was softer than expected (-6K vs +90K, unemployment 4.0%) and DXY fell to 104.66 — growing hike expectations capped the rise; the single most important macro item: the cap is hike expectations, not the dollar.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "dae272ff07d2c2ff6f68fd84787e2bd5",
-      "impact": "neutral",
-      "direction": "neutral",
-      "confidence": 0.55,
-      "summary": "[Kathy] [FXStreet — News, Dec 7, 11:04 UTC] Gold faces a fresh test with Fed decision and inflation data looming — Body excerpt read this run: gold under pressure in American hours, stalling after three straight gains, trading around $3,757 after an intraday high of $3,823; the Fed takes centre stage Wednesday, a day before the November CPI; traders have fully priced a 25bp hike and expect further increases in 2027; the dot plot and Warsh press conference could clarify the path after the disappointing NFP (Nov -6K, prior two months revised down 78K) — the full pre-FOMC picture, standing context.",
       "affected_symbol": null
     },
     {
