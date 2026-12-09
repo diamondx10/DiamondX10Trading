@@ -4,20 +4,20 @@
   "direction": "neutral",
   "confidence": 0.7,
   "drivers": [
-    "Dec 9 FOMC (14:00 ET, about four and a half hours away): a 25bp hike is fully priced (~95% per Reuters, Dec 7; 5.4% chance of a 50bp hike, FXStreet, Dec 8) — the statement, the dot plot and Chair Kevin Warsh's press conference, not the decision, are the tradable catalyst. Markets price about two to three more hikes in 2027 against a September dot plot that showed none; ING expects the new median to signal just one (FXStreet, Dec 9).",
-    "Window churn, not new evidence: one item entered the dump this round — the Yahoo Dec 9 open-lower piece (-1), re-appearing under a new id, a stale morning snapshot overtaken by the rebound — while the Nigeria 50bp-scenario piece (0) left; the FA score is 0.537 (53.7%) against 0.550 (55.0%) at 22:00, the gold beat 0.512 (51.2%) against 0.532 (53.2%), the recommendations beat 0.581 (58.1%) against 0.582 (58.2%), the macro beat empty — a small move toward balance driven by re-entry, not by any new directional item.",
-    "Range $3,750-$3,800 intact: spot $3,784.53 at this round's fetch — $7.23 higher than $3,777.30 at 22:00, about $34.53 above the floor and about $15.47 below the ceiling — on a softer dollar (DXY ~104.62, pausing below the 21-month high of 105.31) and lower yields (10y down 5bp to 4.97%, FXStreet, Dec 9).",
-    "Standing tape: Metals Focus via Kitco (Dec 8) — gold could struggle 3-6 months on Fed tightening with more hikes priced, but central-bank buying of 321 tonnes in Q3 and long-term drivers intact; UBS cut its December-2026 target to $4,250 on Dec 1 (from $4,500), moving the seven-desk median December-2026 target to $4,500; PBoC added ~20 tonnes in November, its 25th straight month of buying."
+    "Dec 9 FOMC (14:00 ET, about four hours away): a 25bp hike is fully priced (~95% per Reuters, Dec 7; 5.4% chance of a 50bp hike, FXStreet, Dec 8) — the statement, the dot plot and Chair Kevin Warsh's press conference, not the decision, are the tradable catalyst. Markets price about two to three more hikes in 2027 against a September dot plot that showed none; ING expects the new median to signal just one (FXStreet, Dec 9, 11:14 UTC).",
+    "New supportive reads this round: TD Securities via FXStreet (Dec 9, 14:12 UTC) sees a high bar for hawkish-driven selling and short covering toward $4,000 on a dovish dot; StoneX (Dec 9) reads a two-week countertrend bounce with late-December seasonality ahead; Reuters Dec 9 has gold up 0.5% as the dollar pauses. The FA score is 0.560 (56.0%) against 0.537 (53.7%) at 22:30, the gold beat 0.537 (53.7%) against 0.512 (51.2%), the recommendations beat 0.600 (60.0%) against 0.581 (58.1%), the macro beat empty.",
+    "Range $3,750-$3,800 intact: spot $3,793.59 at this round's fetch — $9.06 higher than $3,784.53 at 22:30, about $43.59 above the floor and about $6.41 below the ceiling — after Monday's $3,823 three-week high was rejected. The dollar is pausing (DXY about 104.62-104.77, below the 21-month high of 105.31) and the 10-year yield is down 5bp to 4.97% (FXStreet, Dec 9).",
+    "Balancing bearish standing views: Metals Focus via Kitco (Dec 8) says gold could struggle for another 3-6 months as Fed tightening weighs on demand; Capital Economics holds an out-of-consensus bearish call while the Fed stays hawkish (FT, Dec 8); November CPI lands tomorrow (Dec 10, 08:30 ET) as the next test."
   ],
   "risks": [
     "A hawkish FOMC statement/dot plot confirming two-plus 2027 hikes would firm the dollar and break gold below $3,750 with conviction.",
     "A hot November CPI on Dec 10 (08:30 ET) would extend the hiking-path repricing and pressure gold further.",
     "A dovish surprise (pause language, or a dot plot softer than the two hikes priced) risks a sharp upside squeeze through $3,800.",
-    "Thin pre-FOMC liquidity: range-edge moves before the decision may be false breaks — spot drifting $7.23 inside the range is drift, not a breakout.",
+    "Thin pre-FOMC liquidity: range-edge moves before the decision may be false breaks — spot drifting $9.06 inside the range is drift, not a breakout.",
     "The tech sell-off is two-sided for gold: risk-off supports haven demand, but broad liquidation can drag it down with equities."
   ],
-  "note": "Kathy (macro): The macro-policy beat is empty this round — the dump carries no macro_policy article for the ninth straight round, and the standing read is unchanged: a 25bp hike tonight is fully priced (~95% per Reuters, Dec 7; 5.4% chance of a 50bp hike, FXStreet, Dec 8), the 2027 path — not the decision — is the question, with markets pricing about two to three more hikes next year against a September dot plot that showed none, and the freshest dot read leans the other way — ING expects the new median projection to signal just one 2027 hike (FXStreet, Dec 9, 11:14 UTC) — while the dovish offset stands: the weak November jobs report (a loss of 6,000 jobs against a +90,000 forecast) makes further moves harder to justify, and the 10-year yield is down 5bp to 4.97% (FXStreet, Dec 9). The dollar sits near a 21-month high (DXY ~104.62, FXStreet, Dec 9) but paused today, giving gold its small lift. Warsh's press conference and the dot plot are the swing factors; November CPI lands tomorrow (Dec 10, 08:30 ET) as the next test. Mini-conclusion: the macro regime is unchanged — a pre-FOMC holding pattern with no macro article in the window; lean neutral, risks two-sided. Yumi (gold market): One item entered the gold beat this round — the Yahoo Dec 9 open-lower piece (-1), re-appearing under a new id, deep-read via search: spot fell to about $3,746–$3,754 in early Asian trade, down ~0.44%, before rebounding to $3,779 by 09:44 GMT — a stale morning snapshot, overtaken by the day's rebound, not fresh evidence. Nothing left the beat. The most material standing item remains the Metals Focus call via Kitco (Dec 8, 21:03 UTC): gold could struggle for another 3-6 months on Fed tightening, balanced in the same piece by central-bank buying of 321 tonnes in Q3 and long-term drivers intact. The wires still describe a market waiting, not moving: Reuters Dec 9 11:58 (+1, gold rises as the dollar pauses), the Nasdaq yields-dip bounce (+1), the Warsh focus (+1), steady as the meeting begins (0). Screened: the six Mining.com items are M&A and mine news, not price-relevant. Mini-conclusion: the gold market is drifting in the middle of its range into the decision — lean neutral, the dollar-pause relief offset by the standing 3-6 month struggle call, the single most important item still the Metals Focus call. Rich (recommendations): No item entered the recommendations beat this round and one left — the Investing.com Nigeria 50bp-scenario piece (0), a low-probability tail at ~5% priced, a scenario flag rather than a driver. The standing backdrop is unchanged: the FOREX.com Dec 9 seasonality piece (+1) holds the coiling-into-FOMC framing with the December tailwind (December closed higher in 61.1% of the past 36 years, gains arriving late in the month) plus the view that dollar strength may be running out of steam and much of the hawkish repricing is already in the price; it stays cautious near-term, wanting $3,837–$3,870 reclaimed before turning constructive. The FXStreet Dec 9 11:14 wire (+1, excerpt read again) holds the freshest mildly bullish read; the Kitco 2027 outlook tag (+1) holds the constructive 2027 backdrop; the FOREX.com dollar-limits piece is two-sided and conditional; the Coinpaper below-$3,600 piece, the GoldSilver $5,000 teaser and the Times of India daily predictions are content-farm or retail noise. A targeted search found no fresh primary institutional call the intake missed; the freshest external update (unverified-external only, never a cited impact) remains UBS cutting its December-2026 target to $4,250 on Dec 1 (from $4,500 on Nov 18), keeping end-2027 at $5,000 — the seven-desk median December-2026 target is now $4,500 (Goldman $4,150, UBS $4,250, JPMorgan $4,500, CIBC $4,500, Deutsche Bank $4,600, HSBC $4,750, RBC $4,929); today's search confirms the standing notes (Bank of America 2027 average $4,438, 2028 average $5,250, reported Dec 3; Reuters poll median 2027 $4,650; TD Securities seeing gold trending toward $5,000 late in 2027, Dec 8). The standing external notes hold: Goldman December-2026 $4,150 / end-2027 $4,650, JPMorgan Q1 2027 average $3,750 recovering to $4,500 by year-end, JPMorgan Private Bank $4,600 for December 2027, Wells Fargo end-2027 $4,300–$4,500, Morgan Stanley $5,250 for Q4 2027, Citi $4,500 over 0–3 months / $5,000 over 6–12 months, PBoC +~20 tonnes in November, 25th straight month. Mini-conclusion: the expectations backdrop stays constructive for 2027 but the near-term bank view keeps trimming — the most bearish major-bank year-end target is now Goldman's $4,150, and JPMorgan's Q1 2027 average of $3,750 sits below the current price; a lagging backdrop, never the driver; lean neutral. Synthesis: Neutral, confidence 0.70, HELD from 22:00 — and the hold needs its explanation, because the evidence barely moved: the FA score eased to 0.537 (53.7%) from 0.550 (55.0%) at 22:00, a move of 0.013 driven by window churn — the Yahoo Dec 9 open-lower piece (-1) re-entering under a new id at full fresh weight while the Nigeria 50bp-scenario piece (0) left — not by any new directional evidence, while spot is $3,784.53 against $3,777.30, up $7.23 in half an hour, still inside the $3,750–$3,800 range, about $34.53 above the floor and about $15.47 below the ceiling. The one genuinely new item is a stale morning snapshot already overtaken by the rebound, no new catalyst appeared, and the score drifted on re-entry rather than on any read changing — so confidence is held at 0.70 rather than moved, because a score drifting on window churn and a flat spot are not evidence for a stronger or weaker call, and the FOMC decision about four and a half hours away caps any stronger call either way. Điểm hướng FA 0.537 (53.7%), formula direction neutral, formula Độ tin cậy 0.75 (75%), capped to 0.65 (65%) by the FOMC event cap (the decision lands within 12 hours of this verdict): the macro beat has no scored items this round (its weight redistributed), the gold-market beat 0.512 (51.2%), the recommendations beat 0.581 (58.1%). The item that moved the score most is the re-entry of the Yahoo Dec 9 open-lower piece (-1) at full fresh weight, which pulled the gold beat from 0.532 (53.2%) to 0.512 (51.2%), while the exit of the Nigeria 50bp-scenario piece (0) left the recommendations beat essentially flat at 0.581 (58.1%) against 0.582 (58.2%). The team's call and the formula agree: neutral. Dịch (Mai Hoa): quẻ Hỏa Sơn Lữ (số 56), hào động 1, quẻ biến Thuần Ly — the same cast as 21:00, 21:30 and 22:00, the Hợi hour (21:00–22:59) still running: The Wanderer — fire on the mountain, the traveller far from home who succeeds in small things through care and avoids disputes; line 1, at the bottom, attends to trifles — keep provisions in order, make no fuss over small things, do not overreach before the road is clear. The change to doubled fire, The Clinging, says brightness clarifies once the moment passes — the picture becomes clear after the decision is out, not before it. Dịch lean: balanced-waiting (advisory only; it does not change the direction or the confidence). What would change the call: a hawkish FOMC statement or dot plot confirming two-plus 2027 hikes would break gold below $3,750 with conviction and turn the call bearish; a dovish surprise — pause language, or a dot plot softer than the two hikes priced — would squeeze gold through $3,800 and turn it bullish; a hot November CPI tomorrow would extend the hiking-path repricing and press gold lower. Spot $3,784.53.",
-  "created_utc": "2026-12-09T14:29:45+00:00",
+  "note": "Kathy (macro): The macro-policy beat is empty this round — the dump carries no macro_policy article for the tenth straight round, and the standing read is unchanged: a 25bp hike tonight is fully priced (~95% per Reuters, Dec 7; 5.4% chance of a 50bp hike, FXStreet, Dec 8), the 2027 path — not the decision — is the question, with markets pricing about two to three more hikes next year against a September dot plot that showed none, and the freshest dot read leans the other way — ING expects the new median projection to signal just one 2027 hike (FXStreet, Dec 9, 11:14 UTC) — while the dovish offset stands: the weak November jobs report (a loss of 6,000 jobs against a +90,000 forecast) makes further moves harder to justify, and the 10-year yield is down 5bp to 4.97% (FXStreet, Dec 9). The dollar sits near a 21-month high (DXY about 104.62-104.77, FXStreet, Dec 9) but paused today, giving gold its small lift. Warsh's press conference and the dot plot are the swing factors; November CPI lands tomorrow (Dec 10, 08:30 ET) as the next test. Mini-conclusion: the macro regime is unchanged — a pre-FOMC holding pattern with no macro article in the window; lean neutral, risks two-sided. Yumi (gold market): Four items entered the window this round and three sit in her beat. The most important new item is TD Securities via FXStreet (Dec 9, 14:12 UTC, +1, full excerpt read): weakening economic data, central-bank dip buying in November and renewed ETF inflows support gold, CTAs are short across momentum signals and levered positioning is materially reduced, so the bar is high for a hawkish surprise to spur further selling, while a dovish dot showing only one more hike in 2027 could spur short covering toward $4,000. The Investing.com thin item (+1, title-based) carries the same dollar-pause rise as the Reuters Dec 9 wire. The USA Today dip piece (0, deep-read via search) is verified real — gold down about 30% from the January record above $5,000 (peak $5,602) to the mid-$3,000s — but it is a retail dip-buying explainer, not a cycle driver. The standing wires still describe a market waiting, not moving: Reuters Dec 9 (+1, deep-read via search, spot up 0.5% to $3,777.01 by 11:41 GMT as the dollar pauses), the Nasdaq yields-dip bounce (+1), the Warsh focus (+1), steady as the meeting begins (0). The FT anti-robot piece (0, deep-read via search, moved from +1 last round) balances stabilisation around $3,750 against Capital Economics' out-of-consensus bearish call while the Fed stays hawkish; the Kitco Metals Focus call (-1) still says gold could struggle for another 3-6 months; the Yahoo open-lower pieces (-1 each) are stale morning snapshots. Screened: the five Mining.com items are M&A and mine news, not price-relevant, and the USA Today Dec 9 daily recap is thin (0). Mini-conclusion: lean neutral, mildly positive on the day — dollar-pause relief plus TD's high bar for selling, offset by the standing 3-6 month struggle call; the single most important item is TD Securities. Rich (recommendations): One new item entered his beat — StoneX (Dec 9, +1, deep-read via search): a two-week countertrend bounce into the FOMC, a third leg up possible if the Fed is less hawkish than expected, the dollar near an eight-month high so even a hawkish decision could disappoint dollar bulls; resistance $3,880-$3,900 and the 50-day EMA $3,934 cloud the rebound, while December seasonality (higher in 61.1% of the past 36 years, gains arriving late in the month) could eventually help toward $4,000. The standing backdrop is unchanged: the FXStreet Dec 9 11:14 wire (+1) holds the freshest mildly bullish read; the Kitco 2027 outlook tag (+1) holds the constructive 2027 backdrop; the FOREX.com dollar-limits piece is two-sided and conditional (0). The Coinpaper below-$3,600 piece, the GoldSilver $5,000 teaser and the Times of India daily predictions are content-farm or retail noise (0); the TMGM Bitcoin comparison and the TalkMarkets week-ahead are tangential (0). A targeted search found no fresh primary institutional call the intake missed; the standing notes are corroborated again — the beinsure Dec 2026 update (Goldman December-2026 $4,150 / end-2027 $4,650, UBS December-2026 $4,500 / December-2027 $5,000, JPMorgan Q1 2027 average $3,750 recovering to $4,500 by year-end) and the fxbankforecast seven-desk median December-2026 target of $4,600 (Dec 6) — all unverified-external only, never a cited impact; aggregators still disagree on the latest UBS December-2026 print ($4,250 from the Dec 1 cut vs $4,500 vs $5,000), and the Dec 1 cut stays the freshest primary print. The standing external notes hold (Bank of America 2027 average $4,438, 2028 average $5,250, reported Dec 3; Reuters poll median 2027 $4,650; TD Securities seeing gold trending toward $5,000 late in 2027, Dec 8; Morgan Stanley $5,250 for Q4 2027; Citi $4,500 over 0-3 months / $5,000 over 6-12 months; Wells Fargo end-2027 $4,300-$4,500; JPMorgan Private Bank $4,600 for December 2027; PBoC +~20 tonnes in November, 25th straight month). Mini-conclusion: lean neutral, mildly positive — the expectations backdrop stays constructive for 2027 but the near-term bank view keeps trimming; a lagging backdrop, never the driver. Synthesis: Neutral, confidence 0.70, HELD from 22:30 — and the hold needs its explanation, because the evidence moved only modestly: the FA score rose to 0.560 (56.0%) from 0.537 (53.7%) at 22:30, a move of 0.023 driven by genuinely new supportive reads — TD Securities (+1) entering at full fresh weight, StoneX (+1) and the Investing.com thin item (+1) — partly offset by the FT piece moving +1 to 0 on a deep-read (Capital Economics' bearish call) and two +1s leaving the window (the FOREX.com seasonality piece and the Investing.com inch-higher piece) at half weight, while spot is $3,793.59 against $3,784.53, up $9.06 in half an hour on no new catalyst, still inside the $3,750-$3,800 range, about $43.59 above the floor and about $6.41 below the ceiling. The score is still below the 0.65 buy line and the FOMC decision about four hours away dominates everything — so confidence is held at 0.70 rather than moved, because a small score rise on pre-decision positioning reads and a $9 drift are not evidence for a stronger or weaker call, and the decision caps any stronger call either way. Điểm hướng FA 0.560 (56.0%), formula direction neutral, formula Độ tin cậy 0.72 (72%), capped to 0.65 (65%) by the FOMC event cap (the decision lands within 12 hours of this verdict): the macro beat has no scored items this round (its weight redistributed), the gold-market beat 0.537 (53.7%), the recommendations beat 0.600 (60.0%). The items that moved the score most are TD Securities (+1) entering at full fresh weight 1.0, which pulled the gold beat from 0.512 (51.2%) to 0.537 (53.7%), and StoneX (+1) entering at full fresh weight 0.6, which helped lift the recommendations beat from 0.581 (58.1%) to 0.600 (60.0%), while the FT piece's move from +1 to 0 on the deep-read and the exit of two +1s at half weight pulled the other way. The team's call and the formula agree: neutral. Dịch (Mai Hoa): quẻ Hỏa Lôi Phệ Hạp (số 21), hào động 2, quẻ biến Hỏa Trạch Khuê — the first cast of the Tý hour (23:00-00:59), after Hỏa Sơn Lữ held through the Hợi hour: Biting Through — fire above, thunder below, an obstruction between the jaws that must be bitten through, law and clarity clear the way; line 2 bites tender flesh and the nose is cut — the sting is light, no blame; the change to Opposition — fire above, lake below, forces pulling apart — says the market's readings will diverge once the decision lands and only small, careful steps are favoured until then. The decision tonight is the obstruction to bite through; clarity comes after the statement, the dots and the press conference, not before it. Dịch lean: balanced-waiting (advisory only; it does not change the direction or the confidence). What would change the call: a hawkish FOMC statement or dot plot confirming two-plus 2027 hikes would break gold below $3,750 with conviction and turn the call bearish; a dovish surprise — pause language, or a dot plot softer than the two hikes priced — would squeeze gold through $3,800 and turn it bullish; a hot November CPI tomorrow would extend the hiking-path repricing and press gold lower. Spot $3,793.59.",
+  "created_utc": "2026-12-09T15:06:00+00:00",
   "news_impacts": [
     {
       "news_id": "e61fdb82206e7f067a8b6dcee3f137ec",
@@ -28,19 +28,19 @@
       "affected_symbol": null
     },
     {
-      "news_id": "58bf875dbf7eace209055291de53241d",
-      "impact": "neutral",
-      "direction": "neutral",
-      "confidence": 0.7,
-      "summary": "[Rich] [Investing.com, undated] Gold prices mixed as investors weigh Fed outlook ahead of policy meeting — thin wire, no content beyond the headline; the mixed tape ahead of the FOMC. The read: no lean; lean 0.",
-      "affected_symbol": null
-    },
-    {
       "news_id": "d25b717d0403c3cee18ec0e087f8a2ff",
       "impact": "positive",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Rich] [FXStreet, Dec 9] Gold gains ground ahead of Fed rate decision, 2027 outlook in focus — excerpt read in full again this round: gold around $3,773, up from an intraday low of $3,736, on a softer dollar (DXY ~104.62, below the 21-month high of 105.31) and lower yields (10y down 5bp to 4.97%); the 25bp hike is all but priced in, so the reaction hinges on the 2027 dot plot, with ING expecting the new median to signal just one hike next year against two-to-three priced. The read: the freshest mildly bullish wire; lean +1.",
+      "summary": "[Rich] [FXStreet, Dec 9] Gold gains ground ahead of Fed rate decision, 2027 outlook in focus — gold firmer into the decision with the 2027 outlook in focus; mildly supportive, the same dollar-pause story as the wires. The read: small positive; lean +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "72a9ba7701621598aedbc3fdad9497c4",
+      "impact": "positive",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [StoneX, Dec 9] Gold forecast ahead of FOMC as year-end seasonality kicks in — deep-read via search: a two-week countertrend bounce into the FOMC, a third leg up possible if the Fed is less hawkish than expected, the dollar near an eight-month high so even a hawkish decision could disappoint dollar bulls; resistance $3,880-$3,900 and the 50-day EMA $3,934 cloud the rebound, while December seasonality (higher in 61.1% of the past 36 years, gains arriving late in the month) could eventually help toward $4,000. The read: mildly bullish, near-term caution plus a late-month tailwind; lean +1.",
       "affected_symbol": null
     },
     {
@@ -48,15 +48,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Rich] [FOREX.com, Dec 9] EUR/USD, Gold Forecast: Two trades to Watch — a two-trade setup piece, no new directional call on gold beyond the standing pre-FOMC framing. The read: neutral; lean 0.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "a78f576207862eab896ea8646cd9b881",
-      "impact": "neutral",
-      "direction": "neutral",
-      "confidence": 0.7,
-      "summary": "[Rich] [Coinpaper, Dec 8] Gold Price Prediction: Could Another Fed Rate Hike Send Gold Below $3,600? — content-farm scare headline, not an institutional call; flagged as noise, never a driver. The read: no lean; lean 0.",
+      "summary": "[Rich] [FOREX.com, Dec 9] EUR/USD, Gold Forecast: Two trades to Watch — a two-asset technical note, gold secondary to the FX call; no directional gold read. The read: no lean; lean 0.",
       "affected_symbol": null
     },
     {
@@ -68,11 +60,11 @@
       "affected_symbol": null
     },
     {
-      "news_id": "95d63fd39baa6750a17bafa13cfd2181",
-      "impact": "positive",
+      "news_id": "a78f576207862eab896ea8646cd9b881",
+      "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Rich] [FOREX.com, Dec 9] Gold forecast ahead of FOMC as year-end seasonality kicks in — deep-read via search last round: gold coiling ahead of the FOMC with the 25bp hike fully priced, so guidance matters more than the move, plus the December seasonality tailwind (December closed higher in 61.1% of the past 36 years, gains arriving late in the month) and the view that dollar strength may be running out of steam and much of the hawkish repricing is already in the price; stays cautious near-term, wanting $3,837–$3,870 reclaimed before turning constructive. The read: mildly bullish; lean +1.",
+      "summary": "[Rich] [Coinpaper, Dec 8] Gold Price Prediction: Could Another Fed Rate Hike Send Gold Below $3,600? — content-farm price-prediction piece, a scare headline with no institutional sourcing; flagged as noise, never a driver. The read: no lean; lean 0.",
       "affected_symbol": null
     },
     {
@@ -80,15 +72,7 @@
       "impact": "positive",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Rich] [Kitco, Dec 8] TAG: 2027 gold outlook — the 2027 outlook collection, constructive on the year ahead; the standing backdrop for the recommendations beat. The read: mildly bullish backdrop; lean +1.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "2d360295c111a16b6bdcffcb1c768390",
-      "impact": "neutral",
-      "direction": "neutral",
-      "confidence": 0.7,
-      "summary": "[Rich] [TMGM, Dec 7] Bitcoin vs Gold Outlook: BTC rebounds as XAU retreats below $3,800 — a cross-asset colour piece, gold's retreat framed against bitcoin's rebound; no gold call of its own. The read: neutral; lean 0.",
+      "summary": "[Rich] [Kitco, Dec 8] TAG: 2027 gold outlook — the 2027 outlook collection, with bank targets sitting well above spot; the constructive 2027 backdrop holds. The read: mildly bullish backdrop; lean +1.",
       "affected_symbol": null
     },
     {
@@ -96,7 +80,15 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Rich] [The Times of India, Dec 8] Gold price prediction today: Should you buy gold on dips? — retail daily-prediction piece, no institutional content; flagged as noise. The read: no lean; lean 0.",
+      "summary": "[Rich] [The Times of India, Dec 8] Gold price prediction today: Should you buy gold on dips? — retail daily-prediction piece, no institutional call; noise. The read: no lean; lean 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "2d360295c111a16b6bdcffcb1c768390",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Rich] [TMGM, Dec 7] Bitcoin vs Gold Outlook: BTC rebounds as XAU retreats below $3,800 — a cross-asset comparison, not a gold call; tangential. The read: no lean; lean 0.",
       "affected_symbol": null
     },
     {
@@ -104,7 +96,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Rich] [The Times of India, Dec 9] Gold price prediction today: Will gold prices continue to recover? — same retail daily-prediction format, no institutional content; flagged as noise. The read: no lean; lean 0.",
+      "summary": "[Rich] [The Times of India, Dec 9] Gold price prediction today: Will gold prices continue to recover? — retail daily-prediction piece, no institutional call; noise. The read: no lean; lean 0.",
       "affected_symbol": null
     },
     {
@@ -112,7 +104,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Rich] [TalkMarkets, Dec 9] Gold Forecast And Week-Ahead Analysis — a week-ahead roundup, no fresh institutional call; the standing pre-FOMC framing. The read: neutral; lean 0.",
+      "summary": "[Rich] [TalkMarkets, Dec 9] Gold Forecast And Week-Ahead Analysis — aggregator week-ahead note, no fresh institutional call. The read: no lean; lean 0.",
       "affected_symbol": null
     },
     {
@@ -120,7 +112,7 @@
       "impact": "negative",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Yahoo Finance, Dec 8] Gold price today: Gold prices open lower ahead of Fed meeting — the pre-FOMC drift lower; a price snapshot, already overtaken by the day's rebound. The read: mildly bearish drift, stale; lean -1.",
+      "summary": "[Yumi] [Yahoo Finance, Dec 8] Gold price today, Tuesday, December 8, 2026: Gold prices open lower ahead of Fed meeting later today — yesterday's open-lower snapshot, stale by now; the day's tape moved past it. The read: stale, small negative; lean -1.",
       "affected_symbol": null
     },
     {
@@ -128,15 +120,7 @@
       "impact": "positive",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Reuters, Dec 9] Gold rises as dollar pauses ahead of Fed rate decision — gold higher as the dollar pauses near its highs; the relief leg that lifted spot off the weekly low. The read: mildly bullish; lean +1.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "690e5301f0aa916427c311f5fd1e24c5",
-      "impact": "negative",
-      "direction": "neutral",
-      "confidence": 0.7,
-      "summary": "[Yumi] [Kitco, Dec 8] Gold price could struggle for another 3-6 months as Fed tightening weighs on demand – Metals Focus — the most material standing item: a 3-6 month struggle call on Fed tightening weighing on demand, balanced in the same piece by central-bank buying of 321 tonnes in Q3 and long-term drivers intact. The read: the medium-term bearish anchor; lean -1.",
+      "summary": "[Yumi] [Reuters, Dec 9] Gold rises as dollar pauses ahead of Fed rate decision — deep-read via search: spot gold up 0.5% at $3,777.01 by 11:41 GMT as the dollar rally pauses and the 10-year yield eases 5bp to 4.97% ahead of the decision; a 25bp hike is about 95% priced and the focus is the 2027 outlook. The read: the day's lift, mildly bullish; lean +1.",
       "affected_symbol": null
     },
     {
@@ -144,7 +128,15 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Reuters, Dec 8] Gold edges down as traders brace for Fed's final rate decision of the year — the pre-meeting drift lower; a snapshot, no new driver. The read: neutral; lean 0.",
+      "summary": "[Yumi] [Reuters, Dec 8] Gold edges down as traders brace for Fed's final rate decision of the year — a small pre-decision dip on a firm dollar; drift, not a move. The read: neutral colour; lean 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "690e5301f0aa916427c311f5fd1e24c5",
+      "impact": "negative",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [Kitco, Dec 8] Gold price could struggle for another 3-6 months as Fed tightening weighs on demand – Metals Focus — the standing medium-term bearish call: Fed tightening keeps demand under pressure for another 3-6 months, balanced in the same coverage by central-bank buying (321 tonnes in Q3) and long-term drivers intact. The read: the most important standing bearish item; lean -1.",
       "affected_symbol": null
     },
     {
@@ -152,7 +144,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [USA Today, Dec 9] Gold Price Today on December 09, 2026 — a daily price snapshot, no analysis beyond the level. The read: neutral; lean 0.",
+      "summary": "[Yumi] [USA Today, Dec 9] Gold Price Today on December 09, 2026 — thin daily recap, no content beyond the wires. The read: no lean; lean 0.",
       "affected_symbol": null
     },
     {
@@ -160,23 +152,31 @@
       "impact": "negative",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Yahoo Finance, Dec 9] Gold price today, Wednesday, December 9, 2026: Gold prices open lower ahead of widely expected Fed decision — deep-read via search this round: spot fell to about $3,746–$3,754 in early Asian trade, down ~0.44%, before rebounding to $3,779 by 09:44 GMT; a stale morning snapshot, overtaken by the day's rebound, and the same piece re-appearing under a new id. The read: mildly bearish drift, stale; lean -1.",
+      "summary": "[Yumi] [Yahoo Finance, Dec 9] Gold price today, Wednesday, December 9, 2026: Gold prices open lower ahead of widely expected Fed decision — the morning open-lower snapshot (spot about $3,746-$3,754 in early Asian trade, down about 0.44%) overtaken by the rebound to $3,779 by 09:44 GMT; stale, not fresh evidence. The read: stale snapshot; lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "5da15614c9005ebe51d6828aa7385b22",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [USA Today, Dec 8] Gold prices have plunged 30%. Is now the time to buy the dip? — deep-read via search: verified real, gold is down about 30% from the January record above $5,000 (peak $5,602) to the mid-$3,000s; a retail dip-buying explainer with advisers suggesting staged buying, not a market driver for this cycle. The read: background colour, no cycle lean; lean 0.",
       "affected_symbol": null
     },
     {
       "news_id": "602b54eac315d64ab51194f310ce8757",
-      "impact": "positive",
+      "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [FT, Dec 8] Gold, the anti-robot trade? — gold framed as the hedge against automation-driven disruption; a structural, mildly supportive read rather than a near-term call. The read: mildly bullish colour; lean +1.",
+      "summary": "[Yumi] [FT, Dec 8] Gold, the anti-robot trade? — deep-read via search: gold has stabilised around $3,750 after sinking below $3,500 in late November, but the featured view is Capital Economics' Hamad Hussain with an out-of-consensus bearish call — while the Fed stays hawkish and equities trend lower, gold prices will stay under pressure for the next few months; the anti-robot framing is thematic colour. The read: stabilisation offset by the bearish analyst call; lean 0, moved from +1 last round on the deep-read.",
       "affected_symbol": null
     },
     {
-      "news_id": "00230d4e54251ac3338da7193c34f088",
+      "news_id": "e58bf2a469b1658601f1d2da4b73fa22",
       "impact": "positive",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Investing.com, undated] Gold prices inch higher as investors await Fed decision — thin wire: gold inching higher into the decision, no new driver. The read: mildly bullish drift; lean +1.",
+      "summary": "[Yumi] [Investing.com, Dec 9] Gold prices rise as investors await Fed decision — thin item, title only, the same dollar-pause rise as the Reuters Dec 9 wire; title-based. The read: small positive; lean +1.",
       "affected_symbol": null
     },
     {
@@ -184,7 +184,7 @@
       "impact": "positive",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Nasdaq, Dec 9] Gold Edges Higher As Yields Dip Ahead Of Fed Decision — gold higher as yields dip ahead of the Fed decision and Thursday's CPI, the market waiting on the 2027 policy path. The read: mildly bullish; lean +1.",
+      "summary": "[Yumi] [Nasdaq, Dec 9] Gold Edges Higher As Yields Dip Ahead Of Fed Decision — gold edges higher as yields dip into the decision; corroborates the Reuters Dec 9 read. The read: small positive; lean +1.",
       "affected_symbol": null
     },
     {
@@ -192,7 +192,7 @@
       "impact": "positive",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Nasdaq, Dec 8] Gold Advances As Focus Shifts To Fed Decision, Warsh's Comments — gold higher Tuesday as the focus shifts to the decision and Warsh's comments, with uncertainty over hikes beyond December. The read: mildly bullish; lean +1.",
+      "summary": "[Yumi] [Nasdaq, Dec 8] Gold Advances As Focus Shifts To Fed Decision, Warsh's Comments — gold advances as the focus shifts to the decision and Chair Warsh's comments; mildly supportive. The read: small positive; lean +1.",
       "affected_symbol": null
     },
     {
@@ -200,7 +200,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Nasdaq, Dec 8] Gold Holds Steady As Fed Begins Two-day Meeting — gold steady after retreating from a more than two-week high; the market holding its breath as the meeting opens. The read: neutral; lean 0.",
+      "summary": "[Yumi] [Nasdaq, Dec 8] Gold Holds Steady As Fed Begins Two-day Meeting — gold holds steady as the two-day meeting begins; a waiting market. The read: neutral; lean 0.",
       "affected_symbol": null
     },
     {
@@ -208,7 +208,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Nasdaq, Dec 7] Gold Ticks Lower As Investors Focus On Fed's Upcoming Interest Rate Decision — roughly flat Monday, offsetting three sessions of gains, as traders parse Friday's weaker-than-expected NFP. The read: neutral; lean 0.",
+      "summary": "[Yumi] [Nasdaq, Dec 7] Gold Ticks Lower As Investors Focus On Fed's Upcoming Interest Rate Decision — a small tick lower into the meeting week; drift. The read: neutral; lean 0.",
       "affected_symbol": null
     },
     {
@@ -216,7 +216,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Mining.com, Dec 8] Mongolia's road to Swiss Better Gold — responsible-mining supply-chain news, no price relevance. The read: screened as sector colour; lean 0.",
+      "summary": "[Yumi] [Mining.com, Dec 8] Mongolia's road to Swiss Better Gold — mining-sector company news, no gold-price read. The read: screened as noise; lean 0.",
       "affected_symbol": null
     },
     {
@@ -224,7 +224,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Mining.com, Dec 8] Gold Fields drops $26B bid for Australia's top gold miner — an M&A outcome (Northern Star's board rejected the sweetened offer); sector news, no price driver. The read: screened as sector colour; lean 0.",
+      "summary": "[Yumi] [Mining.com, Dec 8] Gold Fields drops $26B bid for Australia's top gold miner — M&A news, no gold-price read. The read: screened as noise; lean 0.",
       "affected_symbol": null
     },
     {
@@ -232,7 +232,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Mining.com, Dec 8] Mining Americas eyes open-pit expansion at Copperstone — a resource update (+17% to 735,000 ounces); mine news, no price relevance. The read: screened as sector colour; lean 0.",
+      "summary": "[Yumi] [Mining.com, Dec 8] Mining Americas eyes open-pit expansion at Copperstone — mine-expansion news, no gold-price read. The read: screened as noise; lean 0.",
       "affected_symbol": null
     },
     {
@@ -240,7 +240,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Mining.com, Dec 7] Eldorado Gold starts copper concentrate shipments from Skouries mine to Aurubis smelter — an operations update; no price relevance. The read: screened as sector colour; lean 0.",
+      "summary": "[Yumi] [Mining.com, Dec 7] Eldorado Gold starts copper concentrate shipments from Skouries mine to Aurubis smelter — mine-operations news, no gold-price read. The read: screened as noise; lean 0.",
       "affected_symbol": null
     },
     {
@@ -248,7 +248,15 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [Mining.com, Dec 7] Northern Star Resources board unanimously rejects Gold Fields takeover bid — the board's rejection behind the dropped bid; sector news, no price driver. The read: screened as sector colour; lean 0.",
+      "summary": "[Yumi] [Mining.com, Dec 7] Northern Star Resources board unanimously rejects Gold Fields takeover bid — M&A news, no gold-price read. The read: screened as noise; lean 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "f46eed7eeba12557a8dc2f01e2731de3",
+      "impact": "positive",
+      "direction": "neutral",
+      "confidence": 0.7,
+      "summary": "[Yumi] [FXStreet, Dec 9] Gold: Fed communication shapes CTA risk – TD Securities — full excerpt read, the most important new item this round: weakening economic data, central-bank dip buying in November and renewed ETF inflows support gold ahead of the widely expected 25bp hike; CTAs are short across momentum signals and levered positioning is materially reduced, so the bar is high for a hawkish surprise to spur further selling, while a dovish dot plot showing only one more hike in 2027 could spur short covering toward $4,000. The read: mildly bullish, the strongest new evidence this round; lean +1.",
       "affected_symbol": null
     },
     {
@@ -256,7 +264,7 @@
       "impact": "negative",
       "direction": "neutral",
       "confidence": 0.7,
-      "summary": "[Yumi] [FXStreet, Dec 7] Why is Gold correcting as Bitcoin steadies? — gold correcting while bitcoin steadies; a cross-asset framing of the pullback from the highs. The read: mildly bearish colour; lean -1.",
+      "summary": "[Yumi] [FXStreet, Dec 7] Why is Gold correcting as Bitcoin steadies? — gold correcting while Bitcoin steadies; a bearish-tilted cross-asset read. The read: small negative; lean -1.",
       "affected_symbol": null
     }
   ],
