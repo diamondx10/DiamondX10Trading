@@ -1,9 +1,9 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-10T22:45:00.019833+00:00",
-  "cycle_time_utc": "2026-12-10T22:45:00.003825+00:00",
-  "stamp": "20261210-2245",
+  "updated_utc": "2026-12-10T23:00:00.016392+00:00",
+  "cycle_time_utc": "2026-12-10T23:00:00.003890+00:00",
+  "stamp": "20261210-2300",
   "indicators": {
     "sma10": null,
     "sma30": null,
