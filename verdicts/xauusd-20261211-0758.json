@@ -1,0 +1,115 @@
+{
+  "desk": "xauusd",
+  "analyst": "Yuling Pan",
+  "direction": "sell",
+  "confidence": 0.65,
+  "drivers": [
+    "The $3,750 range-floor break is HOLDING but has stopped extending: feed spot $3,694.32, $55.68 below the floor (was $67.08 below at the 07:00 Asia verdict, $3,682.92) - up $11.40 in the round, still below the $3,706 support and above $3,689. FXStreet (Dec 11, 04:41 UTC) names gold vulnerable near $3,650, the weekly low touched in the Asian session, with a bearish tone for the second straight day.",
+    "The driver is the dollar, not a new data surprise: the dollar sits near a 21-month high after Thursday's sharp rally, and FXStreet reads the Fed's hawkish outlook - reinforced by sticky US inflation (core CPI accelerated from 2.6% to 2.9% year on year) plus persistent geopolitical uncertainty - as continuing to underpin the dollar and cap gold. CME FedWatch prices over a 75% chance of a January hike. The dollar paused in the European session, which gave gold its small bounce off the weekly low.",
+    "The World Gold Council's Gold Outlook 2027 (Dec 10) sets a rangebound baseline - gold within about 5% of current levels if growth, inflation and policy follow consensus - with a 10-15% decline if rates stay higher and the dollar strengthens, and a 10-20% rebound only if growth weakens, yields fall and the dollar softens. Central-bank buying is expected to stay above the roughly 700-tonne annual average - a demand floor for 2027, not a near-term driver.",
+    "Rich's targeted search found no fresh post-FOMC institutional gold call: the bank end-2026 targets now quoted (Goldman Sachs $4,150 to UBS $5,000, median about $4,600) were set before the December slide and sit far above spot, several banks cut targets in November, and RoboForex keeps a bearish bias for the rest of 2026 with a $3,360-$4,316 range (unverified-external). The standing backdrop remains long-horizon targets well above spot - an expectations backdrop, not a near-term driver.",
+    "Screened out this round: the FXStreet India gold-price note (local price, no global read), the Mining.com Troilus-Hitachi deal and Lundin expansion (corporate mining news, no price read), the USA Today Dec 9 price note and the Nasdaq Dec 9 pre-FOMC recaps (stale), the TMGM and FXStreet Bitcoin-vs-gold pieces and the FOREX.com 'FOMC Was Priced In, US CPI Is Next' piece (superseded now that CPI has printed), the Times of India rupee prediction pieces (content-farm noise), the RankiaPro asset-manager roundup (no extractable content), and the Coinpaper, TechFlow and CNBC Africa WGC pieces (re-reports of the Outlook 2027 already cited at source)."
+  ],
+  "risks": [],
+  "note": "Kathy (macro): The policy regime is unchanged since the FOMC print and nothing in this dump moves it - the hawkish dots stand, at least 50bp more tightening in 2027 with 8 of 18 officials seeing a third hike, and November CPI landed in line at 3.7% headline and 2.9% core and is absorbed. What is new is the transmission holding into a second day: the dollar sits near a 21-month high, CME FedWatch prices over a 75% chance of a January hike, and the market is trading the dots rather than the print. The single most important item remains the dot plot itself: higher-for-longer is the regime, and it stays bearish for gold near-term. Lean: bearish, strong. Yumi (gold market): The break is holding but has stopped extending. Spot is $3,694.32, $55.68 below the $3,750 floor - up $11.40 from the Asia verdict's $3,682.92, still below the $3,706 support and above $3,689, with FXStreet naming gold vulnerable near the $3,650 weekly low and a bearish tone for the second straight day. The counterweights are unchanged and real: the dollar paused in the European session, the World Gold Council's Outlook 2027 sets a rangebound baseline with a 10-20% rebound only if growth weakens, and central-bank buying is expected to stay above the 700-tonne average. The single most important item is the FXStreet morning piece: fresh established-outlet confirmation that the bearish tone survived the night. Lean: bearish near-term, balanced longer-term. Rich (recommendations): No fresh institutional gold call - my targeted search found nothing new post-FOMC; the bank end-2026 targets now quoted (Goldman Sachs $4,150 to UBS $5,000, median about $4,600) were set before the December slide and sit far above spot, several banks cut targets in November, and RoboForex keeps a bearish bias for the rest of 2026 with a $3,360-$4,316 range (unverified-external). The standing backdrop is unchanged: long-horizon targets well above spot, an expectations backdrop rather than a near-term driver. The Times of India daily prediction pieces are content-farm noise, flagged as such and never treated as drivers. The single most important item is the absence of a fresh call - no institution has stepped in to call the bottom. Lean: bearish on the tape, neutral on the target backdrop. Synthesis: HOLD SELL, confidence 0.65, unchanged from the 07:00 Asia verdict. Confidence stays at 0.65 because the break held without extending - spot bounced $11.40 off the Asia low and the dollar paused after Thursday's rally, balancing the fresh FXStreet confirmation of the bearish tone against the WGC's rangebound baseline and continued central-bank buying. The call rests on the floor break holding through a full session with no reclaim: gold is $55.68 below $3,750, below the $3,706 support, and the second straight bearish day says the hawkish dots are still governing the tape. FA-SCORE-1 (shadow): Điểm hướng FA 0.279 (27.9%), formula direction SELL, formula confidence 0.65 (65%) - the formula and the call agree; beat scores Kathy 0.250, Yumi 0.257, Rich 0.382. The score fell from 0.302 because the fresh full-weight -2 FXStreet piece (vulnerable near $3,650) replaced the morning's -1 prints, with Kitco's selling-pressure piece and the Nasdaq slump piece adding further -1s at half weight. The items that moved the score most are the FXStreet vulnerable-near-$3,650 piece (-2) and the Kitco selling-pressure piece (-1). Dịch (Mai Hoa): quẻ Phong Thủy Hoán (số 59), hào động 6, quẻ biến Thuần Khảm — wind over water dissolves the block, and the $3,750 floor has dissolved like ice on moving water; the top line moves and the situation heads into doubled water, the Abysmal, where the water flows on through the gorge and the lesson is to hold fast rather than force a crossing - the Dịch lean is bearish, an advisory voice that does not change the call. What would change the call: a reclaim of $3,750 that holds flips the call back to neutral; an extension through $3,689 toward $3,654 confirms the bearish turn. Spot $3,694.32.",
+  "created_utc": "2026-12-11T07:58:49.837323+00:00",
+  "news_impacts": [
+    {
+      "news_id": "e47a04146a1500bef0b91ccfdf1d04f7",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Kathy] [Mining.com, Dec 9] Copper price gives up gains after Fed hikes rates - Comex copper had climbed more than 2% earlier in the day before the Fed signalled two more increases next year - the hawkish Fed transmission into cyclicals, the same regime pressuring gold; a standing macro read, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "db8af02aa063ea973c0b8845d9c560a0",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Kathy] [Kitco, Dec 10] Gold price sees further selling pressure as U.S. inflation remains stubbornly elevated - selling was already underway before the CPI print as profit-taking above $3,800, with analysts noting stubborn inflation keeps the Fed's hawkish bias in place - the macro read behind the tape, standing, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "619c18c8c85c4accc00dbeb512036ae4",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Kathy] [Nasdaq, Dec 10] Gold Slumps As Fed Signals More Rate Hikes While U.S.-Iran Standoff Intensifies - gold erased the two previous sessions' gains and tumbled as investors priced the hawkish Fed signals, with the Iran standoff intensifying in the background - the slump confirmed by a second established outlet, the geopolitical offset noted but not driving price, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "37871db15caab68590b80ad8ecbc2448",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Kathy] [Forbes, Dec 9] Fed Dashes Hopes Of Gold Rally After Signaling More Interest Rate Hikes - the Fed dashed rally hopes by signalling more hikes - the hawkish-signal read, now confirmed by price, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "78476a94bc168ce632cdd1937302a925",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [FXStreet, Dec 11] Gold seems vulnerable near $3,650 as Fed hike bets and geopolitical risks support USD - gold retains a bearish tone for the second straight day, trading near $3,650, the weekly low touched in the Asian session, recovering slightly in Europe as the dollar pauses after Thursday's rally to a 21-month high; the Fed's hawkish outlook, reinforced by sticky inflation, plus geopolitical uncertainty should keep underpinning the dollar and capping gold - the freshest established-outlet read of the morning, read in full, lean -2.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "f1f25e50b2d7aa4dbf4841c744c5f817",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [USA Today, Dec 10] Gold Price Today: Gold Falls 3.30% on December 10, 2026 - the day's move as a plain price fact, -3.30% - corroborates the scale of the rout from a non-specialist outlet, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "606fc4c5a5c067d99901c4372c6411e1",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.65,
+      "summary": "[Yumi] [Mining.com, Dec 10] Gold price to stay rangebound in 2027: report - the World Gold Council said prices could increase up to 20% with higher economic stress, against a rangebound baseline - the WGC outlook's two-sided scenario frame at source, lean 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "d0beda621299c0c51ada4e77176b9392",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.65,
+      "summary": "[Yumi] [GoldSilver, Dec 10] World Gold Council Sees 2027 Gold Upside if Growth Weakens - gold could rebound 10-20% in 2027 if growth weakens, yields fall and the dollar softens - the upside branch of the WGC scenario map, conditional on deterioration, not a near-term driver, lean 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "f7fee4a235ce27563af45890e3def824",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.65,
+      "summary": "[Rich] [World Gold Council, Dec 10] Gold Outlook 2027: Navigating the bends - gold down 16% through November, broadly aligned with consensus expectations, relatively rangebound if conditions hold; persistently higher rates and dollar strength could push gold down 10-15%, economic deterioration could drive a 10-20% rebound - the scenario frame, not a forecast, deep-read via search, lean 0.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "2df3b44ed20f29e3299cd63ce5cc442d",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Rich] [Nasdaq, Dec 10] Gold Slides On Profit Taking Ahead Of US Inflation Test - gold fell sharply as investors reacted to the Fed decision and awaited CPI - the morning slide framed as profit-taking ahead of the print, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "1dca02ca54d00923435399255029651c",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Rich] [FOREX.com, Dec 10] Gold Forecast: Dollar Strength Challenges XAU/USD Once Again - dollar strength challenging gold once again - the same dollar-transmission read from the forecast desk, thin but consistent with every other print, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "9ae3d8a07fe3ceff69e9e795637ae5fc",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.65,
+      "summary": "[Rich] [TechFlow, Dec 10] World Gold Council 2027 Gold Outlook: Baseline Scenario Remains Range-Bound, Deteriorating Economy Could Drive 10%-20% - a re-report of the WGC outlook's two branches, baseline rangebound and deterioration-driven upside - consistent with the source, adds nothing new, lean 0.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "XAUUSD"
+}
