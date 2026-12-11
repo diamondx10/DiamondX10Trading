@@ -79,7 +79,7 @@ def test_reference_example_0945():
         "<b>XAUUSD · TA M15 — 09:45 SGT</b>\n"
         "Tín hiệu: HOLD (chờ — chưa có lệnh mới)\n"
         "\n"
-        "• SMA10 3,667.1 < SMA30 3,696.9 → "
+        "• SMA10 3,667.1 &lt; SMA30 3,696.9 → "
         "giá ngắn hạn dưới trung bình → đang giảm\n"
         "• RSI 34.5 → trên vùng quá bán (30) nhưng vẫn trong vùng "
         "chặn bán 30–45\n"
@@ -90,6 +90,43 @@ def test_reference_example_0945():
         "Vì sao HOLD: RSI 34.5 trong vùng 30–45, "
         "luật mềm chặn lệnh SELL.\n"
         "Không phải lời khuyên đầu tư. — TA hệ thống (raw)")
+
+
+def _assert_telegram_html_safe(text):
+    """Khong co < > & tho ngoai the HTML — Telegram bao 400 neu co.
+
+    Hoi quy loi that ngay 2026-12-11: dau < tho o dong SMA lam
+    sendMessage tra 400 "can't parse entities" o 2 chu ky 12:00/12:15.
+    """
+    import re
+    bare = re.sub(r"</?[a-z]+>", "", text)
+    assert "<" not in bare, bare
+    assert ">" not in bare, bare
+    assert re.search(r"&(?!lt;|gt;|amp;)", bare) is None, bare
+
+
+def test_sma_sign_escaped_downtrend():
+    """Dau < o dong SMA phai la &lt; (hien thi tren Telegram van la <)."""
+    text = format_raw_ta_post(_record())
+    assert "SMA10 3,667.1 &lt; SMA30 3,696.9" in text
+    _assert_telegram_html_safe(text)
+
+
+def test_sma_sign_escaped_uptrend():
+    rec = _record(ta_signal="BUY")
+    rec["indicators"] = dict(rec["indicators"], sma10=3700.0, sma30=3690.0)
+    text = format_raw_ta_post(rec)
+    assert "SMA10 3,700.0 &gt; SMA30 3,690.0" in text
+    _assert_telegram_html_safe(text)
+
+
+def test_trend_text_escaped():
+    rec = _record()
+    rec["indicators"] = dict(
+        rec["indicators"], h1_trend="up<script>", d1_trend="down")
+    text = format_raw_ta_post(rec)
+    assert "<script>" not in text
+    _assert_telegram_html_safe(text)
 
 
 # ---------------- tin hieu ----------------
@@ -145,9 +182,9 @@ def test_adx_bands(adx, expected):
 
 # ---------------- SMA ----------------
 @pytest.mark.parametrize("sma10,sma30,expected", [
-    (3700.0, 3696.9, "• SMA10 3,700.0 > SMA30 3,696.9 → "
+    (3700.0, 3696.9, "• SMA10 3,700.0 &gt; SMA30 3,696.9 → "
                      "giá ngắn hạn trên trung bình → đang tăng"),
-    (3667.1, 3696.9, "• SMA10 3,667.1 < SMA30 3,696.9 → "
+    (3667.1, 3696.9, "• SMA10 3,667.1 &lt; SMA30 3,696.9 → "
                      "giá ngắn hạn dưới trung bình → đang giảm"),
     (3696.9, 3696.9, "• SMA10 3,696.9 = SMA30 3,696.9 → đi ngang"),
     (3697.5, 3696.9, "• SMA10 3,697.5 = SMA30 3,696.9 → đi ngang"),

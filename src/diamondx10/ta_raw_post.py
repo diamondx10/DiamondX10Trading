@@ -232,9 +232,13 @@ def _sma_bullet(indicators):
         if abs(diff) <= TREND_M15_DEADBAND_FRAC * sma30:
             sign, gloss = "=", "đi ngang"
         elif diff > 0:
-            sign, gloss = ">", "giá ngắn hạn trên trung bình → đang tăng"
+            # Dau </> phai dung thuc the HTML (&lt; / &gt;): tin gui
+            # voi parse_mode HTML, dau < tho lam Telegram bao 400
+            # "can't parse entities" (loi that o chu ky 12:00/12:15
+            # ngay 2026-12-11). Hien thi tren Telegram van la < / >.
+            sign, gloss = "&gt;", "giá ngắn hạn trên trung bình → đang tăng"
         else:
-            sign, gloss = "<", "giá ngắn hạn dưới trung bình → đang giảm"
+            sign, gloss = "&lt;", "giá ngắn hạn dưới trung bình → đang giảm"
         return (f"• SMA10 {_fmt(sma10)} {sign} SMA30 {_fmt(sma30)} "
                 f"→ {gloss}")
     return f"• SMA10 {_fmt(sma10)} · SMA30 {_fmt(sma30)}"
@@ -317,8 +321,8 @@ def format_raw_ta_post(record):
     lines.append(_sma_bullet(indicators))
     lines.append(_rsi_bullet(indicators))
     lines.append(_adx_bullet(indicators))
-    lines.append(f"• H1: {_trend_vi(indicators.get('h1_trend'))} · "
-                 f"D1: {_trend_vi(indicators.get('d1_trend'))}")
+    lines.append(f"• H1: {_esc(_trend_vi(indicators.get('h1_trend')))} · "
+                 f"D1: {_esc(_trend_vi(indicators.get('d1_trend')))}")
     score = _trend_score_value(record)
     if score is not None:
         lines.append(f"• Điểm xu hướng TA: {score:.3f} "
@@ -344,7 +348,7 @@ def format_raw_ta_post(record):
     pending = record.get("pending_order_id")
     if pending:
         lines.append("Order recommendation sent to owner "
-                     f"(pending {pending})")
+                     f"(pending {_esc(pending)})")
     lines.append("Không phải lời khuyên đầu tư. — TA hệ thống (raw)")
     return "\n".join(lines)
 
