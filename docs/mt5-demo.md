@@ -29,18 +29,18 @@ python quickstart.py
 ```
 
 **Nhap doi 1 lan la du:** quickstart hoi nhung gi con thieu, lam xong
-setup, roi **tu dong khoi dong web UI** (server chay nhu tien trinh con
-cua quickstart, ke thua mat khau MT5 + token Telegram tu bo nho) va
-**mo trinh duyet o http://127.0.0.1:8000**. Tu do moi thao tac — dang
-nhap OTP, bat live / listener, duyet lenh cho — lam tren web UI (xem
-`docs/web-ui.md` §1 va `docs/dx10-flow.md` §0). Cua so quickstart o
-lai tien canh cho den khi bam **Ctrl+C — Ctrl+C cung tat luon server
-web UI**. Chi muon setup, khong mo web UI:
+setup, roi **START ALL chay ngam** (live + listener + verdict-watch
+chay trong cua so quickstart den khi bam **Ctrl+C**). Muon mo web UI
+de thao tac — dang nhap OTP, bat live / listener, duyet lenh cho —
+chay them `--webui`: quickstart mo web UI (server chay nhu tien trinh
+con, ke thua mat khau MT5 + token Telegram tu bo nho) va mo trinh
+duyet o http://127.0.0.1:8000 (xem `docs/web-ui.md` §1 va
+`docs/dx10-flow.md` §0); Ctrl+C tat luon server web UI. Chi muon
+setup, khong chay gi:
 
 ```bash
 python quickstart.py --setup-only # chi setup roi thoat, khong chay gi ca
-python quickstart.py --no-webui   # START ALL chay ngam (muc 101): khong web UI,
-                                  # live + listener + verdict-watch chay den Ctrl+C
+python quickstart.py --webui      # mo web UI o cuoi (mac dinh moi: chay ngam)
 ```
 
 Neu port 8000 da co server web UI khac dang chay thi quickstart khong
@@ -94,12 +94,12 @@ bang setx tren Windows) roi **chay bo kiem tra `test_run.py`** — co
 buoc LOI thi hoi co tiep tuc khong, khong tiep tuc thi dung lai truoc
 khi dat lenh/chay live. 8. Tuy chon: `--trade` / `--live-once` /
 `--live`. Mac dinh KHONG dat lenh. Cuoi cung (sau buoc 8):
-**tu dong khoi dong web UI** (server la tien trinh con cua
-quickstart) va mo trinh duyet o http://127.0.0.1:8000; quickstart o
-lai tien canh den khi Ctrl+C. `--no-webui` (muc 101): bo qua web
-UI nhung van START ALL chay ngam (live + listener + verdict-watch
-o foreground, Ctrl+C dung tat ca). `--setup-only`: chi setup roi
-thoat.
+**START ALL chay ngam** (live + listener + verdict-watch o
+foreground, Ctrl+C dung tat ca) — khong mo web UI. `--webui`: mo
+web UI (server la tien trinh con cua quickstart) va mo trinh duyet
+o http://127.0.0.1:8000; quickstart o lai tien canh den khi Ctrl+C.
+`--no-webui` (muc 101): nhu mac dinh (giu lai de tuong thich).
+`--setup-only`: chi setup roi thoat.
 
 Cac che do them:
 
@@ -112,9 +112,8 @@ python quickstart.py --skip-muse-setup # bo qua kiem tra/cai
                                     # o buoc 1 (Muse la tuy chon)
 python quickstart.py --setup-only   # chi setup, khong chay gi o cuoi
                                     # (xem muc 0)
-python quickstart.py --no-webui     # START ALL chay ngam o cuoi (muc 101):
-                                    # khong web UI, live + listener +
-                                    # verdict-watch chay den Ctrl+C
+python quickstart.py --webui        # mo web UI o cuoi (mac dinh moi: chay ngam)
+python quickstart.py --no-webui     # nhu mac dinh (giu lai de tuong thich)
 python quickstart.py --trade        # sau dry-run, go ro "dat lenh"
                                     # moi dat lenh DEMO
 python quickstart.py --live-once    # sau dry-run, go ro "chay live"

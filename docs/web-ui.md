@@ -10,19 +10,21 @@ trinh duyet, khong can go lenh CLI.
 
 ## 1. Chay
 
-**Cach chinh — `quickstart.bat` (khuyen dung).** Nhap doi vao
-`quickstart.bat`: no lam xong setup (cai goi, quet MT5 terminal,
-hoi dang nhap MT5 + Telegram — xem `docs/mt5-demo.md` §0), roi
-**tu dong khoi dong server web UI** (tien trinh con cua quickstart)
-va **mo trinh duyet o http://127.0.0.1:8000**. Cua so quickstart o
-lai tien canh — bam **Ctrl+C de dung quickstart, server web UI
-cung dung theo**. Neu port 8000 da co server khac dang chay thi
-quickstart chi mo trinh duyet toi server do, khong khoi dong
-server moi.
+**Cach chinh — `quickstart.bat --webui` (khuyen dung khi can giao dien).**
+Nhap doi vao `quickstart.bat --webui`: no lam xong setup (cai goi,
+quet MT5 terminal, hoi dang nhap MT5 + Telegram — xem
+`docs/mt5-demo.md` §0), roi **khoi dong server web UI** (tien trinh
+con cua quickstart) va **mo trinh duyet o http://127.0.0.1:8000**.
+Cua so quickstart o lai tien canh — bam **Ctrl+C de dung quickstart,
+server web UI cung dung theo**. Neu port 8000 da co server khac dang
+chay thi quickstart chi mo trinh duyet toi server do, khong khoi dong
+server moi. (Khong co `--webui`, quickstart chay ngam mac dinh — xem
+ngay duoi.)
 
-**Chay ngam khong giao dien — `quickstart.bat --no-webui` (muc
-101, v69):** setup xong (qua cong test_run) thi quickstart tu
-START ALL ngay trong cua so do — live tung desk active
+**Chay ngam khong giao dien — MAC DINH tu v75 (truoc day
+`quickstart.bat --no-webui`, muc 101, v69):** setup xong (qua cong
+test_run) thi quickstart tu START ALL ngay trong cua so do — live
+tung desk active
 (`--recommend-only`) + telegram listener + verdict-watch, khong
 mo web UI, khong hoi them gi; output cua tung thanh phan in kem
 tien to `[live-<desk>]` / `[listener]` / `[verdict-watch]`. Bam

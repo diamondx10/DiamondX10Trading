@@ -16,6 +16,11 @@ REM   quickstart.bat --check-only
 REM   quickstart.bat --live-once
 REM   quickstart.bat --live
 REM   quickstart.bat --trade
+REM   quickstart.bat --webui
+REM
+REM   Mac dinh (v75): chay ngam, khong mo web UI (START ALL chay
+REM   trong cua so nay den Ctrl+C). Chi mo web UI khi co --webui.
+REM   --no-webui van duoc chap nhan (nhu mac dinh, de tuong thich).
 REM
 REM   quickstart.bat test: CHE DO TEST (muc 76) - live gui ngay 1
 REM   khuyen nghi THU cho XAUUSD (0,01 lot) du khong co tin hieu

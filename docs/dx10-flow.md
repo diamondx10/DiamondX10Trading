@@ -21,12 +21,14 @@ thi ghi ro o duoi.
    DPAPI, lan sau khong hoi nua; Enter de bo qua — live van chay,
    chi khong day TA len GitHub) -> chay bo kiem
    tra `test_run.py` (buoc 7). Chi muon setup roi thoat:
-   `quickstart.bat --setup-only`. Muon chay ngam khong giao dien
-   (START ALL ngay trong cua so quickstart, Ctrl+C de dung):
-   `quickstart.bat --no-webui` (muc 101).
-3. **Web UI tu mo:** cuoi luong chay (sau buoc 8), quickstart tu dong khoi dong
-   server web UI (tien trinh con, ke thua mat khau MT5 + token
-   Telegram tu bo nho) va mo trinh duyet o http://127.0.0.1:8000.
+   `quickstart.bat --setup-only`. Chay ngam khong giao dien
+   (START ALL ngay trong cua so quickstart, Ctrl+C de dung) la
+   MAC DINH tu v75 (muc 101, 106); muon mo web UI thi
+   `quickstart.bat --webui`.
+3. **Web UI (chi khi chay voi `--webui`):** cuoi luong chay (sau buoc 8),
+   quickstart khoi dong server web UI (tien trinh con, ke thua
+   mat khau MT5 + token Telegram tu bo nho) va mo trinh duyet o
+   http://127.0.0.1:8000.
    Cua so quickstart o lai tien canh — bam **Ctrl+C de dung
    quickstart, server web UI cung dung theo**. Port 8000 da co
    server khac dang chay thi quickstart chi mo trinh duyet toi

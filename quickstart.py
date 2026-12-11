@@ -62,8 +62,9 @@ Thu tu chay (co y): CHUAN BI XONG moi hoi thong tin dang nhap.
        dat lenh DEMO theo tin hieu, go ro "chay live" moi chay).
      - --live: chay vong lap live M15 lien tuc cho 1 desk (chon
        desk luc chay, Ctrl+C de dung; go ro "chay live" moi chay).
-  Mac dinh (khong co --trade/--live-once/--live/--check-only va
-  khong co --no-webui): sau buoc 8, tu dong mo web UI
+  Mac dinh (khong co --trade/--live-once/--live/--check-only):
+  sau buoc 8, START ALL chay ngam — khong mo web UI (live +
+  listener + verdict-watch chay den Ctrl+C); --webui thi mo web UI
   (python -m diamondx10 webapi, http://127.0.0.1:8000) va giu
   quickstart chay o foreground den khi Ctrl+C; neu cong 8000 da
   co server chay thi chi mo trinh duyet toi do.
@@ -78,8 +79,9 @@ Chay:  python quickstart.py
        python quickstart.py --trade          (them buoc dat lenh demo)
        python quickstart.py --live-once      (them 1 chu ky live 4 desk)
        python quickstart.py --live           (them vong lap live 1 desk)
-       python quickstart.py --no-webui        (START ALL chay ngam — muc 101: khong mo web UI,
-                                              live + listener + verdict-watch chay den Ctrl+C)
+       python quickstart.py --no-webui        (nhu mac dinh moi — giu lai de tuong thich;
+                                              START ALL chay ngam, khong mo web UI)
+       python quickstart.py --webui           (mo web UI; mac dinh moi la chay ngam)
        python quickstart.py --setup-only      (chi cai dat roi thoat, khong chay gi ca)
        python quickstart.py test             (CHE DO TEST — muc 76: dat bien
                                               DIAMONDX10_TEST_MODE=1 cho ca
@@ -1286,7 +1288,11 @@ def main(argv=None):
     p.add_argument("--no-webui", action="store_true",
                    help="START ALL chay ngam (muc 101): khong mo web "
                         "UI, chay live + listener + verdict-watch o "
-                        "foreground den khi Ctrl+C")
+                        "foreground den khi Ctrl+C (nay la mac dinh; "
+                        "giu lai de tuong thich)")
+    p.add_argument("--webui", action="store_true",
+                   help="mo web UI sau buoc 8 (mac dinh moi: chay "
+                        "ngam, khong mo web UI)")
     p.add_argument("--setup-only", action="store_true",
                    help="chi cai dat roi thoat — khong mo web UI, "
                         "khong chay headless (dung cho script/test)")
@@ -1595,18 +1601,19 @@ def main(argv=None):
 
     # --- Web UI tu dong / headless (chi duong mac dinh) ----------------
     # Khong --trade/--live-once/--live/--check-only:
-    #   mac dinh: mo web UI roi giu quickstart o foreground den Ctrl+C;
-    #   --no-webui (muc 101): START ALL chay ngam — khong web UI,
-    #   live + listener + verdict-watch chay foreground den Ctrl+C;
+    #   mac dinh (v75): START ALL chay ngam — khong web UI, live +
+    #   listener + verdict-watch chay foreground den Ctrl+C;
+    #   --webui: mo web UI roi giu quickstart o foreground den Ctrl+C;
+    #   --no-webui: nhu mac dinh (giu lai de tuong thich);
     #   --setup-only: chi cai dat roi thoat (script/test dung co nay,
     #   khong bao gio vao duong chay dai).
     if args.trade or args.live_once or args.live or args.check_only:
         return 0
     if args.setup_only:
         return 0
-    if args.no_webui:
-        return _run_headless(lang=lang)
-    return _start_webui(lang=lang)
+    if args.webui:
+        return _start_webui(lang=lang)
+    return _run_headless(lang=lang)
 
 
 if __name__ == "__main__":

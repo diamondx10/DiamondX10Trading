@@ -521,6 +521,16 @@ def test_no_webui_flag_in_help(capsys):
     assert "--no-webui" in out
 
 
+def test_webui_flag_in_help(capsys):
+    """--webui xuat hien trong --help cua quickstart.py main()."""
+    try:
+        qs.main(["--help"])
+    except SystemExit:
+        pass
+    out = capsys.readouterr().out
+    assert "--webui" in out
+
+
 class _FakeMT5TerminalTrial:
     """Terminal MT5 gia: server Trial, chi co symbol *m, tai khoan DEMO
     (copy mo hinh tu tests/test_quickstart.py de chay het main())."""
@@ -650,18 +660,53 @@ def test_no_webui_starts_headless_not_webui(monkeypatch, tmp_path,
     assert len(headless_calls) == 1
 
 
-def test_without_no_webui_starts_webui(monkeypatch, tmp_path, capsys):
-    """Khong co --no-webui: flow chay het (rc 0) va goi _start_webui
-    1 lan (spy thay cho server that — khong spawn gi that)."""
+def test_default_starts_headless_not_webui(monkeypatch, tmp_path,
+                                           capsys):
+    """Mac dinh (v75): khong co co nao — flow chay het roi goi
+    _run_headless 1 lan (spy), KHONG goi _start_webui."""
     _require_seam("_start_webui")
-    calls = []
+    _require_seam("_run_headless")
+    webui_calls = []
+    headless_calls = []
 
-    def spy(*args, **kwargs):
-        calls.append((args, kwargs))
+    def webui_spy(*args, **kwargs):
+        webui_calls.append((args, kwargs))
         return 0
 
-    monkeypatch.setattr(qs, "_start_webui", spy)
+    def headless_spy(*args, **kwargs):
+        headless_calls.append((args, kwargs))
+        return 0
+
+    monkeypatch.setattr(qs, "_start_webui", webui_spy)
+    monkeypatch.setattr(qs, "_run_headless", headless_spy)
     rc = _run_main_stubbed(
         monkeypatch, tmp_path, ["--skip-install", "--skip-tests"])
     assert rc == 0
-    assert len(calls) == 1
+    assert webui_calls == []
+    assert len(headless_calls) == 1
+
+
+def test_webui_flag_starts_webui(monkeypatch, tmp_path, capsys):
+    """--webui (v75): flow chay het roi goi _start_webui 1 lan (spy),
+    KHONG goi _run_headless."""
+    _require_seam("_start_webui")
+    _require_seam("_run_headless")
+    webui_calls = []
+    headless_calls = []
+
+    def webui_spy(*args, **kwargs):
+        webui_calls.append((args, kwargs))
+        return 0
+
+    def headless_spy(*args, **kwargs):
+        headless_calls.append((args, kwargs))
+        return 0
+
+    monkeypatch.setattr(qs, "_start_webui", webui_spy)
+    monkeypatch.setattr(qs, "_run_headless", headless_spy)
+    rc = _run_main_stubbed(
+        monkeypatch, tmp_path,
+        ["--skip-install", "--skip-tests", "--webui"])
+    assert rc == 0
+    assert len(webui_calls) == 1
+    assert headless_calls == []
