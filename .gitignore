@@ -7,6 +7,7 @@ data/muse-profile/
 data/exports/
 config.yaml
 decisions/equity-state.json
+decisions/ta-raw-post-state.json
 decisions/kill-switch.json
 decisions/audit-log.jsonl
 decisions/fundamental-verdicts.json

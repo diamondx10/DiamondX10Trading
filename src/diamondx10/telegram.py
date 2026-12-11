@@ -125,13 +125,15 @@ def _ok(status, body):
 
 
 def send_message(text, *, token=None, chat_id=None, cfg=None,
-                 reply_markup=None):
+                 reply_markup=None, parse_mode=None):
     """Gui 1 tin nhan Telegram qua Bot API. Tra True neu gui duoc.
 
     Thieu token/chat_id, mang loi, timeout hoac HTTP != 200 / ok != true
     thi in canh bao va tra False — KHONG raise.
 
     reply_markup (neu co): dict ban phim inline, gui kem trong payload.
+    parse_mode (neu co, vd "HTML"): gui kem — mac dinh None de cac
+    caller cu (tin khuyen nghi lenh, WATCH...) giu nguyen hanh vi.
     """
     token = _resolve_token(cfg, token)
     chat_id = _resolve_chat_id(cfg, chat_id)
@@ -141,6 +143,8 @@ def send_message(text, *, token=None, chat_id=None, cfg=None,
               "DIAMONDX10_TELEGRAM_TOKEN va muc telegram.chat_id).")
         return False
     payload = {"chat_id": chat_id, "text": text}
+    if parse_mode:
+        payload["parse_mode"] = parse_mode
     if reply_markup is not None:
         payload["reply_markup"] = reply_markup
     status, body = _post("sendMessage", payload, token)

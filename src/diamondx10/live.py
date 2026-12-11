@@ -19,6 +19,7 @@ from . import audit as audit_mod
 from . import long_break_flat
 from . import outcomes as outcomes_mod
 from . import portfolio_review
+from . import ta_raw_post
 from . import ta_sync
 from . import telegram as telegram_mod
 from .ai import live_hook as ai_hook
@@ -1533,6 +1534,7 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                    volume=None, now=None, verdict_store=None,
                    recommend_only=False, pending_store=None,
                    pending_close_store=None, review_state_path=None,
+                   raw_post_state_path=None,
                    test_mode=False, symbol_offsets=None,
                    cycle_epoch=None, sleep_fn=None, now_fn=None):
     """Chay 1 chu ky live: moi symbol cua desk, 60 nen M15.
@@ -1554,6 +1556,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     test_mode: True thi gui 1 khuyen nghi THU cho XAUUSD o dau chu ky
     (xem send_test_recommendation); ket qua o khoa "test_recommendation"
     cua tong ket (None neu khong gui duoc).
+    raw_post_state_path (muc 105): file state tin TA tho tuy chon
+    (mac dinh decisions/ta-raw-post-state.json); de test.
     symbol_offsets / cycle_epoch (muc 90): lich lech pha — neu
     cycle_epoch (epoch giay cua moc bat dau chu ky da can chinh) va
     symbol_offsets {symbol: giay} duoc truyen, moi symbol cho toi
@@ -1702,6 +1706,17 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                 ta_sync.sync_result(cfg, desk, result)
             except Exception:  # noqa: BLE001 — phong thu lop cuoi
                 pass
+            # Tin TA tho len Telegram (muc 105, v74): may Windows gui
+            # thang moi chu ky M15 len kenh Insights (Format B) — chay
+            # NGAY SAU TA sync (GitHub giu nguyen). NGOAI duong quyet
+            # dinh giao dich — loi gui khong bao gio lam hong chu ky
+            # (post_raw_ta tu bat het loi + chong trung theo stamp).
+            try:
+                ta_raw_post.post_raw_ta(
+                    cfg, desk, result, telegram=telegram,
+                    state_path=raw_post_state_path)
+            except Exception:  # noqa: BLE001 — phong thu lop cuoi
+                pass
             # Quan ly danh muc (muc 99): Yuling review vi the dang mo
             # ngay sau khi tong hop TA+FA cua chu ky — de xuat dong
             # som khi tin hieu mau thuan voi vi the. NGOAI duong quyet
@@ -1798,6 +1813,7 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                   interval_min=15, max_cycles=None, mt5_module=None,
                   telegram=None, feed_factory=None, volume=None,
                   sleep_fn=None, recommend_only=False, pending_store=None,
+                  raw_post_state_path=None,
                   test_mode=False, offset_seconds=0, symbol_offsets=None,
                   now_fn=None):
     """Lap chu ky live toi bien nen tiep theo, cho toi khi dung.
@@ -1808,6 +1824,8 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
     Loi lay feed o 1 chu ky thi bo chu ky do, khong crash vong lap.
     recommend_only / pending_store: chuyen thang xuong run_live_cycle
     (xem docstring o do).
+    raw_post_state_path (muc 105): file state tin TA tho tuy chon,
+    chuyen thang xuong run_live_cycle (de test).
     offset_seconds / symbol_offsets (muc 90 — lich lech pha): khi
     offset_seconds > 0 hoac symbol_offsets duoc truyen, vong lap chay
     che do CAN CHINH: moi chu ky bat dau tai moc bien nen +
@@ -1862,6 +1880,7 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                 feed_factory=feed_factory, volume=volume,
                 recommend_only=recommend_only,
                 pending_store=pending_store,
+                raw_post_state_path=raw_post_state_path,
                 symbol_offsets=symbol_offsets if aligned else None,
                 cycle_epoch=cycle_epoch,
                 sleep_fn=sleep if aligned else None,

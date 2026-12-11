@@ -180,7 +180,8 @@ def test_live_cycle_demo_balance_2000_risk_200(monkeypatch, tmp_path):
     store = PendingOrderStore(tmp_path / "pending-orders.json")
     summary = run_live_cycle(
         cfg, "xauusd", symbols=["XAUUSD"], feed_factory=lambda s: feed,
-        recommend_only=True, pending_store=store)
+        recommend_only=True, pending_store=store,
+        raw_post_state_path=tmp_path / "ta-raw-post-state.json")
     assert summary["n_recommended"] == 1
     result = summary["results"][0]
     assert result["status"] == "RECOMMENDED"
@@ -200,7 +201,8 @@ def test_live_cycle_unreadable_balance_holds_no_recommendation(
     store = PendingOrderStore(tmp_path / "pending-orders.json")
     summary = run_live_cycle(
         cfg, "xauusd", symbols=["XAUUSD"], feed_factory=lambda s: feed,
-        recommend_only=True, pending_store=store)
+        recommend_only=True, pending_store=store,
+        raw_post_state_path=tmp_path / "ta-raw-post-state.json")
     assert summary["results"] == []
     assert summary["n_recommended"] == 0
     assert summary["errors"]
@@ -256,7 +258,8 @@ def test_test_mode_sends_one_test_order_on_flat_bars(monkeypatch, tmp_path):
     summary = run_live_cycle(
         cfg, "xauusd", symbols=["XAUUSD"], feed_factory=lambda s: feed,
         telegram=_capture(sent), recommend_only=True, pending_store=store,
-        test_mode=True)
+        test_mode=True,
+        raw_post_state_path=tmp_path / "ta-raw-post-state.json")
     # Chu ky thuong: khong tin hieu -> khong khuyen nghi thuong.
     assert summary["n_recommended"] == 0
     test_result = summary["test_recommendation"]
@@ -268,9 +271,11 @@ def test_test_mode_sends_one_test_order_on_flat_bars(monkeypatch, tmp_path):
     pending = store.get(test_result["pending_id"])
     assert pending is not None and pending["test"] is True
     assert store.pending_test_order() is not None
-    assert len(sent) == 1
+    assert len(sent) == 2  # khuyen nghi thu + tin TA tho (muc 105)
     assert "TEST ORDER" in sent[0]["text"]
     assert sent[0]["reply_markup"] is not None
+    assert "TA M15" in sent[1]["text"]
+    assert "Tín hiệu: HOLD" in sent[1]["text"]
     callbacks = [b["callback_data"]
                  for row in sent[0]["reply_markup"]["inline_keyboard"]
                  for b in row]
@@ -287,11 +292,15 @@ def test_normal_mode_sends_no_test_order_on_flat_bars(monkeypatch, tmp_path):
     sent = []
     summary = run_live_cycle(
         cfg, "xauusd", symbols=["XAUUSD"], feed_factory=lambda s: feed,
-        telegram=_capture(sent), recommend_only=True, pending_store=store)
+        telegram=_capture(sent), recommend_only=True, pending_store=store,
+        raw_post_state_path=tmp_path / "ta-raw-post-state.json")
     assert summary["test_recommendation"] is None
     assert summary["n_recommended"] == 0
     assert store.pending_test_order() is None
-    assert sent == []
+    # Normal mode: khong lenh thu — chi 1 tin TA tho Format B (muc 105).
+    assert len(sent) == 1
+    assert "TA M15" in sent[0]["text"]
+    assert "Tín hiệu: HOLD" in sent[0]["text"]
 
 
 def test_test_mode_direction_follows_ta_sell(monkeypatch, tmp_path):
@@ -321,13 +330,20 @@ def test_live_loop_test_mode_sends_test_order_only_once(monkeypatch, tmp_path):
     summaries = run_live_loop(
         cfg, "xauusd", symbols=["XAUUSD"], feed_factory=lambda s: feed,
         telegram=_capture(sent), recommend_only=True, pending_store=store,
-        test_mode=True, max_cycles=2, sleep_fn=lambda s: None)
+        test_mode=True, max_cycles=2, sleep_fn=lambda s: None,
+        raw_post_state_path=tmp_path / "ta-raw-post-state.json")
     assert len(summaries) == 2
     assert summaries[0]["test_recommendation"] is not None
     assert summaries[1]["test_recommendation"] is None
     test_orders = [o for o in store._orders.values() if o.get("test")]
     assert len(test_orders) == 1
-    assert len(sent) == 1
+    # Lenh thu chi 1 lan; tin TA tho 1–2 lan tuy 2 chu ky co cung
+    # stamp (chay lien nhau trong cung 1 phut -> chong trung) hay
+    # lech sang phut sau (stamp moi -> gui them).
+    test_order_msgs = [s for s in sent if "TEST ORDER" in s["text"]]
+    raw_posts = [s for s in sent if "TA M15" in s["text"]]
+    assert len(test_order_msgs) == 1
+    assert 1 <= len(raw_posts) <= 2
 
 
 # ---------------- listener dat lenh thu ----------------

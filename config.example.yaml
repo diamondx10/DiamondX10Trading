@@ -676,6 +676,17 @@ telegram:
   #   so % nay thi listener tu choi dat lenh (mac dinh 1.0).
   pending_order_ttl_min: 15
   max_entry_deviation_pct: 1.0
+# Tin TA tho M15 len Telegram (muc 105, v74 — xem
+# docs/trading-principles.md muc 105): may Windows gui thang moi chu
+# ky M15 len kenh DiamondX10 Insights (Format B — giai thich tieng
+# Viet, may tu sinh theo mau co dinh). Chi gui khi telegram.enabled
+# bat + co token. Tat rieng o day thi chi tat tin tho (khuyen nghi
+# lenh / WATCH / dong som van gui theo telegram.enabled nhu cu).
+# insights_chat_id: id kenh nhan tin tho; de trong thi dung mac dinh
+# -1005620880013 (kenh Insights hien tai).
+ta_raw_post:
+  enabled: true
+  insights_chat_id: "-1005620880013"
 # Web UI (muc 82): dang nhap + tu khoi dong. Chi co tac dung khi mo
 # web UI qua quickstart.bat (server bind 127.0.0.1, chi local).
 webui:
