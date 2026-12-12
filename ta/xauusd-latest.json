@@ -1,9 +1,9 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-12T03:30:00.030900+00:00",
-  "cycle_time_utc": "2026-12-12T03:30:00.014392+00:00",
-  "stamp": "20261212-0330",
+  "updated_utc": "2026-12-12T03:45:00.029473+00:00",
+  "cycle_time_utc": "2026-12-12T03:45:00.017852+00:00",
+  "stamp": "20261212-0345",
   "indicators": {
     "sma10": 3722.7519999999995,
     "sma30": 3716.161176470588,
@@ -26,7 +26,7 @@
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "Market closed — no new XAUUSD tick in 220 min, no recommendation",
+  "reason": "Market closed — no new XAUUSD tick in 235 min, no recommendation",
   "price": null,
   "sl": null,
   "tp": null,
