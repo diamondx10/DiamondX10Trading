@@ -1,15 +1,60 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# DX10 Phone TA — một lệnh chạy hết: cài đặt, cấu hình, kiểm tra, chạy.
-# Dùng: bash run.sh   (từ thư mục gốc DiamondX10Trading)
+# DX10 Phone TA — một lệnh chạy hết: kiểm tra MT5, cài đặt, cấu hình, chạy.
+# Dùng: bash run.sh                 (chạy TA điện thoại)
+#       bash run.sh --install-mt5   (cài thêm MT5 desktop qua Hangover, thử nghiệm)
 set -e
 cd "$(dirname "$0")/phone-ta"
+INSTALL_MT5=0
+[ "$1" = "--install-mt5" ] && INSTALL_MT5=1
 
-echo "== 1/4 Cài đặt phụ thuộc =="
+echo "== 0/5 Kiểm tra MT5 =="
+MT5_EXE=""
+for cand in \
+  "$HOME/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
+  "$HOME/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
+  "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
+  "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu/root/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe"
+do
+  if [ -f "$cand" ]; then MT5_EXE="$cand"; break; fi
+done
+
+if [ -n "$MT5_EXE" ]; then
+  if pgrep -f "terminal64\.exe" >/dev/null 2>&1; then
+    echo "MT5 desktop: đã cài và đang chạy."
+  else
+    echo "MT5 desktop: đã cài, chưa chạy — đang bật..."
+    PREFIX_DIR=$(dirname "$(dirname "$(dirname "$(dirname "$MT5_EXE")")")")
+    export WINEPREFIX="$PREFIX_DIR" WINEDEBUG=-all
+    if [ -z "$DISPLAY" ]; then
+      command -v Xvfb >/dev/null 2>&1 && (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
+      export DISPLAY=:55
+    fi
+    (wine "$MT5_EXE" /portable >/dev/null 2>&1 &)
+    echo "Đã gửi lệnh bật MT5 (màn hình ảo :55, xem qua VNC/Termux:X11)."
+  fi
+else
+  echo "MT5 desktop: chưa thấy bản cài Wine/Hangover trên máy."
+  # Thử mở app MT5 Android (Android thường chặn app khác mở app — thử và báo thật)
+  if am start -n net.metaquotes.metatrader5/.ui.MainActivity >/dev/null 2>&1; then
+    echo "Đã mở app MT5 Android."
+  else
+    echo "App MT5 Android: script không mở được (Android chặn mở app chéo)."
+    echo "Muốn xem chart bằng MT5 Android thì mở app bằng tay; TA điện thoại không cần MT5."
+  fi
+  if [ "$INSTALL_MT5" = "1" ]; then
+    bash install_mt5.sh
+  else
+    echo "Muốn cài MT5 desktop lên điện thoại (Hangover, thử nghiệm, vài GB):"
+    echo "  bash run.sh --install-mt5"
+  fi
+fi
+
+echo "== 1/5 Cài đặt phụ thuộc =="
 pkg install -y python termux-api nano >/dev/null 2>&1 || pkg install -y python termux-api nano
 PY=$(command -v python3 || command -v python)
 echo "Python: $($PY --version)"
 
-echo "== 2/4 Cấu hình =="
+echo "== 2/5 Cấu hình =="
 if [ ! -f config.json ]; then
   cp config.example.json config.json
 fi
@@ -26,7 +71,7 @@ if grep -q "PASTE" config.json; then
   exit 1
 fi
 
-echo "== 3/4 Kiểm tra Telegram =="
+echo "== 3/5 Kiểm tra Telegram =="
 OUT=$($PY phone_ta.py --test-telegram)
 echo "$OUT"
 case "$OUT" in
@@ -36,7 +81,7 @@ case "$OUT" in
     ;;
 esac
 
-echo "== 4/4 Chạy =="
+echo "== 4/5 Chạy =="
 echo "Nhớ 3 cài đặt HyperOS (làm một lần): Pin của Termux = Không hạn chế;"
 echo "Tự khởi động = bật; khóa thẻ Termux ở màn hình đa nhiệm. Cắm sạc khi chạy."
 echo "Script chỉ chạy 08:00-12:00 giờ New York (21:00-01:00 SGT mùa đông),"
