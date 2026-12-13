@@ -65,14 +65,19 @@ sẵn để điền 2 giá trị Telegram, kiểm tra Telegram, rồi chạy vò
 lặp có wake-lock và tự khởi động lại. Chạy lại lần sau chỉ cần
 `bash run.sh`. Cập nhật bản mới: `git pull` rồi chạy lại.
 
-### 3. Điền config.json (run.sh mở sẵn)
-- `telegram_bot_token`: @BotFather → /mybots → API Token.
-  **Chỉ nhập vào file trên điện thoại, không gửi qua chat.**
-- `telegram_chat_id`: ID chat riêng của ông chủ với bot.
-- `twelvedata_api_key`: tùy chọn — chỉ là dự phòng khi MT5 trục
-  trặc; dữ liệu chính lấy từ MT5 trên máy.
-- `data_source`: mặc định `mt5` (lấy nến từ MT5); `auto` = MT5
-  trước, lỗi thì Twelve Data; `twelvedata` = chỉ Twelve Data.
+### 3. Đăng nhập lần đầu (run.sh hỏi và lưu vào config.json)
+Lần đầu chạy, run.sh hỏi lần lượt và lưu vào `config.json` (quyền
+600, chỉ trên điện thoại, không lên GitHub); những lần sau tự dùng
+lại, không hỏi nữa:
+- Telegram bot token (@BotFather → /mybots → API Token) và chat ID.
+  **Chỉ nhập trên điện thoại, không gửi qua chat.**
+- MT5 login (số tài khoản FTMO), password (gõ ẩn), server
+  (mặc định FTMO-Server). Script tự đăng nhập MT5 mỗi lần chạy;
+  mật khẩu nằm trong config.json trên điện thoại — ai cầm được
+  điện thoại đã mở khóa đều đọc được, ông chủ cân nhắc khóa máy.
+- Twelve Data key: tùy chọn, dự phòng khi MT5 trục trặc.
+- `data_source`: mặc định `mt5`; `auto` = MT5 trước, lỗi thì
+  Twelve Data; `twelvedata` = chỉ Twelve Data.
 - `mode`: `alert` (chỉ báo khi lệch tín hiệu / TA Windows cũ, mỗi
   đợt lệch báo một lần khi bắt đầu và một lần khi hết), `full`
   (đăng mọi chu kỳ), hoặc `both`.
