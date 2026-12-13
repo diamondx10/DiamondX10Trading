@@ -17,15 +17,15 @@ Cài Termux + Termux:API từ F-Droid, rồi trong Termux:
 ```bash
 pkg install git
 git clone https://github.com/diamondx10/DiamondX10Trading
-cd DiamondX10Trading/phone-ta
-bash quickrun.sh
+cd DiamondX10Trading
+bash run.sh
 ```
 
-`quickrun.sh` tự làm hết: cài Python, tạo `config.json` và mở để
-điền 3 giá trị (khóa Twelve Data miễn phí từ twelvedata.com, token
-bot từ @BotFather, chat ID), kiểm tra Telegram, rồi chạy vòng lặp
-có wake-lock và tự khởi động lại. Chạy lại lần sau chỉ cần
-`bash quickrun.sh`.
+`run.sh` ở thư mục gốc tự làm hết: cài Python, tạo `config.json`
+trong `phone-ta/` và mở để điền 3 giá trị (khóa Twelve Data miễn
+phí từ twelvedata.com, token bot từ @BotFather, chat ID), kiểm tra
+Telegram, rồi chạy vòng lặp có wake-lock và tự khởi động lại. Chạy
+lại lần sau chỉ cần `bash run.sh`.
 
 ## Ba cài đặt HyperOS (làm một lần)
 
@@ -34,7 +34,7 @@ có wake-lock và tự khởi động lại. Chạy lại lần sau chỉ cần
 3. Màn hình đa nhiệm → **khóa (ổ khóa) thẻ Termux**
 
 Cắm sạc trong suốt phiên chạy. Muốn tự chạy khi khởi động máy: cài
-Termux:Boot (F-Droid) và đặt `bash ~/DiamondX10Trading/phone-ta/quickrun.sh`
+Termux:Boot (F-Droid) và đặt `bash ~/DiamondX10Trading/run.sh`
 vào `~/.termux/boot/`.
 
 ## Chế độ gửi Telegram (trong config.json)
