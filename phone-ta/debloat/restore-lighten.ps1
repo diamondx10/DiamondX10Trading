@@ -6,10 +6,13 @@ $ErrorActionPreference = "Continue"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $adb = Join-Path $scriptDir "adb.exe"
 if (-not (Test-Path $adb)) { $adb = "adb" }
-$log = Join-Path $scriptDir "lighten-log.txt"
-
-if (-not (Test-Path $log)) {
-    Write-Host "Khong thay lighten-log.txt" -ForegroundColor Red
+$logs = @(
+    (Join-Path $scriptDir "lighten-log.txt"),
+    (Join-Path $scriptDir "remove-apps-log.txt")
+)
+$existingLogs = $logs | Where-Object { Test-Path $_ }
+if ($existingLogs.Count -eq 0) {
+    Write-Host "Khong thay lighten-log.txt hay remove-apps-log.txt" -ForegroundColor Red
     exit 1
 }
 
@@ -20,7 +23,8 @@ if ($ready.Count -ne 1) {
     exit 1
 }
 
-foreach ($line in Get-Content $log) {
+foreach ($logFile in $existingLogs) {
+foreach ($line in Get-Content $logFile) {
     if ($line -match "^disable (\S+) -> OK") {
         $pkg = $Matches[1]
         $out = & $adb shell pm enable $pkg 2>&1
@@ -55,5 +59,6 @@ foreach ($line in Get-Content $log) {
     elseif ($line -match "^whitelist") {
         Write-Host "whitelist Termux: giu nguyen de bao ve TA"
     }
+}
 }
 Write-Host "Khoi phuc xong."
