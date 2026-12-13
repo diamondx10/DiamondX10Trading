@@ -30,8 +30,8 @@ if [ -n "$MT5_EXE" ]; then
     echo "Cầu nối dữ liệu MT5: chưa cài — cài ngay (khoảng 10-20 phút)..."
     bash install_bridge.sh || echo "Cài cầu nối chưa xong — xem lỗi ở trên, lần chạy sau sẽ thử lại."
   fi
-  if python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',8001)); s.close()" 2>/dev/null; then
-    echo "MT5 + cầu nối: đang chạy (cổng 8001)."
+  if python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',18812)); s.close()" 2>/dev/null; then
+    echo "MT5 + cầu nối: đang chạy (cổng 18812)."
   else
     echo "MT5 + cầu nối: đang bật..."
     if [ -f "$HOME/mt5bridge.sh" ]; then
@@ -49,9 +49,9 @@ if [ -n "$MT5_EXE" ]; then
     fi
     for i in $(seq 1 30); do
       sleep 2
-      python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',8001)); s.close()" 2>/dev/null && break
+      python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',18812)); s.close()" 2>/dev/null && break
     done
-    python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',8001)); s.close()" 2>/dev/null \
+    python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',18812)); s.close()" 2>/dev/null \
       && echo "MT5 + cầu nối: đã bật. (MT5 cần đã đăng nhập FTMO mới có nến.)" \
       || echo "Cầu nối chưa lên — TA sẽ thử lại mỗi chu kỳ; có khóa Twelve Data thì dùng dự phòng."
   fi
@@ -64,10 +64,10 @@ pkg install -y python termux-api nano >/dev/null 2>&1 || pkg install -y python t
 PY=$(command -v python3 || command -v python)
 echo "Python: $($PY --version)"
 if [ -f config.json ] && ! grep -q '"data_source"[[:space:]]*:[[:space:]]*"twelvedata"' config.json; then
-  if ! $PY -c "import mt5linux" 2>/dev/null; then
-    echo "Cài client mt5linux (đọc nến từ MT5)..."
+  if ! $PY -c "import rpyc" 2>/dev/null; then
+    echo "Cài rpyc (client đọc nến từ MT5)..."
     $PY -m pip --version >/dev/null 2>&1 || $PY -m ensurepip --default-pip >/dev/null 2>&1 || true
-    $PY -m pip install mt5linux || echo "Chưa cài được mt5linux — TA sẽ dùng Twelve Data."
+    $PY -m pip install rpyc==5.0.1 || echo "Chưa cài được rpyc — TA sẽ dùng Twelve Data."
   fi
 fi
 
@@ -111,7 +111,7 @@ termux-wake-lock 2>/dev/null || true
 set +e
 while true; do
   # Hồi sinh MT5 + cầu nối nếu HyperOS giết ngầm giữa chừng
-  if [ -f "$HOME/mt5bridge.sh" ] && ! python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',8001)); s.close()" 2>/dev/null; then
+  if [ -f "$HOME/mt5bridge.sh" ] && ! python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',18812)); s.close()" 2>/dev/null; then
     echo "[run.sh] Cầu nối MT5 không phản hồi — bật lại..."
     (bash "$HOME/mt5bridge.sh" >/dev/null 2>&1 &)
     sleep 10
