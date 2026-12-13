@@ -61,7 +61,8 @@ $removeA = @(
     "com.wingtech.sartest",         # app kiem tra SAR nha may
     "com.wingtech.secretcode",      # ma bi mat nha may
     "com.goodix.gftest",            # app kiem tra van tay nha may
-    "com.wdstechnology.android.kryten" # app kiem tra nha may
+    "com.wdstechnology.android.kryten", # app kiem tra nha may
+    "com.xiaomi.simactivate.service"    # kich hoat SIM voi tai khoan Xiaomi (ong chu chot go 2026-12-13; khong anh huong song/goi/SMS/data)
 )
 
 # 4) Nhom B - hoi tung app (app ca nhan, tuy ong chu con dung khong)
