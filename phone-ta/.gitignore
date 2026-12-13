@@ -1,0 +1,5 @@
+config.json
+state.json
+phone_ta.log
+phone_ta.log.*
+__pycache__/
