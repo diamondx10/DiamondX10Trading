@@ -352,6 +352,35 @@ def _fetch_mt5_inner(cfg):
             raise RuntimeError(
                 f"MT5 initialize failed: {conn.eval('mt5.last_error()')}")
         conn.execute(
+            "def _dx_account():\n"
+            "    a = mt5.account_info()\n"
+            "    if a is None:\n"
+            "        return None\n"
+            "    return [int(a.login), str(a.server),"
+            " float(a.balance), float(a.equity)]\n")
+        login = cfg.get("mt5_login")
+        if login:
+            acct = conn.eval("_dx_account()")
+            if not acct or int(acct[0]) != int(login):
+                conn.execute(f"_dx_login = {int(login)}")
+                conn.execute(f"_dx_pw = {str(cfg.get('mt5_password', ''))!r}")
+                conn.execute(
+                    f"_dx_server = {str(cfg.get('mt5_server', 'FTMO-Server'))!r}")
+                ok = conn.eval(
+                    "mt5.login(_dx_login, password=_dx_pw,"
+                    " server=_dx_server)")
+                if not ok:
+                    raise RuntimeError(
+                        "MT5 login failed (kiểm tra mt5_login/"
+                        "mt5_password/mt5_server trong config.json): "
+                        f"{conn.eval('mt5.last_error()')}")
+                acct = conn.eval("_dx_account()")
+                if not acct or int(acct[0]) != int(login):
+                    raise RuntimeError(
+                        "MT5 login không vào được tài khoản: "
+                        f"{conn.eval('mt5.last_error()')}")
+                log.info("MT5 logged in: %s @ %s", acct[0], acct[1])
+        conn.execute(
             "def _dx_rates(sym, tf, n):\n"
             "    r = mt5.copy_rates_from_pos(sym, tf, 0, n)\n"
             "    if r is None:\n"
@@ -552,6 +581,11 @@ def load_config():
     for key in required:
         if not cfg.get(key) or str(cfg[key]).startswith("PASTE"):
             sys.exit(f"config.json: {key} is not filled in yet")
+    if cfg.get("mt5_login"):
+        for key in ("mt5_password", "mt5_server"):
+            if not cfg.get(key):
+                sys.exit(f"config.json: {key} is required when "
+                         "mt5_login is set")
     if cfg.get("mode", "alert") not in ("alert", "full", "both"):
         sys.exit("config.json: mode must be alert, full or both")
     cfg.setdefault("mode", "alert")
@@ -681,6 +715,10 @@ def main():
             print(f"MT5 bridge OK: {len(m15)} M15 bars, {len(h1)} H1 "
                   f"bars; last closed M15 {last[0]} UTC close "
                   f"{last[4]}")
+            if cfg.get("mt5_login"):
+                print(f"MT5 account: {cfg['mt5_login']} @ "
+                      f"{cfg.get('mt5_server', 'FTMO-Server')} "
+                      "(đăng nhập tự động từ config.json)")
         except Exception as e:
             print(f"MT5 bridge FAILED: {e}")
         return
