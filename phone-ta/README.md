@@ -3,12 +3,13 @@
 Nguồn phân tích TA XAUUSD thứ hai của DiamondX10, chạy trên điện
 thoại Android (Termux), song song với hệ chính trên máy Windows.
 Cùng logic FTMO1 (SMA 10/34, RSI, ADX, ATR, H1, D1 giờ máy chủ
-FTMO), dữ liệu Twelve Data XAU/USD miễn phí, chỉ chạy 4 tiếng buổi
-sáng phiên Mỹ: **08:00–12:00 giờ New York, thứ 2–thứ 6**
-(21:00–01:00 SGT mùa đông, 20:00–00:00 SGT mùa hè; script tự đổi
-DST). Máy Windows giữ nguyên vai trò đặt lệnh; điện thoại đối chiếu
-tín hiệu với TA của Windows trên GitHub và cảnh báo khi lệch hoặc
-khi TA Windows ngừng cập nhật.
+FTMO), dữ liệu lấy thẳng từ MT5 trên máy, chạy như TA trên
+Windows: **cả tuần giao dịch, 3 phiên Á/Âu/Mỹ, thứ 2 06:00 đến
+thứ 7 06:00 SGT**, mỗi chu kỳ 15 phút (config `"window":
+"us_morning"` thu hẹp lại còn 08:00–12:00 ET thứ 2–thứ 6 nếu
+muốn tiết kiệm pin). Máy Windows giữ nguyên vai trò đặt lệnh;
+điện thoại đối chiếu tín hiệu với TA của Windows trên GitHub và
+cảnh báo khi lệch hoặc khi TA Windows ngừng cập nhật.
 
 ## Chạy (3 lệnh)
 
