@@ -23,10 +23,12 @@ bash run.sh
 
 `run.sh` ở thư mục gốc tự làm hết trong một lệnh: kiểm tra MT5
 (chưa cài thì cài, chưa bật thì bật), cài và bật cầu nối dữ liệu
-MT5, cài Python, tạo `config.json` trong `phone-ta/` và mở để điền
-2 giá trị Telegram, kiểm tra Telegram, rồi chạy vòng lặp có
-wake-lock và tự khởi động lại. Chạy lại lần sau chỉ cần
-`bash run.sh`. Cập nhật bản mới: `git pull` rồi chạy lại.
+MT5, cài Python, hỏi thông tin đăng nhập một lần (Telegram
+token/chat ID + MT5 login/password/server) và lưu vào
+`config.json` trong `phone-ta/` — lần chạy sau tự dùng lại,
+không hỏi nữa — rồi kiểm tra đăng nhập Telegram và MT5, và chạy
+vòng lặp có wake-lock và tự khởi động lại. Chạy lại lần sau chỉ
+cần `bash run.sh`. Cập nhật bản mới: `git pull` rồi chạy lại.
 
 ## MT5 trên điện thoại
 
