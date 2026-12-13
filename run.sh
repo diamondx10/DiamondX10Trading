@@ -101,11 +101,12 @@ else
   read -r -p "MT5 server [FTMO-Server]: " IN_MT5_SERVER
   IN_MT5_SERVER=${IN_MT5_SERVER:-FTMO-Server}
   read -r -p "Twelve Data API key (tùy chọn, Enter để bỏ qua): " IN_TD_KEY
+  read -r -p "GitHub token (tùy chọn, Enter để bỏ qua — cần để điện thoại đẩy TA thay Windows): " IN_GH_TOKEN
   read -r -p "Mode gửi Telegram [alert]: " IN_MODE
   IN_MODE=${IN_MODE:-alert}
   read -r -p "Khung chạy [full] (full = 3 phiên như Windows / us_morning = chỉ sáng Mỹ): " IN_WINDOW
   IN_WINDOW=${IN_WINDOW:-full}
-  export IN_TG_TOKEN IN_TG_CHAT IN_MT5_LOGIN IN_MT5_PW IN_MT5_SERVER IN_TD_KEY IN_MODE IN_WINDOW
+  export IN_TG_TOKEN IN_TG_CHAT IN_MT5_LOGIN IN_MT5_PW IN_MT5_SERVER IN_TD_KEY IN_GH_TOKEN IN_MODE IN_WINDOW
   $PY - <<'PYEOF'
 import json, os
 cfg = {
@@ -121,6 +122,7 @@ cfg = {
     "telegram_bot_token": os.environ.get("IN_TG_TOKEN", ""),
     "telegram_chat_id": os.environ.get("IN_TG_CHAT", ""),
     "twelvedata_api_key": os.environ.get("IN_TD_KEY", ""),
+    "github_token": os.environ.get("IN_GH_TOKEN", ""),
 }
 with open("config.json", "w") as f:
     json.dump(cfg, f, indent=2)
