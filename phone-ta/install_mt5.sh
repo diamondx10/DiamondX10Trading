@@ -1,0 +1,72 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# DX10 Phone TA — cài MT5 desktop lên Android/ARM qua proot Ubuntu + Hangover.
+#
+# THỬ NGHIỆM. MT5 là chương trình Windows x86-64; trên điện thoại ARM nó
+# chạy qua Hangover (Wine ARM64 dùng giả lập FEX) trong proot Ubuntu.
+# Cần ~3-4 GB trống, cắm sạc, khoảng 20-40 phút. Giao diện MT5 xem qua
+# Termux:X11 hoặc VNC. Cài xong chỉ là terminal xem/bấm tay trên điện
+# thoại — phone_ta.py vẫn lấy dữ liệu từ Twelve Data, không qua MT5.
+# Đăng nhập tài khoản FTMO trong MT5 là bước tay của ông chủ.
+set -e
+cd "$(dirname "$0")"
+
+echo "== Cài MT5 desktop (Hangover) — thử nghiệm =="
+echo "Cần: ~3-4 GB trống, cắm sạc, mạng ổn định. Ước lượng 20-40 phút."
+echo "Nếu một bước lỗi, script dừng tại đó và in rõ bước nào — TA điện thoại không bị ảnh hưởng."
+
+echo "-- 1/5 Cài proot-distro và Ubuntu --"
+pkg install -y proot-distro wget
+if [ ! -d "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu" ]; then
+  proot-distro install ubuntu
+fi
+
+echo "-- 2/5 Trong Ubuntu: cài Hangover 11.4 (ARM64) --"
+proot-distro login ubuntu -- bash -lc '
+set -e
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y wget xvfb x11vnc ca-certificates
+cd /tmp
+if [ ! -f hangover.tar ]; then
+  wget -O hangover.tar https://github.com/AndreRH/hangover/releases/download/hangover-11.4/hangover_11.4_ubuntu2404_noble_arm64.tar
+fi
+mkdir -p hangover && tar -xf hangover.tar -C hangover
+apt-get install -y ./hangover/*.deb
+wine --version
+'
+
+echo "-- 3/5 Tạo Wine prefix và cài MT5 --"
+proot-distro login ubuntu -- bash -lc '
+set -e
+export WINEPREFIX=/root/.mt5 WINEARCH=win64 WINEDEBUG=-all DISPLAY=:55
+Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &
+sleep 2
+wine wineboot --init
+cd /tmp
+if [ ! -f mt5setup.exe ]; then
+  wget -O mt5setup.exe https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe
+fi
+timeout 600 wine mt5setup.exe /auto || true
+sleep 5
+test -f "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
+  && echo "MT5 đã cài: terminal64.exe tồn tại" \
+  || { echo "Cài MT5 chưa xong — terminal64.exe không tồn tại. Chạy lại: bash run.sh --install-mt5"; exit 1; }
+'
+
+echo "-- 4/5 Tạo lệnh bật MT5 --"
+cat > "$HOME/mt5.sh" <<'EOS'
+#!/data/data/com.termux/files/usr/bin/bash
+# Bật MT5 desktop (Hangover trong proot Ubuntu), màn hình ảo :55.
+proot-distro login ubuntu -- bash -lc '
+export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55
+pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
+sleep 1
+wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable
+'
+EOS
+chmod +x "$HOME/mt5.sh"
+
+echo "-- 5/5 Xong --"
+echo "Bật MT5 bằng: bash ~/mt5.sh   (run.sh cũng tự bật khi thấy MT5 đã cài)"
+echo "Xem màn hình MT5: cài Termux:X11 (F-Droid) hoặc VNC vào display :55."
+echo "Đăng nhập tài khoản FTMO trong MT5 là bước tay của ông chủ."
