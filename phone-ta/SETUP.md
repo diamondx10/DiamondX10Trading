@@ -58,17 +58,21 @@ Telegram (bot @DiamondX10_bot) → chat riêng của ông chủ
   cd DiamondX10Trading
   bash run.sh
   ```
-  `run.sh` ở thư mục gốc tự làm hết: cài Python + Termux:API + nano,
-  tạo `config.json` trong `phone-ta/` và mở sẵn để điền, kiểm tra
-  Telegram, rồi chạy vòng lặp có wake-lock và tự khởi động lại.
-  Chạy lại lần sau chỉ cần `bash run.sh`. Cập nhật bản mới:
-  `git pull` rồi chạy lại.
+  `run.sh` ở thư mục gốc tự làm hết: kiểm tra MT5 (chưa cài thì
+cài, chưa bật thì bật), cài và bật cầu nối dữ liệu MT5, cài Python
++ Termux:API + nano, tạo `config.json` trong `phone-ta/` và mở
+sẵn để điền 2 giá trị Telegram, kiểm tra Telegram, rồi chạy vòng
+lặp có wake-lock và tự khởi động lại. Chạy lại lần sau chỉ cần
+`bash run.sh`. Cập nhật bản mới: `git pull` rồi chạy lại.
 
 ### 3. Điền config.json (run.sh mở sẵn)
-- `twelvedata_api_key`: khóa ở bước 1.
 - `telegram_bot_token`: @BotFather → /mybots → API Token.
   **Chỉ nhập vào file trên điện thoại, không gửi qua chat.**
 - `telegram_chat_id`: ID chat riêng của ông chủ với bot.
+- `twelvedata_api_key`: tùy chọn — chỉ là dự phòng khi MT5 trục
+  trặc; dữ liệu chính lấy từ MT5 trên máy.
+- `data_source`: mặc định `mt5` (lấy nến từ MT5); `auto` = MT5
+  trước, lỗi thì Twelve Data; `twelvedata` = chỉ Twelve Data.
 - `mode`: `alert` (chỉ báo khi lệch tín hiệu / TA Windows cũ, mỗi
   đợt lệch báo một lần khi bắt đầu và một lần khi hết), `full`
   (đăng mọi chu kỳ), hoặc `both`.
@@ -88,34 +92,35 @@ Cắm sạc suốt phiên. Log ghi ở `phone_ta.log` (tự xoay vòng, tối đ
 đặt `bash ~/DiamondX10Trading/run.sh` vào
 `~/.termux/boot/`.
 
-## MT5 trên điện thoại (tùy chọn)
+## MT5 trên điện thoại — nguồn dữ liệu chính
 
-`run.sh` kiểm tra MT5 ở bước 0: MT5 desktop (Wine/Hangover) đã cài
-mà chưa chạy thì tự bật; đang chạy thì bỏ qua. Chưa cài thì báo rõ
-và gợi ý `bash run.sh --install-mt5`.
+Dữ liệu TA lấy từ MT5 trên máy (feed FTMO thật). `run.sh` tự lo
+toàn bộ: MT5 chưa cài thì cài (proot Ubuntu + Hangover ARM64,
+20-40 phút lần đầu), cầu nối chưa cài thì cài (10-20 phút), chưa
+bật thì bật cả hai và chờ cổng cầu nối lên.
 
 Cài MT5 desktop lên Android/ARM: MT5 là chương trình Windows x86-64;
 trên điện thoại ARM nó chạy qua Hangover (Wine ARM64, giả lập FEX)
 trong proot Ubuntu. Đường chính thức của MetaQuotes cho Linux
 (mt5linux.sh + WineHQ) chỉ dành cho máy tính Linux x86-64, không
-chạy trên Termux. `bash run.sh --install-mt5` đi đường Hangover:
-proot Ubuntu, Hangover 11.4 ARM64, `mt5setup.exe /auto`, màn hình
-ảo :55 xem qua Termux:X11 hoặc VNC. Cần ~3-4 GB trống, cắm sạc,
-20-40 phút; đây là đường thử nghiệm, chưa kiểm chứng trên máy của
-ông chủ. Cài xong, bật MT5 bằng `bash ~/mt5.sh` (run.sh cũng tự
-bật). Đăng nhập FTMO trong MT5 là bước tay.
+chạy trên Termux. `run.sh` đi đường Hangover: proot Ubuntu,
+Hangover 11.4 ARM64, `mt5setup.exe /auto`, màn hình ảo :55 xem
+qua Termux:X11 hoặc VNC. Cần ~3-4 GB trống, cắm sạc; đây là đường
+thử nghiệm, chưa kiểm chứng trên máy của ông chủ. Cài xong, bật
+MT5 bằng `bash ~/mt5.sh` (run.sh cũng tự bật). Đăng nhập FTMO
+trong MT5 là bước tay một lần (MT5 nhớ phiên sau đó).
 
-Đọc nến từ MT5 (feed FTMO thật): `bash run.sh --install-bridge`
-cài Python Windows 3.11.9 trong cùng Wine prefix, gói MetaTrader5
-+ máy chủ mt5linux 0.1.9 (cổng 8001), và client mt5linux phía
-Termux. phone_ta.py kết nối cầu nối, lấy M15/H1 bằng
-copy_rates_from_pos, đổi giờ máy chủ FTMO (EET/EEST) về UTC rồi
-tính như cũ; D1 vẫn gộp từ H1 theo biên ngày giờ máy chủ.
-`data_source` trong config.json: `auto` (MT5 trước, lỗi tự chuyển
-Twelve Data), `mt5` (chỉ MT5; vẫn dự phòng Twelve Data nếu có
-khóa), `twelvedata`. Mỗi chu kỳ ghi rõ nguồn vào bài đăng; cầu nối
-chết không làm chết TA. Kiểm chứng: `python phone_ta.py
---test-mt5`. run.sh tự bật cầu nối khi thấy MT5 đã cài.
+Đọc nến từ MT5 (feed FTMO thật): run.sh tự cài cầu nối — Python
+Windows 3.11.9 trong cùng Wine prefix, gói MetaTrader5 + máy chủ
+mt5linux 0.1.9 (cổng 8001), và client mt5linux phía Termux.
+phone_ta.py kết nối cầu nối, lấy M15/H1 bằng copy_rates_from_pos,
+đổi giờ máy chủ FTMO (EET/EEST) về UTC rồi tính như cũ; D1 vẫn
+gộp từ H1 theo biên ngày giờ máy chủ. `data_source` trong
+config.json mặc định `mt5` (khóa Twelve Data tùy chọn, chỉ dùng
+dự phòng khi MT5 trục trặc; `auto` = MT5 trước rồi dự phòng;
+`twelvedata` = chỉ Twelve Data). Mỗi chu kỳ ghi rõ nguồn vào bài
+đăng; cầu nối chết không làm chết TA — chu kỳ sau tự thử lại.
+Kiểm chứng: `python phone_ta.py --test-mt5`.
 
 App MT5 Android: script không mở được từ Termux (Android chặn mở
 app chéo), và app không có API cho app khác đọc dữ liệu. Mở bằng
