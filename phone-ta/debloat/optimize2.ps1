@@ -77,7 +77,8 @@ $factory = @(
     "com.factory.mmigroup", "com.mi.AutoTest", "com.modemdebug",
     "com.wingtech.sartest", "com.wingtech.secretcode", "com.goodix.gftest",
     "com.wdstechnology.android.kryten", "com.xiaomi.simactivate.service",
-    "org.xbet.client1", "com.xiaomi.mipicks"
+    "com.xiaomi.mipicks"
+    # org.xbet.client1 (1xBet): ong chu chot GIU LAI 2026-12-13
 )
 foreach ($p in $factory) {
     if (Present $p) { DoRemove $p } else { Log "missing $p" }
