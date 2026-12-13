@@ -103,11 +103,14 @@ else
   read -r -p "Twelve Data API key (tùy chọn, Enter để bỏ qua): " IN_TD_KEY
   read -r -p "Mode gửi Telegram [alert]: " IN_MODE
   IN_MODE=${IN_MODE:-alert}
-  export IN_TG_TOKEN IN_TG_CHAT IN_MT5_LOGIN IN_MT5_PW IN_MT5_SERVER IN_TD_KEY IN_MODE
+  read -r -p "Khung chạy [full] (full = 3 phiên như Windows / us_morning = chỉ sáng Mỹ): " IN_WINDOW
+  IN_WINDOW=${IN_WINDOW:-full}
+  export IN_TG_TOKEN IN_TG_CHAT IN_MT5_LOGIN IN_MT5_PW IN_MT5_SERVER IN_TD_KEY IN_MODE IN_WINDOW
   $PY - <<'PYEOF'
 import json, os
 cfg = {
     "mode": os.environ.get("IN_MODE") or "alert",
+    "window": os.environ.get("IN_WINDOW") or "full",
     "data_source": "mt5",
     "mt5_bridge_host": "127.0.0.1",
     "mt5_bridge_port": 18812,
@@ -146,8 +149,9 @@ echo "== 4/5 Chạy =="
 echo "Nhớ 3 cài đặt HyperOS (làm một lần): Pin của Termux = Không hạn chế;"
 echo "Tự khởi động = bật; khóa thẻ Termux ở màn hình đa nhiệm. Cắm sạc khi chạy."
 echo "Tắt màn hình vẫn chạy: wake-lock giữ CPU thức suốt phiên."
-echo "Script chỉ chạy 08:00-12:00 giờ New York (21:00-01:00 SGT mùa đông),"
-echo "ngoài khung giờ nó tự ngủ. Dừng bằng Ctrl+C."
+echo "Script chạy như TA trên Windows: cả tuần giao dịch, 3 phiên Á/Âu/Mỹ"
+echo "(thứ 2 06:00 đến thứ 7 06:00 SGT), mỗi chu kỳ 15 phút; cuối tuần tự ngủ."
+echo "Đổi khung bằng dòng \"window\" trong config.json (full / us_morning). Dừng bằng Ctrl+C."
 termux-wake-lock 2>/dev/null || true
 set +e
 while true; do
