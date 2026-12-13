@@ -468,11 +468,11 @@ def fetch_github_ta():
 
 # ---------------- telegram ----------------
 
-def send_telegram(cfg, text):
+def send_telegram(cfg, text, chat_id=None):
     url = (f"https://api.telegram.org/bot{cfg['telegram_bot_token']}"
            "/sendMessage")
     payload = urllib.parse.urlencode({
-        "chat_id": cfg["telegram_chat_id"], "text": text,
+        "chat_id": chat_id or cfg["telegram_chat_id"], "text": text,
         "parse_mode": "HTML"}).encode()
     for i in range(2):
         try:
@@ -509,6 +509,326 @@ def fmt_post(signal, reason, ind, cycle_stamp, source="twelvedata"):
     else:
         lines.append("Nguồn 2: Twelve Data qua điện thoại — chỉ phân "
                      "tích, lệnh vẫn qua máy Windows.")
+    return "\n".join(lines)
+
+
+# ---------------- GitHub TA takeover + Aura Format B ----------------
+# When the Windows TA record on GitHub goes stale (Windows off), the
+# phone becomes the TA writer: it pushes ta/xauusd-latest.json (same
+# schema as Windows ta_sync.build_record, plus source="phone") and
+# posts the Format B raw TA to the Aura channel. When a fresh
+# non-phone record appears (Windows back), the phone yields at once.
+# Requires cfg["github_token"] (fine-grained PAT, Contents RW on the
+# DiamondX10Trading repo only). No token -> takeover disabled.
+
+AURA_CHAT_ID = "-1005620880013"
+TAKEOVER_STALE_MIN = 25
+
+
+def phone_is_writer(gh, now_utc):
+    """True when the phone should write TA: no GitHub record, the
+    record is already phone-written, or the Windows record is older
+    than TAKEOVER_STALE_MIN. A fresh Windows record -> False."""
+    if not gh:
+        return True
+    if gh.get("source") == "phone":
+        return True
+    try:
+        gh_time = datetime.strptime(
+            gh.get("stamp", ""), "%Y%m%d-%H%M").replace(
+            tzinfo=timezone.utc)
+    except (ValueError, TypeError):
+        return True
+    return (now_utc - gh_time).total_seconds() / 60 > TAKEOVER_STALE_MIN
+
+
+def build_ta_record(signal, reason, ind, cycle_dt, source):
+    """TA record mirroring Windows ta_sync.build_record exactly,
+    plus source/data_source provenance. Order fields stay null:
+    the phone never places orders (decision HELD)."""
+    def f(v):
+        if isinstance(v, bool) or v is None:
+            return None
+        try:
+            out = float(v)
+        except (TypeError, ValueError):
+            return None
+        return out if out == out and abs(out) != float("inf") else None
+    return {
+        "desk": "xauusd",
+        "symbol": "XAUUSD",
+        "updated_utc": datetime.now(timezone.utc).isoformat(),
+        "cycle_time_utc": cycle_dt.astimezone(timezone.utc).isoformat(),
+        "stamp": cycle_dt.astimezone(timezone.utc).strftime("%Y%m%d-%H%M"),
+        "indicators": {
+            "sma10": f(ind.get("sma10")),
+            "sma30": f(ind.get("sma30")),
+            "rsi": f(ind.get("rsi")),
+            "adx": f(ind.get("adx")),
+            "atr_pct": f(ind.get("atr_pct")),
+            "h1_trend": ind.get("h1_trend"),
+            "d1_trend": ind.get("d1_trend"),
+            "d1_adx": f(ind.get("d1_adx")),
+        },
+        "ta_signal": signal,
+        "ta_reason": reason,
+        "fa": None,
+        "ai": None,
+        "gates": {
+            "kill_switch": None,
+            "session": True,
+            "market_closed": False,
+            "margin": None,
+            "trade_allowed": None,
+        },
+        "decision": "HELD",
+        "reason": reason,
+        "price": f(ind.get("price")),
+        "sl": f(ind.get("sl")),
+        "tp": f(ind.get("tp")),
+        "volume": None,
+        "risk_usd": None,
+        "pending_order_id": None,
+        "source": "phone",
+        "data_source": source,
+    }
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        raise RuntimeError("redirect refused, verify the endpoint")
+
+
+def _gh_contents_url(cfg, path):
+    base = cfg.get("github_api_base", "https://api.github.com")
+    repo = cfg.get("github_repo", "diamondx10/DiamondX10Trading")
+    quoted = urllib.parse.quote(path, safe="/")
+    return f"{base}/repos/{repo}/contents/{quoted}"
+
+
+def _gh_request(cfg, method, url, data=None):
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Accept", "application/vnd.github+json")
+    req.add_header("X-GitHub-Api-Version", "2022-11-28")
+    req.add_header("Authorization", f"Bearer {cfg['github_token']}")
+    if data is not None:
+        req.add_header("Content-Type", "application/json")
+    opener = urllib.request.build_opener(_NoRedirect())
+    with opener.open(req, timeout=15) as resp:
+        raw = resp.read().decode("utf-8", errors="replace")
+        try:
+            payload = json.loads(raw) if raw else {}
+        except ValueError:
+            payload = {}
+        return resp.status, payload
+
+
+def _gh_get_sha(cfg, path):
+    url = f"{_gh_contents_url(cfg, path)}?ref=main"
+    try:
+        _, payload = _gh_request(cfg, "GET", url)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise
+    return payload.get("sha") if isinstance(payload, dict) else None
+
+
+def gh_put_file(cfg, path, message, raw_bytes):
+    """Create/update one repo file via the Contents API.
+    Returns (ok, note); retries once on a sha conflict (409)."""
+    import base64
+    for attempt in (1, 2):
+        try:
+            sha = _gh_get_sha(cfg, path)
+            body = {"message": message,
+                    "content": base64.b64encode(raw_bytes).decode("ascii"),
+                    "branch": "main"}
+            if sha:
+                body["sha"] = sha
+            data = json.dumps(body).encode("utf-8")
+            _, payload = _gh_request(cfg, "PUT",
+                                     _gh_contents_url(cfg, path), data)
+            commit = payload.get("commit") or {}
+            return True, commit.get("sha") or "ok"
+        except urllib.error.HTTPError as exc:
+            if exc.code == 409 and attempt == 1:
+                continue
+            return False, f"HTTP {exc.code}: {exc.reason}"[:200]
+        except Exception as exc:
+            return False, f"{type(exc).__name__}: {exc}"[:200]
+    return False, "sha conflict after retry"
+
+
+# --- Aura Format B (faithful port of Windows ta_raw_post.py) ---
+
+TREND_WEIGHTS = {"d1": 0.40, "h1": 0.35, "m15": 0.25}
+TREND_DEADBAND_FRAC = 0.0005
+SIGNAL_GLOSS = {"HOLD": "chờ — chưa có lệnh mới", "BUY": "mua",
+                "SELL": "bán"}
+
+
+def _fmt1(value):
+    if isinstance(value, bool) or value is None:
+        return "—"
+    try:
+        return f"{float(value):,.1f}"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def _esc(value):
+    return (str(value).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;"))
+
+
+def _trend_component(value):
+    if value is None or isinstance(value, bool):
+        return 0
+    text = str(value).strip().lower()
+    if text in ("up", "buy", "bullish", "long", "uptrend", "tăng"):
+        return 1
+    if text in ("down", "sell", "bearish", "short", "downtrend",
+                "giảm"):
+        return -1
+    return 0
+
+
+def _trend_score(record):
+    ind = record.get("indicators") or {}
+    sma10, sma30 = ind.get("sma10"), ind.get("sma30")
+    if (isinstance(sma10, (int, float)) and isinstance(sma30, (int, float))
+            and sma30 > 0):
+        diff = sma10 - sma30
+        m15 = 0 if abs(diff) <= TREND_DEADBAND_FRAC * sma30 \
+            else (1 if diff > 0 else -1)
+    else:
+        m15 = _trend_component(record.get("ta_signal"))
+    weighted = (TREND_WEIGHTS["d1"] * _trend_component(ind.get("d1_trend"))
+                + TREND_WEIGHTS["h1"] * _trend_component(ind.get("h1_trend"))
+                + TREND_WEIGHTS["m15"] * m15)
+    return round(0.5 + 0.5 * weighted, 3)
+
+
+def _cycle_hhmm(record):
+    raw = record.get("cycle_time_utc")
+    try:
+        when = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        return (when.astimezone(timezone.utc)
+                + timedelta(hours=8)).strftime("%H:%M")
+    except (ValueError, TypeError):
+        return "—"
+
+
+def _trend_vi(value):
+    if value is None:
+        return "—"
+    text = str(value).strip()
+    if text.lower() == "up":
+        return "tăng"
+    if text.lower() == "down":
+        return "giảm"
+    return text
+
+
+def _sma_bullet(ind):
+    sma10, sma30 = ind.get("sma10"), ind.get("sma30")
+    if (isinstance(sma10, (int, float)) and isinstance(sma30, (int, float))
+            and sma30 > 0):
+        diff = sma10 - sma30
+        if abs(diff) <= TREND_DEADBAND_FRAC * sma30:
+            sign, gloss = "=", "đi ngang"
+        elif diff > 0:
+            sign, gloss = "&gt;", "giá ngắn hạn trên trung bình → đang tăng"
+        else:
+            sign, gloss = "&lt;", "giá ngắn hạn dưới trung bình → đang giảm"
+        return f"• SMA10 {_fmt1(sma10)} {sign} SMA30 {_fmt1(sma30)} → {gloss}"
+    return f"• SMA10 {_fmt1(sma10)} · SMA30 {_fmt1(sma30)}"
+
+
+def _rsi_bullet(ind):
+    rsi = ind.get("rsi")
+    if not isinstance(rsi, (int, float)):
+        return "• RSI —"
+    if rsi <= 30:
+        gloss = "quá bán (≤30) — chưa đủ điều kiện bán"
+    elif rsi <= 45:
+        gloss = "trên vùng quá bán (30) nhưng vẫn trong vùng chặn bán 30–45"
+    elif rsi < 50:
+        gloss = "trung tính"
+    elif rsi < 75:
+        gloss = "trong vùng mua (50–75)"
+    else:
+        gloss = "quá mua (≥75) — chưa đủ điều kiện mua"
+    return f"• RSI {_fmt1(rsi)} → {gloss}"
+
+
+def _adx_bullet(ind):
+    adx = ind.get("adx")
+    if not isinstance(adx, (int, float)):
+        return "• ADX —"
+    if adx >= 35:
+        return f"• ADX {_fmt1(adx)} → xu hướng đang mạnh (trên 35)"
+    return f"• ADX {_fmt1(adx)} → xu hướng chưa đủ mạnh (dưới 35)"
+
+
+def _why_line(signal, reason, ind):
+    import re
+    text = (reason or "").strip()
+    if not text:
+        return None
+    lower = text.lower()
+    if "oversold" in lower or re.search(r"rsi[^0-9]{0,12}(<=|<)\s*30",
+                                        lower):
+        return (f"Vì sao {signal}: RSI quá bán (≤30), "
+                "chưa đủ điều kiện bán.")
+    if "in 30-45" in lower and ("soft rule" in lower
+                                or "soft_rule" in lower
+                                or "block" in lower):
+        rsi = ind.get("rsi")
+        head = f"RSI {_fmt1(rsi)}" if isinstance(rsi, (int, float)) \
+            else "RSI"
+        return (f"Vì sao {signal}: {head} trong vùng 30–45, "
+                "luật mềm chặn lệnh SELL.")
+    if "adx_min" in lower or re.search(r"adx.{0,25}<\s*35", lower):
+        return (f"Vì sao {signal}: ADX dưới 35, xu hướng chưa đủ mạnh, "
+                "không có lệnh mới.")
+    return f"Vì sao {signal}: {_esc(text)}"
+
+
+def format_aura_post(record):
+    """Format B raw TA post (same output as Windows ta_raw_post for
+    the same record), plus one provenance line: this TA comes from
+    the backup phone while Windows is off."""
+    ind = record.get("indicators") or {}
+    signal = record.get("ta_signal") or "—"
+    lines = [f"<b>XAUUSD · TA M15 — {_cycle_hhmm(record)} SGT</b>"]
+    gloss = SIGNAL_GLOSS.get(str(signal))
+    lines.append(f"Tín hiệu: {signal} ({gloss})" if gloss
+                 else f"Tín hiệu: {signal}")
+    lines.append("")
+    lines.append(_sma_bullet(ind))
+    lines.append(_rsi_bullet(ind))
+    lines.append(_adx_bullet(ind))
+    lines.append(f"• H1: {_esc(_trend_vi(ind.get('h1_trend')))} · "
+                 f"D1: {_esc(_trend_vi(ind.get('d1_trend')))}")
+    score = _trend_score(record)
+    lines.append(f"• Điểm xu hướng TA: {score:.3f} ({score * 100:.1f}%)")
+    lines.append("")
+    why = _why_line(str(signal),
+                    str(record.get("reason")
+                        or record.get("ta_reason") or ""), ind)
+    if why is not None:
+        lines.append(why)
+    price, sl, tp = record.get("price"), record.get("sl"), record.get("tp")
+    if all(isinstance(v, (int, float)) for v in (price, sl, tp)):
+        lines.append(f"Entry {_fmt1(price)} · SL {_fmt1(sl)} · "
+                     f"TP {_fmt1(tp)}")
+    lines.append("Nguồn: điện thoại dự phòng — máy Windows đang tắt, "
+                 "chưa có lệnh.")
+    lines.append("Không phải lời khuyên đầu tư. — TA hệ thống (raw)")
     return "\n".join(lines)
 
 
@@ -602,6 +922,9 @@ def load_config():
             if not cfg.get(key):
                 sys.exit(f"config.json: {key} is required when "
                          "mt5_login is set")
+    token = str(cfg.get("github_token") or "")
+    cfg["github_token"] = "" if token.startswith("PASTE") else token
+    cfg.setdefault("aura_chat_id", AURA_CHAT_ID)
     if cfg.get("mode", "alert") not in ("alert", "full", "both"):
         sys.exit("config.json: mode must be alert, full or both")
     cfg.setdefault("mode", "alert")
@@ -646,6 +969,17 @@ def get_bars(cfg, csvs=None):
     return m15_closed, h1_closed, d1, stamp, source
 
 
+def _cycle_dt(stamp, now_utc):
+    """Cycle time for the TA record: last closed bar open + 15 min
+    (the M15 boundary, matching the Windows stamp convention)."""
+    try:
+        bar_open = datetime.strptime(stamp, "%Y-%m-%d %H:%M").replace(
+            tzinfo=timezone.utc)
+        return bar_open + timedelta(minutes=15)
+    except (ValueError, TypeError):
+        return now_utc.replace(second=0, microsecond=0)
+
+
 def run_cycle(cfg, dry_run=False, csvs=None):
     m15, h1, d1, stamp, source = get_bars(cfg, csvs)
     signal, reason, ind = compute_signal(m15, h1, d1)
@@ -657,8 +991,20 @@ def run_cycle(cfg, dry_run=False, csvs=None):
     # divergence + stale checks vs Windows TA
     alerts = []
     gh = fetch_github_ta()
+    now_utc = datetime.now(timezone.utc)
+    gh_is_phone = bool(gh) and gh.get("source") == "phone"
+    writer = (bool(cfg.get("github_token")) and not csvs
+              and phone_is_writer(gh, now_utc))
+    if writer and not state.get("writer"):
+        alerts.append(
+            "📱 Điện thoại tiếp quản TA: đẩy GitHub + đăng Aura "
+            "thay Windows (TA Windows đã cũ).")
+    if not writer and state.get("writer"):
+        alerts.append(
+            "✅ Windows đã chạy lại — điện thoại nhường quyền ghi TA.")
+    state["writer"] = writer
     diverged = False
-    if gh:
+    if gh and not gh_is_phone:
         gh_signal = gh.get("ta_signal")
         if gh_signal and gh_signal != signal:
             diverged = True
@@ -673,10 +1019,9 @@ def run_cycle(cfg, dry_run=False, csvs=None):
             gh_time = datetime.strptime(
                 gh.get("stamp", ""), "%Y%m%d-%H%M").replace(
                 tzinfo=timezone.utc)
-            age_min = (datetime.now(timezone.utc)
-                       - gh_time).total_seconds() / 60
-            if age_min > 30 and state.get("stale_alerted") != gh.get(
-                    "stamp"):
+            age_min = (now_utc - gh_time).total_seconds() / 60
+            if (age_min > 30 and not writer
+                    and state.get("stale_alerted") != gh.get("stamp")):
                 alerts.append(
                     f"⚠️ TA Windows cũ {age_min:.0f} phút "
                     f"(stamp {gh.get('stamp')}) — kiểm tra máy local")
@@ -699,8 +1044,43 @@ def run_cycle(cfg, dry_run=False, csvs=None):
     if dry_run:
         print(post.replace("<b>", "").replace("</b>", ""))
         print("[dry-run] alerts:", alerts or "none")
+        if writer:
+            cycle_dt = _cycle_dt(stamp, now_utc)
+            record = build_ta_record(signal, reason, ind, cycle_dt,
+                                     source)
+            print("[dry-run] would push GitHub record:")
+            print(json.dumps(record, ensure_ascii=False, indent=2))
+            print("[dry-run] would post Aura:")
+            print(format_aura_post(record))
         save_state(state)
         return signal
+
+    if writer:
+        record = build_ta_record(signal, reason, ind,
+                                 _cycle_dt(stamp, now_utc), source)
+        raw = json.dumps(record, ensure_ascii=False,
+                         indent=2).encode("utf-8")
+        ok, note = gh_put_file(
+            cfg, "ta/xauusd-latest.json",
+            f"ta sync xauusd {record['stamp']}: {signal} HELD (phone)",
+            raw)
+        if ok and signal in ("BUY", "SELL"):
+            gh_put_file(
+                cfg, f"ta/xauusd-{record['stamp']}.json",
+                f"ta event xauusd {record['stamp']}: {signal} HELD "
+                "(phone)", raw)
+        if ok:
+            state["gh_fail_alerted"] = False
+            log.info("GitHub TA pushed (phone writer, stamp %s)",
+                     record["stamp"])
+        elif not state.get("gh_fail_alerted"):
+            alerts.append(f"⚠️ Đẩy TA lên GitHub thất bại: {note}")
+            state["gh_fail_alerted"] = True
+        if state.get("last_aura_stamp") != record["stamp"]:
+            if send_telegram(cfg, format_aura_post(record),
+                             chat_id=cfg.get("aura_chat_id",
+                                             AURA_CHAT_ID)):
+                state["last_aura_stamp"] = record["stamp"]
 
     if mode in ("full", "both") and state.get("last_posted") != stamp:
         if send_telegram(cfg, post):
