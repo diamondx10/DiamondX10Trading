@@ -1,11 +1,14 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # DX10 Phone TA — một lệnh chạy hết: kiểm tra MT5, cài đặt, cấu hình, chạy.
-# Dùng: bash run.sh                 (chạy TA điện thoại)
-#       bash run.sh --install-mt5   (cài thêm MT5 desktop qua Hangover, thử nghiệm)
+# Dùng: bash run.sh                    (chạy TA điện thoại)
+#       bash run.sh --install-mt5      (cài MT5 desktop qua Hangover, thử nghiệm)
+#       bash run.sh --install-bridge   (cài cầu nối đọc nến từ MT5)
 set -e
 cd "$(dirname "$0")/phone-ta"
 INSTALL_MT5=0
+INSTALL_BRIDGE=0
 [ "$1" = "--install-mt5" ] && INSTALL_MT5=1
+[ "$1" = "--install-bridge" ] && INSTALL_BRIDGE=1
 
 echo "== 0/5 Kiểm tra MT5 =="
 MT5_EXE=""
@@ -32,6 +35,26 @@ if [ -n "$MT5_EXE" ]; then
     (wine "$MT5_EXE" /portable >/dev/null 2>&1 &)
     echo "Đã gửi lệnh bật MT5 (màn hình ảo :55, xem qua VNC/Termux:X11)."
   fi
+  # Cầu nối mt5linux: bật nếu đã cài mà chưa chạy
+  if [ -f "$HOME/mt5bridge.sh" ]; then
+    if python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',8001)); s.close()" 2>/dev/null; then
+      echo "Cầu nối MT5: đang chạy (cổng 8001)."
+    else
+      echo "Cầu nối MT5: chưa chạy — đang bật..."
+      (bash "$HOME/mt5bridge.sh" >/dev/null 2>&1 &)
+      for i in 1 2 3 4 5 6 7 8 9 10; do
+        sleep 2
+        python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',8001)); s.close()" 2>/dev/null && break
+      done
+      python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',8001)); s.close()" 2>/dev/null \
+        && echo "Cầu nối MT5: đã bật." \
+        || echo "Cầu nối MT5: chưa lên được — TA sẽ dùng Twelve Data dự phòng."
+    fi
+  elif [ "$INSTALL_BRIDGE" = "1" ]; then
+    bash install_bridge.sh
+  else
+    echo "Cầu nối MT5: chưa cài. Cài bằng: bash run.sh --install-bridge"
+  fi
 else
   echo "MT5 desktop: chưa thấy bản cài Wine/Hangover trên máy."
   # Thử mở app MT5 Android (Android thường chặn app khác mở app — thử và báo thật)
@@ -43,6 +66,8 @@ else
   fi
   if [ "$INSTALL_MT5" = "1" ]; then
     bash install_mt5.sh
+  elif [ "$INSTALL_BRIDGE" = "1" ]; then
+    echo "Cầu nối cần MT5 desktop trước: bash run.sh --install-mt5"
   else
     echo "Muốn cài MT5 desktop lên điện thoại (Hangover, thử nghiệm, vài GB):"
     echo "  bash run.sh --install-mt5"
@@ -53,6 +78,13 @@ echo "== 1/5 Cài đặt phụ thuộc =="
 pkg install -y python termux-api nano >/dev/null 2>&1 || pkg install -y python termux-api nano
 PY=$(command -v python3 || command -v python)
 echo "Python: $($PY --version)"
+if [ -f config.json ] && ! grep -q '"data_source"[[:space:]]*:[[:space:]]*"twelvedata"' config.json; then
+  if ! $PY -c "import mt5linux" 2>/dev/null; then
+    echo "Cài client mt5linux (đọc nến từ MT5)..."
+    $PY -m pip --version >/dev/null 2>&1 || $PY -m ensurepip --default-pip >/dev/null 2>&1 || true
+    $PY -m pip install mt5linux || echo "Chưa cài được mt5linux — TA sẽ dùng Twelve Data."
+  fi
+fi
 
 echo "== 2/5 Cấu hình =="
 if [ ! -f config.json ]; then
