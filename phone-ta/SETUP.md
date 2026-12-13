@@ -49,21 +49,22 @@ Telegram (bot @DiamondX10_bot) → chat riêng của ông chủ
 ### 1. Lấy khóa Twelve Data (miễn phí, ~2 phút)
 Đăng ký tại twelvedata.com → Dashboard → API key. Không cần thẻ.
 
-### 2. Clone và chạy quickrun
+### 2. Clone và chạy run.sh
 - Cài **Termux và Termux:API từ F-Droid** (bản Play Store đã cũ).
 - Trong Termux:
   ```
   pkg install git
   git clone https://github.com/diamondx10/DiamondX10Trading
-  cd DiamondX10Trading/phone-ta
-  bash quickrun.sh
+  cd DiamondX10Trading
+  bash run.sh
   ```
-  `quickrun.sh` tự làm hết: cài Python + Termux:API + nano, tạo
-  `config.json` và mở sẵn để điền, kiểm tra Telegram, rồi chạy vòng
-  lặp có wake-lock và tự khởi động lại. Chạy lại lần sau chỉ cần
-  `bash quickrun.sh`. Cập nhật bản mới: `git pull` rồi chạy lại.
+  `run.sh` ở thư mục gốc tự làm hết: cài Python + Termux:API + nano,
+  tạo `config.json` trong `phone-ta/` và mở sẵn để điền, kiểm tra
+  Telegram, rồi chạy vòng lặp có wake-lock và tự khởi động lại.
+  Chạy lại lần sau chỉ cần `bash run.sh`. Cập nhật bản mới:
+  `git pull` rồi chạy lại.
 
-### 3. Điền config.json (quickrun mở sẵn)
+### 3. Điền config.json (run.sh mở sẵn)
 - `twelvedata_api_key`: khóa ở bước 1.
 - `telegram_bot_token`: @BotFather → /mybots → API Token.
   **Chỉ nhập vào file trên điện thoại, không gửi qua chat.**
@@ -80,11 +81,11 @@ Telegram (bot @DiamondX10_bot) → chat riêng của ông chủ
    `adb shell settings put global settings_enable_monitor_phantom_procs false`
 
 ### 5. Chạy
-`bash quickrun.sh` là đủ. Script tự chờ tới 08:00 ET, gửi tin "bắt
+`bash run.sh` là đủ. Script tự chờ tới 08:00 ET, gửi tin "bắt
 đầu phiên", chạy mỗi chu kỳ M15 tới 12:00 ET rồi ngủ tới phiên sau.
 Cắm sạc suốt phiên. Log ghi ở `phone_ta.log` (tự xoay vòng, tối đa
 ~3MB). Muốn tự chạy khi khởi động máy: cài Termux:Boot (F-Droid),
-đặt `bash ~/DiamondX10Trading/phone-ta/quickrun.sh` vào
+đặt `bash ~/DiamondX10Trading/run.sh` vào
 `~/.termux/boot/`.
 
 ## Kiểm chứng đã làm (v2)
