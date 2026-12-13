@@ -88,6 +88,28 @@ Cắm sạc suốt phiên. Log ghi ở `phone_ta.log` (tự xoay vòng, tối đ
 đặt `bash ~/DiamondX10Trading/run.sh` vào
 `~/.termux/boot/`.
 
+## MT5 trên điện thoại (tùy chọn)
+
+`run.sh` kiểm tra MT5 ở bước 0: MT5 desktop (Wine/Hangover) đã cài
+mà chưa chạy thì tự bật; đang chạy thì bỏ qua. Chưa cài thì báo rõ
+và gợi ý `bash run.sh --install-mt5`.
+
+Cài MT5 desktop lên Android/ARM: MT5 là chương trình Windows x86-64;
+trên điện thoại ARM nó chạy qua Hangover (Wine ARM64, giả lập FEX)
+trong proot Ubuntu. Đường chính thức của MetaQuotes cho Linux
+(mt5linux.sh + WineHQ) chỉ dành cho máy tính Linux x86-64, không
+chạy trên Termux. `bash run.sh --install-mt5` đi đường Hangover:
+proot Ubuntu, Hangover 11.4 ARM64, `mt5setup.exe /auto`, màn hình
+ảo :55 xem qua Termux:X11 hoặc VNC. Cần ~3-4 GB trống, cắm sạc,
+20-40 phút; đây là đường thử nghiệm, chưa kiểm chứng trên máy của
+ông chủ. Cài xong, bật MT5 bằng `bash ~/mt5.sh` (run.sh cũng tự
+bật). Đăng nhập FTMO trong MT5 là bước tay. MT5 điện thoại chỉ để
+xem/bấm tay — TA vẫn dùng dữ liệu Twelve Data.
+
+App MT5 Android: script không mở được từ Termux (Android chặn mở
+app chéo), và app không có API cho app khác đọc dữ liệu. Mở bằng
+tay khi cần xem chart.
+
 ## Kiểm chứng đã làm (v2)
 
 - Chỉ báo khớp tuyệt đối với `quant.py` của live trên cùng dữ liệu
