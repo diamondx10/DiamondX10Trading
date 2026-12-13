@@ -111,8 +111,8 @@ MT5 bằng `bash ~/mt5.sh` (run.sh cũng tự bật). Đăng nhập FTMO
 trong MT5 là bước tay một lần (MT5 nhớ phiên sau đó).
 
 Đọc nến từ MT5 (feed FTMO thật): run.sh tự cài cầu nối — Python
-Windows 3.11.9 trong cùng Wine prefix, gói MetaTrader5 + máy chủ
-mt5linux 0.1.9 (cổng 8001), và client mt5linux phía Termux.
+Windows 3.11.9 trong cùng Wine prefix, gói MetaTrader5 + rpyc
+(cổng 18812), và rpyc phía Termux.
 phone_ta.py kết nối cầu nối, lấy M15/H1 bằng copy_rates_from_pos,
 đổi giờ máy chủ FTMO (EET/EEST) về UTC rồi tính như cũ; D1 vẫn
 gộp từ H1 theo biên ngày giờ máy chủ. `data_source` trong
