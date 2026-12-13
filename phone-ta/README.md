@@ -36,8 +36,15 @@ Chưa cài thì báo rõ và gợi ý `bash run.sh --install-mt5` (proot
 Ubuntu + Hangover ARM64 + MT5, thử nghiệm, cần ~3-4 GB trống và
 20-40 phút; xem màn hình qua Termux:X11 hoặc VNC). App MT5 Android
 thì script không mở được (Android chặn mở app chéo) — mở bằng tay
-khi cần xem chart. MT5 trên điện thoại chỉ để xem/bấm tay; TA vẫn
-lấy dữ liệu Twelve Data, không qua MT5.
+khi cần xem chart.
+
+Đã có MT5 desktop thì cài thêm cầu nối để TA đọc nến feed FTMO thật
+từ MT5: `bash run.sh --install-bridge` (Python Windows trong Wine
++ gói MetaTrader5 + máy chủ mt5linux cổng 8001; MT5 phải đăng nhập
+tài khoản FTMO). `data_source` trong config.json: `auto` (mặc
+định: ưu tiên MT5, lỗi thì tự chuyển Twelve Data), `mt5`, hoặc
+`twelvedata`. Bài đăng luôn ghi nguồn thật của chu kỳ đó. Kiểm
+chứng cầu nối: `python phone_ta.py --test-mt5`.
 
 ## Ba cài đặt HyperOS (làm một lần)
 
