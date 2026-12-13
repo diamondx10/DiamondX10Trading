@@ -5,8 +5,10 @@ Pure-stdlib Python. Mirrors the live FTMO1 indicator semantics from
 DiamondX10Trading/src/diamondx10/models/quant.py and the XA-M1.FTMO1
 signal gates, computed on Twelve Data XAU/USD candles. D1 bars are
 aggregated from H1 on FTMO server-time (EET/EEST) day boundaries to
-match MT5 daily candles. Runs only inside the US-morning gold window
-(08:00-12:00 America/New_York, Mon-Fri), posts to Telegram, alerts on
+match MT5 daily candles. Runs the full market week (Mon 06:00 to
+Sat 06:00 SGT, all 3 sessions like the Windows TA; config
+"window": "us_morning" restricts it to 08:00-12:00 ET Mon-Fri),
+posts to Telegram, alerts on
 signal divergence vs the Windows TA record on GitHub and on that
 record going stale (once per episode, not every cycle).
 
@@ -525,16 +527,30 @@ def et_offset_hours(utc_dt):
     return -4 if start <= utc_dt < end else -5
 
 
-def in_window(now_utc):
-    et = now_utc + timedelta(hours=et_offset_hours(now_utc))
-    return et.weekday() < 5 and 8 <= et.hour < 12
+def in_window(now_utc, window="full"):
+    if window == "us_morning":
+        et = now_utc + timedelta(hours=et_offset_hours(now_utc))
+        return et.weekday() < 5 and 8 <= et.hour < 12
+    # full: market week Mon 06:00 -> Sat 06:00 SGT (all 3 sessions,
+    # like the Windows TA). During the daily break MT5 returns no new
+    # bar; stamp dedup prevents duplicate posts.
+    sgt = now_utc + timedelta(hours=8)
+    wd = sgt.weekday()  # Mon=0 .. Sun=6
+    minutes = sgt.hour * 60 + sgt.minute
+    if wd == 6:
+        return False
+    if wd == 5:
+        return minutes < 360
+    if wd == 0:
+        return minutes >= 360
+    return True
 
 
-def seconds_to_next_window(now_utc):
+def seconds_to_next_window(now_utc, window="full"):
     t = now_utc
     for _ in range(60 * 24 * 4):
         t += timedelta(minutes=5)
-        if in_window(t):
+        if in_window(t, window):
             return (t - now_utc).total_seconds()
     return 3600
 
@@ -589,6 +605,9 @@ def load_config():
     if cfg.get("mode", "alert") not in ("alert", "full", "both"):
         sys.exit("config.json: mode must be alert, full or both")
     cfg.setdefault("mode", "alert")
+    if cfg.get("window", "full") not in ("full", "us_morning"):
+        sys.exit("config.json: window must be full or us_morning")
+    cfg.setdefault("window", "full")
     return cfg
 
 
@@ -726,15 +745,20 @@ def main():
         run_cycle(cfg, dry_run=dry_run, csvs=csvs)
         return
 
-    log.info("DX10 Phone TA v2 — window loop 08:00-12:00 ET Mon-Fri")
+    window = cfg.get("window", "full")
+    window_label = ("tuần giao dịch (3 phiên Á/Âu/Mỹ, "
+                    "thứ 2 06:00 đến thứ 7 06:00 SGT)"
+                    if window == "full"
+                    else "phiên sáng Mỹ (08:00-12:00 ET)")
+    log.info("DX10 Phone TA v2 — window loop: %s", window_label)
     was_in_window = False
     while True:
         now = datetime.now(timezone.utc)
-        if in_window(now):
+        if in_window(now, window):
             if not was_in_window:
                 was_in_window = True
-                send_telegram(cfg, "📱 DX10 Phone TA: bắt đầu phiên "
-                                   "sáng Mỹ (08:00-12:00 ET).")
+                send_telegram(cfg, "📱 DX10 Phone TA: bắt đầu chạy "
+                                   + window_label + ".")
             try:
                 run_cycle(cfg)
             except Exception as e:
@@ -743,7 +767,7 @@ def main():
                 datetime.now(timezone.utc)))
         else:
             was_in_window = False
-            wait = seconds_to_next_window(now)
+            wait = seconds_to_next_window(now, window)
             log.info("outside window, sleeping %.0f min", wait / 60)
             time.sleep(min(wait, 1800))
 
