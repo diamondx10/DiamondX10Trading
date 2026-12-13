@@ -104,11 +104,18 @@ esac
 echo "== 4/5 Chạy =="
 echo "Nhớ 3 cài đặt HyperOS (làm một lần): Pin của Termux = Không hạn chế;"
 echo "Tự khởi động = bật; khóa thẻ Termux ở màn hình đa nhiệm. Cắm sạc khi chạy."
+echo "Tắt màn hình vẫn chạy: wake-lock giữ CPU thức suốt phiên."
 echo "Script chỉ chạy 08:00-12:00 giờ New York (21:00-01:00 SGT mùa đông),"
 echo "ngoài khung giờ nó tự ngủ. Dừng bằng Ctrl+C."
 termux-wake-lock 2>/dev/null || true
 set +e
 while true; do
+  # Hồi sinh MT5 + cầu nối nếu HyperOS giết ngầm giữa chừng
+  if [ -f "$HOME/mt5bridge.sh" ] && ! python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',8001)); s.close()" 2>/dev/null; then
+    echo "[run.sh] Cầu nối MT5 không phản hồi — bật lại..."
+    (bash "$HOME/mt5bridge.sh" >/dev/null 2>&1 &)
+    sleep 10
+  fi
   $PY phone_ta.py
   echo "[run.sh] phone_ta.py đã thoát — chạy lại sau 30 giây (Ctrl+C để dừng hẳn)"
   sleep 30
