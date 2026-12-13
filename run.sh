@@ -71,27 +71,67 @@ if [ -f config.json ] && ! grep -q '"data_source"[[:space:]]*:[[:space:]]*"twelv
   fi
 fi
 
-echo "== 2/5 Cấu hình =="
-if [ ! -f config.json ]; then
-  cp config.example.json config.json
-fi
-needs_config() {
-  grep -q "PASTE_BOT_TOKEN\|PASTE_CHAT_ID" config.json
+echo "== 2/5 Đăng nhập (lần đầu) / kiểm tra thông tin đã lưu =="
+login_complete() {
+  $PY - <<'PYEOF'
+import json, os, sys
+try:
+    cfg = json.load(open("config.json"))
+except Exception:
+    sys.exit(1)
+def filled(k):
+    v = str(cfg.get(k, ""))
+    return bool(v) and not v.startswith("PASTE")
+ok = filled("telegram_bot_token") and filled("telegram_chat_id") \
+    and filled("mt5_login") and filled("mt5_password") \
+    and filled("mt5_server")
+sys.exit(0 if ok else 1)
+PYEOF
 }
-if needs_config; then
-  echo "Điền 2 giá trị Telegram vào config.json (lưu: Ctrl+O, Enter; thoát: Ctrl+X):"
-  echo "  - telegram_bot_token : @BotFather -> /mybots -> API Token"
-  echo "  - telegram_chat_id   : ID chat riêng của ông chủ với bot"
-  echo "  - twelvedata_api_key : tùy chọn (dự phòng khi MT5 trục trặc)"
-  echo "  - mode               : alert (khuyên dùng) / full / both"
-  nano config.json
-fi
-if needs_config; then
-  echo "config.json chưa điền Telegram. Điền 2 giá trị Telegram rồi chạy lại: bash run.sh"
-  exit 1
+if login_complete; then
+  echo "Đã có thông tin đăng nhập trong config.json — bỏ qua bước đăng nhập."
+else
+  echo "Lần đầu chạy: nhập thông tin đăng nhập một lần, script lưu vào"
+  echo "config.json (chỉ trên điện thoại này, không lên GitHub)."
+  echo "Những lần chạy sau không cần nhập lại."
+  read -r -p "Telegram bot token (@BotFather -> /mybots -> API Token): " IN_TG_TOKEN
+  read -r -p "Telegram chat ID (ID chat riêng của ông chủ với bot): " IN_TG_CHAT
+  read -r -p "MT5 login (số tài khoản FTMO): " IN_MT5_LOGIN
+  read -r -s -p "MT5 password (gõ ẩn): " IN_MT5_PW; echo
+  read -r -p "MT5 server [FTMO-Server]: " IN_MT5_SERVER
+  IN_MT5_SERVER=${IN_MT5_SERVER:-FTMO-Server}
+  read -r -p "Twelve Data API key (tùy chọn, Enter để bỏ qua): " IN_TD_KEY
+  read -r -p "Mode gửi Telegram [alert]: " IN_MODE
+  IN_MODE=${IN_MODE:-alert}
+  export IN_TG_TOKEN IN_TG_CHAT IN_MT5_LOGIN IN_MT5_PW IN_MT5_SERVER IN_TD_KEY IN_MODE
+  $PY - <<'PYEOF'
+import json, os
+cfg = {
+    "mode": os.environ.get("IN_MODE") or "alert",
+    "data_source": "mt5",
+    "mt5_bridge_host": "127.0.0.1",
+    "mt5_bridge_port": 18812,
+    "mt5_symbol": "XAUUSD",
+    "mt5_login": os.environ.get("IN_MT5_LOGIN", ""),
+    "mt5_password": os.environ.get("IN_MT5_PW", ""),
+    "mt5_server": os.environ.get("IN_MT5_SERVER") or "FTMO-Server",
+    "telegram_bot_token": os.environ.get("IN_TG_TOKEN", ""),
+    "telegram_chat_id": os.environ.get("IN_TG_CHAT", ""),
+    "twelvedata_api_key": os.environ.get("IN_TD_KEY", ""),
+}
+with open("config.json", "w") as f:
+    json.dump(cfg, f, indent=2)
+os.chmod("config.json", 0o600)
+print("Đã lưu thông tin đăng nhập vào config.json.")
+PYEOF
+  unset IN_MT5_PW
+  if ! login_complete; then
+    echo "Thông tin chưa đủ (cần Telegram token/chat ID + MT5 login/password/server). Chạy lại: bash run.sh"
+    exit 1
+  fi
 fi
 
-echo "== 3/5 Kiểm tra Telegram =="
+echo "== 3/5 Kiểm tra đăng nhập =="
 OUT=$($PY phone_ta.py --test-telegram)
 echo "$OUT"
 case "$OUT" in
@@ -100,6 +140,7 @@ case "$OUT" in
     exit 1
     ;;
 esac
+$PY phone_ta.py --test-mt5 || echo "MT5 chưa đăng nhập được — TA sẽ thử lại mỗi chu kỳ; kiểm tra mt5_login/mt5_password/mt5_server trong config.json nếu lỗi kéo dài."
 
 echo "== 4/5 Chạy =="
 echo "Nhớ 3 cài đặt HyperOS (làm một lần): Pin của Termux = Không hạn chế;"
