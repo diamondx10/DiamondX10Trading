@@ -77,6 +77,18 @@ lại, không hỏi nữa:
   mật khẩu nằm trong config.json trên điện thoại — ai cầm được
   điện thoại đã mở khóa đều đọc được, ông chủ cân nhắc khóa máy.
 - Twelve Data key: tùy chọn, dự phòng khi MT5 trục trặc.
+- GitHub token: tùy chọn nhưng cần để điện thoại **tiếp quản TA**
+  khi Windows tắt (đẩy `ta/xauusd-latest.json` lên GitHub + đăng
+  TA thô Format B lên kênh Aura thay Windows). Tạo token: GitHub →
+  Settings → Developer settings → Fine-grained tokens → Generate
+  new token; Repository access = Only select repositories →
+  DiamondX10Trading; Permissions → Contents = Read and write; hạn
+  90 ngày. Dán token vào câu hỏi của run.sh (chỉ trên điện thoại).
+  Cách tiếp quản: TA Windows trên GitHub cũ hơn 25 phút (hoặc bản
+  ghi hiện tại là của điện thoại) thì điện thoại ghi; Windows chạy
+  lại và ghi bản mới thì điện thoại tự nhường ngay chu kỳ sau.
+  Bản ghi của điện thoại ghi rõ `"source": "phone"`, không có lệnh
+  (decision HELD) — đặt lệnh vẫn là việc của máy Windows.
 - `data_source`: mặc định `mt5`; `auto` = MT5 trước, lỗi thì
   Twelve Data; `twelvedata` = chỉ Twelve Data.
 - `mode`: `alert` (chỉ báo khi lệch tín hiệu / TA Windows cũ, mỗi
