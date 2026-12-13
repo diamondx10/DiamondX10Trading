@@ -1,7 +1,8 @@
-# DiamondX10 - lam nhe dien thoai cho TA (danh sach rieng tu bao cao 2026-12-13)
+# DiamondX10 - lam nhe dien thoai cho TA (danh sach rieng tu bao cao 2026-12-13, ban 2)
 # Cach chay (PowerShell, trong thu muc platform-tools):
 #   powershell -ExecutionPolicy Bypass -File .\lighten.ps1
 # Nhom A: tat/go tu dong (an toan, khoi phuc duoc). Nhom B: script hoi tung app.
+# Nhom C: cai dat he thong + bao ve Termux/TA khoi Doze (tu dong).
 # Khoi phuc: chay restore-lighten.ps1 (doc lighten-log.txt va lam nguoc lai).
 
 $ErrorActionPreference = "Continue"
@@ -39,16 +40,28 @@ $disableA = @(
     "com.google.android.apps.subscriptions.red", # Google One
     "com.milink.service",                        # MiLink chieu man hinh
     "com.miui.aod",                              # Always-on display
-    "com.google.android.as"                      # Android System Intelligence
+    "com.google.android.as",                     # Android System Intelligence
+    "com.google.android.setupwizard",            # trinh cai dat ban dau (da cai xong)
+    "com.android.htmlviewer"                     # trinh xem HTML (mo bang trinh duyet thay the)
 )
 
 # 3) Nhom A - go cho user 0 (khoi phuc bang install-existing)
-# (ong chu chot 2026-12-13: chi 4 app thua nay; giu lai Opera)
+# (ong chu chot 2026-12-13: 4 app thua + nhom app kiem tra nha may; giu lai Opera)
 $removeA = @(
     "com.amazon.appmanager",        # Amazon stub cai san
     "cn.wps.xiaomi.abroad.lite",    # WPS lite cai san
     "org.xbet.client1",             # 1xBet stub cai san
-    "com.miui.mediaeditor"          # trinh sua anh MIUI
+    "com.miui.mediaeditor",         # trinh sua anh MIUI
+    "com.bsp.catchlog",             # app ghi log kiem tra nha may
+    "com.bsp.charginginfo",         # app kiem tra sac nha may
+    "com.debug.loggerui",           # giao dien log debug
+    "com.factory.mmigroup",         # app kiem tra nha may
+    "com.mi.AutoTest",              # app tu kiem tra nha may
+    "com.modemdebug",               # app debug modem
+    "com.wingtech.sartest",         # app kiem tra SAR nha may
+    "com.wingtech.secretcode",      # ma bi mat nha may
+    "com.goodix.gftest",            # app kiem tra van tay nha may
+    "com.wdstechnology.android.kryten" # app kiem tra nha may
 )
 
 # 4) Nhom B - hoi tung app (app ca nhan, tuy ong chu con dung khong)
@@ -60,9 +73,25 @@ $askB = @(
     @("com.google.android.gm", "Gmail (~155MB RAM)"),
     @("com.google.android.apps.maps", "Google Maps (~105MB RAM)"),
     @("com.google.android.apps.photos", "Google Photos (da co Thu vien MIUI)"),
+    @("com.google.android.keep", "Google Keep ghi chu (~105MB RAM)"),
+    @("com.google.android.calendar", "Google Calendar"),
     @("com.miui.notes", "Ghi chu MIUI (3 tien trinh)"),
     @("com.miui.calculator", "May tinh MIUI"),
-    @("com.miui.miwallpaper", "Hinh nen dong MIUI (~80MB RAM)")
+    @("com.miui.miwallpaper", "Hinh nen dong MIUI (~80MB RAM)"),
+    @("com.tencent.soter.soterserver", "Tencent SOTER (xac thuc van tay WeChat Pay)"),
+    @("com.xiaomi.simactivate.service", "Kich hoat SIM tai khoan Xiaomi"),
+    @("com.android.updater", "Cap nhat OTA (tat = khong nhan ban cap nhat, tranh bi reset toi uu)")
+)
+
+# 5) Nhom C - app nang con giu lai thi han che chay ngam (khong go, chi siet nen)
+$restrictC = @(
+    "com.facebook.orca",
+    "com.instagram.barcelona",
+    "com.google.android.youtube",
+    "com.google.android.gm",
+    "com.google.android.apps.maps",
+    "com.google.android.apps.photos",
+    "com.google.android.keep"
 )
 
 function DoDisable($pkg) {
@@ -94,6 +123,38 @@ foreach ($item in $askB) {
 }
 
 Write-Host ""
+Write-Host "Nhom C - bao ve TA va siet chay ngam:" -ForegroundColor Cyan
+# Bao ve Termux khoi Doze va han che nen
+& $adb shell dumpsys deviceidle whitelist +com.termux | Out-Null
+& $adb shell cmd appops set com.termux RUN_IN_BACKGROUND allow | Out-Null
+& $adb shell cmd appops set com.termux RUN_ANY_IN_BACKGROUND allow | Out-Null
+& $adb shell am set-standby-bucket com.termux active | Out-Null
+Log "whitelist com.termux"
+Write-Host "  Termux: da dua vao danh sach trang Doze + cho phep chay ngam"
+# Dong bang tien trinh dem (cached apps freezer) - hieu luc sau khoi dong lai
+& $adb shell settings put global cached_apps_freezer enabled | Out-Null
+& $adb shell device_config put activity_manager_native_boot use_freezer true | Out-Null
+Log "freezer on"
+Write-Host "  Cached apps freezer: bat (hieu luc sau khi khoi dong lai)"
+# Tat hieu ung chuyen canh cho nhe giao dien
+& $adb shell settings put global window_animation_scale 0 | Out-Null
+& $adb shell settings put global transition_animation_scale 0 | Out-Null
+& $adb shell settings put global animator_duration_scale 0 | Out-Null
+Log "anim 0"
+Write-Host "  Hieu ung giao dien: tat"
+# Tat quet Wi-Fi lien tuc khi Wi-Fi tat
+& $adb shell settings put global wifi_scan_always_enabled 0 | Out-Null
+Log "wifiscan 0"
+Write-Host "  Quet Wi-Fi nen: tat"
+# Siet chay ngam cac app nang con giu lai
+foreach ($pkg in $restrictC) {
+    & $adb shell cmd appops set $pkg RUN_ANY_IN_BACKGROUND ignore 2>&1 | Out-Null
+    & $adb shell am set-standby-bucket $pkg restricted 2>&1 | Out-Null
+    Log "restrict $pkg"
+    Write-Host "  restrict $pkg"
+}
+
+Write-Host ""
 Write-Host "Xong. Nhat ky: $log" -ForegroundColor Green
 Write-Host "Buoc tiep theo: khoi dong lai dien thoai 1 lan, mo Termux chay lai: bash run.sh"
-Write-Host "Muon khoi phuc app nao: chay restore-lighten.ps1"
+Write-Host "Muon khoi phuc: chay restore-lighten.ps1"
