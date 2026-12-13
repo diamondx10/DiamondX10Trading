@@ -25,7 +25,19 @@ bash run.sh
 trong `phone-ta/` và mở để điền 3 giá trị (khóa Twelve Data miễn
 phí từ twelvedata.com, token bot từ @BotFather, chat ID), kiểm tra
 Telegram, rồi chạy vòng lặp có wake-lock và tự khởi động lại. Chạy
-lại lần sau chỉ cần `bash run.sh`.
+lại lần sau chỉ cần `bash run.sh`. Cập nhật bản mới: `git pull` rồi
+chạy lại.
+
+## MT5 trên điện thoại
+
+`run.sh` kiểm tra MT5 trước khi chạy TA: MT5 desktop (bản Wine/
+Hangover) đã cài mà chưa chạy thì tự bật; đang chạy rồi thì bỏ qua.
+Chưa cài thì báo rõ và gợi ý `bash run.sh --install-mt5` (proot
+Ubuntu + Hangover ARM64 + MT5, thử nghiệm, cần ~3-4 GB trống và
+20-40 phút; xem màn hình qua Termux:X11 hoặc VNC). App MT5 Android
+thì script không mở được (Android chặn mở app chéo) — mở bằng tay
+khi cần xem chart. MT5 trên điện thoại chỉ để xem/bấm tay; TA vẫn
+lấy dữ liệu Twelve Data, không qua MT5.
 
 ## Ba cài đặt HyperOS (làm một lần)
 
