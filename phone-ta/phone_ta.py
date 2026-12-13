@@ -25,6 +25,7 @@ import json
 import logging
 import logging.handlers
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -397,6 +398,18 @@ def load_csv(path):
     return bars
 
 
+def battery_temp_c():
+    """Battery temperature via Termux:API; None when unavailable."""
+    try:
+        out = subprocess.run(["termux-battery-status"],
+                             capture_output=True, text=True, timeout=10)
+        data = json.loads(out.stdout)
+        t = data.get("temperature")
+        return float(t) if t is not None else None
+    except Exception:
+        return None
+
+
 def fetch_github_ta():
     try:
         return http_get_json(GITHUB_TA_URL, timeout=20, attempts=2)
@@ -601,6 +614,17 @@ def run_cycle(cfg, dry_run=False, csvs=None):
         except ValueError:
             pass
     state["diverged"] = diverged
+
+    temp = battery_temp_c()
+    if temp is not None:
+        log.info("battery temp %.1f°C", temp)
+        if temp >= 45 and not state.get("hot_alerted"):
+            alerts.append(
+                f"🌡️ Điện thoại nóng {temp:.0f}°C — kiểm tra tản nhiệt, "
+                "tháo ốp lưng, tránh nắng")
+            state["hot_alerted"] = True
+        elif temp < 42:
+            state["hot_alerted"] = False
 
     if dry_run:
         print(post.replace("<b>", "").replace("</b>", ""))
