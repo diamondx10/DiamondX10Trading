@@ -79,7 +79,6 @@ $askB = @(
     @("com.miui.calculator", "May tinh MIUI"),
     @("com.miui.miwallpaper", "Hinh nen dong MIUI (~80MB RAM)"),
     @("com.tencent.soter.soterserver", "Tencent SOTER (xac thuc van tay WeChat Pay)"),
-    @("com.xiaomi.simactivate.service", "Kich hoat SIM tai khoan Xiaomi"),
     @("com.android.updater", "Cap nhat OTA (tat = khong nhan ban cap nhat, tranh bi reset toi uu)")
 )
 
