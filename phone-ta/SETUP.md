@@ -1,9 +1,10 @@
 # DX10 Phone TA — nguồn TA thứ hai trên điện thoại Android
 
 Chạy phân tích TA XAUUSD (cùng logic FTMO1 với máy Windows) ngay trên
-điện thoại, chỉ trong **4 tiếng buổi sáng phiên Mỹ: 08:00–12:00 giờ
-New York (ET), thứ 2–thứ 6** = 21:00–01:00 SGT mùa đông,
-20:00–00:00 SGT mùa hè. Script tự neo giờ ET và tự đổi DST.
+điện thoại, như TA trên Windows: **cả tuần giao dịch, 3 phiên
+Á/Âu/Mỹ, thứ 2 06:00 đến thứ 7 06:00 SGT**, mỗi chu kỳ 15 phút.
+Config `"window": "us_morning"` thu hẹp lại còn 08:00–12:00 giờ
+New York (ET) thứ 2–thứ 6 nếu muốn tiết kiệm pin.
 Máy Windows giữ nguyên vai trò chính (đặt lệnh); điện thoại là nguồn
 phân tích thứ hai: đối chiếu tín hiệu, cảnh báo khi lệch với TA
 Windows hoặc khi TA Windows ngừng cập nhật.
@@ -41,8 +42,8 @@ Telegram (bot @DiamondX10_bot) → chat riêng của ông chủ
   nhau — đó là lý do có cảnh báo lệch, và bài đăng luôn ghi rõ
   "feed điện thoại".
 - HyperOS giết app nền rất mạnh. Đã có lớp phòng thủ (mục 4) nhưng
-  không bảo đảm 100%; tin nhắn "bắt đầu phiên" mỗi 08:00 ET là
-  cách biết điện thoại còn sống.
+  không bảo đảm 100%; tin nhắn "bắt đầu chạy" mỗi đầu tuần giao
+  dịch (thứ 2 06:00 SGT) là cách biết điện thoại còn sống.
 
 ## Cài đặt (clone từ GitHub)
 
@@ -90,9 +91,9 @@ lại, không hỏi nữa:
    `adb shell settings put global settings_enable_monitor_phantom_procs false`
 
 ### 5. Chạy
-`bash run.sh` là đủ. Script tự chờ tới 08:00 ET, gửi tin "bắt
-đầu phiên", chạy mỗi chu kỳ M15 tới 12:00 ET rồi ngủ tới phiên sau.
-Cắm sạc suốt phiên. Log ghi ở `phone_ta.log` (tự xoay vòng, tối đa
+`bash run.sh` là đủ. Script chạy như TA trên Windows: cả tuần giao
+dịch (thứ 2 06:00 đến thứ 7 06:00 SGT), mỗi chu kỳ M15, cuối tuần
+tự ngủ. Cắm sạc khi chạy. Log ghi ở `phone_ta.log` (tự xoay vòng, tối đa
 ~3MB). Muốn tự chạy khi khởi động máy: cài Termux:Boot (F-Droid),
 đặt `bash ~/DiamondX10Trading/run.sh` vào
 `~/.termux/boot/`.
