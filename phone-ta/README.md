@@ -9,7 +9,12 @@ thứ 7 06:00 SGT**, mỗi chu kỳ 15 phút (config `"window":
 "us_morning"` thu hẹp lại còn 08:00–12:00 ET thứ 2–thứ 6 nếu
 muốn tiết kiệm pin). Máy Windows giữ nguyên vai trò đặt lệnh;
 điện thoại đối chiếu tín hiệu với TA của Windows trên GitHub và
-cảnh báo khi lệch hoặc khi TA Windows ngừng cập nhật.
+cảnh báo khi lệch hoặc khi TA Windows ngừng cập nhật. Khi TA
+Windows trên GitHub cũ hơn 25 phút (Windows tắt) và config có
+GitHub token, điện thoại **tiếp quản**: đẩy bản ghi TA lên
+GitHub (cùng định dạng Windows, ghi rõ nguồn điện thoại) và
+đăng TA thô Format B lên kênh Aura; Windows chạy lại thì điện
+thoại tự nhường.
 
 ## Chạy (3 lệnh)
 
