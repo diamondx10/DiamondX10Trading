@@ -31,7 +31,8 @@ wake-lock và tự khởi động lại. Chạy lại lần sau chỉ cần
 ## MT5 trên điện thoại
 
 Dữ liệu TA lấy thẳng từ MT5 trên máy (feed FTMO thật) qua cầu nối
-mt5linux: Python bản Windows chạy trong cùng môi trường Wine với
+Dữ liệu TA lấy thẳng từ MT5 trên máy (feed FTMO thật) qua cầu nối
+rpyc: Python bản Windows chạy trong cùng môi trường Wine với
 MT5, phone_ta.py kết nối vào lấy nến M15/H1. `run.sh` tự cài MT5
 (proot Ubuntu + Hangover ARM64, khoảng 20-40 phút lần đầu) và cầu
 nối (khoảng 10-20 phút) nếu chưa có, rồi tự bật cả hai. MT5 phải
