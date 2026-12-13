@@ -8,7 +8,8 @@ $adb = Join-Path $scriptDir "adb.exe"
 if (-not (Test-Path $adb)) { $adb = "adb" }
 $logs = @(
     (Join-Path $scriptDir "lighten-log.txt"),
-    (Join-Path $scriptDir "remove-apps-log.txt")
+    (Join-Path $scriptDir "remove-apps-log.txt"),
+    (Join-Path $scriptDir "optimize2-log.txt")
 )
 $existingLogs = $logs | Where-Object { Test-Path $_ }
 if ($existingLogs.Count -eq 0) {
