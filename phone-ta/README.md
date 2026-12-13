@@ -21,30 +21,26 @@ cd DiamondX10Trading
 bash run.sh
 ```
 
-`run.sh` ở thư mục gốc tự làm hết: cài Python, tạo `config.json`
-trong `phone-ta/` và mở để điền 3 giá trị (khóa Twelve Data miễn
-phí từ twelvedata.com, token bot từ @BotFather, chat ID), kiểm tra
-Telegram, rồi chạy vòng lặp có wake-lock và tự khởi động lại. Chạy
-lại lần sau chỉ cần `bash run.sh`. Cập nhật bản mới: `git pull` rồi
-chạy lại.
+`run.sh` ở thư mục gốc tự làm hết trong một lệnh: kiểm tra MT5
+(chưa cài thì cài, chưa bật thì bật), cài và bật cầu nối dữ liệu
+MT5, cài Python, tạo `config.json` trong `phone-ta/` và mở để điền
+2 giá trị Telegram, kiểm tra Telegram, rồi chạy vòng lặp có
+wake-lock và tự khởi động lại. Chạy lại lần sau chỉ cần
+`bash run.sh`. Cập nhật bản mới: `git pull` rồi chạy lại.
 
 ## MT5 trên điện thoại
 
-`run.sh` kiểm tra MT5 trước khi chạy TA: MT5 desktop (bản Wine/
-Hangover) đã cài mà chưa chạy thì tự bật; đang chạy rồi thì bỏ qua.
-Chưa cài thì báo rõ và gợi ý `bash run.sh --install-mt5` (proot
-Ubuntu + Hangover ARM64 + MT5, thử nghiệm, cần ~3-4 GB trống và
-20-40 phút; xem màn hình qua Termux:X11 hoặc VNC). App MT5 Android
-thì script không mở được (Android chặn mở app chéo) — mở bằng tay
-khi cần xem chart.
-
-Đã có MT5 desktop thì cài thêm cầu nối để TA đọc nến feed FTMO thật
-từ MT5: `bash run.sh --install-bridge` (Python Windows trong Wine
-+ gói MetaTrader5 + máy chủ mt5linux cổng 8001; MT5 phải đăng nhập
-tài khoản FTMO). `data_source` trong config.json: `auto` (mặc
-định: ưu tiên MT5, lỗi thì tự chuyển Twelve Data), `mt5`, hoặc
-`twelvedata`. Bài đăng luôn ghi nguồn thật của chu kỳ đó. Kiểm
-chứng cầu nối: `python phone_ta.py --test-mt5`.
+Dữ liệu TA lấy thẳng từ MT5 trên máy (feed FTMO thật) qua cầu nối
+mt5linux: Python bản Windows chạy trong cùng môi trường Wine với
+MT5, phone_ta.py kết nối vào lấy nến M15/H1. `run.sh` tự cài MT5
+(proot Ubuntu + Hangover ARM64, khoảng 20-40 phút lần đầu) và cầu
+nối (khoảng 10-20 phút) nếu chưa có, rồi tự bật cả hai. MT5 phải
+đăng nhập tài khoản FTMO một lần (mở MT5 qua Termux:X11 hoặc VNC,
+đăng nhập bằng tay; MT5 nhớ phiên sau đó) thì mới có nến feed
+FTMO. `data_source` trong config.json mặc định `mt5`; khóa Twelve
+Data là tùy chọn dự phòng khi MT5 trục trặc. Kiểm chứng cầu nối:
+`python phone_ta.py --test-mt5`. App MT5 Android không liên quan:
+nó không có API và script không mở được app chéo.
 
 ## Ba cài đặt HyperOS (làm một lần)
 
