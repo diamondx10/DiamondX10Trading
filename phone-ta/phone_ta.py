@@ -323,6 +323,68 @@ def fetch_td(api_key, interval, outputsize):
     return bars
 
 
+def _mt5_server_to_utc(epoch_seconds):
+    """MT5 rate time is epoch seconds of the SERVER wall clock.
+    Convert to real UTC via the FTMO EET/EEST offset (two passes so
+    DST-boundary bars land on the right side)."""
+    server_dt = datetime.fromtimestamp(epoch_seconds, tz=timezone.utc)
+    utc = server_dt - timedelta(hours=server_offset_hours(server_dt))
+    utc = server_dt - timedelta(hours=server_offset_hours(utc))
+    return utc
+
+
+def _fetch_mt5_inner(cfg):
+    from mt5linux import MetaTrader5
+    mt5 = MetaTrader5(host=cfg.get("mt5_bridge_host", "127.0.0.1"),
+                      port=int(cfg.get("mt5_bridge_port", 8001)))
+    try:
+        if not mt5.initialize():
+            raise RuntimeError(f"MT5 initialize failed: {mt5.last_error()}")
+        symbol = cfg.get("mt5_symbol", "XAUUSD")
+        out = {}
+        for name, tf, count in (("m15", mt5.TIMEFRAME_M15, 300),
+                                ("h1", mt5.TIMEFRAME_H1, 1200)):
+            rates = mt5.copy_rates_from_pos(symbol, tf, 0, count)
+            if rates is None or len(rates) < 50:
+                raise RuntimeError(
+                    f"MT5 {name} rates unavailable: {mt5.last_error()}")
+            bars = []
+            for r in rates:
+                bars.append((_mt5_server_to_utc(int(r[0])),
+                             float(r[1]), float(r[2]),
+                             float(r[3]), float(r[4])))
+            out[name] = bars
+        return out["m15"], out["h1"]
+    finally:
+        try:
+            mt5.shutdown()
+        except Exception:
+            pass
+
+
+def fetch_mt5(cfg, timeout=25):
+    """Bars from the local MT5 (Hangover/Wine) via the mt5linux
+    bridge. Returns (m15_raw, h1_raw) in fetch_td's shape. Raises on
+    any failure so the caller can fall back to Twelve Data."""
+    import threading
+    box = {}
+
+    def work():
+        try:
+            box["result"] = _fetch_mt5_inner(cfg)
+        except Exception as e:
+            box["error"] = e
+
+    t = threading.Thread(target=work, daemon=True)
+    t.start()
+    t.join(timeout)
+    if t.is_alive():
+        raise RuntimeError(f"MT5 bridge timeout after {timeout}s")
+    if "error" in box:
+        raise RuntimeError(f"MT5 bridge failed: {box['error']}")
+    return box["result"]
+
+
 def load_csv(path):
     bars = []
     with open(path) as f:
@@ -366,7 +428,7 @@ def send_telegram(cfg, text):
     return False
 
 
-def fmt_post(signal, reason, ind, cycle_stamp):
+def fmt_post(signal, reason, ind, cycle_stamp, source="twelvedata"):
     def n(x, d=1):
         return f"{x:,.{d}f}" if isinstance(x, (int, float)) else "—"
     lines = [
@@ -380,8 +442,12 @@ def fmt_post(signal, reason, ind, cycle_stamp):
     ]
     if signal in ("BUY", "SELL"):
         lines.append(f"SL {n(ind['sl'], 2)} · TP {n(ind['tp'], 2)}")
-    lines.append("Nguồn 2: Twelve Data qua điện thoại — chỉ phân tích, "
-                 "lệnh vẫn qua máy Windows.")
+    if source == "mt5":
+        lines.append("Nguồn 2: MT5 FTMO qua điện thoại — chỉ phân "
+                     "tích, lệnh vẫn qua máy Windows.")
+    else:
+        lines.append("Nguồn 2: Twelve Data qua điện thoại — chỉ phân "
+                     "tích, lệnh vẫn qua máy Windows.")
     return "\n".join(lines)
 
 
@@ -447,8 +513,13 @@ def load_config():
                  "fill it in (see SETUP.md)")
     with open(path) as f:
         cfg = json.load(f)
-    for key in ("twelvedata_api_key", "telegram_bot_token",
-                "telegram_chat_id"):
+    cfg.setdefault("data_source", "auto")
+    if cfg["data_source"] not in ("auto", "mt5", "twelvedata"):
+        sys.exit("config.json: data_source must be auto, mt5 or twelvedata")
+    required = ["telegram_bot_token", "telegram_chat_id"]
+    if cfg["data_source"] != "mt5":
+        required.append("twelvedata_api_key")
+    for key in required:
         if not cfg.get(key) or str(cfg[key]).startswith("PASTE"):
             sys.exit(f"config.json: {key} is not filled in yet")
     if cfg.get("mode", "alert") not in ("alert", "full", "both"):
@@ -462,22 +533,39 @@ def load_config():
 def get_bars(cfg, csvs=None):
     if csvs:
         return (load_csv(csvs[0]), load_csv(csvs[1]), load_csv(csvs[2]),
-                datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"))
-    key = cfg["twelvedata_api_key"]
-    m15_raw = fetch_td(key, "15min", 300)
-    h1_raw = fetch_td(key, "1h", 1200)
+                datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
+                "csv")
+    source_pref = cfg.get("data_source", "auto")
+    m15_raw = h1_raw = None
+    source = None
+    if source_pref in ("auto", "mt5"):
+        try:
+            m15_raw, h1_raw = fetch_mt5(cfg)
+            source = "mt5"
+            log.info("data source: MT5 bridge (%d M15 bars)",
+                     len(m15_raw))
+        except Exception as e:
+            log.warning("MT5 bridge unavailable (%s)", e)
+            if source_pref == "mt5" and not cfg.get("twelvedata_api_key"):
+                raise
+            log.warning("falling back to Twelve Data")
+    if m15_raw is None:
+        key = cfg["twelvedata_api_key"]
+        m15_raw = fetch_td(key, "15min", 300)
+        h1_raw = fetch_td(key, "1h", 1200)
+        source = "twelvedata"
     now = datetime.now(timezone.utc)
     m15_closed = [b[1:] for b in m15_raw[:-1]]       # drop forming bar
     h1_closed = [b[1:] for b in h1_raw[:-1]]
     d1 = aggregate_d1(h1_raw[:-1], now)
     stamp = m15_raw[-2][0].strftime("%Y-%m-%d %H:%M")
-    return m15_closed, h1_closed, d1, stamp
+    return m15_closed, h1_closed, d1, stamp, source
 
 
 def run_cycle(cfg, dry_run=False, csvs=None):
-    m15, h1, d1, stamp = get_bars(cfg, csvs)
+    m15, h1, d1, stamp, source = get_bars(cfg, csvs)
     signal, reason, ind = compute_signal(m15, h1, d1)
-    post = fmt_post(signal, reason, ind, stamp)
+    post = fmt_post(signal, reason, ind, stamp, source)
     log.info("%s %s — %s", stamp, signal, reason)
     state = load_state()
     mode = cfg.get("mode", "alert")
@@ -543,6 +631,16 @@ def main():
         ok = send_telegram(
             cfg, "📱 DX10 Phone TA: kết nối Telegram OK.")
         print("Telegram test:", "OK" if ok else "FAILED")
+        return
+    if "--test-mt5" in args:
+        try:
+            m15, h1 = fetch_mt5(cfg)
+            last = m15[-2]
+            print(f"MT5 bridge OK: {len(m15)} M15 bars, {len(h1)} H1 "
+                  f"bars; last closed M15 {last[0]} UTC close "
+                  f"{last[4]}")
+        except Exception as e:
+            print(f"MT5 bridge FAILED: {e}")
         return
     if "--once" in args or csvs:
         run_cycle(cfg, dry_run=dry_run, csvs=csvs)
