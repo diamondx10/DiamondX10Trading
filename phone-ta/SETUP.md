@@ -103,8 +103,19 @@ proot Ubuntu, Hangover 11.4 ARM64, `mt5setup.exe /auto`, màn hình
 ảo :55 xem qua Termux:X11 hoặc VNC. Cần ~3-4 GB trống, cắm sạc,
 20-40 phút; đây là đường thử nghiệm, chưa kiểm chứng trên máy của
 ông chủ. Cài xong, bật MT5 bằng `bash ~/mt5.sh` (run.sh cũng tự
-bật). Đăng nhập FTMO trong MT5 là bước tay. MT5 điện thoại chỉ để
-xem/bấm tay — TA vẫn dùng dữ liệu Twelve Data.
+bật). Đăng nhập FTMO trong MT5 là bước tay.
+
+Đọc nến từ MT5 (feed FTMO thật): `bash run.sh --install-bridge`
+cài Python Windows 3.11.9 trong cùng Wine prefix, gói MetaTrader5
++ máy chủ mt5linux 0.1.9 (cổng 8001), và client mt5linux phía
+Termux. phone_ta.py kết nối cầu nối, lấy M15/H1 bằng
+copy_rates_from_pos, đổi giờ máy chủ FTMO (EET/EEST) về UTC rồi
+tính như cũ; D1 vẫn gộp từ H1 theo biên ngày giờ máy chủ.
+`data_source` trong config.json: `auto` (MT5 trước, lỗi tự chuyển
+Twelve Data), `mt5` (chỉ MT5; vẫn dự phòng Twelve Data nếu có
+khóa), `twelvedata`. Mỗi chu kỳ ghi rõ nguồn vào bài đăng; cầu nối
+chết không làm chết TA. Kiểm chứng: `python phone_ta.py
+--test-mt5`. run.sh tự bật cầu nối khi thấy MT5 đã cài.
 
 App MT5 Android: script không mở được từ Termux (Android chặn mở
 app chéo), và app không có API cho app khác đọc dữ liệu. Mở bằng
