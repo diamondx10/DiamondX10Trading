@@ -513,11 +513,11 @@ def load_config():
                  "fill it in (see SETUP.md)")
     with open(path) as f:
         cfg = json.load(f)
-    cfg.setdefault("data_source", "auto")
+    cfg.setdefault("data_source", "mt5")
     if cfg["data_source"] not in ("auto", "mt5", "twelvedata"):
         sys.exit("config.json: data_source must be auto, mt5 or twelvedata")
     required = ["telegram_bot_token", "telegram_chat_id"]
-    if cfg["data_source"] != "mt5":
+    if cfg["data_source"] == "twelvedata":
         required.append("twelvedata_api_key")
     for key in required:
         if not cfg.get(key) or str(cfg[key]).startswith("PASTE"):
@@ -535,7 +535,9 @@ def get_bars(cfg, csvs=None):
         return (load_csv(csvs[0]), load_csv(csvs[1]), load_csv(csvs[2]),
                 datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
                 "csv")
-    source_pref = cfg.get("data_source", "auto")
+    source_pref = cfg.get("data_source", "mt5")
+    td_key = cfg.get("twelvedata_api_key") or ""
+    td_usable = bool(td_key) and not td_key.startswith("PASTE")
     m15_raw = h1_raw = None
     source = None
     if source_pref in ("auto", "mt5"):
@@ -546,13 +548,12 @@ def get_bars(cfg, csvs=None):
                      len(m15_raw))
         except Exception as e:
             log.warning("MT5 bridge unavailable (%s)", e)
-            if source_pref == "mt5" and not cfg.get("twelvedata_api_key"):
+            if not td_usable:
                 raise
             log.warning("falling back to Twelve Data")
     if m15_raw is None:
-        key = cfg["twelvedata_api_key"]
-        m15_raw = fetch_td(key, "15min", 300)
-        h1_raw = fetch_td(key, "1h", 1200)
+        m15_raw = fetch_td(td_key, "15min", 300)
+        h1_raw = fetch_td(td_key, "1h", 1200)
         source = "twelvedata"
     now = datetime.now(timezone.utc)
     m15_closed = [b[1:] for b in m15_raw[:-1]]       # drop forming bar
