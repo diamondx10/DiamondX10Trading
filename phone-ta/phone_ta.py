@@ -1058,6 +1058,14 @@ def run_cycle(cfg, dry_run=False, csvs=None):
     if writer:
         record = build_ta_record(signal, reason, ind,
                                  _cycle_dt(stamp, now_utc), source)
+        gh_stamp = str((gh or {}).get("stamp") or "")
+        if gh_stamp and record["stamp"] <= gh_stamp:
+            # Never overwrite GitHub with an older/equal stamp (e.g.
+            # the Monday 06:00 cycle still computing on Friday bars).
+            log.info("skip TA write: record stamp %s <= GitHub %s",
+                     record["stamp"], gh_stamp)
+            record = None
+    if writer and record is not None:
         raw = json.dumps(record, ensure_ascii=False,
                          indent=2).encode("utf-8")
         ok, note = gh_put_file(
