@@ -335,36 +335,53 @@ def _mt5_server_to_utc(epoch_seconds):
 
 
 def _fetch_mt5_inner(cfg):
-    from mt5linux import MetaTrader5
-    mt5 = MetaTrader5(host=cfg.get("mt5_bridge_host", "127.0.0.1"),
-                      port=int(cfg.get("mt5_bridge_port", 8001)))
+    """Direct rpyc-classic client for bridge_server.py (no mt5linux /
+    numpy needed on the phone). The server side holds the real
+    MetaTrader5 package; rates are converted to plain lists there."""
+    import re
+    import rpyc
+    symbol = str(cfg.get("mt5_symbol", "XAUUSD"))
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,32}", symbol):
+        raise RuntimeError(f"bad mt5_symbol: {symbol!r}")
+    conn = rpyc.classic.connect(
+        cfg.get("mt5_bridge_host", "127.0.0.1"),
+        int(cfg.get("mt5_bridge_port", 18812)))
     try:
-        if not mt5.initialize():
-            raise RuntimeError(f"MT5 initialize failed: {mt5.last_error()}")
-        symbol = cfg.get("mt5_symbol", "XAUUSD")
+        conn.execute("import MetaTrader5 as mt5")
+        if not conn.eval("mt5.initialize()"):
+            raise RuntimeError(
+                f"MT5 initialize failed: {conn.eval('mt5.last_error()')}")
+        conn.execute(
+            "def _dx_rates(sym, tf, n):\n"
+            "    r = mt5.copy_rates_from_pos(sym, tf, 0, n)\n"
+            "    if r is None:\n"
+            "        return None\n"
+            "    return [[int(x[0]), float(x[1]), float(x[2]),"
+            " float(x[3]), float(x[4])] for x in r]\n")
         out = {}
-        for name, tf, count in (("m15", mt5.TIMEFRAME_M15, 300),
-                                ("h1", mt5.TIMEFRAME_H1, 1200)):
-            rates = mt5.copy_rates_from_pos(symbol, tf, 0, count)
-            if rates is None or len(rates) < 50:
+        for name, tf, count in (("m15", 15, 300), ("h1", 16385, 1200)):
+            rates = conn.eval(f"_dx_rates('{symbol}', {tf}, {count})")
+            if not rates or len(rates) < 50:
                 raise RuntimeError(
-                    f"MT5 {name} rates unavailable: {mt5.last_error()}")
-            bars = []
-            for r in rates:
-                bars.append((_mt5_server_to_utc(int(r[0])),
-                             float(r[1]), float(r[2]),
-                             float(r[3]), float(r[4])))
-            out[name] = bars
+                    f"MT5 {name} rates unavailable: "
+                    f"{conn.eval('mt5.last_error()')}")
+            out[name] = [(_mt5_server_to_utc(int(r[0])),
+                          float(r[1]), float(r[2]),
+                          float(r[3]), float(r[4])) for r in rates]
         return out["m15"], out["h1"]
     finally:
         try:
-            mt5.shutdown()
+            conn.eval("mt5.shutdown()")
+        except Exception:
+            pass
+        try:
+            conn.close()
         except Exception:
             pass
 
 
 def fetch_mt5(cfg, timeout=25):
-    """Bars from the local MT5 (Hangover/Wine) via the mt5linux
+    """Bars from the local MT5 (Hangover/Wine) via the rpyc bridge.
     bridge. Returns (m15_raw, h1_raw) in fetch_td's shape. Raises on
     any failure so the caller can fall back to Twelve Data."""
     import threading
