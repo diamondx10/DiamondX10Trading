@@ -1,1 +1,1 @@
-{"data_source":"mt5","mode":"alert","mt5_bridge_host":"127.0.0.1","mt5_bridge_port":8001,"mt5_symbol":"XAUUSD","telegram_bot_token":"PASTE_BOT_TOKEN_FROM_BOTFATHER","telegram_chat_id":"PASTE_CHAT_ID","twelvedata_api_key":"PASTE_YOUR_TWELVEDATA_KEY"}
+{"data_source":"mt5","mode":"alert","mt5_bridge_host":"127.0.0.1","mt5_bridge_port":18812,"mt5_symbol":"XAUUSD","telegram_bot_token":"PASTE_BOT_TOKEN_FROM_BOTFATHER","telegram_chat_id":"PASTE_CHAT_ID","twelvedata_api_key":"PASTE_YOUR_TWELVEDATA_KEY"}
