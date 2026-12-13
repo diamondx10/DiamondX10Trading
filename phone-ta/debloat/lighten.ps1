@@ -43,11 +43,10 @@ $disableA = @(
 )
 
 # 3) Nhom A - go cho user 0 (khoi phuc bang install-existing)
+# (ong chu chot 2026-12-13: chi 4 app thua nay; giu lai Opera)
 $removeA = @(
     "com.amazon.appmanager",        # Amazon stub cai san
     "cn.wps.xiaomi.abroad.lite",    # WPS lite cai san
-    "com.opera.browser",            # Opera cai san (da co Chrome)
-    "com.opera.mini.native",        # Opera Mini cai san
     "org.xbet.client1",             # 1xBet stub cai san
     "com.miui.mediaeditor"          # trinh sua anh MIUI
 )
