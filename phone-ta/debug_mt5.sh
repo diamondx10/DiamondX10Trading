@@ -94,8 +94,12 @@ echo "--- xvfb log ---"
 cat "$ROOTFS/tmp/xvfb.log" 2>/dev/null | tail -5
 mt5log
 
+echo "--- 5b. screenshot display :55 + bridge log ---"
+proot-distro login ubuntu -- bash -lc 'DISPLAY=:55 import -window root /tmp/mt5screen.png 2>&1; ls -la /tmp/mt5screen.png' | tail -3
+cp "$ROOTFS/tmp/mt5screen.png" "$HOME/mt5screen-$STAMP.png" 2>/dev/null && echo screenshot-saved
+sleep 60
 echo "--- 6. test-mt5 ---"
-TEST_OUT=$(timeout 240 python3 phone-ta/phone_ta.py --test-mt5)
+TEST_OUT=$(timeout 700 python3 phone-ta/phone_ta.py --test-mt5)
 TEST_EXIT=$?
 echo "$TEST_OUT"
 echo "test-mt5 EXIT:$TEST_EXIT"
@@ -113,6 +117,8 @@ else
   echo "--- skip backfill/backtest: test-mt5 failed ---"
 fi
 
+echo "--- bridge.log ---"
+cat "$ROOTFS/root/.mt5/drive_c/bridge.log" 2>/dev/null | tail -30
 echo "--- processes at end ---"
 ps aux | grep -E 'terminal64|wineserver|bridge_server|Xvfb' | grep -v grep
 echo "===== END ====="
@@ -142,4 +148,23 @@ try:
     print("UPLOADED:", path, out.get("commit", {}).get("sha", "")[:8])
 except Exception as e:
     print("UPLOAD FAILED:", e)
+import os
+shot = os.path.expanduser(f"~/mt5screen-{stamp}.png")
+if os.path.exists(shot):
+    sdata = open(shot, "rb").read()
+    spath = f"debug-logs/mt5screen-{stamp}.png"
+    sbody = json.dumps({"message": f"mt5 screen {stamp}",
+                        "content": base64.b64encode(sdata).decode()}).encode()
+    sreq = urllib.request.Request(
+        f"https://api.github.com/repos/diamondx10/DiamondX10Trading/contents/{spath}",
+        data=sbody, method="PUT",
+        headers={"Authorization": f"Bearer {token}",
+                 "Accept": "application/vnd.github+json",
+                 "User-Agent": "dx10-phone"})
+    try:
+        with urllib.request.urlopen(sreq, timeout=60) as r:
+            json.load(r)
+        print("UPLOADED:", spath)
+    except Exception as e:
+        print("SCREEN UPLOAD FAILED:", e)
 PY

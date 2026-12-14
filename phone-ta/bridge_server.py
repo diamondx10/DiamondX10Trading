@@ -36,6 +36,16 @@ from rpyc.utils.server import ThreadedServer
 BRIDGE_HOST = "127.0.0.1"
 BRIDGE_PORT = 18812
 
+
+def _blog(msg):
+    try:
+        with open(os.path.join(os.path.dirname(
+                os.path.abspath(__file__)), "bridge.log"),
+                "a", encoding="utf-8") as f:
+            f.write(f"{datetime.now(timezone.utc).isoformat()} {msg}\n")
+    except Exception:
+        pass
+
 # Constants the engine reads via getattr(mt5, NAME, fallback).
 CONSTANT_NAMES = (
     "TIMEFRAME_M1", "TIMEFRAME_M5", "TIMEFRAME_M15", "TIMEFRAME_M30",
@@ -213,17 +223,28 @@ def make_service_class(mt5_module, secret):
             # (2026-12-15: warm terminal, compiled, bridge
             # listening, initialize still timed out at 180s).
             # Generous timeout: FEX IPC is slow.
-            if self._call(
-                    "initialize",
-                    r"C:\Program Files\MetaTrader 5\terminal64.exe",
-                    timeout=180000, portable=True):
+            _blog("initialize: portable attempt start")
+            ok = self._call(
+                "initialize",
+                r"C:\Program Files\MetaTrader 5\terminal64.exe",
+                timeout=180000, portable=True)
+            _blog(f"initialize: portable -> {ok} "
+                  f"last_error={self._mt5.last_error()}")
+            if ok:
                 return True
-            return bool(self._call("initialize"))
+            _blog("initialize: bare attempt start")
+            ok = bool(self._call("initialize"))
+            _blog(f"initialize: bare -> {ok} "
+                  f"last_error={self._mt5.last_error()}")
+            return ok
 
         def exposed_login(self, login, password="", server=""):
-            return bool(self._call(
+            ok = bool(self._call(
                 "login", int(login), password=str(password or ""),
                 server=str(server or "")))
+            _blog(f"login {login}@{server} -> {ok} "
+                  f"last_error={self._mt5.last_error()}")
+            return ok
 
         def exposed_shutdown(self):
             self._call("shutdown")
