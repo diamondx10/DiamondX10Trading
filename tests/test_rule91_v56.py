@@ -115,13 +115,16 @@ def test_shipped_config_xauusd_r2_untouched():
     # (xem tests/test_rule94_v60.py); risk 10% giu nguyen.
     # Tu v66 (muc 98): XA-M1.FTMO1 thay XA-M1 — params FTMO1,
     # chi 3 rule D1 (khong cong sang), risk 1,5%.
+    # Tu v77 (muc 108): XA-AW1 thay FTMO1 — SMA 12/34, max hold
+    # 72, 3 rule D1 + 2 cong khung gio thuc.
     cfg = load_config(str(REPO_ROOT / "config.example.yaml"))
     xa = build_strategy("xauusd", symbol="XAUUSD", cfg=cfg)
-    assert (xa.params["sma_fast"], xa.params["sma_slow"]) == (10, 34)
-    assert xa.params["adx_min"] == 35 and xa.params["max_hold_bars"] == 144
+    assert (xa.params["sma_fast"], xa.params["sma_slow"]) == (12, 34)
+    assert xa.params["adx_min"] == 35 and xa.params["max_hold_bars"] == 72
     assert [r["name"] for r in xa.soft_rules] == [
         "xauusd-d1-regime-filter",
-        "xauusd-d1-persist-gate", "xauusd-d1-adx-gate"]
+        "xauusd-d1-persist-gate", "xauusd-d1-adx-gate",
+        "xauusd-awake-window-sgt", "xauusd-awake-window-et"]
     assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == 1.5
 
 

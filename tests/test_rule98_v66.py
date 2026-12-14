@@ -9,7 +9,10 @@ voi XA-M1.FTMO1 cho FTMO Challenge Phase 1 (Phu chot 2026-12-07:
   50-75 / ban 30-45, cuc tri 85/15, ADX>=35, ATR%>=0,0003,
   SL 3.0xATR / TP 2.0xSL, trailing TAT, max hold 144) + 3 soft
   rule D1 (regime countertrend SMA20, persist >= 3, ADX D1
-  >= 20) — KHONG cong sang (FTMO1 giao dich moi gio).
+  >= 20) — KHONG cong sang (FTMO1 giao dich moi gio). Tu v77
+  (muc 108) FTMO1 khong con la rule ship: config.example.yaml
+  chuyen sang XA-AW1 (test o test_rule108_v77.py); cac test
+  FTMO1 o day kiem config.ftmo1.yaml (ban giu nguyen FTMO1).
 - EURUSD: params EU-P1 + cong sang GIU NGUYEN (research-only),
   khong live, khong verdict mac dinh.
 - AI block XAUUSD 0,50 + fund.total_capital_usd 10.000 KHONG doi.
@@ -73,6 +76,11 @@ def _shipped_cfg():
     return load_config(str(REPO_ROOT / "config.example.yaml"))
 
 
+def _ftmo1_cfg():
+    # Tu v77 (muc 108) FTMO1 nam o config.ftmo1.yaml.
+    return load_config(str(REPO_ROOT / "config.ftmo1.yaml"))
+
+
 class _Account:
     def __init__(self, balance):
         self.balance = balance
@@ -110,8 +118,8 @@ def test_shipped_capital_single_desk_150_per_trade():
 
 
 # ---------------------------------------------------------- FTMO1
-def test_shipped_xauusd_is_ftmo1_verbatim():
-    cfg = _shipped_cfg()
+def test_ftmo1_config_xauusd_is_ftmo1_verbatim():
+    cfg = _ftmo1_cfg()
     xa = build_strategy("xauusd", symbol="XAUUSD", cfg=cfg)
     # build_strategy gop them mac dinh chung (rsi_period /
     # atr_period = 14) vao params — so sanh phan per-symbol.
@@ -121,14 +129,14 @@ def test_shipped_xauusd_is_ftmo1_verbatim():
     assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == 1.5
 
 
-def test_shipped_xauusd_matches_ftmo1_rule_file():
+def test_ftmo1_config_xauusd_matches_ftmo1_rule_file():
     # Doi chieu byte-equal voi rule file goc cua dot san FTMO1
     # (ca params lan muc risk 1,5%).
     if not FTMO1_RULE_PATH.exists():
         pytest.skip(f"rule file not on this machine: {FTMO1_RULE_PATH}")
     with open(FTMO1_RULE_PATH, encoding="utf-8") as f:
         rule = yaml.safe_load(f)
-    cfg = _shipped_cfg()
+    cfg = _ftmo1_cfg()
     assert cfg["strategy"]["per_symbol"]["XAUUSD"] == \
         rule["strategy"]["per_symbol"]["XAUUSD"]
     assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == \
@@ -138,8 +146,8 @@ def test_shipped_xauusd_matches_ftmo1_rule_file():
     assert rule_names == D1_RULES
 
 
-def test_shipped_xauusd_soft_rules_three_d1_no_morning_gate():
-    cfg = _shipped_cfg()
+def test_ftmo1_config_xauusd_soft_rules_three_d1_no_morning_gate():
+    cfg = _ftmo1_cfg()
     # Khong con rule nao ten xauusd-morning-gate trong config.
     assert not any(r["name"] == "xauusd-morning-gate"
                    for r in cfg["strategy"]["soft_rules"])

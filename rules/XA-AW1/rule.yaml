@@ -1,0 +1,99 @@
+# XA-AW1 — XAUUSD rule cho KHUNG GIO THUC cua ong chu, FTMO Challenge
+# Phase 1 (ong chu order 2026-12-14). San trong khung thuc — xem
+# README.md trong folder nay va bao cao
+# ~/workspace/dx10-gold-analysis/hunt-awake-window.md.
+# Trang thai: LIVE tu v77 (muc 108) — ong chu duyet 2026-12-14;
+# tham so + 5 soft rule nay nam trong config.example.yaml (ship).
+# Xac nhan tren feed FTMO: CHUA (kit backtest-xauusd-aw1-ftmo.bat).
+#
+# ===== KHUNG GIO THUC =====
+# Ong chu ngu qua sang A (07:00-12:00 SGT) va chieu My (12:00-17:00 ET)
+# nen khong bam duoc lenh khuyen nghi trong hai khung do. Khung thuc:
+# chieu A + sang Au + chieu Au + sang My = entry 12:15 SGT-12:00 ET
+# (mua dong EST: 12:15-01:00 SGT hom sau; mua he EDT: 12:15-00:00 SGT).
+# Chi ENTRY bi cong; SL/TP/reversal/time-exit chay moi gio (MT5 giu
+# SL/TP san tu luc mo lenh).
+#
+# Cong gio live dung 2 rule hour_window require giao nhau (co che tz
+# v5 cua soft_rules, tu dong theo DST):
+#   - Asia/Singapore gio [12..23, 0]: nen tin hieu tu 12:00 SGT.
+#   - America/New_York gio [23, 0..11]: nen tin hieu truoc 12:00 ET.
+# Giao cua hai rule dung bang khung da backtest (nen tin hieu UTC
+# 4-16 EST / 4-15 EDT) o ca hai mua — can unit test doi chieu mask
+# truoc khi live.
+#
+# ===== BO THAM SO (winner B487, engine xac nhan 113/113 lenh) =====
+# SMA 12/34, RSI buy 50-70 / sell 30-50, extremes 85/15, ADX >= 35,
+# ATR% >= 0.0003, loc xu huong H1 BAT, 3 rule D1 (countertrend SMA20
+# + persist >= 3 ngay + ADX D1 >= 20), SL 3.0xATR, TP 2.5xSL,
+# max hold 72 bars M15 (18h), trailing TAT.
+#
+# ===== KET QUA (engine, Dukascopy 1/2024-11/2026, risk $150/lenh) =====
+# 113 lenh, WR 54.9%, +66.23R, expectancy +0.586R, 20/35 thang lai,
+# thang te nhat -1.09R. Mo phong dieu khoan dung vong 1 (target
+# $11,000, min 4 ngay, san $9,000): monthly pass 94.3% (33/35),
+# BREACH 0, median 90 ngay, dip te nhat $417 (equity min $9,583);
+# weekly pass 94.1%, BREACH 0, median 93 ngay, dip $417.
+# So voi FTMO1 khong cong (94.3% / 86 ngay / $524): dip nong hon
+# $107, median cham hon 4 ngay, nhung moi entry deu nam trong khung
+# ong chu thuc de bam lenh. FTMO-feed confirmation: PENDING (can chay
+# kit tren Windows cua ong chu).
+strategy:
+  per_symbol:
+    XAUUSD:
+      sma_fast: 12
+      sma_slow: 34
+      rsi_buy_low: 50
+      rsi_buy_high: 70
+      rsi_sell_low: 30
+      rsi_sell_high: 50
+      rsi_extreme_high: 85
+      rsi_extreme_low: 15
+      atr_sl_mult: 3.0
+      tp_mult: 2.5
+      trail_mult: 2.0
+      trailing_enabled: 0
+      max_hold_bars: 72
+      adx_min: 35
+      min_atr_pct: 0.0003
+  soft_rules:
+    - name: xauusd-d1-regime-filter
+      scope:
+        symbol: XAUUSD
+      effect: block
+      condition:
+        type: d1_countertrend
+        sma_period: 20
+    - name: xauusd-d1-persist-gate
+      scope:
+        symbol: XAUUSD
+      effect: block
+      condition:
+        type: d1_persist_min
+        days: 3
+    - name: xauusd-d1-adx-gate
+      scope:
+        symbol: XAUUSD
+      effect: block
+      condition:
+        type: d1_adx_min
+        value: 20
+    - name: xauusd-awake-window-sgt
+      scope:
+        symbol: XAUUSD
+      effect: require
+      condition:
+        type: hour_window
+        tz: Asia/Singapore
+        hours: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0]
+    - name: xauusd-awake-window-et
+      scope:
+        symbol: XAUUSD
+      effect: require
+      condition:
+        type: hour_window
+        tz: America/New_York
+        hours: [23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+risk:
+  per_symbol_pct:
+    XAUUSD: 1.5

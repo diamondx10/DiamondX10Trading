@@ -2,8 +2,9 @@
 
 Nguồn phân tích TA XAUUSD thứ hai của DiamondX10, chạy trên điện
 thoại Android (Termux), song song với hệ chính trên máy Windows.
-Cùng logic FTMO1 (SMA 10/34, RSI, ADX, ATR, H1, D1 giờ máy chủ
-FTMO), dữ liệu lấy thẳng từ MT5 trên máy, chạy như TA trên
+Cùng logic XA-AW1 (SMA 12/34, RSI, ADX, ATR, H1, D1 giờ máy chủ
+FTMO, cổng khung giờ thức 12:15 SGT–12:00 ET cho tín hiệu vào
+lệnh), dữ liệu lấy thẳng từ MT5 trên máy, chạy như TA trên
 Windows: **cả tuần giao dịch, 3 phiên Á/Âu/Mỹ, thứ 2 06:00 đến
 thứ 7 06:00 SGT**, mỗi chu kỳ 15 phút (config `"window":
 "us_morning"` thu hẹp lại còn 08:00–12:00 ET thứ 2–thứ 6 nếu

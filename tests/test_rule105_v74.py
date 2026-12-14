@@ -46,11 +46,11 @@ def _record(**overrides):
         },
         "ta_signal": "HOLD",
         "ta_reason": ("SMA10 (3667.13) < SMA34 (3696.91), RSI (34.5) "
-                      "in 30-45 [soft rule 'xauusd-d1-persist-gate': "
+                      "in 30-50 [soft rule 'xauusd-d1-persist-gate': "
                       "block — condition d1_persist_min met, "
                       "no SELL order]"),
         "reason": ("SMA10 (3667.13) < SMA34 (3696.91), RSI (34.5) "
-                   "in 30-45 [soft rule 'xauusd-d1-persist-gate': "
+                   "in 30-50 [soft rule 'xauusd-d1-persist-gate': "
                    "block — condition d1_persist_min met, "
                    "no SELL order]"),
         "price": None,
@@ -82,12 +82,12 @@ def test_reference_example_0945():
         "• SMA10 3,667.1 &lt; SMA30 3,696.9 → "
         "giá ngắn hạn dưới trung bình → đang giảm\n"
         "• RSI 34.5 → trên vùng quá bán (30) nhưng vẫn trong vùng "
-        "chặn bán 30–45\n"
+        "chặn bán 30–50\n"
         "• ADX 44.5 → xu hướng đang mạnh (trên 35)\n"
         "• H1: giảm · D1: giảm\n"
         "• Điểm xu hướng TA: 0.000 (0.0%)\n"
         "\n"
-        "Vì sao HOLD: RSI 34.5 trong vùng 30–45, "
+        "Vì sao HOLD: RSI 34.5 trong vùng 30–50, "
         "luật mềm chặn lệnh SELL.\n"
         "Không phải lời khuyên đầu tư. — TA hệ thống (raw)")
 
@@ -153,14 +153,14 @@ def test_signal_missing():
     (17.2, "• RSI 17.2 → quá bán (≤30) — chưa đủ điều kiện bán"),
     (30.0, "• RSI 30.0 → quá bán (≤30) — chưa đủ điều kiện bán"),
     (34.5, "• RSI 34.5 → trên vùng quá bán (30) nhưng vẫn trong vùng "
-           "chặn bán 30–45"),
+           "chặn bán 30–50"),
     (45.0, "• RSI 45.0 → trên vùng quá bán (30) nhưng vẫn trong vùng "
-           "chặn bán 30–45"),
-    (47.0, "• RSI 47.0 → trung tính"),
-    (50.0, "• RSI 50.0 → trong vùng mua (50–75)"),
-    (60.0, "• RSI 60.0 → trong vùng mua (50–75)"),
-    (75.0, "• RSI 75.0 → quá mua (≥75) — chưa đủ điều kiện mua"),
-    (80.0, "• RSI 80.0 → quá mua (≥75) — chưa đủ điều kiện mua"),
+           "chặn bán 30–50"),
+    (50.0, "• RSI 50.0 → trên vùng quá bán (30) nhưng vẫn trong vùng "
+           "chặn bán 30–50"),
+    (60.0, "• RSI 60.0 → trong vùng mua (50–70)"),
+    (70.0, "• RSI 70.0 → quá mua (≥70) — chưa đủ điều kiện mua"),
+    (80.0, "• RSI 80.0 → quá mua (≥70) — chưa đủ điều kiện mua"),
 ])
 def test_rsi_bands(rsi, expected):
     rec = _record()
@@ -265,8 +265,8 @@ def test_trend_score_value_handles_dict_and_float(monkeypatch):
 def test_entry_sl_tp_risk_volume_lines():
     rec = _record(ta_signal="BUY", price=3680.5, sl=3670.2, tp=3701.1,
                   risk_usd=150, volume=0.01,
-                  reason="SMA10 > SMA34, RSI 60 in 50-75",
-                  ta_reason="SMA10 > SMA34, RSI 60 in 50-75")
+                  reason="SMA12 > SMA34, RSI 60 in 50-70",
+                  ta_reason="SMA12 > SMA34, RSI 60 in 50-70")
     text = format_raw_ta_post(rec)
     assert ("Entry 3,680.5 · SL 3,670.2 · TP 3,701.1 · Risk $150"
             " · Vol 0.01") in text

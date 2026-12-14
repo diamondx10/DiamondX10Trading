@@ -82,7 +82,9 @@ thi ghi ro o duoi.
    (NON-DEMO-ACCEPTED); Exness van demo-only nhu cu.
    Tu v66 (muc 98): CHALLENGE CONFIG cho FTMO Challenge Phase 1
    — live chi chay 1 tien trinh (1 desk active: xauusd) voi
-   XAUUSD (XA-M1.FTMO1, moi gio, khong cong sang); EURUSD ve
+   XAUUSD (XA-M1.FTMO1 tu v66; tu v77, muc 108: XA-AW1 — chi
+   mo lenh moi trong khung gio thuc 12:15 SGT-12:00 ET, thoat
+   lenh khong bi cong); EURUSD ve
    RESEARCH ONLY (params EU-P1 + cong sang giu nguyen cho
    backtest, khong live, khong verdict mac dinh); risk XAUUSD
    1,5% von desk = 150,00 USD/lenh tren tai khoan 10.000 USD.
@@ -117,8 +119,9 @@ thi ghi ro o duoi.
    (`account_info().balance`) chia deu cho cac desk DANG CHAY LIVE
    (`capital.active_desks`) — tu v66 con 1 desk (xauusd)
    nen balance 10.000 USD -> 10.000,00 USD/desk; desk dung 1
-   symbol live nen risk/lenh: XAUUSD 1,5% = 150,00 USD (FTMO1,
-   muc 98 — muc cu 10% = 500,00 USD da bo vi bang dung gioi han
+   symbol live nen risk/lenh: XAUUSD 1,5% = 150,00 USD (FTMO1
+   muc 98, giu nguyen o XA-AW1 muc 108 — muc cu 10% = 500,00
+   USD da bo vi bang dung gioi han
    lo/ngay FTMO); thay cho von mo phong 2.500/desk trong config.
    Them/bot desk trong `capital.active_desks` thi so du tu chia
    lai. Backtest/optimizer van dung von mo phong 10.000 USD.

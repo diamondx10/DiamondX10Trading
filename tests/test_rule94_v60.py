@@ -102,16 +102,17 @@ def test_shipped_capital_split_two_desks():
 def test_shipped_xauusd_is_xa_m1_verbatim():
     # Ten test giu tu v60. Tu v66 (muc 98): XA-M1 thay bang
     # XA-M1.FTMO1 (SMA 10/34, RSI 50-75/30-45, SL 3.0 / TP 2.0,
-    # max hold 144) + risk 1,5%.
+    # max hold 144) + risk 1,5%. Tu v77 (muc 108): XA-AW1 thay
+    # FTMO1 (SMA 12/34, RSI 50-70/30-50, TP 2.5, max hold 72).
     cfg = _shipped_cfg()
     xa = build_strategy("xauusd", symbol="XAUUSD", cfg=cfg)
     p = xa.params
-    assert (p["sma_fast"], p["sma_slow"]) == (10, 34)
-    assert (p["rsi_buy_low"], p["rsi_buy_high"]) == (50, 75)
-    assert (p["rsi_sell_low"], p["rsi_sell_high"]) == (30, 45)
+    assert (p["sma_fast"], p["sma_slow"]) == (12, 34)
+    assert (p["rsi_buy_low"], p["rsi_buy_high"]) == (50, 70)
+    assert (p["rsi_sell_low"], p["rsi_sell_high"]) == (30, 50)
     assert (p["rsi_extreme_high"], p["rsi_extreme_low"]) == (85, 15)
-    assert p["atr_sl_mult"] == 3.0 and p["tp_mult"] == 2.0
-    assert p["trailing_enabled"] == 0 and p["max_hold_bars"] == 144
+    assert p["atr_sl_mult"] == 3.0 and p["tp_mult"] == 2.5
+    assert p["trailing_enabled"] == 0 and p["max_hold_bars"] == 72
     assert p["adx_min"] == 35 and p["min_atr_pct"] == 0.0003
     assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == 1.5
 
@@ -119,11 +120,13 @@ def test_shipped_xauusd_is_xa_m1_verbatim():
 def test_shipped_xauusd_soft_rules_morning_plus_three_d1():
     # Ten test giu tu v60. Tu v66 (muc 98): cong sang XAUUSD da
     # GO — chi con 3 soft rule D1 (FTMO1 giao dich moi gio).
+    # Tu v77 (muc 108): them 2 cong khung gio thuc XA-AW1.
     cfg = _shipped_cfg()
     rules = resolve_soft_rules(cfg, "xauusd", "XAUUSD")
     assert [r["name"] for r in rules] == [
         "xauusd-d1-regime-filter",
-        "xauusd-d1-persist-gate", "xauusd-d1-adx-gate"]
+        "xauusd-d1-persist-gate", "xauusd-d1-adx-gate",
+        "xauusd-awake-window-sgt", "xauusd-awake-window-et"]
     by_name = {r["name"]: r for r in rules}
     assert by_name["xauusd-d1-regime-filter"]["condition"] == {
         "type": "d1_countertrend", "sma_period": 20}

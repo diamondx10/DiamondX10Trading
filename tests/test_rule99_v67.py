@@ -49,11 +49,12 @@ def test_shipped_portfolio_block():
 
 def test_shipped_live_set_still_xauusd_only_ftmo1():
     # Muc 99 khong doi tap live / tham so FTMO1 (muc 98 giu nguyen).
+    # Tu v77 (muc 108) rule ship la XA-AW1 (SMA 12/34).
     cfg = _shipped_cfg()
     assert cfg["live"]["enabled_symbols"] == ["XAUUSD"]
     assert cfg["capital"]["active_desks"] == ["xauusd"]
     params = cfg["strategy"]["per_symbol"]["XAUUSD"]
-    assert params["sma_fast"] == 10 and params["sma_slow"] == 34
+    assert params["sma_fast"] == 12 and params["sma_slow"] == 34
     assert params["adx_min"] == 35
     assert cfg["risk"]["per_symbol_pct"]["XAUUSD"] == 1.5
 

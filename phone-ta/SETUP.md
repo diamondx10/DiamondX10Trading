@@ -1,6 +1,6 @@
 # DX10 Phone TA — nguồn TA thứ hai trên điện thoại Android
 
-Chạy phân tích TA XAUUSD (cùng logic FTMO1 với máy Windows) ngay trên
+Chạy phân tích TA XAUUSD (cùng logic XA-AW1 với máy Windows) ngay trên
 điện thoại, như TA trên Windows: **cả tuần giao dịch, 3 phiên
 Á/Âu/Mỹ, thứ 2 06:00 đến thứ 7 06:00 SGT**, mỗi chu kỳ 15 phút.
 Config `"window": "us_morning"` thu hẹp lại còn 08:00–12:00 giờ
@@ -16,9 +16,10 @@ Twelve Data XAU/USD (M15 + H1, miễn phí)
         │  mỗi chu kỳ M15 đóng nến
         ▼
 phone_ta.py (Termux, Python thuần, không thư viện ngoài)
-  - Chỉ báo giống hệt live: SMA 10/34, RSI, ADX, ATR, H1
+  - Chỉ báo giống hệt live: SMA 12/34, RSI, ADX, ATR, H1
   - D1 gộp từ H1 theo biên ngày giờ máy chủ FTMO (EET/EEST) như MT5
-  - Tín hiệu FTMO1 + lý do, SL/TP khi có BUY/SELL
+  - Tín hiệu XA-AW1 + lý do (ngoài khung giờ thức 12:15 SGT–12:00 ET
+    thì HOLD), SL/TP khi có BUY/SELL
   - Đối chiếu với ta/xauusd-latest.json trên GitHub (TA của Windows)
         │
         ▼

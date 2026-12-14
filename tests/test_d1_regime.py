@@ -267,7 +267,8 @@ def test_shipped_config_has_r2_rules_and_c1_params_unchanged():
     # Ten test giu tu v54 (R2). Tu v60 (muc 94): XA-M1 thay R2 —
     # cong sang + ca 3 rule D1 (them d1-adx-gate) + params XA-M1.
     # Tu v66 (muc 98): XA-M1.FTMO1 thay XA-M1 — cong sang XAUUSD
-    # GO, chi con 3 rule D1 + params FTMO1.
+    # GO, chi con 3 rule D1 + params FTMO1. Tu v77 (muc 108):
+    # XA-AW1 — 3 rule D1 + 2 cong khung gio thuc + params AW1.
     from diamondx10.config import load_config
     from diamondx10.strategies.soft_rules import resolve_soft_rules
 
@@ -276,7 +277,9 @@ def test_shipped_config_has_r2_rules_and_c1_params_unchanged():
     rules = resolve_soft_rules(cfg, "xauusd", "XAUUSD")
     names = [r["name"] for r in rules]
     assert names == ["xauusd-d1-regime-filter",
-                     "xauusd-d1-persist-gate", "xauusd-d1-adx-gate"]
+                     "xauusd-d1-persist-gate", "xauusd-d1-adx-gate",
+                     "xauusd-awake-window-sgt",
+                     "xauusd-awake-window-et"]
     d1 = rules[0]
     assert d1["condition"] == {"type": "d1_countertrend", "sma_period": 20}
     assert d1["effect"] == "block"
@@ -289,11 +292,11 @@ def test_shipped_config_has_r2_rules_and_c1_params_unchanged():
     assert adx_gate["condition"] == {"type": "d1_adx_min", "value": 20}
     assert adx_gate["effect"] == "block"
     assert adx_gate["scope"] == {"symbol": "XAUUSD"}
-    # Params XA-M1.FTMO1 (muc 98) — thay params XA-M1 cua muc 94.
+    # Params XA-AW1 (muc 108) — thay params FTMO1 cua muc 98.
     xau = cfg["strategy"]["per_symbol"]["XAUUSD"]
     assert (xau["atr_sl_mult"], xau["tp_mult"], xau["trailing_enabled"],
-            xau["max_hold_bars"], xau["adx_min"]) == (3.0, 2.0, 0, 144, 35)
-    assert (xau["sma_fast"], xau["sma_slow"]) == (10, 34)
+            xau["max_hold_bars"], xau["adx_min"]) == (3.0, 2.5, 0, 72, 35)
+    assert (xau["sma_fast"], xau["sma_slow"]) == (12, 34)
 
 
 # --- Live process_symbol + D1 (muc 87 — A3) ------------------------------

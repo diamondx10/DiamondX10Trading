@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """DiamondX10 phone TA v2 — second XAUUSD TA source on Android (Termux).
 
-Pure-stdlib Python. Mirrors the live FTMO1 indicator semantics from
-DiamondX10Trading/src/diamondx10/models/quant.py and the XA-M1.FTMO1
-signal gates, computed on Twelve Data XAU/USD candles. D1 bars are
+Pure-stdlib Python. Mirrors the live XA-AW1 indicator semantics from
+DiamondX10Trading/src/diamondx10/models/quant.py and the XA-AW1
+signal gates (incl. the awake-window entry gate 12:15 SGT-12:00 ET,
+rule 108/v77), computed on Twelve Data XAU/USD candles. D1 bars are
 aggregated from H1 on FTMO server-time (EET/EEST) day boundaries to
 match MT5 daily candles. Runs the full market week (Mon 06:00 to
 Sat 06:00 SGT, all 3 sessions like the Windows TA; config
@@ -41,15 +42,39 @@ GITHUB_TA_URL = ("https://raw.githubusercontent.com/diamondx10/"
 TD_URL = "https://api.twelvedata.com/time_series"
 STATE_PATH = os.path.join(HERE, "state.json")
 
+# XA-AW1 (rule 108, v77) — mirror of config.example.yaml XAUUSD.
 P = {
-    "sma_fast": 10, "sma_slow": 34,
-    "rsi_buy_low": 50, "rsi_buy_high": 75,
-    "rsi_sell_low": 30, "rsi_sell_high": 45,
+    "sma_fast": 12, "sma_slow": 34,
+    "rsi_buy_low": 50, "rsi_buy_high": 70,
+    "rsi_sell_low": 30, "rsi_sell_high": 50,
     "rsi_extreme_high": 85, "rsi_extreme_low": 15,
     "adx_min": 35, "min_atr_pct": 0.0003,
     "d1_persist_min": 3, "d1_adx_min": 20,
-    "sl_atr_mult": 3.0, "tp_sl_mult": 2.0,
+    "sl_atr_mult": 3.0, "tp_sl_mult": 2.5,
 }
+
+# Awake-window gate (XA-AW1): signal-bar hours in SGT and ET whose
+# intersection is the entry window 12:15 SGT-12:00 ET.
+AWAKE_SGT_HOURS = frozenset([12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+                             22, 23, 0])
+AWAKE_ET_HOURS = frozenset([23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+
+
+def awake(bar_time):
+    """True iff the signal bar (epoch seconds, bar open, UTC) is
+    inside the XA-AW1 awake window: SGT hour in AWAKE_SGT_HOURS and
+    ET hour in AWAKE_ET_HOURS (manual DST via et_offset_hours,
+    defined below). Missing/invalid bar_time fails CLOSED, like the
+    Windows hour_window require rules."""
+    if not isinstance(bar_time, (int, float)):
+        return False
+    try:
+        utc = datetime.fromtimestamp(bar_time, tz=timezone.utc)
+    except (ValueError, OverflowError, OSError):
+        return False
+    sgt_hour = (utc + timedelta(hours=8)).hour
+    et_hour = (utc + timedelta(hours=et_offset_hours(utc))).hour
+    return sgt_hour in AWAKE_SGT_HOURS and et_hour in AWAKE_ET_HOURS
 
 log = logging.getLogger("phone_ta")
 
@@ -192,7 +217,7 @@ def aggregate_d1(h1_bars, now_utc):
     return [tuple(days[k]) for k in order if k < today_server]
 
 
-# ---------------- signal logic (FTMO1 gates) ----------------
+# ---------------- signal logic (XA-AW1 gates) ----------------
 
 def trend_of(closes, fast=10, slow=30):
     f, s = sma(closes, fast), sma(closes, slow)
@@ -218,14 +243,15 @@ def d1_context(d1):
                                  closes)
 
 
-def compute_signal(m15, h1, d1):
-    """m15/h1/d1: [(o,h,l,c)] closed bars, oldest first."""
+def compute_signal(m15, h1, d1, bar_time=None):
+    """m15/h1/d1: [(o,h,l,c)] closed bars, oldest first.
+    bar_time: epoch seconds of the signal bar open (UTC) — drives
+    the XA-AW1 awake-window gate; None fails closed."""
     closes = [b[3] for b in m15]
     highs = [b[1] for b in m15]
     lows = [b[2] for b in m15]
     price = closes[-1]
     s_fast, s_slow = sma(closes, P["sma_fast"]), sma(closes, P["sma_slow"])
-    s30 = sma(closes, 30)
     r = rsi(closes)
     a = adx(highs, lows, closes)
     at = atr(highs, lows, closes)
@@ -233,7 +259,9 @@ def compute_signal(m15, h1, d1):
     h1_trend = trend_of([b[3] for b in h1])
     d1_regime, d1_persist, d1_adx = d1_context(d1)
 
-    ind = {"sma10": s_fast, "sma30": s30, "sma34": s_slow, "rsi": r,
+    # Record keys mirror Windows ta_sync.build_record: sma10 is the
+    # rule fast SMA, sma30 is the rule slow SMA (34).
+    ind = {"sma10": s_fast, "sma30": s_slow, "sma34": s_slow, "rsi": r,
            "adx": a, "atr_pct": atr_pct, "h1_trend": h1_trend,
            "d1_trend": d1_regime, "d1_persist": d1_persist,
            "d1_adx": d1_adx, "price": price}
@@ -256,18 +284,20 @@ def compute_signal(m15, h1, d1):
 
     if s_fast > s_slow:
         if not (P["rsi_buy_low"] <= r < P["rsi_buy_high"]):
-            return hold(f"SMA10 ({s_fast:.2f}) > SMA34 ({s_slow:.2f}) "
+            return hold(f"SMA{P['sma_fast']} ({s_fast:.2f}) > "
+                        f"SMA{P['sma_slow']} ({s_slow:.2f}) "
                         f"but RSI ({r:.1f}) outside buy band "
                         f"{P['rsi_buy_low']}-{P['rsi_buy_high']}")
         direction = "BUY"
     elif s_fast < s_slow:
         if not (P["rsi_sell_low"] <= r <= P["rsi_sell_high"]):
-            return hold(f"SMA10 ({s_fast:.2f}) < SMA34 ({s_slow:.2f}) "
+            return hold(f"SMA{P['sma_fast']} ({s_fast:.2f}) < "
+                        f"SMA{P['sma_slow']} ({s_slow:.2f}) "
                         f"but RSI ({r:.1f}) outside sell band "
                         f"{P['rsi_sell_low']}-{P['rsi_sell_high']}")
         direction = "SELL"
     else:
-        return hold("SMA10 == SMA34")
+        return hold(f"SMA{P['sma_fast']} == SMA{P['sma_slow']}")
 
     want = "up" if direction == "BUY" else "down"
     if h1_trend is not None and h1_trend != want:
@@ -281,6 +311,10 @@ def compute_signal(m15, h1, d1):
     if d1_adx is not None and d1_adx < P["d1_adx_min"]:
         return hold(f"D1 ADX ({d1_adx:.1f}) < {P['d1_adx_min']} "
                     "(D1 soft gate)")
+    if not awake(bar_time):
+        return hold(f"outside awake window (XA-AW1 gate) — "
+                    f"{direction} blocked, entries only "
+                    "12:15 SGT-12:00 ET")
 
     sl_dist = P["sl_atr_mult"] * at
     if direction == "BUY":
@@ -288,7 +322,7 @@ def compute_signal(m15, h1, d1):
     else:
         sl, tp = price + sl_dist, price - P["tp_sl_mult"] * sl_dist
     ind.update({"sl": sl, "tp": tp})
-    return direction, "all FTMO1 gates pass", ind
+    return direction, "all XA-AW1 gates pass", ind
 
 
 # ---------------- data ----------------
@@ -496,7 +530,8 @@ def fmt_post(signal, reason, ind, cycle_stamp, source="twelvedata"):
         f"📱 <b>DX10 Phone TA</b> · XAUUSD M15 · {cycle_stamp} UTC",
         f"<b>{signal}</b> — {reason}",
         f"Giá (feed điện thoại): {n(ind['price'], 2)}",
-        f"SMA10 {n(ind['sma10'])} · SMA30 {n(ind['sma30'])} · "
+        f"SMA{P['sma_fast']} {n(ind['sma10'])} · "
+        f"SMA{P['sma_slow']} {n(ind['sma34'])} · "
         f"RSI {n(ind['rsi'])} · ADX {n(ind['adx'])}",
         f"H1 {ind['h1_trend']} · D1 {ind['d1_trend']} "
         f"(persist {ind['d1_persist']}d, D1 ADX {n(ind['d1_adx'])})",
@@ -754,14 +789,12 @@ def _rsi_bullet(ind):
         return "• RSI —"
     if rsi <= 30:
         gloss = "quá bán (≤30) — chưa đủ điều kiện bán"
-    elif rsi <= 45:
-        gloss = "trên vùng quá bán (30) nhưng vẫn trong vùng chặn bán 30–45"
-    elif rsi < 50:
-        gloss = "trung tính"
-    elif rsi < 75:
-        gloss = "trong vùng mua (50–75)"
+    elif rsi <= 50:
+        gloss = "trên vùng quá bán (30) nhưng vẫn trong vùng chặn bán 30–50"
+    elif rsi < 70:
+        gloss = "trong vùng mua (50–70)"
     else:
-        gloss = "quá mua (≥75) — chưa đủ điều kiện mua"
+        gloss = "quá mua (≥70) — chưa đủ điều kiện mua"
     return f"• RSI {_fmt1(rsi)} → {gloss}"
 
 
@@ -784,14 +817,17 @@ def _why_line(signal, reason, ind):
                                         lower):
         return (f"Vì sao {signal}: RSI quá bán (≤30), "
                 "chưa đủ điều kiện bán.")
-    if "in 30-45" in lower and ("soft rule" in lower
+    if "in 30-50" in lower and ("soft rule" in lower
                                 or "soft_rule" in lower
                                 or "block" in lower):
         rsi = ind.get("rsi")
         head = f"RSI {_fmt1(rsi)}" if isinstance(rsi, (int, float)) \
             else "RSI"
-        return (f"Vì sao {signal}: {head} trong vùng 30–45, "
+        return (f"Vì sao {signal}: {head} trong vùng 30–50, "
                 "luật mềm chặn lệnh SELL.")
+    if "awake" in lower:
+        return (f"Vì sao {signal}: ngoài khung giờ thức "
+                "(12:15 SGT–12:00 ET), cổng XA-AW1 chặn lệnh mới.")
     if "adx_min" in lower or re.search(r"adx.{0,25}<\s*35", lower):
         return (f"Vì sao {signal}: ADX dưới 35, xu hướng chưa đủ mạnh, "
                 "không có lệnh mới.")
@@ -982,7 +1018,13 @@ def _cycle_dt(stamp, now_utc):
 
 def run_cycle(cfg, dry_run=False, csvs=None):
     m15, h1, d1, stamp, source = get_bars(cfg, csvs)
-    signal, reason, ind = compute_signal(m15, h1, d1)
+    try:
+        bar_time = datetime.strptime(stamp, "%Y-%m-%d %H:%M").replace(
+            tzinfo=timezone.utc).timestamp()
+    except (ValueError, TypeError):
+        bar_time = None
+    signal, reason, ind = compute_signal(m15, h1, d1,
+                                         bar_time=bar_time)
     post = fmt_post(signal, reason, ind, stamp, source)
     log.info("%s %s — %s", stamp, signal, reason)
     state = load_state()

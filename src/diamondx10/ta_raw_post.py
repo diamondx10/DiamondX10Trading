@@ -12,16 +12,16 @@ Dinh dang B (co dinh, may tu sinh — khong AI viet lai):
   Tín hiệu: HOLD (chờ — chưa có lệnh mới)
 
   • SMA10 3,667.1 < SMA30 3,696.9 → giá ngắn hạn dưới trung bình → đang giảm
-  • RSI 34.5 → trên vùng quá bán (30) nhưng vẫn trong vùng chặn bán 30–45
+  • RSI 34.5 → trên vùng quá bán (30) nhưng vẫn trong vùng chặn bán 30–50
   • ADX 44.5 → xu hướng đang mạnh (trên 35)
   • H1: giảm · D1: giảm
   • Điểm xu hướng TA: 0.000 (0.0%)
 
-  Vì sao HOLD: RSI 34.5 trong vùng 30–45, luật mềm chặn lệnh SELL.
+  Vì sao HOLD: RSI 34.5 trong vùng 30–50, luật mềm chặn lệnh SELL.
   Không phải lời khuyên đầu tư. — TA hệ thống (raw)
 
 Cac dong giai thich la luat co dinh theo nguong cua luat live
-(RSI mua 50–75 / ban 30–45, ADX >= 35). Chu ky BUY/SELL kem them
+(XA-AW1 tu v77: RSI mua 50–70 / ban 30–50, ADX >= 35). Chu ky BUY/SELL kem them
 dong Entry/SL/TP (+ Risk/Vol khi co) va dong bao lenh cho khi co
 pending_order_id. Gui bang CUNG duong gui nhu tin khuyen nghi lenh
 (telegram.send_message, cung bot/token, parse_mode HTML, escape &<>).
@@ -245,21 +245,19 @@ def _sma_bullet(indicators):
 
 
 def _rsi_bullet(indicators):
-    """• RSI {r} → ... (cac dai theo nguong luat live: mua 50–75,
-    ban 30–45)."""
+    """• RSI {r} → ... (cac dai theo nguong luat live XA-AW1:
+    mua 50–70, ban 30–50)."""
     rsi = _to_float(indicators.get("rsi"))
     if rsi is None:
         return "• RSI —"
     if rsi <= 30:
         gloss = "quá bán (≤30) — chưa đủ điều kiện bán"
-    elif rsi <= 45:
-        gloss = "trên vùng quá bán (30) nhưng vẫn trong vùng chặn bán 30–45"
-    elif rsi < 50:
-        gloss = "trung tính"
-    elif rsi < 75:
-        gloss = "trong vùng mua (50–75)"
+    elif rsi <= 50:
+        gloss = "trên vùng quá bán (30) nhưng vẫn trong vùng chặn bán 30–50"
+    elif rsi < 70:
+        gloss = "trong vùng mua (50–70)"
     else:
-        gloss = "quá mua (≥75) — chưa đủ điều kiện mua"
+        gloss = "quá mua (≥70) — chưa đủ điều kiện mua"
     return f"• RSI {_fmt(rsi)} → {gloss}"
 
 
@@ -284,13 +282,16 @@ def _why_line(signal, reason, indicators):
             r"rsi[^0-9]{0,12}(<=|<)\s*30", lower):
         return (f"Vì sao {signal}: RSI quá bán (≤30), "
                 "chưa đủ điều kiện bán.")
-    if "in 30-45" in lower and ("soft rule" in lower
+    if "in 30-50" in lower and ("soft rule" in lower
                                 or "soft_rule" in lower
                                 or "block" in lower):
         rsi = _to_float(indicators.get("rsi"))
         head = f"RSI {_fmt(rsi)}" if rsi is not None else "RSI"
-        return (f"Vì sao {signal}: {head} trong vùng 30–45, "
+        return (f"Vì sao {signal}: {head} trong vùng 30–50, "
                 "luật mềm chặn lệnh SELL.")
+    if "awake-window" in lower:
+        return (f"Vì sao {signal}: ngoài khung giờ thức "
+                "(12:15 SGT–12:00 ET), cổng XA-AW1 chặn lệnh mới.")
     if "adx_min" in lower or re.search(r"adx.{0,25}<\s*35", lower):
         return (f"Vì sao {signal}: ADX dưới 35, xu hướng chưa đủ mạnh, "
                 "không có lệnh mới.")
