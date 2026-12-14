@@ -27,6 +27,7 @@ import hmac
 import json
 import os
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -222,21 +223,49 @@ def make_service_class(mt5_module, secret):
             # data path and the handshake hangs until timeout
             # (2026-12-15: warm terminal, compiled, bridge
             # listening, initialize still timed out at 180s).
-            # Generous timeout: FEX IPC is slow.
-            _blog("initialize: portable attempt start")
-            ok = self._call(
-                "initialize",
-                r"C:\Program Files\MetaTrader 5\terminal64.exe",
-                timeout=180000, portable=True)
-            _blog(f"initialize: portable -> {ok} "
-                  f"last_error={self._mt5.last_error()}")
-            if ok:
-                return True
-            _blog("initialize: bare attempt start")
-            ok = bool(self._call("initialize"))
-            _blog(f"initialize: bare -> {ok} "
-                  f"last_error={self._mt5.last_error()}")
-            return ok
+            # Generous timeout: FEX IPC is slow. 2026-12-15
+            # 02:41 round: cold terminal launch + MQL compile
+            # outlived the old 180s MT5 timeout and the client's
+            # 300s rpyc sync timeout ("result expired"), and
+            # bridge.log showed only the start line. Now: 600s
+            # MT5 timeout, a heartbeat thread logging every 30s
+            # while the call blocks (so a hang is visible in
+            # bridge.log, not silent), and exceptions logged
+            # instead of swallowed by the rpyc layer.
+            stop = threading.Event()
+            started = time.monotonic()
+
+            def _heartbeat():
+                while not stop.wait(30):
+                    _blog("initialize: still running "
+                          f"{time.monotonic() - started:.0f}s")
+
+            threading.Thread(target=_heartbeat,
+                             daemon=True).start()
+            try:
+                _blog("initialize: portable attempt start")
+                ok = self._call(
+                    "initialize",
+                    r"C:\Program Files\MetaTrader 5\terminal64.exe",
+                    timeout=600000, portable=True)
+                _blog(f"initialize: portable -> {ok} "
+                      f"elapsed={time.monotonic() - started:.0f}s "
+                      f"last_error={self._mt5.last_error()}")
+                if ok:
+                    return True
+                _blog("initialize: bare attempt start")
+                ok = bool(self._call("initialize", timeout=180000))
+                _blog(f"initialize: bare -> {ok} "
+                      f"elapsed={time.monotonic() - started:.0f}s "
+                      f"last_error={self._mt5.last_error()}")
+                return ok
+            except Exception as exc:  # noqa: BLE001 — log + reraise
+                _blog(f"initialize: raised {type(exc).__name__}: "
+                      f"{exc} elapsed="
+                      f"{time.monotonic() - started:.0f}s")
+                raise
+            finally:
+                stop.set()
 
         def exposed_login(self, login, password="", server=""):
             ok = bool(self._call(

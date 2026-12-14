@@ -218,7 +218,11 @@ class MT5BridgeAdapter:
             import rpyc
             conn = rpyc.connect(self.host, self.port,
                                 config={"allow_pickle": False,
-                                     "sync_request_timeout": 300})
+                                     # Bridge initialize can block
+                                     # ~600s on a cold FEX terminal
+                                     # (2026-12-15); 300s expired
+                                     # first ("result expired").
+                                     "sync_request_timeout": 900})
         root = conn.root
         if not root.authenticate(self._secret):
             try:

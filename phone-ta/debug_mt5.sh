@@ -51,10 +51,43 @@ pgrep Xvfb >/dev/null || rm -f /tmp/.X55-lock /tmp/.X11-unix/X55
 pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/tmp/xvfb.log 2>&1 &)
 for i in $(seq 1 20); do [ -S /tmp/.X11-unix/X55 ] && break; sleep 1; done
 pgrep -f 'terminal6[4].exe' >/dev/null || (wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable >/tmp/terminal.log 2>&1 &)
-MT5LOG="/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/$(date +%Y%m%d).log"
-for i in $(seq 1 60); do grep -aq "M.C.P. .s.t.a.r.t.e.d" "$MT5LOG" 2>/dev/null && break; sleep 5; done
-echo "MT5 up, waiting 120s for MQL compilation..."
-sleep 120
+echo "waiting for MT5 readiness (MCP up + MQL compile settled, up to 1200s)..."
+python3 - <<'PYEOF'
+import glob, os, time
+# 2026-12-15 02:41 round: the old grep wait + fixed 120s sleep
+# started the bridge before the terminal had even logged its
+# start (cold Wine/FEX launch is slow), so initialize() had to
+# launch/compile the terminal itself and blew every timeout.
+# Wait for real readiness: latest terminal start followed by
+# "MCP started", and no unfinished full recompilation.
+def logtext():
+    files = sorted(glob.glob(
+        "/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/*.log"),
+        key=os.path.getmtime)
+    if not files:
+        return ""
+    try:
+        return open(files[-1], "rb").read().decode(
+            "utf-16-le", "replace")
+    except Exception:
+        return ""
+t0 = time.time()
+while time.time() - t0 < 1200:
+    txt = logtext()
+    tail = txt[txt.rfind("MetaTrader 5 x64 build"):]
+    mcp = "MCP" in tail and "started on 127.0.0.1" in tail
+    compiling = ("full recompilation has been started" in tail
+                 and "full recompilation has been finished"
+                 not in tail)
+    print(f"readiness t+{time.time()-t0:.0f}s mcp={mcp} "
+          f"compiling={compiling}", flush=True)
+    if mcp and not compiling:
+        print("MT5 ready"); break
+    time.sleep(30)
+else:
+    print("MT5 readiness wait timed out after 1200s; "
+          "starting bridge anyway")
+PYEOF
 echo "MT5 + bridge starting (port 18812)"
 wine python "C:\\bridge_server.py"
 '
@@ -65,10 +98,10 @@ echo "--- 4. start bridge session ---"
 nohup bash "$HOME/mt5bridge.sh" > "$HOME/mt5-session-$STAMP.log" 2>&1 &
 echo "bridge session pid: $!"
 
-echo "--- 5. wait for port 18812 (up to 600s) ---"
+echo "--- 5. wait for port 18812 (up to 1500s) ---"
 python3 - <<'PY'
 import socket, subprocess, time
-for i in range(120):
+for i in range(300):
     s = socket.socket(); s.settimeout(3)
     try:
         s.connect(("127.0.0.1", 18812))
@@ -83,7 +116,7 @@ for i in range(120):
         print(f"t+{(i+1)*5}s procs(terminal+xvfb+bridge)={out}")
     time.sleep(5)
 else:
-    print("port still CLOSED after 600s")
+    print("port still CLOSED after 1500s")
 PY
 
 echo "--- session log ---"
@@ -99,7 +132,7 @@ proot-distro login ubuntu -- bash -lc 'DISPLAY=:55 import -window root /tmp/mt5s
 cp "$ROOTFS/tmp/mt5screen.png" "$HOME/mt5screen-$STAMP.png" 2>/dev/null && echo screenshot-saved
 sleep 60
 echo "--- 6. test-mt5 ---"
-TEST_OUT=$(timeout 700 python3 phone-ta/phone_ta.py --test-mt5)
+TEST_OUT=$(timeout 1600 python3 phone-ta/phone_ta.py --test-mt5)
 TEST_EXIT=$?
 echo "$TEST_OUT"
 echo "test-mt5 EXIT:$TEST_EXIT"
@@ -117,8 +150,15 @@ else
   echo "--- skip backfill/backtest: test-mt5 failed ---"
 fi
 
+echo "--- 6b. screenshot after test + bridge.log re-dump ---"
+proot-distro login ubuntu -- bash -lc 'DISPLAY=:55 import -window root /tmp/mt5screen2.png 2>&1; ls -la /tmp/mt5screen2.png; xwininfo -root -tree 2>/dev/null | head -30' | tail -35
+cp "$ROOTFS/tmp/mt5screen2.png" "$HOME/mt5screen-$STAMP.png" 2>/dev/null && echo screenshot2-saved
+if [ "$TEST_EXIT" != "0" ]; then
+  echo "test failed: waiting 180s to see if initialize returns late..."
+  sleep 180
+fi
 echo "--- bridge.log ---"
-cat "$ROOTFS/root/.mt5/drive_c/bridge.log" 2>/dev/null | tail -30
+cat "$ROOTFS/root/.mt5/drive_c/bridge.log" 2>/dev/null | tail -60
 echo "--- processes at end ---"
 ps aux | grep -E 'terminal64|wineserver|bridge_server|Xvfb' | grep -v grep
 echo "===== END ====="

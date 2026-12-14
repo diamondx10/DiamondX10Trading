@@ -386,9 +386,13 @@ def _fetch_mt5_inner(cfg):
         int(cfg.get("mt5_bridge_port", 18812)),
         # initialize() launching the terminal under FEX can
         # take minutes; rpyc's default 30s sync timeout expires
-        # first ("result expired", 2026-12-14).
+        # first ("result expired", 2026-12-14). 300s also
+        # expired on 2026-12-15 (cold launch + MQL compile
+        # outlived it while the bridge's own MT5 timeout was
+        # 180s); the bridge now allows 600s, so the client
+        # sync timeout must exceed that plus login/rates.
         config={"allow_pickle": False,
-                "sync_request_timeout": 300})
+                "sync_request_timeout": 900})
     try:
         root = conn.root
         if not root.authenticate(secret):
@@ -396,14 +400,16 @@ def _fetch_mt5_inner(cfg):
                 "MT5 bridge từ chối bridge_secret — khóa trong "
                 "config.json không khớp cầu nối; chạy lại run.sh "
                 "để đồng bộ khóa")
-        # Terminal cold start under FEX can take a minute;
+        # Terminal cold start under FEX can take minutes;
         # initialize fails until it is ready — retry briefly.
+        # Each attempt can now block up to ~600s bridge-side,
+        # so 3 attempts (not 6) bound the worst case.
         initialized = False
-        for _attempt in range(6):
+        for _attempt in range(3):
             if root.initialize():
                 initialized = True
                 break
-            time.sleep(10)
+            time.sleep(15)
         if not initialized:
             raise RuntimeError(
                 f"MT5 initialize failed: {tuple(root.last_error())}")
@@ -1165,8 +1171,10 @@ def main():
         return
     if "--test-mt5" in args:
         try:
-            # Cold terminal + initialize retries need >25s.
-            m15, h1 = fetch_mt5(cfg, timeout=600)
+            # Cold terminal + initialize retries need >25s;
+            # 2026-12-15: one initialize can take ~600s
+            # bridge-side, so allow 1500s end to end.
+            m15, h1 = fetch_mt5(cfg, timeout=1500)
             last = m15[-2]
             print(f"MT5 bridge OK: {len(m15)} M15 bars, {len(h1)} H1 "
                   f"bars; last closed M15 {last[0]} UTC close "
