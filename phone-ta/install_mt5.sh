@@ -53,6 +53,85 @@ apt-get install -y ./hangover/*.deb
 wine --version
 '
 
+echo "-- 2b/5 Biên dịch shim execmod (Android chặn mprotect PROT_EXEC trên file app-data) --"
+# Lỗi thật 2026-12-14: wineboot chết với "map_image_into_view
+# failed to set 60000020 protection on ntdll.dll, noexec
+# filesystem?" — SELinux Android chặn execmod (mprotect thêm
+# PROT_EXEC lên mapping file đã COW). Shim LD_PRELOAD chặn
+# mprotect/mmap bị từ chối EPERM/EACCES rồi thay vùng nhớ bằng
+# bản sao anonymous (execmem được phép) tại cùng địa chỉ.
+proot-distro login ubuntu -- bash -lc '
+set -e
+export DEBIAN_FRONTEND=noninteractive
+apt-get install -y gcc libc6-dev
+cat > /tmp/dx10-execmod-shim.c <<EOF
+#define _GNU_SOURCE
+#include <sys/mman.h>
+#include <dlfcn.h>
+#include <errno.h>
+#include <string.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <stdint.h>
+
+static int (*real_mprotect)(void *, size_t, int);
+static void *(*real_mmap)(void *, size_t, int, int, int, off_t);
+
+__attribute__((constructor)) static void dx10_shim_init(void) {
+    real_mprotect = dlsym(RTLD_NEXT, "mprotect");
+    real_mmap = dlsym(RTLD_NEXT, "mmap");
+}
+
+int mprotect(void *addr, size_t len, int prot) {
+    int r = real_mprotect(addr, len, prot);
+    if (r == 0 || !(prot & PROT_EXEC)) return r;
+    if (errno != EACCES && errno != EPERM) return r;
+    long ps = sysconf(_SC_PAGESIZE);
+    uintptr_t start = (uintptr_t)addr & ~(uintptr_t)(ps - 1);
+    uintptr_t end = ((uintptr_t)addr + len + ps - 1) & ~(uintptr_t)(ps - 1);
+    size_t total = (size_t)(end - start);
+    void *buf = malloc(total);
+    if (!buf) return r;
+    memcpy(buf, (void *)start, total);
+    void *p = real_mmap((void *)start, total, PROT_READ | PROT_WRITE,
+                        MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+    if (p == MAP_FAILED) { free(buf); return r; }
+    memcpy((void *)start, buf, total);
+    free(buf);
+    return real_mprotect((void *)start, total, prot);
+}
+
+static void *dx10_mmap_impl(void *addr, size_t len, int prot, int flags,
+                            int fd, off_t off) {
+    void *p = real_mmap(addr, len, prot, flags, fd, off);
+    if (p != MAP_FAILED || !(prot & PROT_EXEC) || fd < 0) return p;
+    if (errno != EACCES && errno != EPERM) return p;
+    int saved = errno;
+    int aflags = (flags & ~MAP_SHARED) | MAP_PRIVATE | MAP_ANONYMOUS;
+    void *q = real_mmap(addr, len, PROT_READ | PROT_WRITE, aflags, -1, 0);
+    if (q == MAP_FAILED) { errno = saved; return p; }
+    size_t done = 0;
+    while (done < len) {
+        ssize_t n = pread(fd, (char *)q + done, len - done, off + (off_t)done);
+        if (n <= 0) break;
+        done += (size_t)n;
+    }
+    real_mprotect(q, len, prot);
+    return q;
+}
+
+void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t off) {
+    return dx10_mmap_impl(addr, len, prot, flags, fd, off);
+}
+
+void *mmap64(void *addr, size_t len, int prot, int flags, int fd, off64_t off) {
+    return dx10_mmap_impl(addr, len, prot, flags, fd, (off_t)off);
+}
+EOF
+gcc -shared -fPIC -O2 -o /usr/local/lib/dx10-execmod-shim.so /tmp/dx10-execmod-shim.c -ldl
+echo "shim execmod: /usr/local/lib/dx10-execmod-shim.so"
+'
+
 echo "-- 3/5 Tạo Wine prefix và cài MT5 --"
 # Ghi log bước 3 ra file + in đuôi log khi lỗi: lỗi bước này từng
 # trôi khỏi màn hình trên máy thật (2026-12-14) nên không chẩn
@@ -61,6 +140,7 @@ set -o pipefail
 proot-distro login ubuntu -- bash -lc '
 set -e
 export WINEPREFIX=/root/.mt5 WINEARCH=win64 WINEDEBUG=-all DISPLAY=:55
+export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
 echo "3a: bật Xvfb :55..."
 pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
 sleep 2
@@ -95,6 +175,7 @@ cat > "$HOME/mt5.sh" <<'EOS'
 # Bật MT5 desktop (Hangover trong proot Ubuntu), màn hình ảo :55.
 proot-distro login ubuntu -- bash -lc '
 export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55
+export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
 pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
 sleep 1
 wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable

@@ -223,3 +223,21 @@ def test_gh_prompt_skips_without_tty(tmp_path):
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_execmod_shim_built_and_wired():
+    """Android SELinux blocks execmod: wineboot died 2026-12-14
+    with map_image_into_view noexec on ntdll.dll. install_mt5.sh
+    must build the LD_PRELOAD shim (step 2b) and every Wine
+    environment (install step 3, mt5.sh, bridge installs and
+    mt5bridge.sh) must preload it."""
+    mt5 = (REPO / "phone-ta" / "install_mt5.sh").read_text(
+        encoding="utf-8")
+    bridge = (REPO / "phone-ta" / "install_bridge.sh").read_text(
+        encoding="utf-8")
+    assert "dx10-execmod-shim.c" in mt5
+    assert "gcc -shared -fPIC" in mt5
+    assert "/usr/local/lib/dx10-execmod-shim.so" in mt5
+    assert mt5.count("LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so") >= 2
+    assert bridge.count(
+        "LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so") >= 3

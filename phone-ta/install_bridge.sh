@@ -33,6 +33,7 @@ echo "-- 1/4 Trong Ubuntu/Wine: cài Python Windows 3.11.9 --"
 proot-distro login ubuntu -- bash -lc '
 set -e
 export WINEPREFIX=/root/.mt5 WINEARCH=win64 WINEDEBUG=-all DISPLAY=:55
+export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
 pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
 sleep 1
 cd /tmp
@@ -48,6 +49,7 @@ echo "-- 2/4 Cài gói MetaTrader5 + rpyc (phía Windows) --"
 proot-distro login ubuntu -- bash -lc '
 set -e
 export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55
+export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
 wine python -m pip install --upgrade pip
 wine python -m pip install MetaTrader5 rpyc==5.0.1
 wine python -c "import MetaTrader5, rpyc; print(\"MetaTrader5 + rpyc OK\")"
@@ -82,6 +84,7 @@ cat > "$HOME/mt5bridge.sh" <<'EOS'
 # Bật MT5 (nếu chưa chạy) + máy chủ cầu nối cổng 18812.
 proot-distro login ubuntu -- bash -lc '
 export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55
+export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
 pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
 sleep 1
 pgrep -f terminal64.exe >/dev/null || \
