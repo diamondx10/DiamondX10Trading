@@ -199,9 +199,16 @@ def make_service_class(mt5_module, secret):
 
         # --- the 14 engine functions ------------------------------
         def exposed_initialize(self, path=None):
-            # The bridge terminal is already chosen; a client-side
-            # terminal path is meaningless here and is ignored.
-            return bool(self._call("initialize"))
+            # Client-side paths are meaningless in the prefix;
+            # always initialize against the bridge terminal.
+            # Bare initialize() cannot find a /portable terminal
+            # (no registry entry): real failure 2026-12-14,
+            # (-10003, 'IPC initialize failed, MetaTrader 5 x64
+            # not found'). Passing the path lets the MT5 package
+            # launch the terminal itself when it is not running.
+            return bool(self._call(
+                "initialize",
+                r"C:\Program Files\MetaTrader 5\terminal64.exe"))
 
         def exposed_login(self, login, password="", server=""):
             return bool(self._call(

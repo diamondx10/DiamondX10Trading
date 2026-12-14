@@ -119,3 +119,13 @@ def test_bridge_last_error_and_account_return_tuples():
     assert "return (int(err[0]), str(err[1]))" in src
     assert "return (int(acct.login), str(acct.server)," in src
     assert "return [int(err[0])" not in src
+
+
+def test_bridge_initialize_uses_terminal_path():
+    """Bare MT5 initialize() cannot find a /portable terminal
+    (-10003 IPC not found, 2026-12-14). The bridge must pass
+    the in-prefix terminal64.exe path."""
+    src = (REPO / "phone-ta" / "bridge_server.py").read_text(
+        encoding="utf-8")
+    assert r'"initialize",' in src
+    assert "MetaTrader 5" in src and "terminal64.exe" in src
