@@ -213,11 +213,15 @@ def make_service_class(mt5_module, secret):
             return None
 
         def exposed_last_error(self):
+            # Tuple, not list: lists cross rpyc by reference and
+            # formatting the netref client-side hits the blocked
+            # __format__ dunder (real failure 2026-12-14 masked
+            # the true initialize error).
             err = self._call("last_error")
             try:
-                return [int(err[0]), str(err[1])]
+                return (int(err[0]), str(err[1]))
             except (TypeError, IndexError, ValueError):
-                return [0, str(err)]
+                return (0, str(err))
 
         def exposed_account_info(self):
             return _materialize(self._call("account_info"))
@@ -298,8 +302,8 @@ def make_service_class(mt5_module, secret):
                 acct = self._mt5.account_info()
             if acct is None:
                 return None
-            return [int(acct.login), str(acct.server),
-                    float(acct.balance), float(acct.equity)]
+            return (int(acct.login), str(acct.server),
+                    float(acct.balance), float(acct.equity))
 
         def exposed_dx_rates(self, symbol, timeframe, count):
             self._require_auth()

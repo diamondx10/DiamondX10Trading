@@ -106,3 +106,16 @@ def test_send_telegram_logs_error_description(monkeypatch, caplog):
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+def test_bridge_last_error_and_account_return_tuples():
+    """Lists cross rpyc by reference; formatting the netref
+    client-side hits the blocked __format__ dunder and masks
+    the real MT5 error (2026-12-14 on-device failure).
+    exposed_last_error / exposed_dx_account must return
+    tuples (by value)."""
+    src = (REPO / "phone-ta" / "bridge_server.py").read_text(
+        encoding="utf-8")
+    assert "return (int(err[0]), str(err[1]))" in src
+    assert "return (int(acct.login), str(acct.server)," in src
+    assert "return [int(err[0])" not in src

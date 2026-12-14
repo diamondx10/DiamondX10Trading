@@ -411,9 +411,17 @@ def _fetch_mt5_inner(cfg):
                 "MT5 bridge từ chối bridge_secret — khóa trong "
                 "config.json không khớp cầu nối; chạy lại run.sh "
                 "để đồng bộ khóa")
-        if not root.initialize():
+        # Terminal cold start under FEX can take a minute;
+        # initialize fails until it is ready — retry briefly.
+        initialized = False
+        for _attempt in range(6):
+            if root.initialize():
+                initialized = True
+                break
+            time.sleep(10)
+        if not initialized:
             raise RuntimeError(
-                f"MT5 initialize failed: {root.last_error()}")
+                f"MT5 initialize failed: {tuple(root.last_error())}")
         login = cfg.get("mt5_login")
         if login:
             acct = root.dx_account()
@@ -425,12 +433,12 @@ def _fetch_mt5_inner(cfg):
                     raise RuntimeError(
                         "MT5 login failed (kiểm tra mt5_login/"
                         "mt5_password/mt5_server trong config.json): "
-                        f"{root.last_error()}")
+                        f"{tuple(root.last_error())}")
                 acct = root.dx_account()
                 if not acct or int(acct[0]) != int(login):
                     raise RuntimeError(
                         "MT5 login không vào được tài khoản: "
-                        f"{root.last_error()}")
+                        f"{tuple(root.last_error())}")
                 log.info("MT5 logged in: %s @ %s", acct[0], acct[1])
         out = {}
         for name, tf, count in (("m15", 15, 300), ("h1", 16385, 1200)):
