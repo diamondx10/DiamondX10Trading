@@ -1,0 +1,155 @@
+===== DX10 MT5 ALL-IN-ONE 20261215-0214 =====
+cad9c12 v99 fix: bridge initialize passes portable=True + 180s timeout (IPC discovery looked in AppData path, handshake hung on warm terminal)
+f33278e ta sync xauusd 20261214-1745: HOLD HELD (phone)
+Tue Dec 15 02:14:25 +08 2026
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 35,
+--- 1. kill leftovers + clear stale locks ---
+cleaned
+--- 2. sync bridge_server.py into prefix ---
+copied
+--- 3. write mt5bridge.sh (X-lock fix + compile wait) ---
+written
+--- 4. start bridge session ---
+bridge session pid: 12444
+--- 5. wait for port 18812 (up to 600s) ---
+t+30s procs(terminal+xvfb+bridge)=1
+t+60s procs(terminal+xvfb+bridge)=1
+t+90s procs(terminal+xvfb+bridge)=1
+t+120s procs(terminal+xvfb+bridge)=1
+t+150s procs(terminal+xvfb+bridge)=1
+t+180s procs(terminal+xvfb+bridge)=1
+t+210s procs(terminal+xvfb+bridge)=1
+t+240s procs(terminal+xvfb+bridge)=1
+t+270s procs(terminal+xvfb+bridge)=1
+t+300s procs(terminal+xvfb+bridge)=1
+t+330s procs(terminal+xvfb+bridge)=1
+t+360s procs(terminal+xvfb+bridge)=1
+t+390s procs(terminal+xvfb+bridge)=1
+t+420s procs(terminal+xvfb+bridge)=1
+t+450s procs(terminal+xvfb+bridge)=2
+port OPEN after ~455s
+--- session log ---
+MT5 up, waiting 120s for MQL compilation...
+MT5 + bridge starting (port 18812)
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+DX10 MT5 bridge (whitelist) listening on 127.0.0.1:18812
+--- terminal stderr ---
+0058:fixme:mountmgr:query_property Faking StorageDeviceProperty data
+0058:fixme:mountmgr:harddisk_ioctl Unsupported ioctl 74080 (device=7 access=1 func=20 method=0)
+0058:fixme:mountmgr:harddisk_ioctl Unsupported ioctl 2d0c10 (device=2d access=0 func=304 method=0)
+0058:fixme:mountmgr:harddisk_ioctl IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS semi-stub.
+0058:fixme:mountmgr:query_property Faking StorageDeviceProperty data
+0058:fixme:mountmgr:harddisk_ioctl Unsupported ioctl 74080 (device=7 access=1 func=20 method=0)
+0058:fixme:mountmgr:harddisk_ioctl Unsupported ioctl 2d0c10 (device=2d access=0 func=304 method=0)
+0024:fixme:msg:ChangeWindowMessageFilter 323 00000001
+0024:fixme:msg:ChangeWindowMessageFilter 326 00000001
+0024:err:winediag:nodrv_CreateWindow Application tried to create a window, but no driver could be loaded.
+0024:err:winediag:nodrv_CreateWindow L"Make sure that your display server is running and that its variables are set."
+0058:fixme:mountmgr:harddisk_ioctl IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS semi-stub.
+0058:fixme:mountmgr:harddisk_ioctl Unsupported ioctl 74080 (device=7 access=1 func=20 method=0)
+0058:fixme:mountmgr:query_property Faking StorageDeviceProperty data
+0058:fixme:mountmgr:harddisk_ioctl Unsupported ioctl 2d0c10 (device=2d access=0 func=304 method=0)
+0058:fixme:mountmgr:harddisk_ioctl IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS semi-stub.
+0058:fixme:mountmgr:query_property Faking StorageDeviceProperty data
+0058:fixme:mountmgr:harddisk_ioctl Unsupported ioctl 74080 (device=7 access=1 func=20 method=0)
+0058:fixme:mountmgr:harddisk_ioctl Unsupported ioctl 2d0c10 (device=2d access=0 func=304 method=0)
+0024:fixme:kernelbase:AppPolicyGetProcessTerminationMethod FFFFFFFFFFFFFFFA, 00000074F83CFF10
+--- xvfb log ---
+--- MT5 log 20261214.log ---
+	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+CD	0	14:56:35.564	Terminal	C:\Program Files\MetaTrader 5
+PR	0	14:56:35.635	MCP	started on 127.0.0.1:22346
+CD	0	14:56:35.798	Compiler	full recompilation has been started
+MR	0	14:57:05.286	Terminal	exit with code 0
+RP	0	14:57:11.674	Terminal	stopped with 10053
+HD	0	14:57:15.383	Terminal	shutdown with 10053
+RM	0	14:58:27.492	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+FE	0	14:58:27.507	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OH	0	14:58:27.507	Terminal	C:\Program Files\MetaTrader 5
+PN	0	14:58:27.607	MCP	started on 127.0.0.1:22346
+NH	0	14:58:27.756	Compiler	full recompilation has been started
+JN	0	14:58:46.973	Terminal	exit with code 0
+ID	0	14:58:52.099	Terminal	stopped with 10053
+CP	0	14:58:53.040	Terminal	shutdown with 10053
+MQ	0	15:35:25.600	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NQ	0	15:35:25.622	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OL	0	15:35:25.622	Terminal	C:\Program Files\MetaTrader 5
+DJ	0	15:35:25.706	MCP	started on 127.0.0.1:22346
+EM	0	15:35:25.876	Compiler	full recompilation has been started
+GG	0	15:38:09.574	LiveUpdate	new version build 6410 (IDE: 6410, Tester: 6410) is available
+NO	0	15:53:58.275	LiveUpdate	'mt5onnx64' downloaded and updated (43753 kb)
+CD	0	15:53:58.289	LiveUpdate	downloaded successfully
+MS	0	16:27:16.853	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DF	0	16:27:16.869	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+HM	0	16:27:16.869	Terminal	C:\Program Files\MetaTrader 5
+OI	0	16:27:16.958	MCP	started on 127.0.0.1:22346
+CK	0	16:27:17.103	Compiler	full recompilation has been started
+CM	0	16:27:56.858	Terminal	exit with code 0
+FK	0	16:28:03.246	Terminal	stopped with 10053
+ES	0	16:28:04.216	Terminal	shutdown with 10053
+GF	0	17:19:36.266	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NR	0	17:19:36.285	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+JQ	0	17:19:36.285	Terminal	C:\Program Files\MetaTrader 5
+ME	0	17:19:36.374	MCP	started on 127.0.0.1:22346
+LO	0	17:19:36.514	Compiler	full recompilation has been started
+CE	0	17:29:42.645	Compiler	full recompilation has been finished:  24 file(s) compiled
+FQ	0	17:44:02.891	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DP	0	17:44:02.909	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+PL	0	17:44:02.909	Terminal	C:\Program Files\MetaTrader 5
+IK	0	17:44:03.019	MCP	started on 127.0.0.1:22346
+
+--- 6. test-mt5 ---
+MT5 bridge FAILED: MT5 bridge timeout after 180s
+test-mt5 EXIT:1
+--- MT5 log 20261214.log ---
+	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+CD	0	14:56:35.564	Terminal	C:\Program Files\MetaTrader 5
+PR	0	14:56:35.635	MCP	started on 127.0.0.1:22346
+CD	0	14:56:35.798	Compiler	full recompilation has been started
+MR	0	14:57:05.286	Terminal	exit with code 0
+RP	0	14:57:11.674	Terminal	stopped with 10053
+HD	0	14:57:15.383	Terminal	shutdown with 10053
+RM	0	14:58:27.492	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+FE	0	14:58:27.507	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OH	0	14:58:27.507	Terminal	C:\Program Files\MetaTrader 5
+PN	0	14:58:27.607	MCP	started on 127.0.0.1:22346
+NH	0	14:58:27.756	Compiler	full recompilation has been started
+JN	0	14:58:46.973	Terminal	exit with code 0
+ID	0	14:58:52.099	Terminal	stopped with 10053
+CP	0	14:58:53.040	Terminal	shutdown with 10053
+MQ	0	15:35:25.600	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NQ	0	15:35:25.622	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OL	0	15:35:25.622	Terminal	C:\Program Files\MetaTrader 5
+DJ	0	15:35:25.706	MCP	started on 127.0.0.1:22346
+EM	0	15:35:25.876	Compiler	full recompilation has been started
+GG	0	15:38:09.574	LiveUpdate	new version build 6410 (IDE: 6410, Tester: 6410) is available
+NO	0	15:53:58.275	LiveUpdate	'mt5onnx64' downloaded and updated (43753 kb)
+CD	0	15:53:58.289	LiveUpdate	downloaded successfully
+MS	0	16:27:16.853	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DF	0	16:27:16.869	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+HM	0	16:27:16.869	Terminal	C:\Program Files\MetaTrader 5
+OI	0	16:27:16.958	MCP	started on 127.0.0.1:22346
+CK	0	16:27:17.103	Compiler	full recompilation has been started
+CM	0	16:27:56.858	Terminal	exit with code 0
+FK	0	16:28:03.246	Terminal	stopped with 10053
+ES	0	16:28:04.216	Terminal	shutdown with 10053
+GF	0	17:19:36.266	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NR	0	17:19:36.285	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+JQ	0	17:19:36.285	Terminal	C:\Program Files\MetaTrader 5
+ME	0	17:19:36.374	MCP	started on 127.0.0.1:22346
+LO	0	17:19:36.514	Compiler	full recompilation has been started
+CE	0	17:29:42.645	Compiler	full recompilation has been finished:  24 file(s) compiled
+FQ	0	17:44:02.891	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DP	0	17:44:02.909	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+PL	0	17:44:02.909	Terminal	C:\Program Files\MetaTrader 5
+IK	0	17:44:03.019	MCP	started on 127.0.0.1:22346
+
+--- skip backfill/backtest: test-mt5 failed ---
+--- processes at end ---
+u0_a297  12473  0.0  0.2  27332 17364 pts/29   S+    1970   0:00 Xvfb :55 -screen 0 1600x900x24
+u0_a297  13351  5.1  0.2  21960 18608 ?        ts    1970   0:10 /usr/lib/wine/../../bin/wineserver
+u0_a297  13399  4.5  1.7 17377924 138188 pts/29 S<l+ 1970   0:09 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe C:\bridge_server.py
+u0_a297  13430 31.3  4.3 29983104 340564 pts/29 S<l+ 1970   0:56 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+===== END =====
