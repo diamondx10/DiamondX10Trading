@@ -1,84 +1,117 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# DX10 MT5 bridge debug collector.
-# Thu thập toàn bộ trạng thái MT5/cầu nối vào một log và đẩy
-# lên GitHub (debug-logs/) để kiểm tra từ xa. Không in giá trị
-# bí mật nào (chỉ tên khóa + độ dài).
+# DX10 MT5 bridge debug collector v2.
+# Một phiên proot duy nhất: bật Xvfb + terminal64 (ghi stderr),
+# theo dõi terminal sống/chết trong 5 phút, đếm file .ex5 biên
+# dịch, rồi bật cầu nối trong cùng phiên và chạy --test-mt5.
+# Toàn bộ tee vào log và đẩy lên GitHub debug-logs/.
 set +e
 cd "$HOME/DiamondX10Trading" || exit 1
+termux-wake-lock 2>/dev/null
 STAMP=$(date +%Y%m%d-%H%M)
 LOG="$HOME/mt5-debug-$STAMP.log"
+ROOTFS="$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs"
+MT5DIR="$ROOTFS/root/.mt5/drive_c/Program Files/MetaTrader 5"
+
+mt5log() {
+  local L
+  L=$(ls -t "$MT5DIR/logs" 2>/dev/null | head -1)
+  echo "--- MT5 log $L (UTF-16 decoded) ---"
+  python3 - "$MT5DIR/logs/$L" <<'PY'
+import sys
+try:
+    data = open(sys.argv[1], "rb").read()
+    print(data.decode("utf-16-le", "replace")[-4000:])
+except Exception as e:
+    print("log read failed:", e)
+PY
+}
 
 {
-echo "===== DX10 MT5 DEBUG $STAMP ====="
-echo "--- git ---"
-git log --oneline -3
-git status --porcelain | head -20
-echo "--- date / battery ---"
+echo "===== DX10 MT5 DEBUG v2 $STAMP ====="
+git log --oneline -2
 date
-termux-battery-status 2>/dev/null | head -20
-echo "--- processes ---"
-ps aux | grep -E 'terminal64|wineserver|bridge_server|Xvfb|phone_ta' | grep -v grep
-echo "--- bridge port 18812 ---"
-python3 - <<'PY'
-import socket
-s = socket.socket()
-s.settimeout(5)
+termux-battery-status 2>/dev/null | grep -E 'percentage|plugged|status'
+echo "--- kill leftovers ---"
+pkill -9 -f 'bridge_serve[r].py'; pkill -9 -f 'terminal6[4].exe'
+pkill -9 wineserver; sleep 2
+rm -rf "$ROOTFS/tmp/.wine-*" 2>/dev/null
+echo "--- .ex5 count before ---"
+find "$MT5DIR/MQL5" -name '*.ex5' 2>/dev/null | wc -l
+echo "--- start single proot session: Xvfb + terminal + bridge ---"
+nohup proot-distro login ubuntu -- bash -lc '
+export WINEPREFIX=/root/.mt5 DISPLAY=:55
+export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
+Xvfb :55 -screen 0 1600x900x24 >/tmp/xvfb.log 2>&1 &
+sleep 2
+echo "Xvfb pid: $(pgrep Xvfb)"
+wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable >/tmp/terminal.log 2>&1 &
+echo "terminal launched"
+sleep 300
+echo "--- bridge start (same session) ---"
+wine python "C:\\bridge_server.py"
+' > "$HOME/mt5-session-$STAMP.log" 2>&1 &
+echo "session pid: $!"
+echo "--- watch terminal for 300s ---"
+for i in $(seq 1 20); do
+  sleep 15
+  T=$(ps aux | grep 'terminal6[4]' | grep -v grep | wc -l)
+  X=$(ps aux | grep 'Xvfb' | grep -v grep | wc -l)
+  E=$(find "$MT5DIR/MQL5" -name '*.ex5' 2>/dev/null | wc -l)
+  echo "t+$((i*15))s terminal_procs=$T xvfb=$X ex5=$E"
+  if [ "$T" = "0" ]; then echo "TERMINAL DIED"; break; fi
+done
+echo "--- session log ---"
+cat "$HOME/mt5-session-$STAMP.log"
+echo "--- terminal stderr (wine) ---"
+python3 - "$ROOTFS/tmp/terminal.log" <<'PY'
+import sys
 try:
-    s.connect(("127.0.0.1", 18812))
-    print("port 18812: OPEN")
+    print(open(sys.argv[1], "rb").read().decode("utf-8", "replace")[-4000:])
 except Exception as e:
-    print("port 18812: CLOSED:", e)
+    print("no terminal.log:", e)
 PY
-echo "--- config keys (no values) ---"
-python3 - <<'PY'
-import json
+echo "--- xvfb log ---"
+cat "$ROOTFS/tmp/xvfb.log" 2>/dev/null | tail -10
+mt5log
+echo "--- metaeditor log ---"
+python3 - "$MT5DIR/logs/metaeditor.log" <<'PY'
+import sys
 try:
-    cfg = json.load(open("phone-ta/config.json"))
-    for k in sorted(cfg):
-        v = cfg[k]
-        print(k, "len=", len(str(v)) if v is not None else None)
+    print(open(sys.argv[1], "rb").read().decode("utf-16-le", "replace")[-2000:])
 except Exception as e:
-    print("config read failed:", e)
+    print("no metaeditor.log:", e)
 PY
-echo "--- MT5 terminal logs ---"
-MT5DIR="$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5"
-ls -la "$MT5DIR/logs" 2>&1 | tail -10
-L=$(ls -t "$MT5DIR/logs" 2>/dev/null | head -1)
-echo "newest log: $L"
-tail -80 "$MT5DIR/logs/$L" 2>&1
-echo "--- prefix bridge_server.py present? ---"
-ls -la "$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/bridge_server.py" 2>&1
-grep -n "sync_request_timeout\|terminal64.exe\|initialize" phone-ta/phone_ta.py phone-ta/bridge_server.py | head -20
-echo "--- screenshot display :55 ---"
-proot-distro login ubuntu -- bash -lc 'which import || apt-get install -y imagemagick >/dev/null 2>&1; DISPLAY=:55 import -window root /tmp/mt5screen.png && ls -la /tmp/mt5screen.png' 2>&1 | tail -5
-echo "--- wineserver from a fresh proot session ---"
-proot-distro login ubuntu -- bash -lc 'export WINEPREFIX=/root/.mt5; timeout 20 wine cmd /c echo WINE-OK; echo EXIT:$?' 2>&1 | tail -5
-echo "--- test-mt5 (timeout 220s) ---"
+echo "--- wait for bridge port (up to 180s) ---"
+python3 - <<'PY'
+import socket, time
+for i in range(36):
+    s = socket.socket(); s.settimeout(3)
+    try:
+        s.connect(("127.0.0.1", 18812)); print("port OPEN after", i*5, "s"); break
+    except Exception:
+        time.sleep(5)
+else:
+    print("port still CLOSED")
+PY
+echo "--- test-mt5 ---"
 timeout 220 python3 phone-ta/phone_ta.py --test-mt5
 echo "test-mt5 EXIT:$?"
-echo "--- processes after test ---"
-ps aux | grep -E 'terminal64|wineserver|bridge_server' | grep -v grep
-echo "--- MT5 log tail after test ---"
-L=$(ls -t "$MT5DIR/logs" 2>/dev/null | head -1)
-tail -40 "$MT5DIR/logs/$L" 2>&1
+mt5log
 echo "===== END ====="
 } 2>&1 | tee "$LOG"
 
-echo "--- uploading log to GitHub ---"
+echo "--- uploading ---"
 python3 - "$LOG" "$STAMP" <<'PY'
 import base64, json, sys, urllib.request
 log_path, stamp = sys.argv[1], sys.argv[2]
 cfg = json.load(open("phone-ta/config.json"))
-token = cfg.get("github_token") or cfg.get("github_pat") or ""
+token = cfg.get("github_token") or ""
 if not token:
-    print("NO github_token in config.json — log kept at", log_path)
-    sys.exit(0)
+    print("NO github_token — log at", log_path); sys.exit(0)
 data = open(log_path, "rb").read()
 path = f"debug-logs/mt5-debug-{stamp}.txt"
-body = json.dumps({
-    "message": f"mt5 debug log {stamp}",
-    "content": base64.b64encode(data).decode(),
-}).encode()
+body = json.dumps({"message": f"mt5 debug log {stamp}",
+                   "content": base64.b64encode(data).decode()}).encode()
 req = urllib.request.Request(
     f"https://api.github.com/repos/diamondx10/DiamondX10Trading/contents/{path}",
     data=body, method="PUT",
@@ -90,5 +123,5 @@ try:
         out = json.load(r)
     print("UPLOADED:", path, out.get("commit", {}).get("sha", "")[:8])
 except Exception as e:
-    print("UPLOAD FAILED:", e, "— log kept at", log_path)
+    print("UPLOAD FAILED:", e)
 PY

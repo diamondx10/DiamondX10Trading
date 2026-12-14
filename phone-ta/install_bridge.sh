@@ -82,6 +82,7 @@ PYEOF
 cat > "$HOME/mt5bridge.sh" <<'EOS'
 #!/data/data/com.termux/files/usr/bin/bash
 # Bật MT5 (nếu chưa chạy) + máy chủ cầu nối cổng 18812.
+termux-wake-lock 2>/dev/null
 proot-distro login ubuntu -- bash -lc '
 export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55
 export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
