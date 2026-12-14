@@ -55,7 +55,7 @@ class FakeMT5:
         self._err = (0, "ok")
         self.shutdown_calls = 0
 
-    def initialize(self, path=None):
+    def initialize(self, path=None, **kwargs):
         return True
 
     def login(self, login, password=None, server=None):
