@@ -97,7 +97,8 @@ EOS
 chmod +x "$HOME/mt5bridge.sh"
 
 echo "-- 4/4 Cài rpyc phía Termux --"
-pkg install -y python-yaml >/dev/null 2>&1 || pkg install -y python-yaml || echo "Chưa cài được python-yaml — cần cho backtest Android (pkg install python-yaml)."
+$PY -m pip install pyyaml >/dev/null 2>&1 || echo "Chưa cài được PyYAML — cần cho backtest Android (pip install pyyaml)."
+$PY -c "import yaml; print('PyYAML OK')" || true
 PY=$(command -v python3 || command -v python)
 $PY -m pip --version >/dev/null 2>&1 || $PY -m ensurepip --default-pip
 $PY -m pip install rpyc==5.0.1
