@@ -89,7 +89,16 @@ pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
 sleep 1
 pgrep -f terminal64.exe >/dev/null || \
   (wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable >/dev/null 2>&1 &)
-sleep 5
+# First start runs a full MQL recompilation under FEX; an
+# initialize() during it times out and the package kills the
+# terminal it launched (2026-12-14). Wait for the terminal log
+# MCP line, then give compilation time to finish.
+MT5LOG="/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/$(date +%Y%m%d).log"
+for i in $(seq 1 60); do
+  grep -q "MCP started" "$MT5LOG" 2>/dev/null && break
+  sleep 5
+done
+sleep 120
 # Cầu nối chạy TIỀN CẢNH: proot giết tiến trình con khi phiên
 # login kết thúc, nên background trong phiên rồi thoát là cầu
 # nối chết theo (lỗi thật 2026-12-14: cổng 18812 từ chối dù

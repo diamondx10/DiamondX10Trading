@@ -206,6 +206,14 @@ def make_service_class(mt5_module, secret):
             # (-10003, 'IPC initialize failed, MetaTrader 5 x64
             # not found'). Passing the path lets the MT5 package
             # launch the terminal itself when it is not running.
+            # Prefer connecting to the already-running terminal
+            # (mt5bridge.sh starts it and waits for first-run
+            # MQL compilation; an initialize-launched terminal
+            # gets terminated by the package's internal timeout
+            # mid-compilation, 2026-12-14). Fall back to the
+            # path launch only when none is running.
+            if self._call("initialize"):
+                return True
             return bool(self._call(
                 "initialize",
                 r"C:\Program Files\MetaTrader 5\terminal64.exe"))
