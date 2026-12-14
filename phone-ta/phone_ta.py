@@ -4,7 +4,7 @@
 Pure-stdlib Python. Mirrors the live XA-AW1 indicator semantics from
 DiamondX10Trading/src/diamondx10/models/quant.py and the XA-AW1
 signal gates (incl. the awake-window entry gate 12:15 SGT-12:00 ET,
-rule 108/v77), computed on Twelve Data XAU/USD candles. D1 bars are
+rule 108/v77), computed on MT5 FTMO XAUUSD candles. D1 bars are
 aggregated from H1 on FTMO server-time (EET/EEST) day boundaries to
 match MT5 daily candles. Runs the full market week (Mon 06:00 to
 Sat 06:00 SGT, all 3 sessions like the Windows TA; config
@@ -14,7 +14,7 @@ signal divergence vs the Windows TA record on GitHub and on that
 record going stale (once per episode, not every cycle).
 
 Config: config.json next to this file:
-  {"twelvedata_api_key": "...", "telegram_bot_token": "...",
+  {"telegram_bot_token": "...",
    "telegram_chat_id": "...", "mode": "alert|full|both"}
 
 Usage:
@@ -44,7 +44,6 @@ except Exception:  # noqa: BLE001 — thieu module thi khong khoa
     node_mode = None
 GITHUB_TA_URL = ("https://raw.githubusercontent.com/diamondx10/"
                  "DiamondX10Trading/main/ta/xauusd-latest.json")
-TD_URL = "https://api.twelvedata.com/time_series"
 STATE_PATH = os.path.join(HERE, "state.json")
 
 # XA-AW1 (rule 108, v77) — mirror of config.example.yaml XAUUSD.
@@ -352,24 +351,6 @@ def http_get_json(url, timeout=30, attempts=3):
     raise RuntimeError(f"fetch failed after {attempts} tries: {last_err}")
 
 
-def fetch_td(api_key, interval, outputsize):
-    """Returns [(dt_utc, o, h, l, c)] oldest first (incl. forming bar)."""
-    q = urllib.parse.urlencode({
-        "symbol": "XAU/USD", "interval": interval,
-        "outputsize": outputsize, "apikey": api_key,
-        "format": "JSON", "timezone": "UTC"})
-    data = http_get_json(f"{TD_URL}?{q}")
-    if "values" not in data:
-        raise RuntimeError(f"TwelveData error: {data.get('message', data)}")
-    bars = []
-    for v in reversed(data["values"]):
-        dt = datetime.strptime(v["datetime"], "%Y-%m-%d %H:%M:%S").replace(
-            tzinfo=timezone.utc)
-        bars.append((dt, float(v["open"]), float(v["high"]),
-                     float(v["low"]), float(v["close"])))
-    return bars
-
-
 def _mt5_server_to_utc(epoch_seconds):
     """MT5 rate time is epoch seconds of the SERVER wall clock.
     Convert to real UTC via the FTMO EET/EEST offset (two passes so
@@ -463,8 +444,7 @@ def _fetch_mt5_inner(cfg):
 
 def fetch_mt5(cfg, timeout=25):
     """Bars from the local MT5 (Hangover/Wine) via the rpyc bridge.
-    bridge. Returns (m15_raw, h1_raw) in fetch_td's shape. Raises on
-    any failure so the caller can fall back to Twelve Data."""
+    bridge. Returns (m15_raw, h1_raw). Raises on any failure."""
     import threading
     box = {}
 
@@ -549,7 +529,7 @@ def send_telegram(cfg, text, chat_id=None):
     return False
 
 
-def fmt_post(signal, reason, ind, cycle_stamp, source="twelvedata"):
+def fmt_post(signal, reason, ind, cycle_stamp, source="mt5"):
     def n(x, d=1):
         return f"{x:,.{d}f}" if isinstance(x, (int, float)) else "—"
     lines = [
@@ -567,12 +547,8 @@ def fmt_post(signal, reason, ind, cycle_stamp, source="twelvedata"):
     ]
     if signal in ("BUY", "SELL"):
         lines.append(f"SL {n(ind['sl'], 2)} · TP {n(ind['tp'], 2)}")
-    if source == "mt5":
-        lines.append("Nguồn: MT5 FTMO qua điện thoại — chế độ "
-                     "TA-only, chưa đặt lệnh.")
-    else:
-        lines.append("Nguồn: Twelve Data qua điện thoại — chế độ "
-                     "TA-only, chưa đặt lệnh.")
+    lines.append("Nguồn: MT5 FTMO qua điện thoại — chế độ "
+                 "TA-only, chưa đặt lệnh.")
     return "\n".join(lines)
 
 
@@ -974,11 +950,11 @@ def load_config():
     with open(path) as f:
         cfg = json.load(f)
     cfg.setdefault("data_source", "mt5")
-    if cfg["data_source"] not in ("auto", "mt5", "twelvedata"):
-        sys.exit("config.json: data_source must be auto, mt5 or twelvedata")
+    if cfg["data_source"] != "mt5":
+        sys.exit("config.json: data_source must be mt5 "
+                 "(Twelve Data removed 2026-12-15)")
     required = ["telegram_bot_token", "telegram_chat_id"]
-    if cfg["data_source"] == "twelvedata":
-        required.append("twelvedata_api_key")
+
     for key in required:
         if not cfg.get(key) or str(cfg[key]).startswith("PASTE"):
             sys.exit(f"config.json: {key} is not filled in yet")
@@ -1007,26 +983,14 @@ def get_bars(cfg, csvs=None):
         return (load_csv(csvs[0]), load_csv(csvs[1]), load_csv(csvs[2]),
                 datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
                 "csv")
-    source_pref = cfg.get("data_source", "mt5")
-    td_key = cfg.get("twelvedata_api_key") or ""
-    td_usable = bool(td_key) and not td_key.startswith("PASTE")
-    m15_raw = h1_raw = None
-    source = None
-    if source_pref in ("auto", "mt5"):
-        try:
-            m15_raw, h1_raw = fetch_mt5(cfg)
-            source = "mt5"
-            log.info("data source: MT5 bridge (%d M15 bars)",
-                     len(m15_raw))
-        except Exception as e:
-            log.warning("MT5 bridge unavailable (%s)", e)
-            if not td_usable:
-                raise
-            log.warning("falling back to Twelve Data")
-    if m15_raw is None:
-        m15_raw = fetch_td(td_key, "15min", 300)
-        h1_raw = fetch_td(td_key, "1h", 1200)
-        source = "twelvedata"
+    # MT5 is the only data source (Twelve Data removed
+    # 2026-12-15 by ông chủ's decision): a bridge failure
+    # fails the cycle loudly instead of silently switching
+    # feeds.
+    m15_raw, h1_raw = fetch_mt5(cfg)
+    source = "mt5"
+    log.info("data source: MT5 bridge (%d M15 bars)",
+             len(m15_raw))
     now = datetime.now(timezone.utc)
     m15_closed = [b[1:] for b in m15_raw[:-1]]       # drop forming bar
     h1_closed = [b[1:] for b in h1_raw[:-1]]

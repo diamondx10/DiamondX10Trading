@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # DX10 Phone TA — một lệnh chạy hết: MT5 (kiểm tra/cài/bật), cầu nối
 # dữ liệu, cấu hình, chạy TA. Dữ liệu mặc định lấy từ MT5 trên máy
-# (feed FTMO); Twelve Data chỉ là dự phòng khi có khóa.
+# (feed FTMO) — nguồn dữ liệu duy nhất.
 # Dùng: bash run.sh
 set -e
 cd "$(dirname "$0")/phone-ta"
@@ -55,21 +55,21 @@ if [ -n "$MT5_EXE" ]; then
     done
     python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',18812)); s.close()" 2>/dev/null \
       && echo "MT5 + cầu nối: đã bật. (MT5 cần đã đăng nhập FTMO mới có nến.)" \
-      || echo "Cầu nối chưa lên — TA sẽ thử lại mỗi chu kỳ; có khóa Twelve Data thì dùng dự phòng."
+      || echo "Cầu nối chưa lên — TA sẽ thử lại mỗi chu kỳ."
   fi
 else
-  echo "MT5: chưa cài được. TA sẽ dùng Twelve Data nếu có khóa trong config.json."
+  echo "MT5: chưa cài được — TA chưa chạy được cho tới khi MT5 + cầu nối lên."
 fi
 
 echo "== 1/5 Cài đặt phụ thuộc =="
 pkg install -y python termux-api nano >/dev/null 2>&1 || pkg install -y python termux-api nano
 PY=$(command -v python3 || command -v python)
 echo "Python: $($PY --version)"
-if [ -f config.json ] && ! grep -q '"data_source"[[:space:]]*:[[:space:]]*"twelvedata"' config.json; then
+if [ -f config.json ]; then
   if ! $PY -c "import rpyc" 2>/dev/null; then
     echo "Cài rpyc (client đọc nến từ MT5)..."
     $PY -m pip --version >/dev/null 2>&1 || $PY -m ensurepip --default-pip >/dev/null 2>&1 || true
-    $PY -m pip install rpyc==5.0.1 || echo "Chưa cài được rpyc — TA sẽ dùng Twelve Data."
+    $PY -m pip install rpyc==5.0.1 || echo "Chưa cài được rpyc — TA chưa chạy được."
   fi
 fi
 
@@ -102,13 +102,12 @@ else
   read -r -s -p "MT5 password (gõ ẩn): " IN_MT5_PW; echo
   read -r -p "MT5 server [FTMO-Server]: " IN_MT5_SERVER
   IN_MT5_SERVER=${IN_MT5_SERVER:-FTMO-Server}
-  read -r -p "Twelve Data API key (tùy chọn, Enter để bỏ qua): " IN_TD_KEY
   read -r -p "GitHub token (tùy chọn, Enter để bỏ qua — cần để điện thoại đẩy TA thay Windows): " IN_GH_TOKEN
   read -r -p "Mode gửi Telegram [alert]: " IN_MODE
   IN_MODE=${IN_MODE:-alert}
   read -r -p "Khung chạy [full] (full = 3 phiên như Windows / us_morning = chỉ sáng Mỹ): " IN_WINDOW
   IN_WINDOW=${IN_WINDOW:-full}
-  export IN_TG_TOKEN IN_TG_CHAT IN_MT5_LOGIN IN_MT5_PW IN_MT5_SERVER IN_TD_KEY IN_GH_TOKEN IN_MODE IN_WINDOW
+  export IN_TG_TOKEN IN_TG_CHAT IN_MT5_LOGIN IN_MT5_PW IN_MT5_SERVER IN_GH_TOKEN IN_MODE IN_WINDOW
   $PY - <<'PYEOF'
 import json, os, secrets
 cfg = {
@@ -124,7 +123,6 @@ cfg = {
     "mt5_server": os.environ.get("IN_MT5_SERVER") or "FTMO-Server",
     "telegram_bot_token": os.environ.get("IN_TG_TOKEN", ""),
     "telegram_chat_id": os.environ.get("IN_TG_CHAT", ""),
-    "twelvedata_api_key": os.environ.get("IN_TD_KEY", ""),
     "github_token": os.environ.get("IN_GH_TOKEN", ""),
 }
 with open("config.json", "w") as f:
