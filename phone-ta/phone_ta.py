@@ -1197,7 +1197,8 @@ def main():
         return
     if "--test-mt5" in args:
         try:
-            m15, h1 = fetch_mt5(cfg)
+            # Cold terminal + initialize retries need >25s.
+            m15, h1 = fetch_mt5(cfg, timeout=180)
             last = m15[-2]
             print(f"MT5 bridge OK: {len(m15)} M15 bars, {len(h1)} H1 "
                   f"bars; last closed M15 {last[0]} UTC close "
