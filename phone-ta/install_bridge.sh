@@ -38,7 +38,7 @@ export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
 # start; terminal64 then cannot create its window and exits
 # cleanly after ~30s (nodrv_CreateWindow, 2026-12-15 debug).
 # Clear the lock, start Xvfb, and wait for its socket.
-rm -f /tmp/.X55-lock /tmp/.X11-unix/X55
+pgrep Xvfb >/dev/null || rm -f /tmp/.X55-lock /tmp/.X11-unix/X55
 pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/tmp/xvfb.log 2>&1 &)
 for i in $(seq 1 20); do
   [ -S /tmp/.X11-unix/X55 ] && break
@@ -98,7 +98,7 @@ export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
 # start; terminal64 then cannot create its window and exits
 # cleanly after ~30s (nodrv_CreateWindow, 2026-12-15 debug).
 # Clear the lock, start Xvfb, and wait for its socket.
-rm -f /tmp/.X55-lock /tmp/.X11-unix/X55
+pgrep Xvfb >/dev/null || rm -f /tmp/.X55-lock /tmp/.X11-unix/X55
 pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/tmp/xvfb.log 2>&1 &)
 for i in $(seq 1 20); do
   [ -S /tmp/.X11-unix/X55 ] && break

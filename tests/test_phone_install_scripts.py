@@ -263,5 +263,5 @@ def test_mt5bridge_clears_stale_x_lock():
     lock and wait for the X socket."""
     bridge = (REPO / "phone-ta" / "install_bridge.sh").read_text(
         encoding="utf-8")
-    assert "rm -f /tmp/.X55-lock /tmp/.X11-unix/X55" in bridge
+    assert "pgrep Xvfb >/dev/null || rm -f /tmp/.X55-lock" in bridge
     assert "[ -S /tmp/.X11-unix/X55 ]" in bridge
