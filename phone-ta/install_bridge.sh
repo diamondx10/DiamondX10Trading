@@ -34,8 +34,16 @@ proot-distro login ubuntu -- bash -lc '
 set -e
 export WINEPREFIX=/root/.mt5 WINEARCH=win64 WINEDEBUG=-all DISPLAY=:55
 export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
-pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
-sleep 1
+# A stale X lock from a killed session makes Xvfb refuse to
+# start; terminal64 then cannot create its window and exits
+# cleanly after ~30s (nodrv_CreateWindow, 2026-12-15 debug).
+# Clear the lock, start Xvfb, and wait for its socket.
+rm -f /tmp/.X55-lock /tmp/.X11-unix/X55
+pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/tmp/xvfb.log 2>&1 &)
+for i in $(seq 1 20); do
+  [ -S /tmp/.X11-unix/X55 ] && break
+  sleep 1
+done
 cd /tmp
 if [ ! -f python-3.11.9-amd64.exe ]; then
   wget -O python-3.11.9-amd64.exe https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe
@@ -86,8 +94,16 @@ termux-wake-lock 2>/dev/null
 proot-distro login ubuntu -- bash -lc '
 export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55
 export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
-pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
-sleep 1
+# A stale X lock from a killed session makes Xvfb refuse to
+# start; terminal64 then cannot create its window and exits
+# cleanly after ~30s (nodrv_CreateWindow, 2026-12-15 debug).
+# Clear the lock, start Xvfb, and wait for its socket.
+rm -f /tmp/.X55-lock /tmp/.X11-unix/X55
+pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/tmp/xvfb.log 2>&1 &)
+for i in $(seq 1 20); do
+  [ -S /tmp/.X11-unix/X55 ] && break
+  sleep 1
+done
 pgrep -f terminal64.exe >/dev/null || \
   (wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable >/dev/null 2>&1 &)
 # First start runs a full MQL recompilation under FEX; an

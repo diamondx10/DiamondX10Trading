@@ -254,3 +254,14 @@ def test_bridge_launcher_keeps_proot_session_alive():
     assert 'wine python "C:\\\\bridge_server.py"' in bridge
     assert 'pgrep -f bridge_server.py >/dev/null || (wine python' \
         not in bridge
+
+
+def test_mt5bridge_clears_stale_x_lock():
+    """Stale /tmp/.X55-lock makes Xvfb refuse to start;
+    terminal64 then exits via nodrv_CreateWindow
+    (2026-12-15 debug log). mt5bridge.sh must clear the
+    lock and wait for the X socket."""
+    bridge = (REPO / "phone-ta" / "install_bridge.sh").read_text(
+        encoding="utf-8")
+    assert "rm -f /tmp/.X55-lock /tmp/.X11-unix/X55" in bridge
+    assert "[ -S /tmp/.X11-unix/X55 ]" in bridge
