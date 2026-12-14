@@ -90,8 +90,12 @@ sleep 1
 pgrep -f terminal64.exe >/dev/null || \
   (wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable >/dev/null 2>&1 &)
 sleep 5
-pgrep -f bridge_server.py >/dev/null || (wine python "C:\\bridge_server.py" >/dev/null 2>&1 &)
-echo "MT5 + cầu nối đã được gửi lệnh bật (cổng 18812)."
+# Cầu nối chạy TIỀN CẢNH: proot giết tiến trình con khi phiên
+# login kết thúc, nên background trong phiên rồi thoát là cầu
+# nối chết theo (lỗi thật 2026-12-14: cổng 18812 từ chối dù
+# script báo đã bật). Giữ phiên proot sống = cầu nối sống.
+echo "MT5 + cầu nối đang bật (cổng 18812) — giữ phiên này mở."
+wine python "C:\\bridge_server.py"
 '
 EOS
 chmod +x "$HOME/mt5bridge.sh"

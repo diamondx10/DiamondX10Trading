@@ -241,3 +241,16 @@ def test_execmod_shim_built_and_wired():
     assert mt5.count("LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so") >= 2
     assert bridge.count(
         "LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so") >= 3
+
+
+def test_bridge_launcher_keeps_proot_session_alive():
+    """proot kills tracees when the login session exits, so
+    mt5bridge.sh must run bridge_server.py in the FOREGROUND
+    (real failure 2026-12-14: script reported started, port
+    18812 refused). Backgrounding it inside the session and
+    exiting kills the bridge."""
+    bridge = (REPO / "phone-ta" / "install_bridge.sh").read_text(
+        encoding="utf-8")
+    assert 'wine python "C:\\\\bridge_server.py"' in bridge
+    assert 'pgrep -f bridge_server.py >/dev/null || (wine python' \
+        not in bridge
