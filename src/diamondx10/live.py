@@ -40,6 +40,7 @@ from .execution import (
     position_size_lots,
 )
 from .killswitch import is_engaged, status as kill_switch_status
+from .observe import log_would_be, observe_banner, observe_enabled
 from .i18n import term, tprint
 from .multitimeframe import (D1QuantitiesIndex, compute_htf_trend,
                              d1_regimes_for_periods, peer_symbols_for,
@@ -1030,6 +1031,33 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             return _ta_result({"symbol": symbol, "action": "BLOCKED-MARGIN",
                     "status": "BLOCKED-MARGIN", "reason": reason,
                     "price": entry, "sl": sl, "tp": tp, "volume": vol})
+        # Observe mode (Android parity Phase B): tinh would-be
+        # pending order y het duong that (gate ky quy o tren da
+        # chay) nhung KHONG tao PendingOrderStore record, KHONG gui
+        # Telegram — chi ghi would-be vao decisions log. Node chua
+        # kiem chung khong bao gio phat khuyen nghi bam duoc.
+        if observe_enabled(cfg):
+            would_be = {"desk": desk, "manager": manager,
+                        "symbol": symbol, "action": sig["action"],
+                        "entry": entry, "sl": sl, "tp": tp,
+                        "volume": vol, "risk_usd": risk_usd}
+            log_would_be(
+                symbol, "OBSERVE-WOULD-RECOMMEND",
+                f"WOULD RECOMMEND {sig['action']} {symbol} {vol} lot "
+                f"@ {entry} (SL {sl}, TP {tp}) "
+                "[observe: no pending order, no Telegram]",
+                desk=desk, manager=manager)
+            result = {"symbol": symbol, "action": sig["action"],
+                      "status": "OBSERVE-RECOMMENDED",
+                      "reason": sig["reason"],
+                      "volume": vol, "price": entry, "sl": sl, "tp": tp,
+                      "risk_usd": risk_usd, "manager": manager,
+                      "time": when.isoformat(), "fa_note": fa_note,
+                      "size_scale": size_scale, "observe": True,
+                      "would_be": would_be}
+            result.update(_ai_fields(sig))
+            _ta["gates"]["margin"] = True
+            return _ta_result(result)
         store = _pending_store(pending_store)
         pending_id = store.create(
             {"desk": desk, "manager": manager, "symbol": symbol,
@@ -1072,6 +1100,21 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
                 "reason": f"order placement failed: {exc}",
                 "price": entry, "sl": sl, "tp": tp, "volume": vol})
+    # Observe mode: place_demo_order da chan order_send va ghi
+    # OBSERVE-WOULD-PLACE — KHONG ghi vi the ao vao state (broker
+    # khong co vi the that de doi chieu).
+    if result.get("observe"):
+        outcome = {"symbol": symbol, "action": sig["action"],
+                   "status": "OBSERVE-WOULD-TRADE",
+                   "reason": sig["reason"],
+                   "volume": vol, "price": entry, "sl": sl, "tp": tp,
+                   "order": None, "risk_usd": risk_usd,
+                   "manager": manager, "time": when.isoformat(),
+                   "fa_note": fa_note, "size_scale": size_scale,
+                   "observe": True}
+        outcome.update(_ai_fields(sig))
+        _ta["gates"]["margin"] = True
+        return _ta_result(outcome)
     # Ghi vi the moi mo vao state de lan chay sau doi chieu.
     positions.append(new_position(
         desk, symbol, sig["action"], entry, sl, tp, vol,
@@ -1154,9 +1197,23 @@ def _maybe_send_alert(cfg, desk, result, telegram):
     """
     if not telegram_mod.telegram_enabled(cfg):
         return False
+    status = result.get("status", "")
+    # Observe mode (Phase B): khong gui bat ky canh bao nao tu node
+    # chua kiem chung — khuyen nghi/would-be da ghi decisions log
+    # o process_symbol. Chi ghi 1 dong suppressed cho ket qua dang
+    # le se gui (RECOMMENDED/TRADED/BLOCKED-*).
+    if observe_enabled(cfg):
+        if status in ("RECOMMENDED", "TRADED") or status.startswith(
+                ("BLOCKED-", "OBSERVE-")):
+            log_would_be(
+                result.get("symbol") or "?", "OBSERVE-ALERT-SUPPRESSED",
+                f"would send Telegram alert for status {status} "
+                f"({result.get('action')}) "
+                "[observe: alert suppressed]",
+                desk=desk, manager="")
+        return False
     # Rule 68: Telegram is ALWAYS English — never the web-UI language.
     lang = "en"
-    status = result.get("status", "")
     manager = ((cfg or {}).get("fund") or {}).get("desks", {}).get(desk, {})
     manager = manager.get("manager") if isinstance(manager, dict) else None
     if status == "RECOMMENDED":
@@ -1227,6 +1284,15 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
     """
     symbol = TEST_SYMBOL
     desk = TEST_DESK
+    # Observe mode (Phase B): lenh thu la khuyen nghi bam duoc —
+    # node chua kiem chung khong gui. Lenh thu tu dien thoai chi
+    # chay o Phase D sau khi arm.
+    if observe_enabled(cfg):
+        log_would_be(symbol, "OBSERVE-TEST-SUPPRESSED",
+                     "test-mode recommendation suppressed in observe "
+                     "mode [observe: no pending order, no Telegram]",
+                     desk=desk, manager="")
+        return None
     try:
         if is_engaged():
             tprint("term.live.test_blocked", cfg, symbol=symbol,
@@ -1438,6 +1504,39 @@ def desk_start_offset(cfg, desk, schedule=None):
     return min(offsets) if offsets else 0
 
 
+class _ObserveCloseStore:
+    """PendingCloseStore gia cho observe mode (Phase B).
+
+    Review danh muc van danh gia + dem ben vung mau thuan y het
+    duong that, nhung create() KHONG ghi record bam duoc: chi ghi
+    OBSERVE-WOULD-CLOSE-EARLY vao decisions log va giu ban ghi
+    trong bo nho (de pending_for_ticket chan tao trung trong cung
+    tien trinh, giong store that). Khong file, khong Telegram.
+    """
+
+    def __init__(self, desk="", manager=""):
+        self._desk = desk
+        self._manager = manager
+        self._by_ticket = {}
+
+    def pending_for_ticket(self, ticket, now=None):
+        return self._by_ticket.get(str(ticket))
+
+    def create(self, record, ttl_min=15):
+        ticket = record.get("ticket")
+        close_id = f"observe-{ticket}"
+        self._by_ticket[str(ticket)] = dict(record, id=close_id)
+        reasons = "; ".join(record.get("reasons") or [])
+        log_would_be(
+            record.get("symbol") or "?", "OBSERVE-WOULD-CLOSE-EARLY",
+            f"WOULD RECOMMEND CLOSE ticket #{ticket} "
+            f"{record.get('side')} {record.get('volume')} lot: "
+            f"{reasons} [observe: no pending close, no Telegram]",
+            desk=record.get("desk") or self._desk,
+            manager=record.get("manager") or self._manager)
+        return close_id
+
+
 def _run_portfolio_review(cfg, desk, symbol, *, feed, mt5, result,
                           manager, telegram=None, now=None,
                           verdict_store=None, timeframe="M15",
@@ -1484,6 +1583,13 @@ def _run_portfolio_review(cfg, desk, symbol, *, feed, mt5, result,
         def send(text, reply_markup=None):
             return telegram_mod.send_message(
                 text, cfg=cfg, reply_markup=reply_markup)
+    # Observe mode (Phase B): review van chay + ghi PORTFOLIO-
+    # REVIEW nhu that, nhung khong gui Telegram va khong tao
+    # pending close bam duoc (store gia trong bo nho ghi would-be).
+    if observe_enabled(cfg):
+        send = None
+        if close_store is None:
+            close_store = _ObserveCloseStore(desk=desk, manager=manager)
     # Muc 100: P/L da thuc hien hom nay cho leo thang tong lo ngay —
     # CUNG nguon risk.today_pnl_from_log ma khoa lo ngay 3% dung
     # (khong dung tracker thu hai). Doc loi -> None -> review bo qua
@@ -1524,6 +1630,11 @@ def _run_long_break_flat(cfg, desk, symbol, *, feed, mt5, account=None,
         def send(text, reply_markup=None):
             return telegram_mod.send_message(
                 text, cfg=cfg, reply_markup=reply_markup)
+    # Observe mode (Phase B): rule 104 van danh gia cua so tat toan,
+    # close_position bi chan o execution (ghi OBSERVE-WOULD-CLOSE),
+    # tin thong bao Telegram bi tat.
+    if observe_enabled(cfg):
+        send = None
     return long_break_flat.run_long_break_flat(
         cfg, desk, symbol, mt5=mt5, feed=feed, manager=manager,
         now=now, send=send, account_info=account, server=server)
@@ -1574,6 +1685,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     if not symbols:
         raise ValueError(f"Chua cau hinh symbol cho desk {desk!r} trong config.yaml")
     started_at = datetime.now(timezone.utc).isoformat()
+    if observe_enabled(cfg):
+        print(f"[OBSERVE] {observe_banner(cfg)}", flush=True)
     # Che do TEST (muc 76): gui khuyen nghi thu TRUOC khi chay chu ky —
     # doc lap voi von desk (volume co dinh 0,01 lot) va voi ket qua
     # cua tung symbol.
@@ -1758,16 +1871,18 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     n_recommended = sum(1 for r in results if r["status"] == "RECOMMENDED")
     n_blocked = sum(1 for r in results
                     if str(r["status"]).startswith("BLOCKED-"))
+    n_observe = sum(1 for r in results
+                    if str(r["status"]).startswith("OBSERVE-"))
     # Audit ket thuc chu ky — chi ghi khi chu ky co giao dich, co khuyen
     # nghi cho xac nhan, co lenh bi chan, hoac kill switch dang bat
     # (tranh spam chu ky HOLD).
-    if n_traded or n_recommended or n_blocked or ks_engaged:
+    if n_traded or n_recommended or n_blocked or n_observe or ks_engaged:
         try:
             audit_mod.log_event(
                 "LIVE_CYCLE_STOPPED",
                 {"desk": desk, "timeframe": timeframe,
                  "n_traded": n_traded, "n_recommended": n_recommended,
-                 "n_blocked": n_blocked,
+                 "n_blocked": n_blocked, "n_observe": n_observe,
                  "n_errors": len(errors),
                  "kill_switch_engaged": ks_engaged})
         except OSError:  # noqa: BLE001 — audit loi khong crash chu ky
@@ -1775,7 +1890,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     summary = {"desk": desk, "timeframe": timeframe,
                "started_at": started_at, "results": results,
                "n_traded": n_traded, "n_recommended": n_recommended,
-               "n_blocked": n_blocked,
+               "n_blocked": n_blocked, "n_observe": n_observe,
+               "observe": observe_enabled(cfg),
                "errors": errors, "kill_switch_engaged": ks_engaged,
                "test_recommendation": test_result}
     tprint("term.live.cycle_summary", cfg, desk=desk, timeframe=timeframe, traded=n_traded, recommended=n_recommended, blocked=n_blocked, errors=len(errors))

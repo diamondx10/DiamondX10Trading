@@ -204,11 +204,17 @@ chạy giống nhau, ông chủ bật một trong hai, Android cũng vào lệnh
 được. **Phase A đã xong:** adapter MT5 qua cầu nối
 (`src/diamondx10/data/mt5_bridge_adapter.py`, bật bằng
 `DX10_MT5_BRIDGE=1`), cầu nối whitelist có khóa, bộ backtest FTMO
-trên Android, test hợp đồng/parity/backfill/kit. Còn lại: Phase B
-launcher live Termux, Phase C khóa một-máy + nhận lại vị thế khi
-khởi động, Phase D kiểm chứng parity + lệnh test-mode 0,01 lot từ
-điện thoại + tuần shadow, Phase E runbook. Lệnh live từ điện
-thoại chỉ bật sau khi Phase D đạt.
+trên Android, test hợp đồng/parity/backfill/kit. **Phase B đã
+xong:** launcher live Termux (`bash run-live.sh`, kiểm tra bằng
+`bash run-live.sh --check-only`) chạy engine đầy đủ ở chế độ
+OBSERVE — tính tín hiệu, review, rule 104 và ghi log "would-be"
+nhưng không gửi lệnh thật, không gửi khuyến nghị bấm được; arm
+lệnh thật cần hai khóa (config + biến môi trường) và chỉ bật ở
+Phase D. Runbook Android live: `phone-ta/ANDROID-LIVE.md`. Còn
+lại: Phase C khóa một-máy + nhận lại vị thế khi khởi động,
+Phase D kiểm chứng parity + lệnh test-mode 0,01 lot từ điện
+thoại + tuần shadow, Phase E runbook chuyển máy. Lệnh live từ
+điện thoại chỉ bật sau khi Phase D đạt.
 
 ## Kiểm chứng đã làm (v2)
 

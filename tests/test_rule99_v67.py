@@ -158,6 +158,10 @@ class FakeLiveFeed:
 
 @pytest.fixture
 def tmp_decisions(monkeypatch, tmp_path):
+    # Test quickstart co the de lai DIAMONDX10_TEST_MODE=1 trong
+    # os.environ (thu tu chay test thay doi la chu ky nay gui them
+    # khuyen nghi TEST) — xoa de test tat dinh.
+    monkeypatch.delenv("DIAMONDX10_TEST_MODE", raising=False)
     log_path = tmp_path / "decisions-log.csv"
     state_path = tmp_path / "equity-state.json"
     monkeypatch.setattr(decisions, "LOG", log_path)

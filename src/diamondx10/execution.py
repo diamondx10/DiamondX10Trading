@@ -28,6 +28,7 @@ Moi lenh (ca dry-run) deu ghi vao decisions log theo dinh dang chung
 cua decisions.py: date, desk, symbol, action, reason, manager.
 """
 from .decisions import log_decision
+from .observe import log_would_be, observe_enabled
 from .risk import position_size
 
 # Hang cua MetaTrader5 (dung so that de code van chay khi goi chua cai).
@@ -302,6 +303,18 @@ def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
         )
     if margin_msg.startswith("skipping"):
         reason += f" [margin: {margin_msg}]"
+    # Observe mode (Android parity Phase B): cong tai khoan + ky quy
+    # da chay y het duong that, nhung order_send bi chan — ghi
+    # would-be vao decisions log, tra OBSERVE, khong lenh nao ra
+    # broker. Xem observe.py (arm can ca config + env).
+    if observe_enabled(cfg):
+        log_would_be(
+            symbol, "OBSERVE-WOULD-PLACE",
+            f"WOULD PLACE {reason} [observe: order not sent]",
+            desk=desk, manager=manager)
+        return {"status": "OBSERVE", "observe": True,
+                "request": request, "order": None,
+                "margin_check": margin_msg}
     result = mt5.order_send(request)
     if result is None:
         raise RuntimeError(f"MT5 order_send returned None. MT5 error: {mt5.last_error()}")
@@ -454,6 +467,25 @@ def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
         "type_time": getattr(mt5, "ORDER_TIME_GTC", 0),
         "type_filling": getattr(mt5, "ORDER_FILLING_IOC", 1),
     }
+    # Observe mode (Android parity Phase B): gia dong + cong tai
+    # khoan da chay nhu that, nhung deal dong khong gui — ghi
+    # would-be, tra OBSERVE-CLOSED (pnl = P/L tam tinh hien tai,
+    # chi de bao cao would-be). Xem observe.py.
+    if observe_enabled(cfg):
+        try:
+            would_pnl = float(position.get("profit") or 0.0)
+        except (TypeError, ValueError):
+            would_pnl = 0.0
+        log_would_be(
+            symbol, "OBSERVE-WOULD-CLOSE",
+            f"WOULD CLOSE {side} {symbol} {volume:g} lot @ {price} "
+            f"(ticket {ticket}) floating P/L {would_pnl:.2f} USD "
+            f"({reason_label or 'portfolio review, rule 99'}) "
+            "[observe: close not sent]",
+            desk=desk, manager=manager)
+        return {"status": "OBSERVE-CLOSED", "observe": True,
+                "request": request, "order": None, "price": price,
+                "pnl": would_pnl, "retcode": None}
     result = mt5.order_send(request)
     if result is None:
         raise RuntimeError(

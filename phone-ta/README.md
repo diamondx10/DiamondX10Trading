@@ -103,24 +103,100 @@ Termux nối qua adapter `src/diamondx10/data/mt5_bridge_adapter.py`
 (biến `DX10_MT5_BRIDGE=1`), cùng giao diện module MetaTrader5 như
 bản Windows.
 
-## Trạng thái chương trình Android live đầy đủ
+## Android live (Phase B — chế độ OBSERVE)
 
 Định hướng chốt 14/12/2026: Android là máy live duy nhất (ông chủ
-không chạy Windows chờ bản Android). Phase A đã xong: adapter MT5
-qua cầu nối có khóa + bộ backtest FTMO trên Android (kèm test hợp
-đồng). Đặt lệnh live từ điện thoại **chưa bật**: còn Phase B
-(launcher live trên Termux), C (khóa một-máy + nhận lại vị thế),
-D (kiểm chứng parity + lệnh test-mode), E (runbook chuyển máy).
-Cho tới khi Phase D đạt, điện thoại vẫn chỉ phân tích TA và chạy
-backtest; không lệnh thật nào đi qua cầu nối.
+không chạy Windows chờ bản Android). Phase A đã xong (adapter MT5
+qua cầu nối có khóa + bộ backtest FTMO). **Phase B đã xong:**
+launcher live trên Termux chạy toàn bộ engine live như Windows —
+cùng chu kỳ M15, cùng cổng XA-AW1, cùng TA sync + Format B — nhưng
+ở **chế độ OBSERVE**: mọi đường lệnh bị chặn tại điểm gửi, hành
+động "sẽ làm" được ghi log, **không có khuyến nghị Telegram nào
+để bấm**. Đặt lệnh thật từ điện thoại chỉ bật ở Phase D sau kiểm
+chứng parity + lệnh test-mode.
+
+### Hai chế độ, mỗi chế độ một lệnh
+
+- **TA-only** (phone_ta.py, như trước): `bash run.sh`
+- **Full-live OBSERVE** (engine live đầy đủ, không đặt lệnh):
+  `bash run-live.sh`
+
+Hai chế độ không bao giờ ghi TA cùng lúc: khi live chạy, nó giữ
+khóa chế độ (`decisions/android-node-mode.json`) và `run.sh` tự
+đứng chờ; phone_ta đang chạy dở cũng tự nhường quyền ghi TA.
+Muốn đổi chế độ: dừng tiến trình đang chạy (Ctrl+C), chạy lệnh
+của chế độ kia. **Không chạy đồng thời Windows live và Android
+live** — khóa một-máy giữa hai máy là Phase C.
+
+### Lần chạy đầu (OBSERVE)
+
+```bash
+cd ~/DiamondX10Trading
+git pull
+bash run.sh              # một lần: cài/đăng nhập MT5 + cầu nối + khóa
+# Ctrl+C để dừng TA-only
+bash run-live.sh --check-only   # kiểm tra cầu nối + tài khoản, không chạy live
+bash run-live.sh                # chạy live OBSERVE
+```
+
+`run-live.sh` tự giữ wake-lock, bật MT5 + cầu nối, dừng
+phone_ta, rồi chạy launcher `phone-ta/live_android.py`. Launcher
+đọc bí mật từ `phone-ta/config.json` (quyền 600, chỉ trên máy),
+sinh `config.yaml` bằng đúng logic quickstart của Windows (mật
+khẩu MT5 không nằm trong config.yaml — đi qua biến môi trường,
+như DPAPI phía Windows), kiểm tra cầu nối + tài khoản (cổng
+FTMO `allow_non_demo` như Windows; sai khóa/sai tài khoản là từ
+chối khởi động), rồi giám sát các tiến trình live.
+
+### Watchdog
+
+- Tiến trình live chết → tự khởi động lại, giãn cách tăng dần
+  (5s → 15s → 45s → 120s). Trước mỗi lần khởi động lại, launcher
+  kiểm tra cầu nối; cầu nối chết thì tự bật lại MT5/cầu nối.
+- Khởi động lại ≥3 lần trong 10 phút → gửi cảnh báo Telegram
+  riêng cho ông chủ (chỉ cảnh báo vận hành, không có nút bấm).
+- Log: `logs/android-live.log` (tự xoay vòng 5MB). Hành động
+  would-be của OBSERVE nằm trong `decisions/decisions-log.csv`
+  với tiền tố `OBSERVE-`.
+
+### OBSERVE làm gì / không làm gì
+
+Làm đầy đủ: tính tín hiệu XA-AW1 mỗi M15, mọi cổng (FA rule 39,
+kill switch, giới hạn quỹ, cổng tài khoản, margin check), tính
+lệnh pending "sẽ gửi" (giá/SL/TP/khối lượng), review vị thế mở,
+đánh giá rule 104, ghi TA sync + đăng Format B lên Aura như
+Windows. Không làm: không `order_send`, không đóng lệnh, không
+gửi khuyến nghị [Place order], không tạo pending order, không
+chạy listener Telegram (không ai bấm được lệnh từ node chưa
+kiểm chứng).
+
+### Dừng / kill switch
+
+- Dừng live: Ctrl+C trong Termux (hoặc đóng phiên). Khóa chế độ
+  tự hết hiệu lực sau 3 phút không heartbeat, `run.sh` chạy lại
+  bình thường.
+- Kill switch khẩn cấp: như Windows — file
+  `decisions/kill-switch.json` (bật qua lệnh Telegram chỉ hoạt
+  động khi listener chạy ở Phase D; ở OBSERVE sửa file trực tiếp
+  nếu cần, engine vẫn tôn trọng).
+
+### Kích hoạt lệnh thật (Phase D — CHƯA dùng)
+
+Mở lệnh thật cần **cả hai** khóa: `android_live.arm_orders: true`
+trong config.yaml **và** biến môi trường `DX10_ARM_ORDERS=1`.
+Thiếu một trong hai là vẫn OBSERVE (launcher ghi cảnh báo).
+Chỉ bật sau khi Phase D đạt: replay parity, `order_check`,
+lệnh test-mode 0,01 lot từ điện thoại, tuần shadow, diễn tập
+chuyển máy. Phase C (khóa một-máy Windows↔Android + nhận lại vị
+thế khi khởi động) phải xong trước Phase D.
+
+Chi tiết runbook: `phone-ta/ANDROID-LIVE.md`.
 
 ## Giới hạn
 
-- Chưa đặt lệnh live từ điện thoại (xem trạng thái Phase A ở trên;
-  app MT5 Android không có API — đường lệnh sẽ đi qua MT5 desktop
-  trong Wine + cầu nối có khóa). Feed Twelve Data là spot tổng
-  hợp, lệch nhẹ so với feed FTMO; bài đăng luôn ghi rõ nguồn điện
-  thoại.
+- Chưa đặt lệnh live từ điện thoại (Phase B là OBSERVE; xem mục
+  trên). Feed Twelve Data là spot tổng hợp, lệch nhẹ so với feed
+  FTMO; bài đăng luôn ghi rõ nguồn điện thoại.
 - Chi phí 0: Twelve Data miễn phí 800 lượt gọi/ngày, script dùng
   khoảng 21. Gói miễn phí cấp phép dùng cá nhân.
 - `config.json` chứa khóa/token của riêng máy — không bao giờ commit

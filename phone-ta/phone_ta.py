@@ -37,6 +37,11 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+try:
+    import node_mode  # noqa: E402 — khoa che do live/TA-only (Phase B)
+except Exception:  # noqa: BLE001 — thieu module thi khong khoa
+    node_mode = None
 GITHUB_TA_URL = ("https://raw.githubusercontent.com/diamondx10/"
                  "DiamondX10Trading/main/ta/xauusd-latest.json")
 TD_URL = "https://api.twelvedata.com/time_series"
@@ -1032,11 +1037,23 @@ def run_cycle(cfg, dry_run=False, csvs=None):
     gh_is_phone = bool(gh) and gh.get("source") == "phone"
     writer = (bool(cfg.get("github_token")) and not csvs
               and phone_is_writer(gh, now_utc))
+    # Phase B: che do live Android (run-live.sh) dang chay thi live
+    # engine la nguon ghi TA duy nhat (ta_sync + Format B nhu
+    # Windows) — phone_ta nhuong quyen ghi, chi con tinh tin hieu
+    # + canh bao lech rieng. Khoa het han sau 180s khong heartbeat
+    # (launcher chet thi TA-only tu hoi phuc).
+    live_holds_writer = bool(
+        node_mode is not None and node_mode.live_mode_active())
+    if live_holds_writer and writer:
+        log.info("live engine holds TA writer lock — phone_ta "
+                 "yields (no GitHub/Aura writes this cycle)")
+    if live_holds_writer:
+        writer = False
     if writer and not state.get("writer"):
         alerts.append(
             "📱 Điện thoại tiếp quản TA: đẩy GitHub + đăng Aura "
             "thay Windows (TA Windows đã cũ).")
-    if not writer and state.get("writer"):
+    if not writer and state.get("writer") and not live_holds_writer:
         alerts.append(
             "✅ Windows đã chạy lại — điện thoại nhường quyền ghi TA.")
     state["writer"] = writer

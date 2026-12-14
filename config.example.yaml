@@ -589,6 +589,17 @@ live:
 #   (lenh telegram-listen nhan nut bam). Mac dinh false = tu dat lenh.
 trading:
   require_confirmation: false
+# Node Android (Termux) — parity Phase B: mac dinh OBSERVE (chay
+# du chu ky live nhung order_send/dong lenh bi chan, chi ghi
+# would-be vao decisions log, khong gui khuyen nghi Telegram).
+# Mo duong lenh that tren Android can CA HAI khoa: arm_orders:
+# true o day VA bien moi truong DX10_ARM_ORDERS=1 luc chay
+# (Phase D, sau kiem chung parity + lenh thu test-mode tu dien
+# thoai). Thieu 1 trong 2 -> van observe. May Windows khong bi
+# anh huong (observe chi bat khi DX10_OBSERVE=1 hoac node bridge
+# Android chua arm). Xem phone-ta/README.md muc Android live.
+android_live:
+  arm_orders: false
 # Tong hop Yuling (PTKT + PTCB — xem docs/trading-principles.md, muc 37).
 # verdict_max_age_hours: nhan dinh PTCB cu hon so gio nay thi coi nhu
 #   chua co PTCB moi (size 0.5 theo PTKT; neu require_fa thi chan).

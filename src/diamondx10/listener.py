@@ -972,7 +972,23 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
 
     Tra 0 khi dung sach (once xong / Ctrl+C), 1 khi get_updates loi
     o che do once. Khong bao gio crash vi 1 update xau.
+
+    Observe mode (Android parity Phase B): TU CHOI poll — node chua
+    kiem chung khong duoc la getUpdates consumer cua bot va khong
+    nut bam nao duoc xu ly o day. Tra 1 ngay, ghi decisions log.
+    (execution.place_demo_order/close_position cung chan order_send
+    o observe — day la lop phong thu thu hai.)
     """
+    from .observe import log_would_be, observe_enabled
+
+    if observe_enabled(cfg):
+        log_would_be(
+            "LISTENER", "OBSERVE-LISTENER-REFUSED",
+            "Telegram listener refused to start in observe mode: "
+            "no getUpdates polling, no tap handling on the "
+            "unverified node [observe]",
+            desk="LIVE", manager="")
+        return 1
     tg = telegram
     if tg is None:
         from . import telegram as telegram_mod

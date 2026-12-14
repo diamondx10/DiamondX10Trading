@@ -342,9 +342,30 @@ def run_long_break_flat(cfg, desk, symbol, *, mt5=None, feed=None,
                 server=server, broker_symbol=broker_symbol,
                 reason_label=reason_label,
                 order_comment="DiamondX10 CLOSE (rule 104)")
-            item.update({"status": "CLOSED",
-                         "price": result.get("price"),
-                         "pnl": result.get("pnl")})
+            if result.get("observe"):
+                # Observe mode (Phase B): close_position da chan
+                # deal dong + ghi OBSERVE-WOULD-CLOSE — ghi them
+                # dong danh gia rule 104 de audit thay cua so da
+                # kich hoat ma khong dong that.
+                item.update({"status": "OBSERVE-CLOSED",
+                             "price": result.get("price"),
+                             "pnl": result.get("pnl")})
+                try:
+                    log(symbol, "LONG-BREAK-FLAT-OBSERVE",
+                        f"LONG-BREAK-FLAT (rule 104) evaluated in "
+                        f"observe mode: WOULD CLOSE ticket "
+                        f"#{pos['ticket']} {pos['side']} "
+                        f"{pos['volume']:g} lot before {brk['label']} "
+                        f"(market closes "
+                        f"{brk['start_et']:%Y-%m-%d %H:%M} ET) "
+                        "[observe: close not sent]",
+                        desk=desk, manager=manager)
+                except Exception:  # noqa: BLE001 — log loi khong hong
+                    pass
+            else:
+                item.update({"status": "CLOSED",
+                             "price": result.get("price"),
+                             "pnl": result.get("pnl")})
         except Exception as exc:  # noqa: BLE001 — nuot loi, thu lai chu ky sau
             item.update({"status": "FAILED", "error": str(exc)})
             try:
