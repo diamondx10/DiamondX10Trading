@@ -13,7 +13,9 @@ find_mt5() {
     "$HOME/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
     "$HOME/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
     "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
-    "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu/root/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe"
+    "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu/root/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
+    "$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
+    "$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs/root/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe"
   do
     if [ -f "$cand" ]; then MT5_EXE="$cand"; break; fi
   done
@@ -137,6 +139,11 @@ PYEOF
   fi
 fi
 
+# Hỏi bổ sung GitHub token nếu config đã có nhưng chưa có token
+# (bước đăng nhập bị bỏ qua ở các lần chạy sau nên không còn
+# chỗ nhập — gh_token_prompt.sh xử lý, Enter để bỏ qua).
+bash gh_token_prompt.sh || true
+
 echo "== 2b/5 Khóa cầu nối MT5 (bridge_secret) =="
 # Cầu nối MT5 (Phase A) chỉ nhận kết nối có khóa bí mật dùng chung.
 # Tạo khóa nếu config chưa có, rồi ghi bản sao vào Wine prefix cạnh
@@ -153,8 +160,15 @@ if not secret or secret.startswith("GENERATED"):
     os.chmod("config.json", 0o600)
     print("Đã tạo bridge_secret mới trong config.json.")
 prefix = os.environ.get("PREFIX", "")
-drive_c = os.path.join(
-    prefix, "var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c")
+drive_c = ""
+for cand in (
+    "var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c",
+    "var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c",
+):
+    p = os.path.join(prefix, cand)
+    if os.path.isdir(p):
+        drive_c = p
+        break
 if os.path.isdir(drive_c):
     with open(os.path.join(drive_c, "bridge_secret.txt"), "w") as f:
         f.write(secret + "\n")
@@ -183,6 +197,7 @@ PYEOF
   then
     echo "Cầu nối MT5 bản cũ hoặc sai khóa — cập nhật và bật lại cầu nối..."
     DRIVE_C="$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c"
+    [ -d "$DRIVE_C" ] || DRIVE_C="$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c"
     cp bridge_server.py "$DRIVE_C/bridge_server.py" 2>/dev/null || true
     proot-distro login ubuntu -- bash -lc 'pkill -f bridge_server.py; sleep 1' >/dev/null 2>&1 || true
     bash "$HOME/mt5bridge.sh" >/dev/null 2>&1 || true
@@ -211,6 +226,13 @@ echo "Đổi khung bằng dòng \"window\" trong config.json (full / us_morning)
 termux-wake-lock 2>/dev/null || true
 set +e
 while true; do
+  # Che do live Android (run-live.sh) dang giu quyen ghi TA thi
+  # TA-only dung han o day (khong chay phone_ta.py song song).
+  if $PY -c "import node_mode, sys; sys.exit(0 if node_mode.live_mode_active() else 1)" 2>/dev/null; then
+    echo "[run.sh] Che do live Android dang chay (run-live.sh giu quyen ghi TA) — TA-only tam dung. Dung live bang Ctrl+C o phien run-live.sh, hoac Ctrl+C o day de thoat han."
+    sleep 60
+    continue
+  fi
   # Hồi sinh MT5 + cầu nối nếu HyperOS giết ngầm giữa chừng
   if [ -f "$HOME/mt5bridge.sh" ] && ! python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',18812)); s.close()" 2>/dev/null; then
     echo "[run.sh] Cầu nối MT5 không phản hồi — bật lại..."

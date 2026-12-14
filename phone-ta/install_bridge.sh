@@ -12,10 +12,21 @@
 set -e
 cd "$(dirname "$0")"
 
-if [ ! -d "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu" ]; then
+# proot-distro đổi bố cục thư mục theo phiên bản: installed-rootfs/
+# (bản cũ) hoặc containers/<tên>/rootfs (bản 5.x). Dò cả hai.
+ubuntu_rootfs() {
+  if [ -d "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu" ]; then
+    echo "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu"
+  elif [ -d "$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs" ]; then
+    echo "$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs"
+  fi
+}
+UBUNTU_ROOTFS=$(ubuntu_rootfs)
+if [ -z "$UBUNTU_ROOTFS" ]; then
   echo "Chưa thấy proot Ubuntu — cài MT5 trước (run.sh tự cài khi thiếu)."
   exit 1
 fi
+export UBUNTU_ROOTFS
 
 echo "== Cài cầu nối MT5 =="
 echo "-- 1/4 Trong Ubuntu/Wine: cài Python Windows 3.11.9 --"
@@ -43,7 +54,7 @@ wine python -c "import MetaTrader5, rpyc; print(\"MetaTrader5 + rpyc OK\")"
 '
 
 echo "-- 3/4 Đặt bridge_server.py vào Wine prefix + tạo lệnh bật cầu nối --"
-cp bridge_server.py "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c/bridge_server.py"
+cp bridge_server.py "$UBUNTU_ROOTFS/root/.mt5/drive_c/bridge_server.py"
 # Cầu nối Phase A chỉ nhận kết nối có khóa bí mật (bridge_secret
 # trong config.json). Đồng bộ khóa sang Wine prefix cạnh
 # bridge_server.py; thiếu khóa thì tạo mới vào config.json.
@@ -61,8 +72,7 @@ if not secret or secret.startswith("GENERATED"):
     os.chmod("config.json", 0o600)
     print("Đã tạo bridge_secret mới trong config.json.")
 drive_c = os.path.join(
-    os.environ.get("PREFIX", ""),
-    "var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c")
+    os.environ.get("UBUNTU_ROOTFS", ""), "root/.mt5/drive_c")
 with open(os.path.join(drive_c, "bridge_secret.txt"), "w") as f:
     f.write(secret + "\n")
 print("Đã đồng bộ khóa cầu nối sang phía MT5.")

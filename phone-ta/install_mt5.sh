@@ -4,8 +4,8 @@
 # THỬ NGHIỆM. MT5 là chương trình Windows x86-64; trên điện thoại ARM nó
 # chạy qua Hangover (Wine ARM64 dùng giả lập FEX) trong proot Ubuntu.
 # Cần ~3-4 GB trống, cắm sạc, khoảng 20-40 phút. Giao diện MT5 xem qua
-# Termux:X11 hoặc VNC. Cài xong chỉ là terminal xem/bấm tay trên điện
-# thoại — phone_ta.py vẫn lấy dữ liệu từ Twelve Data, không qua MT5.
+# Termux:X11 hoặc VNC. MT5 trên điện thoại là nguồn dữ liệu FTMO cho
+# phone_ta.py (qua cầu nối bridge) và cho backtest/live Android.
 # Đăng nhập tài khoản FTMO trong MT5 là bước tay của ông chủ.
 set -e
 cd "$(dirname "$0")"
@@ -16,8 +16,26 @@ echo "Nếu một bước lỗi, script dừng tại đó và in rõ bước nà
 
 echo "-- 1/5 Cài proot-distro và Ubuntu --"
 pkg install -y proot-distro wget
-if [ ! -d "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu" ]; then
-  proot-distro install ubuntu
+# proot-distro đổi bố cục thư mục theo phiên bản (installed-rootfs/
+# ở bản cũ, containers/<tên>/rootfs ở bản 5.x). Kiểm tra cả hai;
+# container đã có thì bỏ qua, không cài lại (lỗi "already exists"
+# từng làm dừng cài đặt trên máy thật 2026-12-14).
+ubuntu_rootfs() {
+  if [ -d "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu" ]; then
+    echo "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu"
+  elif [ -d "$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs" ]; then
+    echo "$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs"
+  fi
+}
+if [ -n "$(ubuntu_rootfs)" ]; then
+  echo "Container Ubuntu đã tồn tại — bỏ qua bước cài, tiếp tục."
+elif ! proot-distro install ubuntu; then
+  if [ -n "$(ubuntu_rootfs)" ] || proot-distro list 2>/dev/null | grep -qi "ubuntu"; then
+    echo "Container Ubuntu đã tồn tại — tiếp tục."
+  else
+    echo "Cài container Ubuntu thất bại — xem lỗi ở trên."
+    exit 1
+  fi
 fi
 
 echo "-- 2/5 Trong Ubuntu: cài Hangover 11.4 (ARM64) --"
