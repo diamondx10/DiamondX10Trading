@@ -422,7 +422,8 @@ def write_local_mirror(record, *, event=False, local_dir=None):
 
 
 def sync_result(cfg, desk, result, *, token=None, push_fn=None,
-                list_fn=None, delete_fn=None, now=None, local_dir=None):
+                list_fn=None, delete_fn=None, now=None, local_dir=None,
+                push_allowed=True):
     """Dong bo 1 ket qua live len GitHub (goi tu run_live_cycle).
 
     result: dict process_symbol tra ve, phai co khoa "ta_sync" (ban ghi
@@ -443,6 +444,14 @@ def sync_result(cfg, desk, result, *, token=None, push_fn=None,
     except OSError as exc:
         return {"ok": False, "pushed_latest": False, "pushed_event": False,
                 "pruned": [], "note": f"local mirror failed: {exc}"[:200]}
+    if not push_allowed:
+        # Node guard (Phase C): a yielded node never writes TA
+        # records — local mirror only, the active node owns
+        # ta/<desk>-latest.json.
+        return {"ok": False, "pushed_latest": False,
+                "pushed_event": False, "pruned": [],
+                "note": "node guard: TA write refused (another "
+                        "node is active)"}
     if token is None:
         token = load_token()
     if not token:

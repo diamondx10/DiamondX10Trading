@@ -319,8 +319,38 @@ def _ensure_mt5_connected(mt5, cfg=None):
         return True  # initialize() OK — coi nhu da noi
 
 
+def _guard_refusal(node_guard):
+    """(refused, reason): node guard blocks order paths (Phase C)."""
+    guard = node_guard
+    if guard is None:
+        from .node_guard import active_guard
+
+        guard = active_guard()
+    if guard is not None and not guard.allows("orders"):
+        return True, ("Another DX10 node is active — this node "
+                      "must not place orders")
+    return False, ""
+
+
+def _foreign_pending(record, node_guard=None):
+    """True when a pending record belongs to another node."""
+    owner = (record or {}).get("node_id")
+    if not owner:
+        return False  # legacy record — treated as ours
+    guard = node_guard
+    if guard is None:
+        from .node_guard import active_guard, current_node_id
+
+        guard = active_guard()
+        ours = guard.node_id if guard is not None \
+            else current_node_id()
+    else:
+        ours = guard.node_id
+    return str(owner) != str(ours)
+
+
 def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
-                        price_fn=None):
+                        price_fn=None, node_guard=None):
     """Dat 1 lenh cho — phan loai (core) khong phu thuoc Telegram.
 
     Dung chung cho nut Telegram (listener._handle_place) va API web
@@ -350,6 +380,27 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
         return {"ok": False, "ticket": None,
                 "reason": _to_telegram_reason(reason or "khong tim thay lenh"),
                 "kind": "not_found"}
+    # Node guard (Phase C): lenh cho cua node khac khong bao gio
+    # duoc dat o node nay — het han no va tu choi. Node dang
+    # nhuong cung tu choi moi lenh dat.
+    if _foreign_pending(order, node_guard):
+        try:
+            store.expire(order_id)
+        except Exception:  # noqa: BLE001 — het han loi thi van tu choi
+            pass
+        log_decision(order.get("symbol") or "?", "FOREIGN-PENDING-EXPIRED",
+                     f"Pending order {order_id} belongs to node "
+                     f"{order.get('node_id')} — expired without "
+                     "placing (node switch safety)",
+                     desk=order.get("desk") or "DEMO",
+                     manager=order.get("manager") or "")
+        return {"ok": False, "ticket": None,
+                "reason": "Pending order belongs to another DX10 node",
+                "kind": "refused"}
+    refused, guard_reason = _guard_refusal(node_guard)
+    if refused:
+        return {"ok": False, "ticket": None, "reason": guard_reason,
+                "kind": "refused"}
     symbol = order.get("symbol")
     action = order.get("action")
     desk = order.get("desk") or "DEMO"
@@ -463,6 +514,23 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
             return {"ok": False, "ticket": None,
                     "reason": "Price moved too far from recommendation",
                     "kind": "refused"}
+    # 5b. Idempotency (Phase C): DX10 vua mo lenh cung
+    # symbol+huong trong 20 phut (node kia / tap trung) thi tu
+    # choi — execution con chan them 1 lop truoc order_send.
+    try:
+        is_dup, dup_detail = execution.check_duplicate_order(
+            mt5, symbol=symbol, action=action,
+            broker_symbol=broker_symbol)
+    except Exception:  # noqa: BLE001 — kiem tra loi thi de execution quyet
+        is_dup, dup_detail = False, ""
+    if is_dup:
+        log_decision(symbol, "DUPLICATE-ORDER-BLOCKED",
+                     f"Telegram ord:{order_id} refused: {dup_detail}",
+                     desk=desk, manager=manager)
+        return {"ok": False, "ticket": None,
+                "reason": "Duplicate order blocked (recent DX10 "
+                          "entry for this symbol+direction)",
+                "kind": "refused"}
     # Dat lenh bang tham so DA LUU (khong tinh lai SL/TP/volume);
     # gia vao lenh la gia thi truong luc dat.
     try:
@@ -472,7 +540,7 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
             sl=order.get("sl"), tp=order.get("tp"),
             desk=desk, manager=manager, cfg=cfg,
             account_info=account_info, server=server,
-            broker_symbol=broker_symbol)
+            broker_symbol=broker_symbol, node_guard=node_guard)
     except Exception as exc:
         # Dat that bai: GIU NGUYEN pending de thu lai trong TTL.
         tprint("term.listener.place_order_error", cfg, order_id=order_id, exc=exc)
@@ -526,7 +594,7 @@ def _lookup_open_position(mt5, ticket):
 
 
 def close_pending_position(cfg, mt5, store, close_id,
-                           kill_switch_path=None):
+                           kill_switch_path=None, node_guard=None):
     """Dong 1 vi the theo khuyen nghi dong som (muc 99) — phan loai.
 
     Kiem tra lai khi Phu bam [Close now] (cls:<id>): resolve khuyen
@@ -570,6 +638,24 @@ def close_pending_position(cfg, mt5, store, close_id,
             tprint("term.listener.mark_cancelled_error", cfg,
                    order_id=close_id, exc=exc)
         return result
+
+    # Node guard (Phase C): khuyen nghi dong cua node khac khong
+    # bao gio duoc thuc thi o node nay; node nhuong cung tu choi.
+    if _foreign_pending(record, node_guard):
+        log_decision(symbol or "?", "FOREIGN-PENDING-EXPIRED",
+                     f"Pending close {close_id} belongs to node "
+                     f"{record.get('node_id')} — expired without "
+                     "closing (node switch safety)",
+                     desk=desk, manager=manager)
+        return _finish("expired", {
+            "ok": False, "ticket": ticket,
+            "reason": "Pending order belongs to another DX10 node",
+            "kind": "refused"})
+    refused, guard_reason = _guard_refusal(node_guard)
+    if refused:
+        return _finish("refused", {"ok": False, "ticket": ticket,
+                                   "reason": guard_reason,
+                                   "kind": "refused"})
 
     # 1. Kill switch.
     try:
@@ -648,7 +734,7 @@ def close_pending_position(cfg, mt5, store, close_id,
         result = execution.close_position(
             mt5, symbol=symbol, position=pos, desk=desk, manager=manager,
             cfg=cfg, account_info=account_info, server=server,
-            broker_symbol=broker_symbol)
+            broker_symbol=broker_symbol, node_guard=node_guard)
     except Exception as exc:
         tprint("term.listener.place_order_error", cfg, order_id=close_id,
                exc=exc)
@@ -738,12 +824,13 @@ def _handle_keep(tg, store, callback_query_id, chat_id, message_id,
 
 def _handle_close(tg, cfg, mt5, store, callback_query_id, chat_id,
                   message_id, orig_text, close_id,
-                  kill_switch_path=None):
+                  kill_switch_path=None, node_guard=None):
     """Dong vi the cls: — goi core close_pending_position roi tra
     loi Telegram theo ket qua (dong xong / da dong tu truoc / tu
     choi / MT5 tu choi kem text retcode)."""
     result = close_pending_position(
-        cfg, mt5, store, close_id, kill_switch_path=kill_switch_path)
+        cfg, mt5, store, close_id, kill_switch_path=kill_switch_path,
+        node_guard=node_guard)
     kind = result.get("kind")
     reason = result.get("reason") or ""
     # Rule 68: Telegram is ALWAYS English.
@@ -803,12 +890,12 @@ def _handle_close(tg, cfg, mt5, store, callback_query_id, chat_id,
 
 def _handle_place(tg, cfg, mt5, store, callback_query_id, chat_id,
                   message_id, orig_text, order_id, order,
-                  kill_switch_path=None, price_fn=None):
+                  kill_switch_path=None, price_fn=None, node_guard=None):
     """Dat lenh ord: — goi core place_pending_order roi tra loi Telegram
     theo ket qua (giong hanh vi cu: tu choi / loi / dat xong)."""
     result = place_pending_order(
         cfg, mt5, store, order_id, kill_switch_path=kill_switch_path,
-        price_fn=price_fn)
+        price_fn=price_fn, node_guard=node_guard)
     kind = result.get("kind")
     reason = result.get("reason") or ""
     # Rule 68: Telegram is ALWAYS English.
@@ -851,7 +938,7 @@ def _handle_place(tg, cfg, mt5, store, callback_query_id, chat_id,
 
 def _handle_callback(tg, cfg, mt5, store, update,
                      kill_switch_path=None, price_fn=None,
-                     close_store=None):
+                     close_store=None, node_guard=None):
     """Xu ly 1 update co callback_query. Khong raise."""
     cb = update.get("callback_query") or {}
     callback_query_id = cb.get("id")
@@ -892,7 +979,8 @@ def _handle_callback(tg, cfg, mt5, store, update,
         else:
             _handle_close(tg, cfg, mt5, closes, callback_query_id,
                           chat_id, message_id, orig_text, close_id,
-                          kill_switch_path=kill_switch_path)
+                          kill_switch_path=kill_switch_path,
+                          node_guard=node_guard)
         return
     if data.startswith("ord:"):
         kind, order_id = "ord", data[len("ord:"):]
@@ -916,12 +1004,13 @@ def _handle_callback(tg, cfg, mt5, store, update,
         return
     _handle_place(tg, cfg, mt5, store, callback_query_id, chat_id,
                   message_id, orig_text, order_id, order,
-                  kill_switch_path=kill_switch_path, price_fn=price_fn)
+                  kill_switch_path=kill_switch_path, price_fn=price_fn,
+                  node_guard=node_guard)
 
 
 def _handle_update(tg, cfg, mt5, store, update,
                    kill_switch_path=None, price_fn=None,
-                   close_store=None):
+                   close_store=None, node_guard=None):
     """Xu ly 1 update: chi callback_query moi xu ly, con lai bo qua.
     Khong raise — moi loi deu ghi log roi tra ve."""
     if not isinstance(update, dict):
@@ -931,12 +1020,13 @@ def _handle_update(tg, cfg, mt5, store, update,
         return  # update thuong (tin nhan, ...) — bo qua lang le
     _handle_callback(tg, cfg, mt5, store, update,
                      kill_switch_path=kill_switch_path, price_fn=price_fn,
-                     close_store=close_store)
+                     close_store=close_store, node_guard=node_guard)
 
 
 def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
                  once=False, interval_sec=5, kill_switch_path=None,
-                 price_fn=None, close_store=None):
+                 price_fn=None, close_store=None, node_guard=None,
+                 guard_wait_max_s=None):
     """Chay listener Telegram: long-poll get_updates, xu ly nut bam.
 
     Parameters
@@ -989,6 +1079,30 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
             "unverified node [observe]",
             desk="LIVE", manager="")
         return 1
+    # Node guard (Phase C): listener la PARTICIPANT — khong
+    # claim/release, chi poll khi heartbeat la cua node minh.
+    # Node kia dang active -> cho + kiem tra lai (once -> tra 1).
+    if node_guard is None:
+        from .node_guard import build_node_guard
+
+        node_guard = build_node_guard(
+            cfg, primary=False, kill_switch_path=kill_switch_path)
+    if node_guard is not None:
+        from .node_guard import set_active_guard, wait_for_active
+
+        set_active_guard(node_guard)
+        decision = node_guard.startup()
+        if decision["role"] != "active":
+            log_decision(
+                "LISTENER", "NODE-GUARD-LISTENER-WAITING",
+                f"Listener not polling: node {node_guard.node_id} "
+                f"is {decision['role']} ({decision['reason']}).",
+                desk="LIVE", manager="")
+            if once:
+                return 1
+            wait_for_active(node_guard, max_wait_s=guard_wait_max_s)
+            if node_guard.role != "active":
+                return 1
     tg = telegram
     if tg is None:
         from . import telegram as telegram_mod
@@ -1027,15 +1141,66 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
             pass
     offset = None
     failures = 0  # so lan get_updates loi LIEN TIEP (muc 102)
+    conflicts = 0  # so lan 409 lien tiep (Phase C)
     try:
         while True:
+            # Node guard (Phase C): lam moi heartbeat (throttle
+            # 60s); bi nhuong giua chung -> dung poll, cho claim.
+            if node_guard is not None:
+                decision = node_guard.refresh()
+                if decision["role"] != "active":
+                    log_decision(
+                        "LISTENER", "NODE-GUARD-LISTENER-YIELDED",
+                        f"Listener stopped polling: node "
+                        f"{node_guard.node_id} is "
+                        f"{decision['role']} ({decision['reason']}).",
+                        desk="LIVE", manager="")
+                    if once:
+                        return 1
+                    from .node_guard import wait_for_active
+
+                    wait_for_active(
+                        node_guard, max_wait_s=guard_wait_max_s)
+                    if node_guard.role != "active":
+                        return 1
+                    failures = 0
+                    conflicts = 0
             updates = None
             error = None
+            error_kind = None
             try:
-                updates = tg.get_updates(offset=offset, timeout=30,
-                                         cfg=cfg)
+                status_fn = getattr(tg, "get_updates_status", None)
+                if callable(status_fn):
+                    updates, error_kind = status_fn(
+                        offset=offset, timeout=30, cfg=cfg)
+                else:
+                    updates = tg.get_updates(offset=offset,
+                                             timeout=30, cfg=cfg)
             except Exception as exc:  # noqa: BLE001 — get_updates loi
                 error = exc
+                error_kind = "transport"
+            if error_kind == "conflict":
+                # HTTP 409: mot consumer getUpdates khac dang poll
+                # cung bot (node kia). Backoff + kiem tra heartbeat
+                # ngay: node kia con tuoi thi nhuong (vong lap
+                # tren xu ly), khong thi tiep tuc backoff.
+                conflicts += 1
+                if conflicts == 1:
+                    log_decision(
+                        "LISTENER", "TELEGRAM-409-CONFLICT",
+                        "Telegram getUpdates returned 409 Conflict "
+                        "— another poller is consuming this bot "
+                        "(the other DX10 node?). Backing off and "
+                        "checking the node heartbeat.",
+                        desk="LIVE", manager="")
+                if node_guard is not None:
+                    node_guard.refresh(force=True)
+                if once:
+                    return 1
+                time.sleep(min(60, interval_sec * 6))
+                continue
+            if updates is not None:
+                conflicts = 0
             if updates is None:
                 # Loi lay updates (None) — khac poll lang le ([]):
                 # canh bao theo dot + backoff, thay vi in moi chu ky.
@@ -1064,7 +1229,8 @@ def run_listener(cfg, telegram=None, mt5_module=None, pending_store=None,
                 try:
                     _handle_update(tg, cfg, mt5, store, update,
                                    kill_switch_path=kill_switch_path,
-                                   price_fn=price_fn, close_store=closes)
+                                   price_fn=price_fn, close_store=closes,
+                                   node_guard=node_guard)
                 except Exception as exc:  # noqa: BLE001 — 1 update xau
                     tprint("term.listener.update_error", cfg, exc=exc)
                 if isinstance(update, dict):

@@ -32,6 +32,12 @@ ERR_EXPIRED = "lenh da het han"
 ERR_PROCESSED = "lenh da duoc xu ly"
 
 
+def _current_node_id():
+    from .node_guard import current_node_id
+
+    return current_node_id()
+
+
 def _parse_time(value):
     """Parse ISO timestamp -> datetime (aware UTC); loi thi None."""
     if not isinstance(value, str):
@@ -108,6 +114,9 @@ class PendingOrderStore:
         record = {"id": order_id}
         for field in FIELDS:
             record[field] = order.get(field)
+        # Phase C: stamp the creating node — a pending order from
+        # node A must never be executable by node B.
+        record["node_id"] = order.get("node_id") or _current_node_id()
         record["created_utc"] = created.isoformat()
         record["expires_utc"] = (
             created + timedelta(minutes=ttl_min)).isoformat()
@@ -145,6 +154,16 @@ class PendingOrderStore:
             return False
         record["status"] = "placed"
         record["ticket"] = ticket
+        self._save()
+        return True
+
+    def expire(self, order_id):
+        """Danh dau expired 1 lenh (vd lenh cua node khac — Phase C)."""
+        self.reload()
+        record = self._orders.get(order_id)
+        if record is None:
+            return False
+        record["status"] = "expired"
         self._save()
         return True
 

@@ -498,6 +498,15 @@ def main(argv=None):
     _log("config.yaml generated from config.example.yaml "
          "(quickstart parity; no secrets written).")
     env = build_child_env(phone_cfg, cfg)
+    # Node guard (Phase C): launcher checks the cross-node
+    # heartbeat before starting components. The live child is
+    # the primary claimer; the launcher waits while the other
+    # node is active and releases the marker after shutdown.
+    from diamondx10.node_guard import build_node_guard
+
+    node_guard = build_node_guard(cfg, env=env, primary=True)
+    if node_guard is not None:
+        env["DX10_NODE_ID"] = node_guard.node_id
     os.environ.update({k: v for k, v in env.items()
                        if k not in ("PATH",)})
     armed = orders_armed(cfg, env)
@@ -533,6 +542,19 @@ def main(argv=None):
             f"ENGAGED (reason: {ks['reason'] or '?'}, by "
             f"{ks['by'] or '?'}) — cycles reconcile only"
             if ks["engaged"] else "off"))
+        # Node guard (Phase C): never fight the other node. While
+        # its heartbeat is fresh, wait and recheck; the live
+        # child claims the heartbeat once we start.
+        if node_guard is not None:
+            decision = node_guard.startup()
+            _log(f"node guard: node {node_guard.node_id} is "
+                 f"{decision['role']} — {decision['reason']}")
+            if decision["role"] != "active" and not args.check_only:
+                from diamondx10.node_guard import wait_for_active
+
+                wait_for_active(node_guard)
+                _log(f"node guard: node {node_guard.node_id} is "
+                     f"now {node_guard.role}")
         if args.check_only:
             _log("check-only: config + health OK. Not starting "
                  "components.")
@@ -553,6 +575,13 @@ def main(argv=None):
              "releases the TA writer lock.")
         return supervisor.run()
     finally:
+        # Graceful shutdown marker (Phase C): the other node can
+        # claim immediately instead of waiting out the freshness
+        # window. The live child also releases on its own exit;
+        # release() is idempotent and only fires while the
+        # heartbeat is still ours.
+        if node_guard is not None:
+            node_guard.release()
         node_mode.clear_mode(pid=os.getpid())
 
 

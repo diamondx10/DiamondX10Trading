@@ -600,6 +600,25 @@ trading:
 # Android chua arm). Xem phone-ta/README.md muc Android live.
 android_live:
   arm_orders: false
+# Khoa mot-may (Phase C — Windows/Android cung chay 1 engine, 1
+# tai khoan FTMO, 1 bot Telegram; chi 1 node active tai 1 thoi
+# diem). Node active ghi heartbeat len GitHub
+# ta/node-heartbeat.json moi chu ky; node thay heartbeat cua may
+# kia con tuoi (< freshness_min phut) thi tu choi: listener,
+# dat/dong lenh, ghi TA, rule 104. Dung sach ghi marker
+# "released" de node kia claim ngay khong cho het han tuoi.
+# force: chi dung khi chuyen node co chu dich ma heartbeat may
+# kia con tuoi — can CA force: true o day VA bien moi truong
+# DX10_NODE_FORCE=1; moi lan force deu gui canh bao Telegram +
+# ghi log. Kill switch mang theo qua heartbeat (node moi bat
+# kill switch neu node cu dang bat, khong bao gio tu tat).
+# node_id: de trong = tu suy (windows-<hostname> /
+# android-<hostname>); DX10_NODE_ID ghi de neu dat.
+node_guard:
+  enabled: true
+  freshness_min: 20
+  force: false
+  node_id: ""
 # Tong hop Yuling (PTKT + PTCB — xem docs/trading-principles.md, muc 37).
 # verdict_max_age_hours: nhan dinh PTCB cu hon so gio nay thi coi nhu
 #   chua co PTCB moi (size 0.5 theo PTKT; neu require_fa thi chan).

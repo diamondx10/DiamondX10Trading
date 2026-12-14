@@ -70,8 +70,11 @@ def reconcile_positions(guard, positions, desk, symbol, bars, strat,
         atr_value = float(position.get("atr") or 0) or None
         done = False
         for bar in bars:
+            # Phase C: vi the nhan nuoi co the khong co SL/TP tren
+            # broker (sl/tp = 0) — bo qua kiem tra tuong ung thay
+            # vi dong nham ngay (TP=0 se luon "cham" voi BUY).
             if direction == "BUY":
-                if float(bar["low"]) <= sl:
+                if sl > 0 and float(bar["low"]) <= sl:
                     # SL da doi len nho trailing thi ghi "trailing" de
                     # phan biet voi SL goc.
                     cause = "trailing" if sl != original_sl else "SL"
@@ -80,21 +83,21 @@ def reconcile_positions(guard, positions, desk, symbol, bars, strat,
                         fee_pct, manager, log))
                     done = True
                     break
-                if float(bar["high"]) >= tp:
+                if tp > 0 and float(bar["high"]) >= tp:
                     closed.append(_close_position(
                         guard, positions, position, tp, "TP",
                         fee_pct, manager, log))
                     done = True
                     break
             else:  # SELL
-                if float(bar["high"]) >= sl:
+                if sl > 0 and float(bar["high"]) >= sl:
                     cause = "trailing" if sl != original_sl else "SL"
                     closed.append(_close_position(
                         guard, positions, position, sl, cause,
                         fee_pct, manager, log))
                     done = True
                     break
-                if float(bar["low"]) <= tp:
+                if tp > 0 and float(bar["low"]) <= tp:
                     closed.append(_close_position(
                         guard, positions, position, tp, "TP",
                         fee_pct, manager, log))

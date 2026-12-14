@@ -62,7 +62,30 @@ from pathlib import Path
 
 from . import telegram as telegram_mod
 from .decisions import log_decision
-from .execution import CONTRACT_SIZES
+from .execution import CONTRACT_SIZES, DX10_MAGIC
+
+
+def _current_node_id():
+    from .node_guard import current_node_id
+
+    return current_node_id()
+
+
+def is_foreign_position(position):
+    """True for positions DX10 did not open (foreign magic).
+
+    Missing magic (legacy fakes) counts as DX10 — pre-Phase-C
+    behavior preserved where MT5 does not report the field.
+    Foreign positions are watch-only: review never recommends
+    closing them and escalation never targets them (Phase C).
+    """
+    magic = (position or {}).get("magic")
+    if magic is None:
+        return False
+    try:
+        return int(magic) != DX10_MAGIC
+    except (TypeError, ValueError):
+        return False
 
 DEFAULT_CLOSE_PATH = (Path(__file__).resolve().parents[2] / "decisions"
                       / "pending-closes.json")
@@ -223,6 +246,11 @@ def normalize_position(raw):
     if entry is None or volume is None:
         return None
     profit = _as_float(_field(raw, "profit"))
+    magic = _field(raw, "magic")
+    try:
+        magic = int(magic) if magic is not None else None
+    except (TypeError, ValueError):
+        magic = None
     return {
         "ticket": ticket,
         "symbol": str(_field(raw, "symbol", "") or ""),
@@ -234,6 +262,10 @@ def normalize_position(raw):
         "tp": _as_float(_field(raw, "tp")) or 0.0,
         "profit": profit if profit is not None else 0.0,
         "opened_epoch": _parse_opened_epoch(_field(raw, "time")),
+        # Phase C: attribution for adoption/idempotency. Missing
+        # magic (legacy fakes) stays None = treated as DX10.
+        "magic": magic,
+        "comment": str(_field(raw, "comment", "") or ""),
     }
 
 
@@ -437,6 +469,9 @@ class PendingCloseStore:
         stored = {"id": close_id}
         for field in CLOSE_FIELDS:
             stored[field] = record.get(field)
+        # Phase C: stamp the creating node — a pending close from
+        # node A must never be executable by node B.
+        stored["node_id"] = record.get("node_id") or _current_node_id()
         stored["created_utc"] = created.isoformat()
         stored["expires_utc"] = (
             created + timedelta(minutes=float(ttl_min))).isoformat()
@@ -482,6 +517,10 @@ class PendingCloseStore:
                     and record.get("ticket") == ticket):
                 return dict(record)
         return None
+
+    def expire(self, close_id):
+        """Danh dau expired 1 khuyen nghi (vd cua node khac — Phase C)."""
+        return self.mark_used(close_id, "expired")
 
     def mark_used(self, close_id, status, **fields):
         """Danh dau khuyen nghi da xu ly xong (trang thai ket thuc).
@@ -653,16 +692,21 @@ def run_portfolio_review(cfg, desk, symbol, *, mt5=None, feed=None,
         realized = _as_float(realized_today)
     if realized is not None:
         day_loss = realized + floating_total
+        # Phase C: escalation never targets foreign positions
+        # (watch-only — DX10 never closes what it did not open).
+        dx10_raw = [(p, d) for p, d in raw
+                    if not is_foreign_position(p)]
         if day_loss <= -abs(pcfg["daily_loss_close_all_usd"]):
-            for p, _d in raw:
+            for p, _d in dx10_raw:
                 esc_kinds[p["ticket"]] = KIND_ESCALATION_ALL
-        elif day_loss <= -abs(pcfg["daily_loss_escalate_usd"]):
+        elif day_loss <= -abs(pcfg["daily_loss_escalate_usd"]) \
+                and dx10_raw:
             def _weak_key(item):
                 p, d = item
                 r = d.get("pnl_r")
                 return (r if r is not None else float("inf"),
                         float(p.get("profit") or 0.0))
-            weakest = min(raw, key=_weak_key)[0]
+            weakest = min(dx10_raw, key=_weak_key)[0]
             esc_kinds[weakest["ticket"]] = KIND_ESCALATION
 
     reviews = []
@@ -713,6 +757,19 @@ def run_portfolio_review(cfg, desk, symbol, *, mt5=None, feed=None,
                     f"escalation line — weakest open position closes "
                     f"first (rule 100)")
             close_kinds.append(esc_kind)
+        # Phase C: foreign positions are watch-only — close
+        # reasons demote to watch, no pending close is ever
+        # created for them, escalation never targets them.
+        foreign = is_foreign_position(pos)
+        if foreign and close_reasons:
+            demoted = [f"{r} [foreign position (magic "
+                       f"{pos.get('magic')}) — watch-only, DX10 "
+                       "never closes it]" for r in close_reasons]
+            close_reasons = []
+            close_kinds = []
+            decision = dict(decision)
+            decision["watch_reasons"] = list(
+                decision.get("watch_reasons") or []) + demoted
         hard_watch_reasons = list(decision.get("watch_reasons") or [])
         watch_reasons = list(hard_watch_reasons)
         for item in contra_watch:
@@ -729,6 +786,7 @@ def run_portfolio_review(cfg, desk, symbol, *, mt5=None, feed=None,
                  "contradictions": present,
                  "contra_counts": counts,
                  "close_kinds": close_kinds,
+                 "foreign": foreign,
                  "pnl_r": decision.get("pnl_r"),
                  "age_frac": decision.get("age_frac"),
                  "day_loss": day_loss,

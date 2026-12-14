@@ -48,6 +48,158 @@ CONTRACT_SIZES = {
 DEFAULT_CONTRACT_SIZE = 100000
 MIN_VOLUME = 0.01
 
+# Magic number on every DX10 order (Phase C idempotency/adoption
+# attribution). Foreign positions carry any other magic.
+DX10_MAGIC = 20261126
+DUPLICATE_WINDOW_MIN = 20.0
+
+
+def _node_guard_gate(cfg=None, node_guard=None):
+    """Raise NodeGuardRefused when the node guard refuses orders.
+
+    Defense in depth (Phase C): live/listener pre-check the guard
+    for clean refusal semantics; this gate inside execution makes
+    sure NO order path (direct, listener tap, rule-104 close,
+    webapi) can reach order_send from a yielded node. No active
+    guard (legacy/token-less process) -> no-op.
+    """
+    guard = node_guard
+    if guard is None:
+        from .node_guard import active_guard
+
+        guard = active_guard()
+    if guard is not None:
+        guard.require("orders")
+    return guard
+
+
+def _pos_field(raw, name, default=None):
+    if isinstance(raw, dict):
+        return raw.get(name, default)
+    return getattr(raw, name, default)
+
+
+def _pos_side(raw):
+    ptype = _pos_field(raw, "type")
+    if isinstance(ptype, str):
+        side = ptype.strip().upper()
+        return side if side in ("BUY", "SELL") else None
+    if ptype == 0:
+        return "BUY"
+    if ptype == 1:
+        return "SELL"
+    return None
+
+
+def _is_dx10_raw(raw):
+    magic = _pos_field(raw, "magic")
+    if magic is not None:
+        try:
+            return int(magic) == DX10_MAGIC
+        except (TypeError, ValueError):
+            return False
+    comment = str(_pos_field(raw, "comment", "") or "")
+    return "DiamondX10" in comment
+
+
+def _opened_epoch(raw):
+    value = _pos_field(raw, "time")
+    try:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def check_duplicate_order(mt5, *, symbol, action, broker_symbol=None,
+                          window_min=DUPLICATE_WINDOW_MIN, now=None):
+    """(is_duplicate, detail): a DX10 entry for symbol+direction
+    opened within `window_min` already exists (Phase C).
+
+    Checks open positions first, then recent history deals
+    (entry IN) so a just-closed duplicate still blocks. MT5 read
+    failures degrade to "not duplicate" only when positions are
+    unreadable AND deals are unreadable is False — unreadable
+    positions alone still consult deals. Never raises.
+    """
+    import time as _time
+
+    if mt5 is None:
+        return False, "no MT5 (simulation)"
+    now_ts = float(now) if now is not None else _time.time()
+    window_s = float(window_min) * 60.0
+    names = {symbol, broker_symbol or symbol}
+
+    def _recent(opened):
+        return opened is not None and -60.0 <= (now_ts - opened) <= window_s
+
+    get = getattr(mt5, "positions_get", None)
+    if callable(get):
+        raws = None
+        for kwargs in ({"symbol": broker_symbol or symbol}, {}):
+            try:
+                raws = get(**kwargs)
+            except TypeError:
+                continue
+            except Exception:  # noqa: BLE001 — thu deals o duoi
+                raws = None
+                break
+            if raws is not None:
+                break
+        for raw in raws or []:
+            if str(_pos_field(raw, "symbol", "") or "") not in names \
+                    and _pos_field(raw, "symbol"):
+                continue
+            if _pos_side(raw) != action:
+                continue
+            if not _is_dx10_raw(raw):
+                continue
+            if _recent(_opened_epoch(raw)):
+                return True, (
+                    f"open DX10 {action} position ticket "
+                    f"{_pos_field(raw, 'ticket')} on {symbol} opened "
+                    f"within {window_min:g} min")
+    deals_fn = getattr(mt5, "history_deals_get", None)
+    if callable(deals_fn):
+        try:
+            deals = deals_fn(int(now_ts - window_s), int(now_ts))
+        except Exception:  # noqa: BLE001 — deals chi la lop phu
+            deals = None
+        for deal in deals or []:
+            entry = _pos_field(deal, "entry")
+            try:
+                entry = int(entry) if entry is not None else None
+            except (TypeError, ValueError):
+                entry = None
+            if entry is not None and entry != 0:
+                continue  # only DEAL_ENTRY_IN opens a position
+            if str(_pos_field(deal, "symbol", "") or "") not in names \
+                    and _pos_field(deal, "symbol"):
+                continue
+            if _pos_side(deal) != action:
+                continue
+            if not _is_dx10_raw(deal):
+                continue
+            if _recent(_opened_epoch(deal)):
+                return True, (
+                    f"DX10 {action} entry deal on {symbol} within "
+                    f"{window_min:g} min (position may already be "
+                    "closed)")
+    return False, "no recent DX10 entry for symbol+direction"
+
+
+def _duplicate_alert(cfg, symbol, action, detail):
+    """Best-effort Telegram private alert for a blocked duplicate."""
+    try:
+        from . import telegram as telegram_mod
+
+        if telegram_mod.telegram_enabled(cfg):
+            telegram_mod.send_message(
+                f"DX10 DUPLICATE ORDER BLOCKED: {action} {symbol} "
+                f"refused — {detail}. Possible dual-node overlap; "
+                "check the other node is stopped.", cfg=cfg)
+    except Exception:  # noqa: BLE001 — alert loi khong hong lenh
+        pass
+
 
 class NotDemoAccountError(RuntimeError):
     """Tai khoan khong phai demo (hoac khong xac minh duoc) — tu choi lenh."""
@@ -235,7 +387,7 @@ def check_margin(mt5, symbol, volume, price, account_info=None,
         "sl": 0.0,
         "tp": 0.0,
         "deviation": 20,
-        "magic": 20261126,
+        "magic": DX10_MAGIC,
         "comment": "DiamondX10 DEMO margin check",
         "type_time": getattr(mt5, "ORDER_TIME_GTC", 0),
         "type_filling": getattr(mt5, "ORDER_FILLING_IOC", 1),
@@ -252,7 +404,7 @@ def check_margin(mt5, symbol, volume, price, account_info=None,
 def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
                      desk, manager, cfg=None, account_info=None, server=None,
                      dry_run=False, comment="DiamondX10 DEMO",
-                     broker_symbol=None):
+                     broker_symbol=None, node_guard=None):
     """Dat lenh DEMO qua MT5. Tra ve dict ket qua; dry_run thi khong gui lenh.
 
     - action: 'BUY' / 'SELL' (khong dat lenh khi 'HOLD').
@@ -281,7 +433,7 @@ def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
         "sl": float(sl),
         "tp": float(tp) if tp else 0.0,
         "deviation": 20,
-        "magic": 20261126,
+        "magic": DX10_MAGIC,
         "comment": comment,
         "type_time": getattr(mt5, "ORDER_TIME_GTC", 0),
         "type_filling": getattr(mt5, "ORDER_FILLING_IOC", 1),
@@ -303,6 +455,10 @@ def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
         )
     if margin_msg.startswith("skipping"):
         reason += f" [margin: {margin_msg}]"
+    # Node guard (Phase C): node dang nhuong (may kia dang active)
+    # thi tu choi moi duong dat lenh — lop phong thu trong cung,
+    # sau cong tai khoan + ky quy, truoc observe/order_send.
+    _node_guard_gate(cfg, node_guard)
     # Observe mode (Android parity Phase B): cong tai khoan + ky quy
     # da chay y het duong that, nhung order_send bi chan — ghi
     # would-be vao decisions log, tra OBSERVE, khong lenh nao ra
@@ -315,6 +471,22 @@ def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
         return {"status": "OBSERVE", "observe": True,
                 "request": request, "order": None,
                 "margin_check": margin_msg}
+    # Idempotency (Phase C): khong mo lenh trung symbol+huong ma
+    # DX10 vua mo trong 20 phut (vi the dang mo hoac deal vao
+    # lenh gan day) — chan cua so trung lenh khi 2 node chong lan.
+    is_dup, dup_detail = check_duplicate_order(
+        mt5, symbol=symbol, action=action,
+        broker_symbol=broker_symbol)
+    if is_dup:
+        log_decision(
+            symbol, "DUPLICATE-ORDER-BLOCKED",
+            f"Duplicate {action} {symbol} refused: {dup_detail}",
+            desk=desk, manager=manager)
+        _duplicate_alert(cfg, symbol, action, dup_detail)
+        from .node_guard import NodeGuardRefused
+
+        raise NodeGuardRefused(
+            f"duplicate order blocked: {dup_detail}")
     result = mt5.order_send(request)
     if result is None:
         raise RuntimeError(f"MT5 order_send returned None. MT5 error: {mt5.last_error()}")
@@ -401,7 +573,8 @@ def _realized_pnl(mt5, ticket, fallback):
 
 def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
                    account_info=None, server=None, broker_symbol=None,
-                   deviation=20, reason_label=None, order_comment=None):
+                   deviation=20, reason_label=None, order_comment=None,
+                   node_guard=None):
     """Dong 1 vi the MT5 dang mo (muc 99 — dong som theo review Yuling).
 
     position: dict vi the da chuan hoa (portfolio_review.normalize_
@@ -438,6 +611,9 @@ def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
         raise ValueError(f"Volume vi the khong hop le: {volume}")
     cfg = cfg if cfg is not None else {"mt5": {"demo_only": True}}
     check_demo_only(cfg, mt5, account_info, server)
+    # Node guard (Phase C): node nhuong khong duoc dong lenh —
+    # ke ca dong tat toan rule 104 (node active se dong).
+    _node_guard_gate(cfg, node_guard)
     tick = None
     tick_fn = getattr(mt5, "symbol_info_tick", None)
     if callable(tick_fn):
@@ -462,7 +638,7 @@ def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
         "position": ticket,
         "price": price,
         "deviation": int(deviation),
-        "magic": 20261126,
+        "magic": DX10_MAGIC,
         "comment": order_comment or "DiamondX10 CLOSE (rule 99)",
         "type_time": getattr(mt5, "ORDER_TIME_GTC", 0),
         "type_filling": getattr(mt5, "ORDER_FILLING_IOC", 1),

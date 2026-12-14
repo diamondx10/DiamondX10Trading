@@ -39,7 +39,9 @@ from .execution import (
     place_demo_order,
     position_size_lots,
 )
+from . import adoption as adoption_mod
 from .killswitch import is_engaged, status as kill_switch_status
+from .node_guard import build_node_guard, set_active_guard, wait_for_active
 from .observe import log_would_be, observe_banner, observe_enabled
 from .i18n import term, tprint
 from .multitimeframe import (D1QuantitiesIndex, compute_htf_trend,
@@ -618,7 +620,8 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                    per_symbol_cap=None, strategies=None, bars=None,
                    now=None, verdict_store=None, recommend_only=False,
                    pending_store=None, outcome_store=None,
-                   htf_bars=None, peer_bars=None, d1_bars=None):
+                   htf_bars=None, peer_bars=None, d1_bars=None,
+                   node_guard=None):
     """Xu ly 1 symbol: dung trinh tu gate nhu lenh mt5-trade.
 
     (1) doi chieu vi the mo, (1b) thi truong dong (tick cu — muc 69:
@@ -878,8 +881,12 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                 "status": "BLOCKED-KILL-SWITCH", "reason": reason})
     _ta["gates"]["kill_switch"] = False
     # (2c) Gioi han quy (Phase F): lo trong ngay + so vi the mo.
-    ok, reason = check_fund_limits(guard, positions, cfg,
-                                   today_pnl_from_log(), desk=desk)
+    # Phase C: cong baseline adoption (P/L thuc hien hom nay tren
+    # MT5 ma log cua node nay chua co — sau chuyen node).
+    ok, reason = check_fund_limits(
+        guard, positions, cfg,
+        adoption_mod.effective_realized_today(today_pnl_from_log()),
+        desk=desk)
     if not ok:
         action = reason.split(":", 1)[0]  # BLOCKED-DAILY-LOSS-FUND /
         # BLOCKED-MAX-POSITIONS-FUND / BLOCKED-MAX-POSITIONS-DESK
@@ -1014,6 +1021,23 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     if size_scale < 1.0:
         risk_usd = round(risk_usd * size_scale, 2)
     when = now or datetime.now(timezone.utc)
+    # Node guard (Phase C): node dang nhuong / chua chung minh
+    # duoc quyen so huu thi KHONG tao khuyen nghi, KHONG dat lenh
+    # — tin hieu van duoc tinh + ghi TA (ban ghi local), duong
+    # lenh bi chan tai day (execution con chan them 1 lop).
+    if node_guard is not None and not node_guard.allows("orders"):
+        reason = (f"Node guard: node {node_guard.node_id} is "
+                  f"{node_guard.role} — another DX10 node owns "
+                  "the active role; no recommendation or order "
+                  "from this node")
+        log_decision(symbol, "BLOCKED-NODE-GUARD", reason,
+                     desk=desk, manager=manager)
+        tprint("term.live.blocked_plain", cfg, reason=reason)
+        return _ta_result({"symbol": symbol,
+                "action": "BLOCKED-NODE-GUARD",
+                "status": "BLOCKED-NODE-GUARD", "reason": reason,
+                "price": entry, "sl": sl, "tp": tp, "volume": vol,
+                "risk_usd": risk_usd, "fa_note": fa_note})
     if _recommend_mode(cfg, recommend_only):
         # Gate ky quy (nam trong place_demo_order o duong dat lenh):
         # kiem tra o day de khuyen nghi khong dua ra lenh khong dat
@@ -1177,7 +1201,7 @@ def _open_mt5_feed(cfg, desk, symbol, timeframe, mt5_module, feed_factory):
     return feed, mt5, account, mt5_cfg.get("server") or ""
 
 
-def _maybe_send_alert(cfg, desk, result, telegram):
+def _maybe_send_alert(cfg, desk, result, telegram, node_guard=None):
     """Gui canh bao Telegram cho 1 ket qua (neu user bat telegram.enabled).
 
     - TRADED (tin hieu BUY/SELL + lenh da dat): format_signal_alert,
@@ -1198,6 +1222,18 @@ def _maybe_send_alert(cfg, desk, result, telegram):
     if not telegram_mod.telegram_enabled(cfg):
         return False
     status = result.get("status", "")
+    # Node guard (Phase C): node nhuong khong gui canh bao nao —
+    # node active la nguoi gui duy nhat (tranh 2 tin trung nhau).
+    if node_guard is not None and not node_guard.allows("orders"):
+        if status in ("RECOMMENDED", "TRADED") or status.startswith(
+                "BLOCKED-"):
+            log_decision(
+                result.get("symbol") or "?", "NODE-GUARD-ALERT-SUPPRESSED",
+                f"Telegram alert for status {status} suppressed: "
+                f"node {node_guard.node_id} is {node_guard.role} "
+                "(another node is active)",
+                desk=desk, manager="")
+        return False
     # Observe mode (Phase B): khong gui bat ky canh bao nao tu node
     # chua kiem chung — khuyen nghi/would-be da ghi decisions log
     # o process_symbol. Chi ghi 1 dong suppressed cho ket qua dang
@@ -1262,7 +1298,8 @@ TEST_VOLUME = 0.01  # lot co dinh cho lenh thu
 
 
 def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
-                             pending_store=None, telegram=None, now=None):
+                             pending_store=None, telegram=None, now=None,
+                             node_guard=None):
     """Gui 1 khuyen nghi THU cho XAUUSD (che do test — quickstart.bat test).
 
     Bypass cac CUA TIN HIEU (TA + FA synthesis + AI block + cong
@@ -1291,6 +1328,14 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
         log_would_be(symbol, "OBSERVE-TEST-SUPPRESSED",
                      "test-mode recommendation suppressed in observe "
                      "mode [observe: no pending order, no Telegram]",
+                     desk=desk, manager="")
+        return None
+    # Node guard (Phase C): node nhuong khong gui lenh thu.
+    if node_guard is not None and not node_guard.allows("orders"):
+        log_decision(symbol, "NODE-GUARD-TEST-SUPPRESSED",
+                     f"Test recommendation suppressed: node "
+                     f"{node_guard.node_id} is {node_guard.role} "
+                     "(another node is active)",
                      desk=desk, manager="")
         return None
     try:
@@ -1422,7 +1467,8 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
                       "time": when.isoformat(), "fa_note": "TEST MODE",
                       "size_scale": 1.0, "pending_id": pending_id,
                       "test": True}
-            _maybe_send_alert(cfg, desk, result, telegram)
+            _maybe_send_alert(cfg, desk, result, telegram,
+                              node_guard=node_guard)
             return result
         finally:
             _close_feed(feed)
@@ -1514,9 +1560,12 @@ class _ObserveCloseStore:
     tien trinh, giong store that). Khong file, khong Telegram.
     """
 
-    def __init__(self, desk="", manager=""):
+    def __init__(self, desk="", manager="",
+                 action="OBSERVE-WOULD-CLOSE-EARLY", tag="observe"):
         self._desk = desk
         self._manager = manager
+        self._action = action
+        self._tag = tag
         self._by_ticket = {}
 
     def pending_for_ticket(self, ticket, now=None):
@@ -1524,14 +1573,15 @@ class _ObserveCloseStore:
 
     def create(self, record, ttl_min=15):
         ticket = record.get("ticket")
-        close_id = f"observe-{ticket}"
+        close_id = f"{self._tag}-{ticket}"
         self._by_ticket[str(ticket)] = dict(record, id=close_id)
         reasons = "; ".join(record.get("reasons") or [])
         log_would_be(
-            record.get("symbol") or "?", "OBSERVE-WOULD-CLOSE-EARLY",
+            record.get("symbol") or "?", self._action,
             f"WOULD RECOMMEND CLOSE ticket #{ticket} "
             f"{record.get('side')} {record.get('volume')} lot: "
-            f"{reasons} [observe: no pending close, no Telegram]",
+            f"{reasons} [{self._tag}: no pending close, "
+            "no Telegram]",
             desk=record.get("desk") or self._desk,
             manager=record.get("manager") or self._manager)
         return close_id
@@ -1540,7 +1590,8 @@ class _ObserveCloseStore:
 def _run_portfolio_review(cfg, desk, symbol, *, feed, mt5, result,
                           manager, telegram=None, now=None,
                           verdict_store=None, timeframe="M15",
-                          close_store=None, state_path=None):
+                          close_store=None, state_path=None,
+                          node_guard=None):
     """Review danh muc vi the mo sau chu ky cua 1 symbol (muc 99).
 
     Lay TA signal cua chu ky (result["ta_sync"]["ta_signal"], roi
@@ -1590,12 +1641,25 @@ def _run_portfolio_review(cfg, desk, symbol, *, feed, mt5, result,
         send = None
         if close_store is None:
             close_store = _ObserveCloseStore(desk=desk, manager=manager)
+    # Node guard (Phase C): node nhuong review chi de ghi log —
+    # khong Telegram, khong pending close bam duoc (node active
+    # la nguoi de xuat dong duy nhat).
+    if node_guard is not None and not node_guard.allows("orders"):
+        send = None
+        if close_store is None:
+            close_store = _ObserveCloseStore(
+                desk=desk, manager=manager,
+                action="NODE-GUARD-WOULD-CLOSE-EARLY",
+                tag="node-guard")
     # Muc 100: P/L da thuc hien hom nay cho leo thang tong lo ngay —
     # CUNG nguon risk.today_pnl_from_log ma khoa lo ngay 3% dung
     # (khong dung tracker thu hai). Doc loi -> None -> review bo qua
     # leo thang lang le (dong log PORTFOLIO-REVIEW ghi ro).
     try:
-        realized_today = today_pnl_from_log()
+        # Phase C: + baseline adoption (MT5 realized hom nay ma
+        # log cua node nay chua co sau chuyen node).
+        realized_today = adoption_mod.effective_realized_today(
+            today_pnl_from_log())
     except Exception:  # noqa: BLE001 — nguon loi thi bo leo thang
         realized_today = None
     return portfolio_review.run_portfolio_review(
@@ -1610,7 +1674,7 @@ def _run_portfolio_review(cfg, desk, symbol, *, feed, mt5, result,
 
 def _run_long_break_flat(cfg, desk, symbol, *, feed, mt5, account=None,
                          server=None, manager="", telegram=None,
-                         now=None):
+                         now=None, node_guard=None):
     """Tat toan cuong buc truoc quang nghi dai cho 1 symbol (muc 104).
 
     Chay ngay sau review danh muc cua chu ky: neu thoi gian ET dang
@@ -1635,6 +1699,36 @@ def _run_long_break_flat(cfg, desk, symbol, *, feed, mt5, account=None,
     # tin thong bao Telegram bi tat.
     if observe_enabled(cfg):
         send = None
+    # Node guard (Phase C): node nhuong khong thuc thi rule 104 —
+    # node active dong. Danh gia cua so + ghi log bo qua de audit
+    # thay cua so da kich hoat.
+    if node_guard is not None and not node_guard.allows("rule104"):
+        pcfg = long_break_flat.long_break_cfg(cfg, symbol)
+        brk = long_break_flat.flat_break_at(now, pcfg) \
+            if pcfg["enabled"] else None
+        if brk is not None:
+            broker_symbol = symbol
+            broker_fn = getattr(feed, "broker_symbol", None) \
+                if feed else None
+            if callable(broker_fn):
+                try:
+                    resolved = broker_fn(symbol)
+                except Exception:  # noqa: BLE001
+                    resolved = None
+                if resolved:
+                    broker_symbol = resolved
+            open_positions = portfolio_review.read_open_positions(
+                mt5, symbol, broker_symbol)
+            if open_positions:
+                log_decision(
+                    symbol, "NODE-GUARD-RULE104-SKIPPED",
+                    f"Rule 104 flat window active ({brk['label']}) "
+                    f"with {len(open_positions)} open position(s), "
+                    f"but node {node_guard.node_id} is "
+                    f"{node_guard.role} — the active node performs "
+                    "the closes.",
+                    desk=desk, manager=manager)
+        return []
     return long_break_flat.run_long_break_flat(
         cfg, desk, symbol, mt5=mt5, feed=feed, manager=manager,
         now=now, send=send, account_info=account, server=server)
@@ -1647,7 +1741,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                    pending_close_store=None, review_state_path=None,
                    raw_post_state_path=None,
                    test_mode=False, symbol_offsets=None,
-                   cycle_epoch=None, sleep_fn=None, now_fn=None):
+                   cycle_epoch=None, sleep_fn=None, now_fn=None,
+                   node_guard=None, adopt=False):
     """Chay 1 chu ky live: moi symbol cua desk, 60 nen M15.
 
     Tra tong ket {desk, timeframe, started_at, results[], n_traded,
@@ -1687,6 +1782,19 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     started_at = datetime.now(timezone.utc).isoformat()
     if observe_enabled(cfg):
         print(f"[OBSERVE] {observe_banner(cfg)}", flush=True)
+    # Node guard (Phase C): lam moi heartbeat dau chu ky (throttle
+    # 60s trong guard). claimed_now -> adoption chay o chu ky nay.
+    guard_decision = None
+    if node_guard is not None:
+        set_active_guard(node_guard)
+        guard_decision = node_guard.refresh()
+        if guard_decision.get("claimed_now"):
+            adopt = True
+        if guard_decision["role"] != "active":
+            print(f"[node-guard] node {node_guard.node_id} is "
+                  f"{guard_decision['role']}: "
+                  f"{guard_decision['reason']} — trading functions "
+                  "refused this cycle.", flush=True)
     # Che do TEST (muc 76): gui khuyen nghi thu TRUOC khi chay chu ky —
     # doc lap voi von desk (volume co dinh 0,01 lot) va voi ket qua
     # cua tung symbol.
@@ -1694,7 +1802,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     if test_mode_enabled(test_mode):
         test_result = send_test_recommendation(
             cfg, feed_factory=feed_factory, mt5_module=mt5_module,
-            pending_store=pending_store, telegram=telegram, now=now)
+            pending_store=pending_store, telegram=telegram, now=now,
+            node_guard=node_guard)
     # Von live (muc 75): muc capital.use_demo_balance TAT thi giai von
     # tu config ngay (hanh vi cu); BAT thi giai von tu so du demo o lan
     # mo feed dau tien trong vong lap (can account moi co balance).
@@ -1802,6 +1911,47 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
             else:
                 guard, positions = load_guard_and_positions(
                     cfg, account_key=account_identity(cfg, account, server))
+            # Startup adoption (Phase C): node vua claim (hoac chu
+            # ky dau cua vong lap) dung lai so vi the tu MT5 —
+            # vi the node kia mo duoc nhan vao book, guard neo lai
+            # theo so du that, baseline lo ngay gieo tu deal MT5.
+            if adopt:
+                broker_symbol = symbol
+                broker_fn = getattr(feed, "broker_symbol", None)
+                if callable(broker_fn):
+                    try:
+                        resolved_broker = broker_fn(symbol)
+                    except Exception:  # noqa: BLE001
+                        resolved_broker = None
+                    if resolved_broker:
+                        broker_symbol = resolved_broker
+                try:
+                    report = adoption_mod.adopt_symbol_positions(
+                        cfg, desk, symbol, mt5=mt5,
+                        broker_symbol=broker_symbol, guard=guard,
+                        positions=positions, now=now)
+                except Exception as exc:  # noqa: BLE001 — adoption loi khong hong chu ky
+                    tprint("term.live.symbol_error_skip", cfg,
+                           symbol=symbol, exc=f"adoption: {exc}")
+                    report = None
+                if report and report.get("changed"):
+                    if adoption_mod.reanchor_guard(
+                            guard, report.get("balance"),
+                            resolved_caps):
+                        log_decision(
+                            symbol, "ADOPT-GUARD-REANCHORED",
+                            f"Drawdown guard re-anchored to live "
+                            f"balance {report.get('balance'):.2f} "
+                            "USD at startup adoption.",
+                            desk=desk, manager=manager)
+                    adoption_mod.write_day_loss_baseline(
+                        report.get("realized_today_usd"),
+                        today_pnl_from_log(), now=now)
+                    try:
+                        save_guard_and_positions(guard, positions)
+                    except Exception as exc:  # noqa: BLE001
+                        tprint("term.live.state_save_warn", cfg,
+                               symbol=symbol, exc=exc)
             result = process_symbol(
                 cfg, desk, symbol, feed=feed, mt5=mt5, account=account,
                 server=server, manager=manager, guard=guard,
@@ -1809,14 +1959,19 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                 per_symbol_cap=per_symbol_cap, strategies=strategies,
                 now=now, verdict_store=verdict_store,
                 recommend_only=recommend_only,
-                pending_store=pending_store)
+                pending_store=pending_store, node_guard=node_guard)
             results.append(result)
             # TA sync (muc 83): day ket qua TA cua chu ky nay len GitHub
             # (latest moi chu ky, file dated khi su kien quyet dinh).
             # NGOAI duong quyet dinh giao dich — sync loi khong bao gio
             # lam hong chu ky (sync_result tu bat het loi).
             try:
-                ta_sync.sync_result(cfg, desk, result)
+                # Node guard (Phase C): node nhuong khong ghi TA
+                # record len GitHub (local mirror van ghi).
+                ta_sync.sync_result(
+                    cfg, desk, result,
+                    push_allowed=(node_guard is None
+                                  or node_guard.allows("ta_write")))
             except Exception:  # noqa: BLE001 — phong thu lop cuoi
                 pass
             # Tin TA tho len Telegram (muc 105, v74): may Windows gui
@@ -1825,9 +1980,12 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
             # dinh giao dich — loi gui khong bao gio lam hong chu ky
             # (post_raw_ta tu bat het loi + chong trung theo stamp).
             try:
-                ta_raw_post.post_raw_ta(
-                    cfg, desk, result, telegram=telegram,
-                    state_path=raw_post_state_path)
+                # Node guard (Phase C): node nhuong khong dang TA
+                # tho len Aura (node active la nguoi dang duy nhat).
+                if node_guard is None or node_guard.allows("ta_write"):
+                    ta_raw_post.post_raw_ta(
+                        cfg, desk, result, telegram=telegram,
+                        state_path=raw_post_state_path)
             except Exception:  # noqa: BLE001 — phong thu lop cuoi
                 pass
             # Quan ly danh muc (muc 99): Yuling review vi the dang mo
@@ -1840,7 +1998,7 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                     manager=manager, telegram=telegram, now=now,
                     verdict_store=verdict_store, timeframe=timeframe,
                     close_store=pending_close_store,
-                    state_path=review_state_path)
+                    state_path=review_state_path, node_guard=node_guard)
             except Exception as exc:  # noqa: BLE001 — phong thu lop cuoi
                 tprint("term.live.portfolio_review_warn", cfg,
                        symbol=symbol, exc=exc)
@@ -1853,7 +2011,7 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                 _run_long_break_flat(
                     cfg, desk, symbol, feed=feed, mt5=mt5,
                     account=account, server=server, manager=manager,
-                    telegram=telegram, now=now)
+                    telegram=telegram, now=now, node_guard=node_guard)
             except Exception as exc:  # noqa: BLE001 — phong thu lop cuoi
                 tprint("term.live.long_break_flat_warn", cfg,
                        symbol=symbol, exc=exc)
@@ -1861,7 +2019,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                 save_guard_and_positions(guard, positions)
             except Exception as exc:  # noqa: BLE001 — khong crash chu ky vi ghi state
                 tprint("term.live.state_save_warn", cfg, symbol=symbol, exc=exc)
-            _maybe_send_alert(cfg, desk, result, telegram)
+            _maybe_send_alert(cfg, desk, result, telegram,
+                              node_guard=node_guard)
         except Exception as exc:  # noqa: BLE001 — 1 symbol loi khong crash chu ky
             tprint("term.live.symbol_error_skip", cfg, symbol=symbol, exc=exc)
             errors.append({"symbol": symbol, "error": str(exc)})
@@ -1892,6 +2051,8 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                "n_traded": n_traded, "n_recommended": n_recommended,
                "n_blocked": n_blocked, "n_observe": n_observe,
                "observe": observe_enabled(cfg),
+               "node_guard": (dict(guard_decision)
+                              if guard_decision else None),
                "errors": errors, "kill_switch_engaged": ks_engaged,
                "test_recommendation": test_result}
     tprint("term.live.cycle_summary", cfg, desk=desk, timeframe=timeframe, traded=n_traded, recommended=n_recommended, blocked=n_blocked, errors=len(errors))
@@ -1931,7 +2092,8 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                   sleep_fn=None, recommend_only=False, pending_store=None,
                   raw_post_state_path=None,
                   test_mode=False, offset_seconds=0, symbol_offsets=None,
-                  now_fn=None):
+                  now_fn=None, node_guard=None,
+                  guard_wait_max_s=None):
     """Lap chu ky live toi bien nen tiep theo, cho toi khi dung.
 
     interval_min: so phut giua 2 chu ky (mac dinh 15 — bien nen M15).
@@ -1963,62 +2125,88 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
     if max_cycles is not None and int(max_cycles) <= 0:
         raise ValueError(f"--max-cycles phai > 0 (nhan {max_cycles!r})")
     sleep = sleep_fn or time.sleep
+    # Node guard (Phase C): vong lap live la PRIMARY — claim
+    # heartbeat luc khoi dong (cho + kiem tra lai neu node kia
+    # dang active), adoption o chu ky dau sau claim, release khi
+    # dung sach. Khong token / guard tat -> None (hanh vi cu).
+    if node_guard is None:
+        node_guard = build_node_guard(cfg, primary=True)
+    if node_guard is not None:
+        set_active_guard(node_guard)
+        wait_for_active(node_guard, sleep_fn=sleep,
+                        max_wait_s=guard_wait_max_s)
     # Che do TEST (muc 76): gui khuyen nghi thu 1 lan duy nhat luc
     # khoi dong vong lap — khong gui lai moi chu ky.
     test_result = None
     if test_mode_enabled(test_mode):
         test_result = send_test_recommendation(
             cfg, feed_factory=feed_factory, mt5_module=mt5_module,
-            pending_store=pending_store, telegram=telegram)
+            pending_store=pending_store, telegram=telegram,
+            node_guard=node_guard)
     summaries = []
     cycle_no = 0
     aligned = bool(offset_seconds) or bool(symbol_offsets)
-    while max_cycles is None or cycle_no < int(max_cycles):
-        cycle_no += 1
-        cycle_epoch = None
-        if aligned:
-            # Can chinh (muc 90): cho toi moc bien + offset cua desk
-            # nay roi moi chay chu ky; moc do la cycle_epoch de
-            # run_live_cycle lech pha tung symbol ben trong.
-            now_s = (now_fn or time.time)()
-            cycle_epoch = _aligned_start_epoch(
-                interval_min, offset_seconds, now_s)
-            if cycle_epoch > now_s:
-                tprint("term.live.wait_next", cfg,
-                       wait=f"{cycle_epoch - now_s:.0f}",
-                       timeframe=timeframe)
-                sleep(cycle_epoch - now_s)
-        tprint("term.live.cycle_header", cfg, cycle=cycle_no, desk=desk)
-        try:
-            summary = run_live_cycle(
-                cfg, desk, symbols=symbols, timeframe=timeframe,
-                mt5_module=mt5_module, telegram=telegram,
-                feed_factory=feed_factory, volume=volume,
-                recommend_only=recommend_only,
-                pending_store=pending_store,
-                raw_post_state_path=raw_post_state_path,
-                symbol_offsets=symbol_offsets if aligned else None,
-                cycle_epoch=cycle_epoch,
-                sleep_fn=sleep if aligned else None,
-                now_fn=now_fn if aligned else None)
-        except Exception as exc:  # noqa: BLE001 — chu ky loi thi bo, chay chu ky sau
-            tprint("term.live.cycle_error", cfg, cycle=cycle_no, desk=desk, exc=exc)
-            summary = {"desk": desk, "timeframe": timeframe,
-                       "started_at": datetime.now(timezone.utc).isoformat(),
-                       "results": [], "n_traded": 0, "n_recommended": 0,
-                       "n_blocked": 0,
-                       "errors": [{"symbol": None, "error": str(exc)}],
-                       "test_recommendation": None}
-        if cycle_no == 1:
-            summary["test_recommendation"] = test_result
-        summaries.append(summary)
-        if max_cycles is not None and cycle_no >= int(max_cycles):
-            break
-        if aligned:
-            # Moc chu ky sau tinh lai tu dong ho tuong o dau vong —
-            # khong cong don thoi gian chay (no drift).
-            continue
-        wait = _seconds_until_next_boundary(interval_min)
-        tprint("term.live.wait_next", cfg, wait=f"{wait:.0f}", timeframe=timeframe)
-        sleep(wait)
+    try:
+        while max_cycles is None or cycle_no < int(max_cycles):
+            cycle_no += 1
+            cycle_epoch = None
+            if aligned:
+                # Can chinh (muc 90): cho toi moc bien + offset cua desk
+                # nay roi moi chay chu ky; moc do la cycle_epoch de
+                # run_live_cycle lech pha tung symbol ben trong.
+                now_s = (now_fn or time.time)()
+                cycle_epoch = _aligned_start_epoch(
+                    interval_min, offset_seconds, now_s)
+                if cycle_epoch > now_s:
+                    tprint("term.live.wait_next", cfg,
+                           wait=f"{cycle_epoch - now_s:.0f}",
+                           timeframe=timeframe)
+                    sleep(cycle_epoch - now_s)
+            tprint("term.live.cycle_header", cfg, cycle=cycle_no, desk=desk)
+            try:
+                summary = run_live_cycle(
+                    cfg, desk, symbols=symbols, timeframe=timeframe,
+                    mt5_module=mt5_module, telegram=telegram,
+                    feed_factory=feed_factory, volume=volume,
+                    recommend_only=recommend_only,
+                    pending_store=pending_store,
+                    raw_post_state_path=raw_post_state_path,
+                    symbol_offsets=symbol_offsets if aligned else None,
+                    cycle_epoch=cycle_epoch,
+                    sleep_fn=sleep if aligned else None,
+                    now_fn=now_fn if aligned else None,
+                    node_guard=node_guard,
+                    adopt=(cycle_no == 1))
+            except Exception as exc:  # noqa: BLE001 — chu ky loi thi bo, chay chu ky sau
+                tprint("term.live.cycle_error", cfg, cycle=cycle_no, desk=desk, exc=exc)
+                summary = {"desk": desk, "timeframe": timeframe,
+                           "started_at": datetime.now(timezone.utc).isoformat(),
+                           "results": [], "n_traded": 0, "n_recommended": 0,
+                           "n_blocked": 0,
+                           "errors": [{"symbol": None, "error": str(exc)}],
+                           "test_recommendation": None}
+            if cycle_no == 1:
+                summary["test_recommendation"] = test_result
+            summaries.append(summary)
+            # Node guard (Phase C): bi nhuong giua chung (node
+            # kia claim sau khi ta stale/force) -> cho + kiem tra
+            # lai truoc chu ky sau, khong chay tiep khi da nhuong.
+            guard_state = summary.get("node_guard") or {}
+            if (node_guard is not None
+                    and guard_state.get("role") == "yielded"):
+                wait_for_active(node_guard, sleep_fn=sleep,
+                                max_wait_s=guard_wait_max_s)
+            if max_cycles is not None and cycle_no >= int(max_cycles):
+                break
+            if aligned:
+                # Moc chu ky sau tinh lai tu dong ho tuong o dau vong —
+                # khong cong don thoi gian chay (no drift).
+                continue
+            wait = _seconds_until_next_boundary(interval_min)
+            tprint("term.live.wait_next", cfg, wait=f"{wait:.0f}", timeframe=timeframe)
+            sleep(wait)
+
+    finally:
+        if node_guard is not None:
+            node_guard.release()
     return summaries

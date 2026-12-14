@@ -246,6 +246,36 @@ def edit_message_reply_markup(chat_id, message_id, reply_markup=None, *,
     return False
 
 
+def get_updates_status(offset=None, timeout=30, *, token=None,
+                       cfg=None):
+    """get_updates + phan loai loi (Phase C).
+
+    Tra (updates | None, error_kind): error_kind None khi thanh
+    cong; "conflict" khi Telegram tra HTTP 409 (mot consumer
+    getUpdates khac dang poll cung bot — dau hieu node kia dang
+    chay listener); "transport" cho moi loi con lai (mang /
+    timeout / HTTP khac / thieu token). get_updates() o duoi giu
+    nguyen hop dong cu (None khi loi) cho caller cu.
+    """
+    token = _resolve_token(cfg, token)
+    if not token:
+        return None, "transport"
+    payload = {"timeout": timeout}
+    if offset is not None:
+        payload["offset"] = offset
+    status, body = _post("getUpdates", payload, token,
+                         timeout=timeout + 15, quiet=True)
+    if status == 409:
+        return None, "conflict"
+    if status is None or not _ok(status, body):
+        if status is not None:
+            print(f"CANH BAO Telegram: getUpdates that bai "
+                  f"(HTTP {status}, tra ve: {body}).")
+        return None, "transport"
+    result = body.get("result")
+    return (result if isinstance(result, list) else []), None
+
+
 def get_updates(offset=None, timeout=30, *, token=None, cfg=None):
     """Lay cac update moi tu Bot API (long polling).
 

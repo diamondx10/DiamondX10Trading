@@ -36,13 +36,15 @@ Telegram (bot @DiamondX10_bot) → chat riêng của ông chủ
 
 ## Giới hạn phải biết
 
-- **Chưa đặt lệnh live từ điện thoại (Phase A).** App MT5 Android
+- **Chưa đặt lệnh live từ điện thoại.** App MT5 Android
   không có API; đường lệnh của chương trình parity đi qua MT5
   desktop trong Wine + cầu nối rpyc có khóa (adapter đã xong và có
-  test hợp đồng, gồm cả `order_send`), nhưng live từ điện thoại
-  chỉ bật sau Phase B–D (launcher, khóa một-máy, kiểm chứng
-  parity + lệnh test-mode). Hiện điện thoại phân tích TA và chạy
-  backtest xác nhận XA-AW1 trên feed FTMO.
+  test hợp đồng, gồm cả `order_send`). Launcher OBSERVE (Phase
+  B) và khóa một-máy + nhận vị thế + chống trùng lệnh (Phase
+  C) đã xong; lệnh thật chỉ bật sau Phase D (kiểm chứng
+  parity + lệnh test-mode + tuần shadow). Hiện điện thoại
+  phân tích TA, chạy backtest xác nhận XA-AW1 trên feed FTMO
+  và chạy engine live ở chế độ OBSERVE.
 - **Feed khác FTMO.** Twelve Data là giá spot tổng hợp, nến lệch nhẹ
   so với feed FTMO trên Windows. Tín hiệu sát ngưỡng có thể khác
   nhau — đó là lý do có cảnh báo lệch, và bài đăng luôn ghi rõ
@@ -210,11 +212,20 @@ xong:** launcher live Termux (`bash run-live.sh`, kiểm tra bằng
 OBSERVE — tính tín hiệu, review, rule 104 và ghi log "would-be"
 nhưng không gửi lệnh thật, không gửi khuyến nghị bấm được; arm
 lệnh thật cần hai khóa (config + biến môi trường) và chỉ bật ở
-Phase D. Runbook Android live: `phone-ta/ANDROID-LIVE.md`. Còn
-lại: Phase C khóa một-máy + nhận lại vị thế khi khởi động,
+Phase D. **Phase C đã xong:** khóa một-máy Windows↔Android
+bằng heartbeat GitHub `ta/node-heartbeat.json` (node không
+active bị từ chối listener/lệnh/TA/rule 104; dừng sạch ghi
+marker `released`; kill switch lan truyền qua heartbeat;
+force cần hai khóa + cảnh báo Telegram), nhận lại vị thế khi
+trở thành active (vị thế DX10 vào sổ với tuổi thật, vị thế lạ
+watch-only, neo guard + baseline lỗ ngày từ deals), chống đặt
+lệnh trùng 20 phút, pending mang node_id (máy kia không thực
+thi được), listener xử lý Telegram 409. Runbook Android live +
+quy trình chuyển máy: `phone-ta/ANDROID-LIVE.md`. Còn lại:
 Phase D kiểm chứng parity + lệnh test-mode 0,01 lot từ điện
-thoại + tuần shadow, Phase E runbook chuyển máy. Lệnh live từ
-điện thoại chỉ bật sau khi Phase D đạt.
+thoại + tuần shadow + diễn tập chuyển máy, Phase E mục rule
+trong trading-principles. Lệnh live từ điện thoại chỉ bật sau
+khi Phase D đạt.
 
 ## Kiểm chứng đã làm (v2)
 

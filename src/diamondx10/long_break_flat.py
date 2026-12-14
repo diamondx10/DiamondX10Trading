@@ -278,6 +278,11 @@ def format_long_break_flat_notice(symbol, brk, outcomes):
                 f"Closed: #{pos['ticket']} {pos['side']} "
                 f"{pos['volume']:g} lot @ {item.get('price')} — "
                 f"realized P/L {item.get('pnl', 0.0):+.2f} USD")
+        elif item["status"] == "SKIPPED-FOREIGN":
+            lines.append(
+                f"Skipped (not a DX10 position): #{pos['ticket']} "
+                f"{pos['side']} {pos['volume']:g} lot — left open, "
+                "DX10 never closes foreign positions")
         else:
             lines.append(
                 f"FAILED to close: #{pos['ticket']} {pos['side']} "
@@ -335,6 +340,24 @@ def run_long_break_flat(cfg, desk, symbol, *, mt5=None, feed=None,
     outcomes = []
     for pos in positions:
         item = {"ticket": pos["ticket"], "position": pos}
+        # Phase C: foreign positions (not opened by DX10) are
+        # watch-only — rule 104 never closes them.
+        from .portfolio_review import is_foreign_position
+
+        if is_foreign_position(pos):
+            item.update({"status": "SKIPPED-FOREIGN"})
+            try:
+                log(symbol, "LONG-BREAK-FLAT-SKIP-FOREIGN",
+                    f"LONG-BREAK-FLAT (rule 104): foreign ticket "
+                    f"#{pos['ticket']} {pos['side']} "
+                    f"{pos['volume']:g} lot (magic "
+                    f"{pos.get('magic')}) skipped — DX10 never "
+                    "closes positions it did not open.",
+                    desk=desk, manager=manager)
+            except Exception:  # noqa: BLE001 — log loi khong hong
+                pass
+            outcomes.append(item)
+            continue
         try:
             result = execution.close_position(
                 mt5, symbol=symbol, position=pos, desk=desk,
