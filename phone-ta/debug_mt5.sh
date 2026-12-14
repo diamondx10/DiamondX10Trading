@@ -50,9 +50,9 @@ export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
 pgrep Xvfb >/dev/null || rm -f /tmp/.X55-lock /tmp/.X11-unix/X55
 pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/tmp/xvfb.log 2>&1 &)
 for i in $(seq 1 20); do [ -S /tmp/.X11-unix/X55 ] && break; sleep 1; done
-pgrep -f terminal64.exe >/dev/null || (wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable >/dev/null 2>&1 &)
+pgrep -f 'terminal6[4].exe' >/dev/null || (wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable >/tmp/terminal.log 2>&1 &)
 MT5LOG="/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/$(date +%Y%m%d).log"
-for i in $(seq 1 60); do grep -q "MCP started" "$MT5LOG" 2>/dev/null && break; sleep 5; done
+for i in $(seq 1 60); do grep -aq "M.C.P. .s.t.a.r.t.e.d" "$MT5LOG" 2>/dev/null && break; sleep 5; done
 echo "MT5 up, waiting 120s for MQL compilation..."
 sleep 120
 echo "MT5 + bridge starting (port 18812)"
@@ -65,10 +65,10 @@ echo "--- 4. start bridge session ---"
 nohup bash "$HOME/mt5bridge.sh" > "$HOME/mt5-session-$STAMP.log" 2>&1 &
 echo "bridge session pid: $!"
 
-echo "--- 5. wait for port 18812 (up to 420s) ---"
+echo "--- 5. wait for port 18812 (up to 600s) ---"
 python3 - <<'PY'
 import socket, subprocess, time
-for i in range(84):
+for i in range(120):
     s = socket.socket(); s.settimeout(3)
     try:
         s.connect(("127.0.0.1", 18812))
@@ -83,19 +83,23 @@ for i in range(84):
         print(f"t+{(i+1)*5}s procs(terminal+xvfb+bridge)={out}")
     time.sleep(5)
 else:
-    print("port still CLOSED after 420s")
+    print("port still CLOSED after 600s")
 PY
 
 echo "--- session log ---"
 cat "$HOME/mt5-session-$STAMP.log"
+echo "--- terminal stderr ---"
+cat "$ROOTFS/tmp/terminal.log" 2>/dev/null | tail -20
 echo "--- xvfb log ---"
 cat "$ROOTFS/tmp/xvfb.log" 2>/dev/null | tail -5
 mt5log
 
 echo "--- 6. test-mt5 ---"
-timeout 240 python3 phone-ta/phone_ta.py --test-mt5
+TEST_OUT=$(timeout 240 python3 phone-ta/phone_ta.py --test-mt5)
 TEST_EXIT=$?
+echo "$TEST_OUT"
 echo "test-mt5 EXIT:$TEST_EXIT"
+case "$TEST_OUT" in *"MT5 bridge OK"*) TEST_EXIT=0;; *) TEST_EXIT=1;; esac
 mt5log
 
 if [ "$TEST_EXIT" = "0" ]; then

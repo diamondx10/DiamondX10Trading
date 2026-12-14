@@ -1213,6 +1213,7 @@ def main():
                       "(đăng nhập tự động từ config.json)")
         except Exception as e:
             print(f"MT5 bridge FAILED: {e}")
+            sys.exit(1)
         return
     if "--once" in args or csvs:
         run_cycle(cfg, dry_run=dry_run, csvs=csvs)

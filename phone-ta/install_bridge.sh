@@ -104,15 +104,20 @@ for i in $(seq 1 20); do
   [ -S /tmp/.X11-unix/X55 ] && break
   sleep 1
 done
-pgrep -f terminal64.exe >/dev/null || \
-  (wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable >/dev/null 2>&1 &)
+# Bracket trick: plain -f terminal64.exe also matches this
+# session's own bash -lc argv (script text) and would skip
+# the launch. Terminal stderr goes to a file, not /dev/null,
+# so a failed launch leaves evidence.
+pgrep -f 'terminal6[4].exe' >/dev/null || \
+  (wine "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" /portable >/tmp/terminal.log 2>&1 &)
 # First start runs a full MQL recompilation under FEX; an
 # initialize() during it times out and the package kills the
 # terminal it launched (2026-12-14). Wait for the terminal log
 # MCP line, then give compilation time to finish.
 MT5LOG="/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/$(date +%Y%m%d).log"
 for i in $(seq 1 60); do
-  grep -q "MCP started" "$MT5LOG" 2>/dev/null && break
+  # MT5 log is UTF-16LE: plain grep never matches.
+  grep -aq "M.C.P. .s.t.a.r.t.e.d" "$MT5LOG" 2>/dev/null && break
   sleep 5
 done
 sleep 120
