@@ -5,7 +5,7 @@ import json
 import os
 import re
 import shutil
-from datetime import date
+from datetime import datetime, timezone
 from pathlib import Path
 
 LOG = Path(__file__).resolve().parents[2] / "decisions" / "decisions-log.csv"
@@ -17,6 +17,17 @@ HEADER = ["date", "desk", "symbol", "action", "reason", "manager"]
 EQUITY_STATE = Path(__file__).resolve().parents[2] / "decisions" / "equity-state.json"
 
 
+def utc_today():
+    """Ngay UTC hien tai (YYYY-MM-DD) — moc ngay duy nhat cua engine.
+
+    Phase D: decisions log, lo-trong-ngay, opened_date va baseline
+    adoption deu theo ngay UTC (truoc day log dung gio dia phuong
+    cua may, adoption dung UTC — 2 moc ngay khac nhau tren cung 1
+    node, va Windows/Android lech nhau theo mui gio may).
+    """
+    return datetime.now(timezone.utc).date().isoformat()
+
+
 def log_decision(symbol, action, reason, desk="DEMO", manager=""):
     LOG.parent.mkdir(parents=True, exist_ok=True)
     new = not LOG.exists()
@@ -24,7 +35,7 @@ def log_decision(symbol, action, reason, desk="DEMO", manager=""):
         w = csv.writer(f)
         if new:
             w.writerow(HEADER)
-        w.writerow([date.today().isoformat(), desk, symbol, action, reason, manager])
+        w.writerow([utc_today(), desk, symbol, action, reason, manager])
     return LOG
 
 

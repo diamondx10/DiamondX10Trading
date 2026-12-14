@@ -294,7 +294,8 @@ def test_adopted_zero_sl_tp_not_book_closed(tmp_decisions):
              "high": 4210.0, "low": 4195.0, "close": 4205.0}]
 
     class StubStrat:
-        def trailing_stop(self, entry, sl, direction, close, atr):
+        def trailing_stop(self, entry, sl, direction, close, atr,
+                          sl_initial=None):
             return sl
 
         def reversal_exit(self, direction, bars_):

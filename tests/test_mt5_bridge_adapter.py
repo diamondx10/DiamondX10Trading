@@ -236,7 +236,9 @@ def test_adapter_rates_feed_rate_to_bar(adapter):
                                         0, 3)
     assert len(rates) == 3
     bar = _rate_to_bar(rates[0], include_volume=True)
-    assert bar == {"time": 1700000000, "open": 100.0, "high": 101.0,
+    # Phase D: fake serves server-wall epoch 1700000000 (Nov, EET
+    # UTC+2); the adapter returns true UTC 1699992800.
+    assert bar == {"time": 1699992800, "open": 100.0, "high": 101.0,
                    "low": 99.0, "close": 100.5, "volume": 10.0}
 
 
@@ -269,7 +271,8 @@ def test_adapter_positions_materialize_for_engine(adapter):
     assert normalized["side"] == "BUY"
     assert normalized["entry"] == 3790.0
     assert normalized["volume"] == 0.02
-    assert normalized["opened_epoch"] == 1699990000.0
+    # Phase D: server-wall 1699990000 -> true UTC (EET, -2h).
+    assert normalized["opened_epoch"] == 1699982800.0
     assert adapter.positions_get()[0].ticket == 555
 
 

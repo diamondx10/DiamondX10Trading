@@ -37,6 +37,74 @@ MT5_TRADE_MODE_REAL = 1
 MT5_ORDER_TYPE_BUY = 0
 MT5_ORDER_TYPE_SELL = 1
 MT5_TRADE_RETCODE_DONE = 10009
+MT5_TRADE_RETCODE_DONE_PARTIAL = 10010
+
+# Phase D: ten retcode MT5 de thong bao loi doc duoc tren Telegram
+# + test khoa mapping (requote/invalid stops/market closed/...).
+RETCODE_NAMES = {
+    10004: "REQUOTE", 10006: "REJECT", 10007: "CANCEL",
+    10008: "PLACED", 10009: "DONE", 10010: "DONE_PARTIAL",
+    10011: "ERROR", 10012: "TIMEOUT", 10013: "INVALID_REQUEST",
+    10014: "INVALID_VOLUME", 10015: "INVALID_PRICE",
+    10016: "INVALID_STOPS", 10017: "TRADE_DISABLED",
+    10018: "MARKET_CLOSED", 10019: "NO_MONEY",
+    10020: "PRICE_CHANGED", 10021: "PRICE_OFF",
+    10022: "INVALID_EXPIRATION", 10023: "ORDER_CHANGED",
+    10024: "TOO_MANY_REQUESTS", 10026: "SERVER_DISABLES_AT",
+    10027: "AUTOTRADING_DISABLED", 10028: "LOCKED",
+    10029: "FROZEN", 10030: "INVALID_FILL", 10031: "NO_CONNECTION",
+    10032: "ONLY_REAL", 10033: "LIMIT_ORDERS",
+    10034: "LIMIT_VOLUME", 10035: "INVALID_ORDER",
+    10036: "POSITION_CLOSED", 10038: "INVALID_CLOSE_VOLUME",
+    10039: "CLOSE_ORDER_EXIST", 10040: "LIMIT_POSITIONS",
+    10041: "REJECT_CANCEL", 10042: "LONG_ONLY",
+    10043: "SHORT_ONLY", 10044: "CLOSE_ONLY",
+    10045: "FIFO_CLOSE",
+}
+
+
+def retcode_label(retcode):
+    """'10018 (MARKET_CLOSED)' hoac '10018' khi khong biet ten."""
+    name = RETCODE_NAMES.get(retcode)
+    return f"{retcode} ({name})" if name else f"{retcode}"
+
+
+def _readback_position(mt5, ticket):
+    """Vi the mo theo ticket -> (volume, price_open, sl, tp) | None.
+
+    Dung xac nhan partial fill (Phase D): retcode DONE_PARTIAL
+    nghia la lenh khop mot phan — khoi luong/gia that lay tu vi
+    the tren MT5, khong doan tu request.
+    """
+    if ticket is None:
+        return None
+    get = getattr(mt5, "positions_get", None)
+    if not callable(get):
+        return None
+    try:
+        raws = get(ticket=int(ticket))
+    except TypeError:
+        try:
+            raws = [r for r in (get() or [])
+                    if _deal_field(r, "ticket") == float(ticket)]
+        except Exception:  # noqa: BLE001
+            return None
+    except Exception:  # noqa: BLE001
+        return None
+    if not raws:
+        return None
+    raw = raws[0]
+
+    def _f(name):
+        value = raw.get(name) if isinstance(raw, dict) \
+            else getattr(raw, name, None)
+        try:
+            return float(value) if value is not None else None
+        except (TypeError, ValueError):
+            return None
+
+    return {"volume": _f("volume"), "price": _f("price_open"),
+            "sl": _f("sl"), "tp": _f("tp")}
 
 # Contract size mac dinh theo loai symbol (1 lot = bao nhieu don vi).
 CONTRACT_SIZES = {
@@ -492,16 +560,63 @@ def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
         raise RuntimeError(f"MT5 order_send returned None. MT5 error: {mt5.last_error()}")
     retcode = getattr(result, "retcode", None)
     done = getattr(mt5, "TRADE_RETCODE_DONE", MT5_TRADE_RETCODE_DONE)
+    partial_code = getattr(mt5, "TRADE_RETCODE_DONE_PARTIAL",
+                           MT5_TRADE_RETCODE_DONE_PARTIAL)
+    ticket = getattr(result, "order", None)
+    if retcode == partial_code:
+        # Phase D: khop mot phan — xac nhan khoi luong/gia that
+        # tu vi the tren MT5. Khong xac nhan duoc thi raise (lenh
+        # cho giu pending; idempotency + adoption doi chieu sau,
+        # khong dat trung).
+        readback = _readback_position(mt5, ticket)
+        if readback is None or not readback.get("volume"):
+            raise RuntimeError(
+                f"MT5 partially filled {symbol} {action} "
+                f"(retcode={retcode_label(retcode)}, order={ticket}) "
+                "but the open position could not be confirmed — "
+                "check MT5 before retrying")
+        filled_volume = readback["volume"]
+        fill_price = readback.get("price") or float(price)
+        log_decision(
+            symbol, action,
+            reason + f" [order {ticket}] PARTIAL FILL: "
+            f"{filled_volume:g} of {volume:g} lot @ {fill_price:g}",
+            desk=desk, manager=manager)
+        return {"status": "SENT", "request": request,
+                "order": ticket, "retcode": retcode,
+                "margin_check": margin_msg, "partial": True,
+                "filled_volume": filled_volume,
+                "fill_price": fill_price}
     if retcode != done:
         raise RuntimeError(
-            f"MT5 rejected the demo order {symbol} {action}: retcode={retcode}, "
+            f"MT5 rejected the demo order {symbol} {action}: "
+            f"retcode={retcode_label(retcode)}, "
             f"comment={getattr(result, 'comment', '')}"
         )
-    log_decision(symbol, action, reason + f" [order {getattr(result, 'order', '')}]",
+    # Gia/khoi luong khop that: OrderSendResult.price/volume khi
+    # co, khong thi readback vi the; cuoi cung roi ve request.
+    filled_volume = getattr(result, "volume", None)
+    fill_price = getattr(result, "price", None)
+    try:
+        filled_volume = float(filled_volume) if filled_volume else None
+    except (TypeError, ValueError):
+        filled_volume = None
+    try:
+        fill_price = float(fill_price) if fill_price else None
+    except (TypeError, ValueError):
+        fill_price = None
+    if filled_volume is None or fill_price is None:
+        readback = _readback_position(mt5, ticket)
+        if readback:
+            filled_volume = filled_volume or readback.get("volume")
+            fill_price = fill_price or readback.get("price")
+    log_decision(symbol, action, reason + f" [order {ticket}]",
                  desk=desk, manager=manager)
     return {"status": "SENT", "request": request,
-            "order": getattr(result, "order", None), "retcode": retcode,
-            "margin_check": margin_msg}
+            "order": ticket, "retcode": retcode,
+            "margin_check": margin_msg, "partial": False,
+            "filled_volume": filled_volume or float(volume),
+            "fill_price": fill_price or float(price)}
 
 
 def check_symbols_available(mt5, symbols, server=None, suffix=None):
@@ -662,23 +777,68 @@ def close_position(mt5, *, symbol, position, desk, manager, cfg=None,
         return {"status": "OBSERVE-CLOSED", "observe": True,
                 "request": request, "order": None, "price": price,
                 "pnl": would_pnl, "retcode": None}
-    result = mt5.order_send(request)
-    if result is None:
-        raise RuntimeError(
-            f"MT5 order_send returned None. MT5 error: {mt5.last_error()}")
-    retcode = getattr(result, "retcode", None)
-    if retcode != getattr(mt5, "TRADE_RETCODE_DONE", 10009):
+    # Phase D: DONE_PARTIAL khi dong — doc lai khoi luong con mo
+    # va dong tiep phan con lai (toi da 3 lan gui). Van con mo
+    # sau 3 lan thi raise ro rang (vi the con X lot) de nguoi goi
+    # giu so + bao dong, khong ghi dong ao.
+    done_code = getattr(mt5, "TRADE_RETCODE_DONE", 10009)
+    partial_code = getattr(mt5, "TRADE_RETCODE_DONE_PARTIAL",
+                           MT5_TRADE_RETCODE_DONE_PARTIAL)
+    remaining = volume
+    attempts = 0
+    result = None
+    retcode = None
+    partial_seen = False
+    while attempts < 3:
+        attempts += 1
+        request = dict(request, volume=remaining)
+        result = mt5.order_send(request)
+        if result is None:
+            raise RuntimeError(
+                f"MT5 order_send returned None. MT5 error: "
+                f"{mt5.last_error()}")
+        retcode = getattr(result, "retcode", None)
+        if retcode == done_code:
+            remaining = 0.0
+            break
+        if retcode == partial_code:
+            partial_seen = True
+            readback = _readback_position(mt5, ticket)
+            if readback is None or not readback.get("volume"):
+                remaining = 0.0  # khong con vi the mo — da dong het
+                break
+            remaining = readback["volume"]
+            # Gia dong lan tiep theo lay tick moi nhat.
+            if callable(tick_fn):
+                try:
+                    fresh = tick_fn(broker_symbol or symbol)
+                    fresh_price = _tick_field(
+                        fresh, "bid" if side == "BUY" else "ask") \
+                        if fresh is not None else None
+                    if fresh_price and fresh_price > 0:
+                        price = fresh_price
+                        request = dict(request, price=price)
+                except Exception:  # noqa: BLE001 — giu gia cu
+                    pass
+            continue
         comment = getattr(result, "comment", "") or ""
         raise RuntimeError(
             f"MT5 rejected the close of {symbol} ticket {ticket}: "
-            f"retcode={retcode}, comment={comment}")
+            f"retcode={retcode_label(retcode)}, comment={comment}")
+    if remaining > 0:
+        raise RuntimeError(
+            f"Close of {symbol} ticket {ticket} partially filled "
+            f"after {attempts} attempts: {remaining:g} lot still "
+            "open on MT5 — position NOT closed")
     pnl = _realized_pnl(mt5, ticket, position.get("profit"))
     log_decision(
         symbol, "CLOSE",
         f"CLOSE {side} {symbol} {volume:g} lot @ {price} "
         f"(ticket {ticket}) realized P/L {pnl:.2f} USD "
-        f"({reason_label or 'portfolio review, rule 99'})",
+        f"({reason_label or 'portfolio review, rule 99'})"
+        + (" [partial fills]" if partial_seen else ""),
         desk=desk, manager=manager)
     return {"status": "CLOSED", "request": request,
             "order": getattr(result, "order", None), "price": price,
-            "pnl": pnl, "retcode": retcode}
+            "pnl": pnl, "retcode": retcode, "attempts": attempts,
+            "partial": partial_seen}

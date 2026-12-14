@@ -2,9 +2,13 @@
 """DX10 MT5 bridge server (Phase A — hardened whitelist service).
 
 Runs under the WINDOWS Python inside the Wine prefix (next to MT5).
-Serves a whitelisted rpyc service on 127.0.0.1:18812: ONLY the 14
-MetaTrader5 functions the DiamondX10 engine uses, plus the two
-phone-TA helpers (dx_account / dx_rates). Every call requires a
+Serves a whitelisted rpyc service on 127.0.0.1:18812: ONLY the 15
+MetaTrader5 functions the DiamondX10 engine uses (Phase D added
+terminal_info for the listener AutoTrading gate), plus the two
+phone-TA helpers (dx_account / dx_rates). Times stay RAW
+server-wall epochs on the wire; clients convert (engine adapter
+and phone_ta.py each own their server->UTC conversion). Every
+call requires a
 shared-secret authenticate() first; there is no eval / module access
 (the old classic SlaveService is gone — it gave any local app full
 code execution next to an order-capable MT5 session).
@@ -58,7 +62,7 @@ _RATE_FIELDS = ("time", "open", "high", "low", "close",
 _PRIMITIVES = (int, float, str, bool)
 
 
-def _materialize(obj):
+def _materialize_dict(obj):
     """MT5 result object -> plain dict of primitives (or None)."""
     if obj is None:
         return None
@@ -78,31 +82,48 @@ def _materialize(obj):
     return out
 
 
+def _materialize(obj):
+    """MT5 result object -> JSON string (or None).
+
+    A JSON string crosses rpyc by value in one transfer; a dict
+    crosses by reference and costs the client one sync request
+    per field (Phase D profile). The adapter json.loads it.
+    """
+    out = _materialize_dict(obj)
+    return None if out is None else json.dumps(out)
+
+
 def _materialize_rates(rates):
-    """copy_rates_* result -> list of plain rate dicts (or None)."""
+    """copy_rates_* result -> tuple of rate tuples (or None).
+
+    Tuples of primitives cross rpyc by value (brine) in one
+    transfer; a list of dicts crosses by reference and costs the
+    client one sync request per field (Phase D profile: a
+    3,400-bar fetch took seconds). Field order: time, open, high,
+    low, close, tick_volume, spread, real_volume — the adapter
+    rebuilds rate objects client-side.
+    """
     if rates is None:
         return None
     out = []
     for row in rates:
         try:
-            out.append({
-                "time": int(row[0]), "open": float(row[1]),
-                "high": float(row[2]), "low": float(row[3]),
-                "close": float(row[4]),
-                "tick_volume": float(row[5]) if len(row) > 5 else 0.0,
-                "spread": int(row[6]) if len(row) > 6 else 0,
-                "real_volume": float(row[7]) if len(row) > 7 else 0.0,
-            })
+            out.append((
+                int(row[0]), float(row[1]), float(row[2]),
+                float(row[3]), float(row[4]),
+                float(row[5]) if len(row) > 5 else 0.0,
+                int(row[6]) if len(row) > 6 else 0,
+                float(row[7]) if len(row) > 7 else 0.0,
+            ))
         except (TypeError, IndexError, ValueError):
-            out.append({
-                "time": int(row.time), "open": float(row.open),
-                "high": float(row.high), "low": float(row.low),
-                "close": float(row.close),
-                "tick_volume": float(getattr(row, "tick_volume", 0.0) or 0.0),
-                "spread": int(getattr(row, "spread", 0) or 0),
-                "real_volume": float(getattr(row, "real_volume", 0.0) or 0.0),
-            })
-    return out
+            out.append((
+                int(row.time), float(row.open), float(row.high),
+                float(row.low), float(row.close),
+                float(getattr(row, "tick_volume", 0.0) or 0.0),
+                int(getattr(row, "spread", 0) or 0),
+                float(getattr(row, "real_volume", 0.0) or 0.0),
+            ))
+    return tuple(out)
 
 
 def _sanitize_request(request):
@@ -174,7 +195,7 @@ def make_service_class(mt5_module, secret):
                 value = getattr(self._mt5, name, None)
                 if isinstance(value, int):
                     out[name] = int(value)
-            return out
+            return json.dumps(out)
 
         # --- the 14 engine functions ------------------------------
         def exposed_initialize(self, path=None):
@@ -211,6 +232,9 @@ def make_service_class(mt5_module, secret):
         def exposed_symbol_info_tick(self, name):
             return _materialize(self._call("symbol_info_tick", str(name)))
 
+        def exposed_terminal_info(self):
+            return _materialize(self._call("terminal_info"))
+
         def exposed_copy_rates_from_pos(self, symbol, timeframe,
                                         start_pos, count):
             rates = self._call("copy_rates_from_pos", str(symbol),
@@ -244,7 +268,8 @@ def make_service_class(mt5_module, secret):
             positions = self._call("positions_get", **kwargs)
             if positions is None:
                 return None
-            return [_materialize(p) for p in positions]
+            return json.dumps(
+                [_materialize_dict(p) for p in positions])
 
         def exposed_history_deals_get(self, date_from=None, date_to=None,
                                       group=None, ticket=None,
@@ -264,7 +289,7 @@ def make_service_class(mt5_module, secret):
                     _epoch_to_naive(date_to or 0), **kwargs)
             if deals is None:
                 return None
-            return [_materialize(d) for d in deals]
+            return json.dumps([_materialize_dict(d) for d in deals])
 
         # --- phone-TA helpers (same shapes phone_ta.py already uses)
         def exposed_dx_account(self):
@@ -283,16 +308,19 @@ def make_service_class(mt5_module, secret):
                     str(symbol), int(timeframe), 0, int(count))
             if rates is None:
                 return None
+            # Tuples cross rpyc by value in one transfer (lists
+            # would cost a sync request per element client-side).
             out = []
             for row in rates:
                 try:
-                    out.append([int(row[0]), float(row[1]), float(row[2]),
-                                float(row[3]), float(row[4])])
+                    out.append((int(row[0]), float(row[1]),
+                                float(row[2]), float(row[3]),
+                                float(row[4])))
                 except (TypeError, IndexError, ValueError):
-                    out.append([int(row.time), float(row.open),
+                    out.append((int(row.time), float(row.open),
                                 float(row.high), float(row.low),
-                                float(row.close)])
-            return out
+                                float(row.close)))
+            return tuple(out)
 
     return MT5BridgeService
 

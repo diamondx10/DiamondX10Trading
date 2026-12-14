@@ -201,8 +201,11 @@ def test_feed_trial_bars_and_ticks_use_m_name():
     bars = feed.bars(3)
     assert len(bars) == 3
     assert mt5.rate_symbols == ["EURUSDm"]
-    assert feed.latest_price() == 101.5
+    # Phase D: __init__ lay 1 tick hieu chuan offset server->UTC
+    # (ten *m), latest_price lay tick thu hai.
     assert mt5.tick_symbols == ["EURUSDm"]
+    assert feed.latest_price() == 101.5
+    assert mt5.tick_symbols == ["EURUSDm", "EURUSDm"]
     # latest_price(symbol khac) cung giai quyet + cache theo nhu cau.
     assert feed.latest_price("XAUUSD") == 101.5
     assert mt5.tick_symbols[-1] == "XAUUSDm"
@@ -217,8 +220,10 @@ def test_feed_real_uses_no_suffix():
     assert mt5.selected == ["EURUSD"]
     feed.bars(2)
     assert mt5.rate_symbols == ["EURUSD"]
-    feed.latest_price()
+    # Phase D: tick hieu chuan luc __init__ + tick cua latest_price.
     assert mt5.tick_symbols == ["EURUSD"]
+    feed.latest_price()
+    assert mt5.tick_symbols == ["EURUSD", "EURUSD"]
 
 
 def test_feed_trial_falls_back_to_canonical_when_m_missing():

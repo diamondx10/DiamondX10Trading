@@ -1,10 +1,12 @@
 """Android backfill tests: phone-ta/backfill_ftmo.py.
 
-A fake bridge adapter generates deterministic server-epoch bars;
-backfill must store true-UTC epochs (history.py contract) with the
-phone_ta EET/EEST conversion, chunk at 180 days, skip covered
+Phase D contract: the bridge adapter converts MT5 server-wall
+epochs to true UTC at the boundary (data/server_time.py), so the
+fake adapter here speaks UTC (range args and bar times) and
+backfill must store bars as-is, chunk at 180 days, skip covered
 chunks on re-run (resume), and read back identically through
-HistoryStore.
+HistoryStore. The EET/EEST conversion itself is covered by the
+server_time tests below + tests/test_phase_d_time.py.
 """
 import importlib.util
 import sys
@@ -25,8 +27,8 @@ _spec.loader.exec_module(backfill)
 STEP = {15: 900, 16385: 3600, 16408: 86400}
 
 
-def _ohlc(server_epoch):
-    base = 2000.0 + (server_epoch % 100000) / 1000.0
+def _ohlc(utc_epoch):
+    base = 2000.0 + (utc_epoch % 100000) / 1000.0
     return base, base + 1.0, base - 1.0, base + 0.5
 
 
@@ -60,21 +62,25 @@ def _epoch(y, m, d):
 
 
 def test_server_to_utc_conversion_dst_boundary():
+    # Phase D: conversion lives in data/server_time.py (adapter
+    # boundary); backfill no longer converts. Same DST cases.
+    from diamondx10.data.server_time import server_epoch_to_utc_epoch
+
     # Winter: server = UTC+2. Server epoch of 2024-01-15 12:00 wall.
     winter_server = _epoch(2024, 1, 15) + 12 * 3600
-    assert backfill.server_epoch_to_utc_epoch(winter_server) == \
+    assert server_epoch_to_utc_epoch(winter_server) == \
         winter_server - 2 * 3600
     # Summer: server = UTC+3.
     summer_server = _epoch(2024, 7, 15) + 12 * 3600
-    assert backfill.server_epoch_to_utc_epoch(summer_server) == \
+    assert server_epoch_to_utc_epoch(summer_server) == \
         summer_server - 3 * 3600
     # DST switch 2024-03-31 01:00 UTC: 00:30 UTC is still +2,
     # 01:30 UTC is +3 (server wall 03:30).
     before = _epoch(2024, 3, 31) + 2 * 3600 + 1800  # wall 02:30 -> UTC 00:30
-    assert backfill.server_epoch_to_utc_epoch(before) == \
+    assert server_epoch_to_utc_epoch(before) == \
         _epoch(2024, 3, 31) + 1800
     after = _epoch(2024, 3, 31) + 4 * 3600 + 1800  # wall 04:30 -> UTC 01:30
-    assert backfill.server_epoch_to_utc_epoch(after) == \
+    assert server_epoch_to_utc_epoch(after) == \
         _epoch(2024, 3, 31) + 3600 + 1800
 
 
@@ -93,13 +99,11 @@ def test_backfill_stores_utc_bars_readable_via_history_store(tmp_path):
     # 5 days of M15, continuous grid (fake has no weekend gaps).
     assert len(bars) == 5 * 96
     assert all(b2 - b1 == 900 for b1, b2 in zip(times, times[1:]))
-    # OHLC identical to generator at the corresponding server epoch.
+    # OHLC identical to generator at the bar's UTC epoch (stored
+    # as-is — adapter already converted; a double conversion
+    # would shift times by 2-3h and break this).
     for bar in bars[::37]:
-        server_epoch = bar["time"] + \
-            backfill.server_offset_hours(
-                datetime.fromtimestamp(bar["time"],
-                                       tz=timezone.utc)) * 3600
-        o, h, l, c = _ohlc(server_epoch)
+        o, h, l, c = _ohlc(bar["time"])
         assert (bar["open"], bar["high"], bar["low"], bar["close"]) == \
             (o, h, l, c)
         assert bar["volume"] == 7.0
@@ -114,7 +118,8 @@ def test_backfill_chunking_180_days(tmp_path):
                               log=lambda *a: None)
     assert len(adapter.calls) == 3  # 365 days / 180-day chunks
     for _sym, _tf, frm, to in adapter.calls:
-        assert to - frm <= 180 * 86400 + backfill.QUERY_PAD_SECONDS
+        # Phase D: exact UTC chunks, no server-offset pad.
+        assert to - frm <= 180 * 86400
 
 
 def test_backfill_resume_skips_covered_chunks(tmp_path):

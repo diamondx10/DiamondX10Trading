@@ -54,22 +54,40 @@ wine --version
 '
 
 echo "-- 3/5 Tạo Wine prefix và cài MT5 --"
+# Ghi log bước 3 ra file + in đuôi log khi lỗi: lỗi bước này từng
+# trôi khỏi màn hình trên máy thật (2026-12-14) nên không chẩn
+# đoán được. Marker 3a-3d cho biết dừng ở đâu.
+set -o pipefail
 proot-distro login ubuntu -- bash -lc '
 set -e
 export WINEPREFIX=/root/.mt5 WINEARCH=win64 WINEDEBUG=-all DISPLAY=:55
-Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &
+echo "3a: bật Xvfb :55..."
+pgrep Xvfb >/dev/null || (Xvfb :55 -screen 0 1600x900x24 >/dev/null 2>&1 &)
 sleep 2
-wine wineboot --init
+echo "3b: wineboot --init (dưới FEX có thể mất vài phút)..."
+timeout 900 wine wineboot --init
+echo "3c: tải mt5setup.exe..."
 cd /tmp
 if [ ! -f mt5setup.exe ]; then
   wget -O mt5setup.exe https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe
 fi
-timeout 600 wine mt5setup.exe /auto || true
+ls -la mt5setup.exe
+echo "3d: chạy mt5setup.exe /auto (tối đa 15 phút)..."
+timeout 900 wine mt5setup.exe /auto || true
 sleep 5
-test -f "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" \
-  && echo "MT5 đã cài: terminal64.exe tồn tại" \
-  || { echo "Cài MT5 chưa xong — terminal64.exe không tồn tại. Chạy lại: bash run.sh --install-mt5"; exit 1; }
-'
+if [ -f "/root/.mt5/drive_c/Program Files/MetaTrader 5/terminal64.exe" ]; then
+  echo "MT5 đã cài: terminal64.exe tồn tại"
+else
+  echo "Cài MT5 chưa xong — terminal64.exe không tồn tại."
+  ls -la "/root/.mt5/drive_c/Program Files/" 2>/dev/null || true
+  exit 1
+fi
+' 2>&1 | tee "$HOME/mt5-install.log" || {
+  echo "== Bước 3 lỗi — 40 dòng cuối của ~/mt5-install.log =="
+  tail -40 "$HOME/mt5-install.log"
+  echo "Gửi đoạn log trên cho Muse để chẩn đoán. Chạy lại: bash run.sh"
+  exit 1
+}
 
 echo "-- 4/5 Tạo lệnh bật MT5 --"
 cat > "$HOME/mt5.sh" <<'EOS'

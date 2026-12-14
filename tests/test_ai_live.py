@@ -613,8 +613,8 @@ def test_live_corrupt_model_trades_normally(tmp_decisions, tmp_path, capfd):
     assert "Traceback" not in out
 
 
-def test_live_fetches_81_bars_when_model_present(tmp_decisions, tmp_path,
-                                                 monkeypatch):
+def test_live_fetches_301_bars_when_model_present(tmp_decisions, tmp_path,
+                                                  monkeypatch):
     cfg = cfg_with_models(tmp_path)
     install_fake_model(monkeypatch, tmp_path, probs=(0.1, 0.2, 0.7))
     mt5 = FakeMT5Live()
@@ -622,7 +622,10 @@ def test_live_fetches_81_bars_when_model_present(tmp_decisions, tmp_path,
     result = call_process_symbol(cfg, mt5, feed, tmp_path=tmp_path,
                                  htf_bars=htf_bars_for(trend_bars()))
     assert result["status"] == "TRADED"
-    assert feed.bars_requested == [81]
+    # Phase D: cua so live 300 nen (ADX EWM can du lich su de khop
+    # backtest) + 1 nen du phong cho nen dang hinh thanh bi loai —
+    # lon hon nhu cau 81 nen cua AI nen AI van du du lieu.
+    assert feed.bars_requested == [301]
     # Live tu fetch bar peer (2 peer x 100 bar) khi co model.
     assert feed.peer_bars_requested == [("XAUUSD", 100),
                                         ("BTCUSD", 100)]

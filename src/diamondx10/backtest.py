@@ -81,6 +81,10 @@ from .strategies.registry import (
 from .strategies.soft_rules import resolve_soft_rules
 
 WARMUP_BARS = 20
+
+# So phut moi nen theo khung (Phase D: cua so trend chi lay bar
+# DA DONG — can thoi luong nen trend de tinh thoi gian dong cua).
+_TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "D1": 1440}
 DEFAULT_FEE_PCT = 0.02
 DEFAULT_SLIPPAGE_PCT = 0.01
 # So bar toi thieu de backtest tu kho lich su (Phase C): moi doan
@@ -429,9 +433,13 @@ def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
                            [b["low"] for b in history],
                            [b["close"] for b in history], atr_period)
             if atr_val:
+                # Phase D: khoang cach kich hoat tu SL goc (nhu live
+                # reconcile) — tu SL hien tai thi trailing dung han
+                # sau khi ve hoa von.
                 position["sl"] = strategy.trailing_stop(
                     position["entry"], position["sl"],
-                    position["direction"], bar["close"], atr_val)
+                    position["direction"], bar["close"], atr_val,
+                    sl_initial=position["sl_initial"])
             # 2. SL truoc, TP sau (cung bar cham ca hai -> uu tien SL).
             exit_price = None
             exit_reason = None
@@ -486,14 +494,22 @@ def _run_segment(strategy, bars, *, symbol, capital, risk_pct,
                     d1_adx = quant.adx_at(bar["time"])
                     d1_persist = quant.persist_at(bar["time"])
             if mtf_on:
-                # Bar trend den thoi diem bar entry hien tai (chi bar
-                # da dong truoc/gan nhat — khong nhin tuong lai),
-                # gioi han trend_bars bar gan nhat theo config.
-                # Luu y: bar H1 co time <= time bar M15 co the van
-                # dang chay (chua dong) — cung xap xi nhu live se
-                # dung; chua co co che chi lay H1 da dong o v1.
+                # Bar trend DA DONG tai thoi diem bar entry dong
+                # cua (Phase D parity): bar H1 chi vao cua so khi
+                # thoi gian dong cua no (time + trend_seconds) <=
+                # thoi gian dong cua bar M15 hien tai (time +
+                # bar_seconds). Truoc Phase D cua so lay ca bar H1
+                # dang chay voi gia dong CUOI CUNG cua no (lookahead
+                # so voi live, noi gia dong H1 chi la gia tam thoi);
+                # live nay cung bo bar H1 dang chay nen 2 duong
+                # khop nhau. Gioi han trend_bars bar gan nhat.
+                trend_seconds = _TF_MINUTES.get(
+                    tf_cfg["trend"], 60) * 60
+                bar_seconds = (bars[1]["time"] - bars[0]["time"]
+                               if len(bars) > 1 else 900)
+                close_epoch = bar["time"] + bar_seconds
                 window = [b for b in trend_bars
-                          if b["time"] <= bar["time"]]
+                          if b["time"] + trend_seconds <= close_epoch]
                 window = window[-tf_cfg["trend_bars"]:]
                 trend = compute_htf_trend(
                     window, cfg, timeframe=tf_cfg["trend"],

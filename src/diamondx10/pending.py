@@ -25,7 +25,11 @@ DEFAULT_PATH = (Path(__file__).resolve().parents[2] / "decisions"
                 / "pending-orders.json")
 
 FIELDS = ("desk", "manager", "symbol", "action", "entry", "sl", "tp",
-          "volume", "risk_usd", "test")
+          "volume", "risk_usd", "test",
+          # Phase D: moc nen tin hieu + ATR luc khuyen nghi, de
+          # listener ghi so vi the dung (time_exit tinh tu nen vao
+          # lenh, trailing/adoption can ATR). Thieu thi None.
+          "signal_bar_time", "atr")
 
 ERR_NOT_FOUND = "khong tim thay lenh"
 ERR_EXPIRED = "lenh da het han"

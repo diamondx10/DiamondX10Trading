@@ -19,8 +19,13 @@ Contract with the engine (mirrors the native package):
   terminal is already chosen).
 - shutdown() closes THIS process's bridge connection only; it never
   shuts the shared terminal down (other node processes keep working).
-- Bar times pass through raw (server-wall epoch), identical to the
-  Windows feed convention, so both nodes compute identical signals.
+- Times are TRUE UTC epochs (Phase D): MT5 server-wall epochs
+  convert server->UTC on every result (rates, tick, positions,
+  deals) and range requests convert UTC->server, via
+  data.server_time.ServerTimeConverter — identical semantics
+  to the Windows native path (UtcNormalizingMT5) and to the
+  Dukascopy-validated backtest. The bridge itself stays raw:
+  conversion lives here, phone_ta.py converts its own dx_rates.
 
 Retry policy: read-only calls reconnect once after a dropped
 connection; order_send NEVER retries (a lost reply after execution
@@ -30,9 +35,12 @@ import calendar
 import json
 import os
 import threading
+import time as _time
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
+
+from .server_time import ServerTimeConverter
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 18812
@@ -64,8 +72,11 @@ _RETRYABLE = frozenset({
     "initialize", "login", "last_error", "account_info", "symbol_info",
     "symbol_select", "symbol_info_tick", "copy_rates_from_pos",
     "copy_rates_range", "order_check", "positions_get",
-    "history_deals_get", "constants",
+    "history_deals_get", "constants", "terminal_info",
 })
+
+_TIME_FIELDS = ("time", "time_update")
+_MSC_FIELDS = ("time_msc", "time_update_msc")
 
 
 def _to_epoch(value):
@@ -87,10 +98,21 @@ def _to_epoch(value):
 def _plain(data):
     """rpyc netref containers -> plain local dict/list/primitives.
 
-    rpyc may hand back dict/list proxies (netrefs) instead of
-    by-value copies; dict(proxy) does not work on them, so walk the
-    structure explicitly. Primitives pass through unchanged.
+    rpyc hands back dict/list proxies (netrefs) instead of
+    by-value copies; walking them field-by-field costs one sync
+    request per field. The bridge therefore sends bulk data as
+    tuples (rates) and result objects as JSON strings — both
+    cross by value in one transfer. The explicit walk remains
+    for older bridges returning netref dicts/lists.
     """
+    if isinstance(data, str) and data[:1] in ("{", "["):
+        try:
+            parsed = json.loads(data)
+        except ValueError:
+            return data
+        if isinstance(parsed, (dict, list)):
+            return parsed
+        return data
     if data is None or isinstance(data, (int, float, str, bool)):
         return data
     if isinstance(data, dict):
@@ -142,15 +164,51 @@ class MT5BridgeAdapter:
     """MetaTrader5-shaped adapter backed by the phone rpyc bridge."""
 
     def __init__(self, host=DEFAULT_HOST, port=DEFAULT_PORT, secret="",
-                 connect_fn=None):
+                 connect_fn=None, converter=None, now_fn=None):
         self.host = str(host)
         self.port = int(port)
         self._secret = str(secret or "")
         self._connect_fn = connect_fn  # test seam: () -> rpyc conn
         self._conn = None
         self._lock = threading.Lock()
+        self.time_converter = converter or ServerTimeConverter()
+        self._now_fn = now_fn or _time.time
         for name, value in _FALLBACK_CONSTANTS.items():
             setattr(self, name, value)
+
+    # --- Phase D time conversion (server-wall <-> true UTC) -----
+    def _convert_times(self, obj):
+        if obj is None:
+            return None
+        for name in _TIME_FIELDS:
+            value = getattr(obj, name, None)
+            if isinstance(value, (int, float)) and value:
+                setattr(obj, name,
+                        self.time_converter.server_to_utc(int(value)))
+        for name in _MSC_FIELDS:
+            value = getattr(obj, name, None)
+            if isinstance(value, (int, float)) and value:
+                utc_s = self.time_converter.server_to_utc(
+                    int(value) // 1000)
+                setattr(obj, name, utc_s * 1000 + int(value) % 1000)
+        return obj
+
+    def _convert_rates(self, rates):
+        if rates is None:
+            return None
+        if not rates:
+            return []
+        converted = self.time_converter.convert_rate_times(
+            [int(r.time) for r in rates])
+        for rate, utc_time in zip(rates, converted):
+            rate.time = utc_time
+        return rates
+
+    def _to_server_epoch(self, value):
+        utc_epoch = _to_epoch(value)
+        if utc_epoch is None:
+            return None
+        return self.time_converter.utc_to_server(utc_epoch)
 
     # --- connection ------------------------------------------------
     def _connect(self):
@@ -235,39 +293,86 @@ class MT5BridgeAdapter:
         return bool(self._call("symbol_select", str(name), bool(enable)))
 
     def symbol_info_tick(self, name):
-        return _ns(self._call("symbol_info_tick", str(name)))
+        tick = _ns(self._call("symbol_info_tick", str(name)))
+        if tick is not None:
+            self.time_converter.calibrate(
+                getattr(tick, "time", None), self._now_fn())
+        return self._convert_times(tick)
+
+    def terminal_info(self):
+        return _ns(self._call("terminal_info"))
+
+    def _rates_result(self, raw):
+        """Bridge rates -> rate namespaces.
+
+        Current bridge returns a tuple of tuples (by-value brine
+        transfer; field order time/open/high/low/close/
+        tick_volume/spread/real_volume). Older bridges returned a
+        list of dicts (netref walk) — still accepted.
+        """
+        if raw is None:
+            return None
+        if isinstance(raw, tuple):
+            return [SimpleNamespace(
+                time=int(r[0]), open=float(r[1]), high=float(r[2]),
+                low=float(r[3]), close=float(r[4]),
+                tick_volume=float(r[5]) if len(r) > 5 else 0.0,
+                spread=int(r[6]) if len(r) > 6 else 0,
+                real_volume=float(r[7]) if len(r) > 7 else 0.0)
+                for r in raw]
+        return _ns_list(raw)
 
     def copy_rates_from_pos(self, symbol, timeframe, start_pos, count):
-        return _ns_list(self._call("copy_rates_from_pos", str(symbol),
-                                   int(timeframe), int(start_pos),
-                                   int(count)))
+        return self._convert_rates(self._rates_result(self._call(
+            "copy_rates_from_pos", str(symbol), int(timeframe),
+            int(start_pos), int(count))))
 
     def copy_rates_range(self, symbol, timeframe, date_from, date_to):
-        return _ns_list(self._call("copy_rates_range", str(symbol),
-                                   int(timeframe), _to_epoch(date_from),
-                                   _to_epoch(date_to)))
+        return self._convert_rates(self._rates_result(self._call(
+            "copy_rates_range", str(symbol), int(timeframe),
+            self._to_server_epoch(date_from),
+            self._to_server_epoch(date_to))))
+
+    def _convert_request(self, request):
+        # Engine never sets expiration (market deals); convert
+        # defensively so a UTC epoch can never reach MT5 raw.
+        if isinstance(request, dict) and request.get("expiration"):
+            request = dict(request)
+            request["expiration"] = self.time_converter.utc_to_server(
+                _to_epoch(request["expiration"]))
+        return request
 
     def order_check(self, request):
-        return _ns(self._call("order_check",
-                              _sanitize_request(request)))
+        return _ns(self._call(
+            "order_check",
+            _sanitize_request(self._convert_request(request))))
 
     def order_send(self, request):
-        return _ns(self._call("order_send", _sanitize_request(request)))
+        return _ns(self._call(
+            "order_send",
+            _sanitize_request(self._convert_request(request))))
 
     def positions_get(self, symbol=None, group=None, ticket=None):
-        return _ns_list(self._call(
+        positions = _ns_list(self._call(
             "positions_get",
             None if symbol is None else str(symbol),
             None if group is None else str(group),
             None if ticket is None else int(ticket)))
+        if positions is None:
+            return None
+        return [self._convert_times(p) for p in positions]
 
     def history_deals_get(self, date_from=None, date_to=None,
                           group=None, ticket=None, position=None):
-        return _ns_list(self._call(
-            "history_deals_get", _to_epoch(date_from), _to_epoch(date_to),
+        deals = _ns_list(self._call(
+            "history_deals_get", self._to_server_epoch(date_from),
+            self._to_server_epoch(date_to),
             None if group is None else str(group),
             None if ticket is None else int(ticket),
             None if position is None else int(position)))
+        if deals is None:
+            return None
+        return [self._convert_times(d) for d in deals]
 
 
 def _phone_config_secret():

@@ -1,7 +1,7 @@
 """Risk: position sizing theo % rui ro, stop-loss, gioi han drawdown."""
 import csv
 import re
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 
@@ -232,13 +232,16 @@ _PNL_RE = re.compile(r"P&L\s+(-?\d+(?:\.\d+)?)\s*USD")
 
 
 def today_pnl_from_log_rows(rows, day=None):
-    """Tong P&L da thuc hien trong ngay `day` (mac dinh hom nay), cong
-    tu cac dong CLOSE trong decisions log. Moi dong CLOSE deu ghi
+    """Tong P&L da thuc hien trong ngay `day` (mac dinh hom nay UTC —
+    Phase D: decisions log ghi ngay UTC, xem decisions.utc_today),
+    cong tu cac dong CLOSE trong decisions log. Moi dong CLOSE deu ghi
     "P&L {pnl:.2f} USD" trong cot reason (positions._close_position
     va realize_deals) nen chi can boc so do ra. Dong nao khong boc
     duoc thi bo qua — khong crash bao cao. Tra 0.0 neu khong co
     dong CLOSE nao trong ngay."""
-    day = day or date.today().isoformat()
+    if day is None:
+        from .decisions import utc_today
+        day = utc_today()
     total = 0.0
     for row in rows or []:
         if row.get("action") != "CLOSE" or row.get("date") != day:

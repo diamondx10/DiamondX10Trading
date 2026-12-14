@@ -204,7 +204,13 @@ def test_reconcile_closes_on_reversal(monkeypatch):
     closed, _ = reconcile_positions(guard, positions, "forex", "EURUSD",
                                     bars, strat, manager="Yuling Pan")
     assert len(closed) == 1 and closed[0]["cause"] == "dao chieu"
-    assert closed[0]["exit"] == pytest.approx(bars[-1]["close"])
+    # Phase D parity: dao chieu xet tung nen nhu backtest — dong o
+    # nen DAU TIEN ma lich su den nen do cho tin hieu nguoc huong,
+    # khong phai nen cuoi cua so.
+    first_reversal = next(
+        b for i, b in enumerate(bars)
+        if strat.reversal_exit("BUY", bars[:i + 1]))
+    assert closed[0]["exit"] == pytest.approx(first_reversal["close"])
     assert "P&L" in logged[0][0][2] and "(dao chieu)" in logged[0][0][2]
 
 
@@ -259,6 +265,43 @@ def test_realize_deals_closes_from_mt5_deal(monkeypatch):
     assert positions == [] and rest == []
     assert guard.fund_curve[-1] == pytest.approx(10005.0)
     assert "(MT5 deal)" in logged[0][0][2]
+
+
+def test_realize_deals_ticketed_position_ignores_other_trades_deal(
+        monkeypatch):
+    # Phase D replay regression: a same-day closing deal from an
+    # EARLIER trade (different position_id) must not close a new
+    # ticketed position — the book close freed the position cap
+    # and live stacked duplicate entries while the broker
+    # position was still open.
+    guard = make_guard()
+    monkeypatch.setattr("diamondx10.positions.log_decision",
+                        lambda *a, **k: None)
+    now = int(datetime.now().timestamp())
+    pos = make_pos(volume=1.0, contract_size=1)
+    pos["ticket"] = 2002
+    pos["opened_epoch"] = now - 900
+    positions = [pos]
+    deals = [
+        # Earlier trade's closing deal (same day, opposite type).
+        {"symbol": "EURUSD", "type": 1, "entry": 1, "price": 105.0,
+         "profit": 5.0, "time": now - 3600, "position_id": 1001},
+        # Opening deal of another SELL (type matches "opposite"
+        # for a BUY position but entry=0 never closes anything).
+        {"symbol": "EURUSD", "type": 1, "entry": 0, "price": 101.0,
+         "profit": 0.0, "time": now - 60, "position_id": 3003},
+    ]
+    closed, rest = realize_deals(guard, positions, deals,
+                                 manager="Yuling Pan")
+    assert closed == [] and len(positions) == 1 and len(rest) == 2
+    # The position's own closing deal still closes it.
+    deals.append({"symbol": "EURUSD", "type": 1, "entry": 1,
+                  "price": 103.0, "profit": 3.0, "time": now,
+                  "position_id": 2002})
+    closed, rest = realize_deals(guard, positions, deals,
+                                 manager="Yuling Pan")
+    assert len(closed) == 1 and closed[0]["pnl"] == pytest.approx(3.0)
+    assert positions == []
 
 
 def test_realize_deals_ignores_stale_deal_and_wrong_direction():

@@ -547,11 +547,30 @@ def place_pending_order(cfg, mt5, store, order_id, kill_switch_path=None,
         return {"ok": False, "ticket": None,
                 "reason": f"Order failed: {exc}", "kind": "failed",
                 "error": str(exc)}
+    if result.get("observe"):
+        # Observe mode: place_demo_order da chan order_send —
+        # khong co lenh that nao de danh dau placed (Phase D:
+        # chan duong webapi tap trong observe ghi placed ao).
+        return {"ok": False, "ticket": None,
+                "reason": "Observe mode — orders are not armed "
+                          "on this node",
+                "kind": "refused"}
     ticket = result.get("order")
     try:
         store.mark_placed(order_id, ticket)
     except Exception as exc:  # noqa: BLE001 — lenh da dat, chi ghi log
         tprint("term.listener.mark_placed_error", cfg, order_id=order_id, exc=exc)
+    # Phase D: ghi vi the vua khop vao so local ngay (ticket, gia/
+    # khoi luong that, entry_bar_time) de reconcile/review/
+    # idempotency thay vi the trong cung tien trinh; ghi so loi
+    # thi adoption lan khoi dong sau dung lai tu MT5.
+    try:
+        from .adoption import record_fill_in_book
+
+        record_fill_in_book(order, result, fill_price=price)
+    except Exception as exc:  # noqa: BLE001 — lenh da dat that
+        tprint("term.listener.mark_placed_error", cfg,
+               order_id=order_id, exc=exc)
     # Log-first: ghi decisions log TRUOC khi sua tin nhan Telegram.
     log_decision(symbol, "ORDER-PLACED-VIA-TELEGRAM",
                  f"Telegram ord:{order_id} ticket {ticket} — DEMO {action} "

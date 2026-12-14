@@ -8,13 +8,14 @@ schema the Windows path uses (src/diamondx10/data/history.py:
 table bars(symbol, timeframe, time, open, high, low, close,
 volume), PK (symbol, timeframe, time)).
 
-Time convention: history.py stores epoch UTC. MT5 rate times are
-server-wall-clock epochs (FTMO EET/EEST), so every bar is converted
-server->UTC here with the same two-pass DST logic as phone_ta.py
-(_mt5_server_to_utc). Stored bars therefore line up with the
-Dukascopy-validated backtest semantics (awake-window gate on true
-UTC instants). NOTE: the old Windows backfill stored raw server
-epochs; do not mix a Windows-built history.db with this one.
+Time convention: history.py stores epoch UTC. Since Phase D the
+bridge adapter converts MT5 server-wall epochs to true UTC at
+the boundary (data/server_time.py), so bars arriving here are
+already UTC and stored as-is — lining up with the
+Dukascopy-validated backtest semantics (awake-window gate on
+true UTC instants) and with the live feed. NOTE: the old
+Windows backfill stored raw server epochs; do not mix a
+Windows-built history.db with this one.
 
 Idempotent/resumable: work is split into 180-day chunks (MT5
 rejects longer copy_rates_range pulls); a chunk whose stored bars
@@ -42,36 +43,8 @@ from diamondx10.data.mt5_bridge_adapter import MT5BridgeAdapter  # noqa: E402
 TIMEFRAME_SECONDS = {"M15": 15 * 60, "H1": 3600, "D1": 86400}
 TIMEFRAME_FALLBACK = {"M15": 15, "H1": 16385, "D1": 16408}
 CHUNK_DAYS = 180
-# Server epoch runs 2-3h ahead of UTC; widen range queries so the
-# converted bars cover the full UTC chunk.
-QUERY_PAD_SECONDS = 4 * 3600
-
-
-# --- FTMO server-time conversion (mirrors phone_ta.py) -------------
-def server_offset_hours(utc_dt):
-    """FTMO server time: EET (UTC+2), EEST (UTC+3) from last Sun of
-    March 01:00 UTC to last Sun of October 01:00 UTC (EU DST)."""
-    y = utc_dt.year
-
-    def last_sunday(year, month):
-        d = datetime(year, month, 28, tzinfo=timezone.utc)
-        while d.month == month:
-            d += timedelta(days=1)
-        d -= timedelta(days=1)
-        return d - timedelta(days=(d.weekday() + 1) % 7)
-
-    start = last_sunday(y, 3).replace(hour=1)
-    end = last_sunday(y, 10).replace(hour=1)
-    return 3 if start <= utc_dt < end else 2
-
-
-def server_epoch_to_utc_epoch(epoch_seconds):
-    """MT5 server-wall epoch -> true UTC epoch (two-pass DST)."""
-    server_dt = datetime.fromtimestamp(int(epoch_seconds),
-                                       tz=timezone.utc)
-    utc = server_dt - timedelta(hours=server_offset_hours(server_dt))
-    utc = server_dt - timedelta(hours=server_offset_hours(utc))
-    return int(utc.timestamp())
+# Phase D: the adapter converts UTC<->server at the boundary, so
+# range queries are exact UTC chunks — no pad, no local conversion.
 
 
 # --- chunk planning --------------------------------------------------
@@ -98,11 +71,15 @@ def _chunk_covered(store, symbol, timeframe, chunk_start, chunk_end):
 
 
 def fetch_chunk_bars(adapter, symbol, timeframe, chunk_start, chunk_end):
-    """One chunk: bridge copy_rates_range -> UTC-converted bar dicts."""
+    """One chunk: bridge copy_rates_range -> bar dicts (UTC epochs).
+
+    Phase D contract: adapter.copy_rates_range takes UTC epochs
+    and returns UTC bar times; store as-is.
+    """
     tf_const = getattr(adapter, f"TIMEFRAME_{timeframe}",
                        TIMEFRAME_FALLBACK[timeframe])
     rates = adapter.copy_rates_range(
-        symbol, tf_const, chunk_start, chunk_end + QUERY_PAD_SECONDS)
+        symbol, tf_const, chunk_start, chunk_end)
     if rates is None:
         raise ConnectionError(
             f"MT5 bridge copy_rates_range returned None for {symbol} "
@@ -110,7 +87,7 @@ def fetch_chunk_bars(adapter, symbol, timeframe, chunk_start, chunk_end):
             f"{adapter.last_error()}")
     bars = {}
     for rate in rates:
-        utc_time = server_epoch_to_utc_epoch(int(rate.time))
+        utc_time = int(rate.time)
         if not (chunk_start <= utc_time < chunk_end):
             continue
         bars[utc_time] = {

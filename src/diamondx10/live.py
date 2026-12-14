@@ -46,7 +46,8 @@ from .observe import log_would_be, observe_banner, observe_enabled
 from .i18n import term, tprint
 from .multitimeframe import (D1QuantitiesIndex, compute_htf_trend,
                              d1_regimes_for_periods, peer_symbols_for,
-                             resolve_timeframes, trend_enabled_for)
+                             resample_daily, resolve_timeframes,
+                             trend_enabled_for)
 from .portfolio import Portfolio
 from .positions import new_position, realize_deals, reconcile_positions
 from .risk import (
@@ -67,7 +68,13 @@ from .synthesis import (
 # Khung nen ho tro (giong __main__.SUPPORTED_TIMEFRAMES).
 SUPPORTED_TIMEFRAMES = {"M1", "M5", "M15", "H1", "D1"}
 DEFAULT_LIVE = {"timeframe": "M15", "interval_min": 15}
-DEFAULT_BARS = 60
+# Phase D parity: cua so M15 live = 300 bar (truoc: 60). SMA/RSI/
+# ATR cua so xac dinh, nhung ADX dung EWM adjust=True (models.
+# quant) — cat ngan 60 bar lam ADX lech ~1% trong so duoi so voi
+# backtest chay toan bo lich su, du de dao cong ADX>=35 o bien.
+# 300 bar (trong so duoi (13/14)^300 ~ 3e-10) khop backtest den
+# muc khong do duoc; phone TA cung lay 300 M15.
+DEFAULT_BARS = 300
 
 # Thi truong coi nhu DONG neu khong co tick moi nao trong 30 phut
 # (2 nen M15): cuoi tuan / ngay le / feed dung. Kiem tra bang tuoi
@@ -264,12 +271,55 @@ def _live_cfg(cfg):
 # doc nen khung trend qua MT5Feed.bars_for_days).
 _TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "D1": 1440}
 
-# So bar D1 lay cho loc regime D1 (muc 87 — A3; muc 89 — R2):
-# SMA20 can 20 close ngay truoc ngay hien tai; 100 bar (~20 tuan)
-# de ADX14 D1 on dinh — do duoc 2026-12-05: cua so 40 bar lam
-# ADX>=20 dao chieu tren 92/1.917 bar thang 11/2026 (13-15/11),
-# cua so 100 bar thi 0 lan dao (xem hunt-no-gate.md, follow-up).
-_D1_BARS_N = 100
+# So bar H1 lay de dung D1 cho loc regime D1 (muc 87 — A3; muc
+# 89 — R2; Phase D): D1 live dung tu H1 bang resample_daily (UTC
+# date) y het backtest — truoc Phase D live lay bar D1 cua MT5
+# (dong cua theo ngay SERVER EET/EEST) nen regime/ADX/persist
+# lech 2-3h so voi backtest. SMA20 can 20 close ngay; ~100 bar
+# D1 de ADX14 D1 on dinh (do 2026-12-05: cua so 40 bar dao
+# ADX>=20 tren 92/1.917 bar, cua so 100 thi 0). 3400 bar H1
+# (~142 ngay lich, ~100 ngay giao dich) du cho 100 bar D1.
+_D1_H1_BARS_N = 3400
+_D1_BARS_N = 100  # so bar D1 toi thieu mong doi sau resample (log)
+
+
+def _closed_bars_only(bars, bar_seconds, cycle_now_epoch):
+    """Bo bar dang chay (chua dong cua tai thoi diem chu ky).
+
+    Phase D parity: backtest chi phat tin hieu tren bar DA DONG;
+    copy_rates_from_pos(0, n) cua MT5 gom ca bar dang chay voi
+    gia dong tam thoi. Bar duoc giu khi time + bar_seconds <=
+    cycle_now_epoch. Bar khong co time hop le thi giu nguyen
+    (feed gia/test cu khong bi anh huong).
+    """
+    if not bars:
+        return bars
+    kept = []
+    for bar in bars:
+        try:
+            t = int(bar["time"])
+        except (KeyError, TypeError, ValueError):
+            kept.append(bar)
+            continue
+        if t + int(bar_seconds) <= int(cycle_now_epoch):
+            kept.append(bar)
+    return kept
+
+
+def _fetch_d1_bars(feed, cycle_now_epoch):
+    """Bar D1 (UTC date) dung tu H1 — y het duong backtest.
+
+    Lay H1 qua _fetch_trend_bars, bo bar H1 dang chay, roi
+    resample_daily. Tra None khi feed khong ho tro lay nen khung
+    khac; tra [] khi lay loi (loc D1 fail-open nhu cu).
+    """
+    h1_bars = _fetch_trend_bars(feed, "H1", _D1_H1_BARS_N)
+    if h1_bars is None:
+        return None
+    h1_bars = _closed_bars_only(h1_bars, 3600, cycle_now_epoch)
+    if not h1_bars:
+        return []
+    return resample_daily(h1_bars)
 
 
 def _fetch_trend_bars(feed, trend_tf, n):
@@ -530,14 +580,93 @@ def save_guard_and_positions(guard, positions):
     save_equity_state({"guard": guard.to_state(), "positions": positions})
 
 
+def _make_broker_close_fn(cfg, desk, symbol, mt5, manager):
+    """Ham dong vi the tren broker cho reconcile (Phase D).
+
+    Tra fn(position, cause, bar) -> (ok, fill_price|None, note),
+    hoac None khi khong co MT5 that (mo phong — ghi so nhu cu).
+    - Vi the khong ticket (ban ghi cu/mo phong): ok, ghi so nhu
+      cu (adoption se gan ticket o lan khoi dong sau).
+    - Ticket khong con mo tren MT5: SL/TP da dong o server — ok.
+    - Con mo: dong that bang execution.close_position (observe
+      mode tu ghi OBSERVE-WOULD-CLOSE va tra gia would-be).
+    - Dong that bai: (False, ...) — reconcile giu vi the mo,
+      chu ky sau thu lai; khong bao gio ghi so dong ao.
+    """
+    if mt5 is None or not hasattr(mt5, "order_send") \
+            or not hasattr(mt5, "positions_get"):
+        return None
+    from .execution import DX10_MAGIC, close_position
+    from .positions import position_pnl
+
+    account_info = None
+    server = None
+    try:
+        account_info = mt5.account_info()
+        server = getattr(account_info, "server", None)
+    except Exception:  # noqa: BLE001 — close_position tu kiem lai
+        account_info = None
+
+    def _fn(position, cause, bar):
+        ticket = position.get("ticket")
+        if ticket is None:
+            return True, None, "unticketed book entry — book close only"
+        magic = position.get("magic")
+        if magic is not None:
+            try:
+                if int(magic) != DX10_MAGIC:
+                    return True, None, (
+                        "foreign magic — broker close refused, "
+                        "book close only")
+            except (TypeError, ValueError):
+                pass
+        try:
+            raws = mt5.positions_get(ticket=int(ticket))
+        except TypeError:
+            try:
+                raws = [r for r in (mt5.positions_get() or [])
+                        if portfolio_review._field(r, "ticket")
+                        == int(ticket)]
+            except Exception as exc:  # noqa: BLE001
+                return False, None, f"positions_get failed: {exc}"
+        except Exception as exc:  # noqa: BLE001
+            return False, None, f"positions_get failed: {exc}"
+        if not raws:
+            return True, None, "already closed on broker"
+        raw = raws[0]
+        pos_norm = portfolio_review.normalize_position(raw)
+        if pos_norm is None:
+            pos_norm = {
+                "ticket": int(ticket),
+                "side": position["direction"],
+                "volume": float(position["volume"]),
+                "profit": position_pnl(position, float(bar["close"])),
+            }
+        broker_symbol = portfolio_review._field(raw, "symbol") or symbol
+        try:
+            result = close_position(
+                mt5, symbol=symbol, position=pos_norm, desk=desk,
+                manager=manager, cfg=cfg, account_info=account_info,
+                server=server, broker_symbol=broker_symbol,
+                reason_label=f"engine exit ({cause}), Phase D "
+                             "broker close")
+        except Exception as exc:  # noqa: BLE001 — giu vi the mo
+            return False, None, str(exc)
+        return True, result.get("price"), result.get("status") or "closed"
+
+    return _fn
+
+
 def reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
                                positions, mt5, manager):
     """Doi chieu vi the mo cua (desk, symbol) truoc tin hieu moi.
 
     O che do MT5 that: thu history_deals_get truoc de thuc hien cac deal
     MT5 da dong; vi the nao khong khop deal (hoac khong lay duoc deal)
-    thi doi chieu theo nen (SL/TP/trailing/dao chieu). Loi o buoc deal
-    khong lam hong buoc nen — luon co fallback.
+    thi doi chieu theo nen (SL/TP/trailing/dao chieu/time_exit —
+    Phase D: dong trailing/dao chieu/time_exit tren broker truoc
+    khi ghi so). Loi o buoc deal khong lam hong buoc nen — luon
+    co fallback.
     """
     fee_pct = float((cfg.get("backtest") or {}).get("fee_pct", 0) or 0)
     if mt5 is not None and hasattr(mt5, "history_deals_get"):
@@ -551,8 +680,11 @@ def reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
                                           manager=manager)
             for item in closed:
                 tprint("term.live.position_closed_deal", cfg, symbol=item['position']['symbol'], pnl=f"{item['pnl']:.2f}")
-    closed, _open = reconcile_positions(guard, positions, desk, symbol, bars,
-                                        strat, fee_pct, manager)
+    broker_close_fn = _make_broker_close_fn(cfg, desk, symbol, mt5,
+                                            manager)
+    closed, _open = reconcile_positions(
+        guard, positions, desk, symbol, bars, strat, fee_pct,
+        manager, broker_close_fn=broker_close_fn)
     for item in closed:
         tprint("term.live.position_closed", cfg, symbol=item['position']['symbol'], cause=item['cause'], pnl=f"{item['pnl']:.2f}")
 
@@ -691,15 +823,25 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # dung lai o duoi de quyet dinh co lay bar peer khong.
     needed = ai_hook.bars_needed(cfg, symbol)
     if bars is None:
-        n_bars = DEFAULT_BARS
+        # +1: bar dang chay bi bo o duoi (Phase D), cua so con
+        # lai dung DEFAULT_BARS bar da dong.
+        n_bars = DEFAULT_BARS + 1
         if needed is not None:
-            n_bars = max(n_bars, needed)
+            n_bars = max(n_bars, needed + 1)
         try:
             bars = feed.bars(n_bars)
         except (ConnectionError, ValueError) as exc:
             tprint("term.live.bars_error", cfg, symbol=symbol, exc=exc)
             return _ta_result({"symbol": symbol, "action": "ERROR", "status": "ERROR",
                     "reason": f"could not fetch bars: {exc}"})
+    # Phase D parity: chi phat tin hieu tren bar DA DONG (backtest
+    # khong bao gio thay bar dang chay). MT5 copy_rates_from_pos
+    # gom bar dang chay o cuoi — bo no truoc moi tinh toan.
+    _cycle_epoch = int(_cycle_now.timestamp())
+    _bar_seconds = _TF_MINUTES.get(
+        getattr(feed, "timeframe", None) or "M15", 15) * 60
+    bars = _closed_bars_only(list(bars or []), _bar_seconds,
+                             _cycle_epoch)
     # (1) Doi chieu vi the mo TRUOC khi xu ly tin hieu moi.
     try:
         reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
@@ -726,15 +868,28 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     per_symbol_tf = tf_cfg.get("per_symbol") or {}
     explicit_off = (per_symbol_tf.get(symbol) or {}).get(
         "trend_enabled") is False
+    # Phase D parity: cua so trend chi gom bar DA DONG tai thoi
+    # diem chu ky (backtest dung cung quy tac: trend bar vao cua
+    # so khi time + trend_seconds <= thoi gian dong cua bar tin
+    # hieu). Bar H1 dang chay (gia dong tam thoi) bi bo.
+    _trend_seconds = _TF_MINUTES.get(tf_cfg["trend"], 60) * 60
     if htf_bars is not None:
         if not explicit_off:
+            htf_bars_used = _closed_bars_only(
+                list(htf_bars), _trend_seconds, _cycle_epoch)
+            htf_bars_used = htf_bars_used[-tf_cfg["trend_bars"]:]
             htf_trend = compute_htf_trend(
-                htf_bars, cfg, timeframe=tf_cfg["trend"], desk=desk,
-                symbol=symbol)
+                htf_bars_used, cfg, timeframe=tf_cfg["trend"],
+                desk=desk, symbol=symbol)
     elif trend_enabled_for(tf_cfg, symbol):
+        # Lay trend_bars + 1: bar dang chay bi bo o duoi, cua so
+        # con lai dung trend_bars bar DA DONG nhu backtest.
         trend_bars = _fetch_trend_bars(
-            feed, tf_cfg["trend"], tf_cfg["trend_bars"])
+            feed, tf_cfg["trend"], tf_cfg["trend_bars"] + 1)
         if trend_bars is not None:
+            trend_bars = _closed_bars_only(
+                trend_bars, _trend_seconds, _cycle_epoch)
+            trend_bars = trend_bars[-tf_cfg["trend_bars"]:]
             htf_bars_used = trend_bars
             htf_trend = compute_htf_trend(
                 trend_bars, cfg, timeframe=tf_cfg["trend"], desk=desk,
@@ -760,7 +915,9 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     if d1_periods or d1_quant_needed:
         d1_bars_used = d1_bars
         if d1_bars_used is None:
-            d1_bars_used = _fetch_trend_bars(feed, "D1", _D1_BARS_N)
+            # Phase D: D1 dung tu H1 (UTC date) nhu backtest,
+            # khong lay bar D1 server-date cua MT5 nua.
+            d1_bars_used = _fetch_d1_bars(feed, _cycle_epoch)
         if not d1_bars_used:
             tprint("term.live.d1_missing", cfg, symbol=symbol)
         else:
@@ -1064,7 +1221,10 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             would_be = {"desk": desk, "manager": manager,
                         "symbol": symbol, "action": sig["action"],
                         "entry": entry, "sl": sl, "tp": tp,
-                        "volume": vol, "risk_usd": risk_usd}
+                        "volume": vol, "risk_usd": risk_usd,
+                        "signal_bar_time": bars[-1]["time"] if bars
+                        else None,
+                        "atr": (sig.get("levels") or {}).get("atr")}
             log_would_be(
                 symbol, "OBSERVE-WOULD-RECOMMEND",
                 f"WOULD RECOMMEND {sig['action']} {symbol} {vol} lot "
@@ -1083,10 +1243,15 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             _ta["gates"]["margin"] = True
             return _ta_result(result)
         store = _pending_store(pending_store)
+        # Phase D: pending mang signal_bar_time + atr de listener
+        # ghi ban ghi vi the dung (time_exit dem nen tu nen tin
+        # hieu; atr cho trailing/adoption) khi lenh khop.
         pending_id = store.create(
             {"desk": desk, "manager": manager, "symbol": symbol,
              "action": sig["action"], "entry": entry, "sl": sl, "tp": tp,
-             "volume": vol, "risk_usd": risk_usd},
+             "volume": vol, "risk_usd": risk_usd,
+             "signal_bar_time": bars[-1]["time"] if bars else None,
+             "atr": (sig.get("levels") or {}).get("atr")},
             ttl_min=_pending_ttl_min(cfg))
         log_decision(
             symbol, "RECOMMENDED",
@@ -1140,9 +1305,17 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         _ta["gates"]["margin"] = True
         return _ta_result(outcome)
     # Ghi vi the moi mo vao state de lan chay sau doi chieu.
+    # Phase D: ghi ticket + gia/khoi luong khop that (partial
+    # fill) + opened_epoch + entry_bar_time de reconcile tinh
+    # dung time_exit va adoption khop theo ticket.
     positions.append(new_position(
-        desk, symbol, sig["action"], entry, sl, tp, vol,
-        contract, sig["levels"]["atr"]))
+        desk, symbol, sig["action"],
+        result.get("fill_price") or entry, sl, tp,
+        result.get("filled_volume") or vol,
+        contract, sig["levels"]["atr"],
+        ticket=result.get("order"),
+        opened_epoch=_cycle_epoch,
+        entry_bar_time=bars[-1]["time"] if bars else None))
     tprint("term.live.order_sent", cfg, result=result)
     outcome = {"symbol": symbol, "action": sig["action"], "status": "TRADED",
                "reason": sig["reason"], "volume": vol, "price": entry,
@@ -1383,6 +1556,13 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
                 tprint("term.live.test_blocked", cfg, symbol=symbol,
                        reason=str(exc))
                 return None
+            # Phase D: lenh thu cung chi tinh tren bar da dong
+            # nhu duong tin hieu that.
+            bars = _closed_bars_only(
+                list(bars or []),
+                _TF_MINUTES.get(
+                    getattr(feed, "timeframe", None) or "M15", 15) * 60,
+                int(time.time()))
             try:
                 entry = feed.latest_price(symbol)
             except Exception as exc:  # noqa: BLE001
@@ -1448,7 +1628,12 @@ def send_test_recommendation(cfg, *, feed_factory=None, mt5_module=None,
             pending_id = store.create(
                 {"desk": desk, "manager": manager, "symbol": symbol,
                  "action": action, "entry": entry, "sl": sl, "tp": tp,
-                 "volume": TEST_VOLUME, "risk_usd": risk_usd, "test": True},
+                 "volume": TEST_VOLUME, "risk_usd": risk_usd,
+                 "test": True,
+                 # Phase D: nhu pending thuong — de listener ghi
+                 # so vi the dung khi lenh thu khop.
+                 "signal_bar_time": bars[-1]["time"] if bars else None,
+                 "atr": levels.get("atr")},
                 ttl_min=_pending_ttl_min(cfg))
             log_decision(
                 symbol, "RECOMMENDED",

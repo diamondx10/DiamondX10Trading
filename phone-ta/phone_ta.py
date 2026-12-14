@@ -202,13 +202,19 @@ def server_offset_hours(utc_dt):
 
 def aggregate_d1(h1_bars, now_utc):
     """h1_bars: [(dt_utc, o, h, l, c)] oldest first, closed bars.
-    Returns [(o,h,l,c)] daily bars on server-time boundaries,
-    excluding the still-forming server day."""
+    Returns [(o,h,l,c)] daily bars on UTC-date boundaries,
+    excluding the still-forming UTC day.
+
+    Phase D: UTC boundaries mirror the engine exactly
+    (multitimeframe.resample_daily groups by UTC date; the
+    Dukascopy-validated backtest builds D1 the same way). The
+    pre-Phase-D server-time boundaries shifted D1 closes by
+    2-3h vs the engine — a parity gap at D1 regime edges.
+    """
     days = {}
     order = []
     for dt, o, h, l, c in h1_bars:
-        sdt = dt + timedelta(hours=server_offset_hours(dt))
-        key = sdt.date()
+        key = dt.date()
         if key not in days:
             days[key] = [o, h, l, c]
             order.append(key)
@@ -217,9 +223,8 @@ def aggregate_d1(h1_bars, now_utc):
             d[1] = max(d[1], h)
             d[2] = min(d[2], l)
             d[3] = c
-    today_server = (now_utc + timedelta(
-        hours=server_offset_hours(now_utc))).date()
-    return [tuple(days[k]) for k in order if k < today_server]
+    today_utc = now_utc.date()
+    return [tuple(days[k]) for k in order if k < today_utc]
 
 
 # ---------------- signal logic (XA-AW1 gates) ----------------
@@ -515,6 +520,16 @@ def send_telegram(cfg, text, chat_id=None):
             if ok:
                 return True
             log.warning("Telegram returned not-ok")
+        except urllib.error.HTTPError as e:
+            # Telegram trả mô tả lỗi trong body JSON (vd "can't
+            # parse entities") — log kèm để chẩn đoán được 400.
+            detail = ""
+            try:
+                detail = json.load(e).get("description", "")
+            except Exception:
+                pass
+            log.warning("Telegram send failed: HTTP %s %s",
+                        e.code, detail or e.reason)
         except Exception as e:
             log.warning("Telegram send failed: %s", e)
         if i == 0:
@@ -527,7 +542,10 @@ def fmt_post(signal, reason, ind, cycle_stamp, source="twelvedata"):
         return f"{x:,.{d}f}" if isinstance(x, (int, float)) else "—"
     lines = [
         f"📱 <b>DX10 Phone TA</b> · XAUUSD M15 · {cycle_stamp} UTC",
-        f"<b>{signal}</b> — {reason}",
+        # reason chứa "<"/">" (vd "SMA12 < SMA34") — phải escape
+        # cho parse_mode HTML, không Telegram trả 400 (lỗi thật
+        # 2026-12-14: cảnh báo tiếp quản đầu tiên không gửi được).
+        f"<b>{_esc(signal)}</b> — {_esc(reason)}",
         f"Giá (feed điện thoại): {n(ind['price'], 2)}",
         f"SMA{P['sma_fast']} {n(ind['sma10'])} · "
         f"SMA{P['sma_slow']} {n(ind['sma34'])} · "
@@ -538,11 +556,11 @@ def fmt_post(signal, reason, ind, cycle_stamp, source="twelvedata"):
     if signal in ("BUY", "SELL"):
         lines.append(f"SL {n(ind['sl'], 2)} · TP {n(ind['tp'], 2)}")
     if source == "mt5":
-        lines.append("Nguồn 2: MT5 FTMO qua điện thoại — chỉ phân "
-                     "tích, lệnh vẫn qua máy Windows.")
+        lines.append("Nguồn: MT5 FTMO qua điện thoại — chế độ "
+                     "TA-only, chưa đặt lệnh.")
     else:
-        lines.append("Nguồn 2: Twelve Data qua điện thoại — chỉ phân "
-                     "tích, lệnh vẫn qua máy Windows.")
+        lines.append("Nguồn: Twelve Data qua điện thoại — chế độ "
+                     "TA-only, chưa đặt lệnh.")
     return "\n".join(lines)
 
 

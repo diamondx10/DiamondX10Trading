@@ -303,6 +303,60 @@ def adopt_symbol_positions(cfg, desk, symbol, *, mt5, broker_symbol=None,
     return report
 
 
+def record_fill_in_book(order, result, fill_price=None,
+                        state_path=None, now=None, log_fn=None):
+    """Ghi vi the vua khop (duong Telegram tap) vao so local.
+
+    Phase D: truoc day listener dat lenh xong chi mark_placed —
+    so vi the khong co ban ghi den lan adoption khoi dong sau,
+    nen reconcile/review/idempotency trong cung tien trinh
+    khong thay vi the vua mo. Ham nay nap equity-state, them
+    ban ghi (ticket, gia/khoi luong khop that, opened_epoch,
+    entry_bar_time tu signal_bar_time cua pending, atr) va luu
+    lai; guard giu nguyen. Tra ban ghi da them, hoac None khi
+    khong ghi duoc (loi file — adoption lan sau se dung lai tu
+    MT5, lenh that khong bi anh huong). Khong bao gio raise.
+    """
+    from .decisions import load_equity_state, save_equity_state
+
+    log = log_fn or log_decision
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    try:
+        state = load_equity_state(state_path) or {
+            "guard": None, "positions": []}
+        positions = state.get("positions") or []
+        desk = order.get("desk") or "DEMO"
+        symbol = order.get("symbol")
+        ticket = (result or {}).get("order")
+        volume = (result or {}).get("filled_volume") \
+            or order.get("volume")
+        price = (result or {}).get("fill_price") or fill_price \
+            or order.get("entry")
+        entry = new_position(
+            desk, symbol, order.get("action"), price,
+            order.get("sl"), order.get("tp"), volume,
+            CONTRACT_SIZES.get(desk, 100000), order.get("atr"),
+            ticket=ticket, opened_epoch=now.timestamp(),
+            entry_bar_time=order.get("signal_bar_time"))
+        entry["magic"] = DX10_MAGIC
+        positions.append(entry)
+        state["positions"] = positions
+        save_equity_state(state, state_path)
+        try:
+            log(symbol, "FILL-RECORDED",
+                f"Fill recorded in book: ticket #{ticket} "
+                f"{order.get('action')} {symbol} {volume:g} lot "
+                f"@ {float(price):g} (Telegram tap fill, Phase D)",
+                desk=desk, manager=order.get("manager") or "")
+        except Exception:  # noqa: BLE001 — log loi khong hong ghi so
+            pass
+        return entry
+    except Exception:  # noqa: BLE001 — adoption se dung lai tu MT5
+        return None
+
+
 def reanchor_guard(guard, balance, desk_capitals=None):
     """Re-anchor drawdown curves to the live balance (adoption).
 

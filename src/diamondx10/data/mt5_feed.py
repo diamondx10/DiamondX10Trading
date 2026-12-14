@@ -253,11 +253,15 @@ def resolve_mt5_terminal_path(cfg=None, search_roots=None):
 def load_mt5(mt5_module=None):
     """Tra ve module MetaTrader5. Cho phep truyen module gia vao de test.
 
-    Thu tu: (1) module truyen vao; (2) bien moi truong DX10_MT5_BRIDGE=1
-    -> MT5BridgeAdapter noi qua bridge dien thoai (Android/Termux —
-    Phase A parity, xem data/mt5_bridge_adapter.py); (3) goi
-    MetaTrader5 native (Windows, khong doi hanh vi). Neu khong co
-    duong nao -> ImportError voi huong dan cu the.
+    Thu tu: (1) module truyen vao (test — tra nguyen, khong boc);
+    (2) bien moi truong DX10_MT5_BRIDGE=1 -> MT5BridgeAdapter noi
+    qua bridge dien thoai (Android/Termux — Phase A parity, xem
+    data/mt5_bridge_adapter.py; adapter tu chuyen gio server ->
+    UTC); (3) goi MetaTrader5 native (Windows) boc trong
+    UtcNormalizingMT5 (Phase D: moi thoi gian MT5 tra ve deu la
+    epoch UTC that, khop backtest Dukascopy — xem
+    data/mt5_time_wrapper.py). Neu khong co duong nao ->
+    ImportError voi huong dan cu the.
     """
     if mt5_module is not None:
         return mt5_module
@@ -275,7 +279,8 @@ def load_mt5(mt5_module=None):
             "Tren Android/Termux: dat DX10_MT5_BRIDGE=1 de dung bridge "
             "MT5 tren dien thoai (phone-ta/bridge_server.py)."
         ) from exc
-    return mt5
+    from .mt5_time_wrapper import UtcNormalizingMT5
+    return UtcNormalizingMT5(mt5)
 
 
 def _timeframe_const(mt5, name):
@@ -530,6 +535,28 @@ class MT5Feed(DataFeed):
         if not self.mt5.symbol_select(broker_symbol, True):
             raise ConnectionError(
                 f"Khong chon duoc symbol {broker_symbol!r} tren MT5.")
+        # Phase D: hieu chuan chuyen doi gio server -> UTC bang 1
+        # tick that (wrapper/adapter tu calibrate khi doc tick) va
+        # kiem tra bat bien: tick da chuyen doi khong bao gio nam o
+        # tuong lai qua 1 gio — vi pham nghia la offset server
+        # khong phai EET/EEST nhu gia dinh, bao loi LOUD thay vi
+        # tinh tin hieu tren gio lech. Tick cu (thi truong dong)
+        # thi bo qua — chi chan huong tuong lai.
+        try:
+            _tick = self.mt5.symbol_info_tick(broker_symbol)
+        except Exception:  # noqa: BLE001 — thieu tick khong chan feed
+            _tick = None
+        _tick_time = getattr(_tick, "time", None) \
+            if _tick is not None else None
+        if isinstance(_tick_time, (int, float)) and _tick_time:
+            import time as _time_mod
+            if float(_tick_time) - _time_mod.time() > 3600:
+                raise ConnectionError(
+                    "Tick MT5 nam o tuong lai sau chuyen doi UTC "
+                    f"(tick={_tick_time}, now={int(_time_mod.time())}) "
+                    "— offset gio server khong khop gia dinh "
+                    "EET/EEST. Kiem tra server MT5 dang noi truoc "
+                    "khi chay live (Phase D server-time parity).")
 
     def broker_symbol(self, canonical):
         """Ten tren broker cua 1 symbol chuan (vd 'EURUSD' -> 'EURUSDm'

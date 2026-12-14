@@ -1,4 +1,4 @@
-# DX10 Android Live — runbook (Phase C: OBSERVE + khóa một-máy)
+# DX10 Android Live — runbook (Phase D: VM-side xong, chờ thiết bị)
 
 Engine live đầy đủ chạy trong Termux qua cầu nối MT5 có khóa
 (Phase A), cùng code với Windows: chu kỳ M15, XA-AW1, rule 39,
@@ -8,7 +8,13 @@ dưới dạng hành động would-be; không khuyến nghị Telegram nào
 được gửi. Phase C thêm khóa một-máy giữa Windows và Android
 (heartbeat GitHub), nhận lại vị thế khi chuyển máy, chống đặt
 lệnh trùng và xử lý Telegram 409 — máy móc an toàn phải có
-trước khi arm. Lệnh thật chỉ bật ở Phase D.
+trước khi arm. **Phase D phía VM đã xong** (replay parity
+native↔bridge↔backtest, quy ước giờ UTC thống nhất, hợp đồng
+thực thi qua cầu nối, shadow report — xem mục Kiểm chứng
+Phase D ở cuối file); phần còn lại là checklist trên điện
+thoại `phone-ta/PHASE-D-DEVICE.md` (backfill + backtest FTMO,
+tuần shadow, lệnh test-mode 0,01 lot). Lệnh thật chỉ bật khi
+checklist thiết bị đạt và arm đủ hai khóa.
 
 ## Kiến trúc
 
@@ -227,7 +233,7 @@ Không bao giờ chạy cả hai máy live cùng lúc ngoài diễn tập
 chuyển máy ở Phase D; guard là lưới an toàn, không phải chế
 độ vận hành song song.
 
-## Arm lệnh thật (Phase D — chưa dùng)
+## Arm lệnh thật (Phase D — VM-side xong, chờ checklist thiết bị)
 
 Hai khóa độc lập, thiếu một là vẫn OBSERVE:
 
@@ -236,12 +242,16 @@ Hai khóa độc lập, thiếu một là vẫn OBSERVE:
 2. Biến môi trường `DX10_ARM_ORDERS=1` đúng chuỗi "1".
 
 Launcher không bao giờ tự đặt biến môi trường này; arm là hành
-động tay có chủ đích sau khi Phase D đạt (replay parity,
-`order_check`, lệnh test-mode từ điện thoại, tuần shadow, diễn
-tập chuyển máy). Phase C (khóa một-máy + nhận lại vị thế +
-idempotency trước gửi) đã xong và là điều kiện tiên quyết đã
-đạt. Khi arm đủ, listener Telegram mới được khởi động cùng
-các tiến trình live — và chỉ poll khi node guard cho phép.
+động tay có chủ đích sau khi checklist thiết bị
+`phone-ta/PHASE-D-DEVICE.md` đạt toàn bộ (backtest FTMO đối
+chiếu xong, tuần shadow sạch, lệnh test-mode 0,01 lot đặt +
+đóng thành công). Phần VM của Phase D (replay parity,
+`order_check`/retcode qua cầu nối, quy ước giờ) đã đạt — xem
+mục Kiểm chứng Phase D. Phase C (khóa một-máy + nhận lại vị
+thế + idempotency trước gửi) đã xong và là điều kiện tiên
+quyết đã đạt. Khi arm đủ, listener Telegram mới được khởi
+động cùng các tiến trình live — và chỉ poll khi node guard
+cho phép.
 
 ## Watchdog
 
@@ -319,3 +329,45 @@ các tiến trình live — và chỉ poll khi node guard cho phép.
   chối mọi đường lệnh; A dừng sạch → B claim ngay + nhận vị
   thế của A; A chết cứng → B chờ hết tươi rồi claim; lệnh
   trùng bị chặn; không bao giờ cả hai cùng active.
+
+## Kiểm chứng Phase D (VM-side xong; thiết bị chờ checklist)
+
+Quy ước giờ thống nhất (rule 109): mọi thời gian MT5 (bar,
+tick, vị thế, deal) được chuyển giờ server EET/EEST → UTC thật
+tại biên MT5 ở cả hai đường (Windows native qua
+`UtcNormalizingMT5`, Android qua adapter cầu nối); live feed,
+`history.db` backfill và backtest kit `config.aw1.yaml` dùng
+cùng một quy ước UTC nên log backtest trên điện thoại so được
+với hunt Dukascopy. Tín hiệu chỉ trên bar đã đóng, cửa sổ H1
+chỉ bar đã đóng, D1 dựng từ H1 theo ngày UTC như backtest,
+live có time-exit + đóng broker cho trailing/đảo chiều/
+time-exit như backtest.
+
+- `tests/test_phase_d_time.py` — chuyển đổi EET/EEST hai chiều,
+  giờ lặp fall-back, hiệu chuẩn tick, wrapper native, bất biến
+  tick-tương-lai của feed, cổng awake: epoch server thô lệch
+  khỏi cổng hunt ở biên giờ ngủ, epoch UTC khớp.
+- `tests/test_phase_d_replay.py` — replay cùng chuỗi bar qua
+  native + cầu nối rpyc thật + backtest: TA record từng chu kỳ
+  giống hệt nhau hai đường live; lệnh live khớp lệnh backtest
+  (bar vào/ra, hướng, giá ra, nguyên nhân, R); review + rule
+  104 giống nhau hai đường; lượng hóa độ lệch của ngữ nghĩa
+  cũ (trước Phase D).
+- `tests/test_phase_d_execution.py` — hợp đồng thực thi qua
+  cầu nối giả: order_check pass/fail, retcode done/partial/
+  requote/invalid stops/market closed/autotrading disabled,
+  đóng partial thử lại phần còn lại, SL/TP gắn kèm kiểm chứng
+  readback, listener re-validate độ lệch giá, test-mode 0,01
+  lot armed đầu-cuối (khuyến nghị → bấm → khớp → ghi sổ →
+  adoption sau restart → đóng sớm → đóng). 0 lệnh thật.
+- `tests/test_phase_d_shadow.py` + `phone-ta/shadow_report.py`
+  — báo cáo shadow từ decisions log + TA record + log cầu nối
+  (+ Aura posts tùy chọn); mẫu tại
+  `phone-ta/shadow-report-sample.md`.
+- Cầu nối chuyển dữ liệu lớn theo giá trị một lần (rates dạng
+  tuple, kết quả/vị thế/deal dạng JSON string) thay vì netref
+  từng trường — chu kỳ live qua cầu nối nhanh hơn ~25 lần
+  (2,4s → 0,1s/chu kỳ trong replay VM); adapter vẫn đọc được
+  cầu nối cũ trả dict/list.
+- Checklist thiết bị: `phone-ta/PHASE-D-DEVICE.md` (bước có
+  dấu ⏸ CHỜ DUYỆT phải gửi output duyệt trước khi đi tiếp).

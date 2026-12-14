@@ -289,7 +289,8 @@ class Strategy:
         return {"entry": float(entry), "sl": float(sl),
                 "tp": float(tp), "atr": float(atr_value)}
 
-    def trailing_stop(self, entry, sl, direction, price, atr_value):
+    def trailing_stop(self, entry, sl, direction, price, atr_value,
+                      sl_initial=None):
         """Dời SL theo gia (pure — khong giu trang thai).
         Khi gia chay co loi duoc 1 x khoang cach SL goc thi dời SL ve
         gia hoa von (entry); sau do trailing SL cach gia hien tai
@@ -297,14 +298,21 @@ class Strategy:
         vi the. Tra SL moi (bang SL cu neu chua du dieu kien doi).
         trailing_enabled = 0 (tham so so 0/1): TAT hoan toan — SL
         giu nguyen gia tri ban dau, lenh chi thoat o SL/TP co dinh
-        (dung de test trailing-off trong backtest so sanh)."""
+        (dung de test trailing-off trong backtest so sanh).
+
+        sl_initial (Phase D): khoang cach kich hoat tinh tu SL GOC,
+        khong phai SL hien tai — neu tinh tu SL hien tai thi sau khi
+        SL ve hoa von (sl == entry) khoang cach bang 0 va trailing
+        dung han, trai voi mo ta tren. Caller (backtest + live
+        reconcile) truyen sl_initial de hai duong giong nhau; khong
+        truyen thi giu hanh vi cu (khoang cach tu `sl`)."""
         if not self.params.get("trailing_enabled", 1):
             return sl
         if direction not in ("BUY", "SELL"):
             return sl
         if atr_value is None or atr_value <= 0:
             return sl
-        sl_dist = abs(entry - sl)
+        sl_dist = abs(entry - (sl if sl_initial is None else sl_initial))
         if sl_dist <= 0:
             return sl
         if direction == "BUY":

@@ -221,11 +221,17 @@ trở thành active (vị thế DX10 vào sổ với tuổi thật, vị thế l
 watch-only, neo guard + baseline lỗ ngày từ deals), chống đặt
 lệnh trùng 20 phút, pending mang node_id (máy kia không thực
 thi được), listener xử lý Telegram 409. Runbook Android live +
-quy trình chuyển máy: `phone-ta/ANDROID-LIVE.md`. Còn lại:
-Phase D kiểm chứng parity + lệnh test-mode 0,01 lot từ điện
-thoại + tuần shadow + diễn tập chuyển máy, Phase E mục rule
-trong trading-principles. Lệnh live từ điện thoại chỉ bật sau
-khi Phase D đạt.
+quy trình chuyển máy: `phone-ta/ANDROID-LIVE.md`. **Phase D
+phía VM đã xong:** replay parity native↔cầu nối↔backtest đạt,
+quy ước giờ UTC thống nhất (rule 109), hợp đồng thực thi qua
+cầu nối (order_check/retcode/partial-fill) + test-mode 0,01
+lot đầu-cuối trên cầu nối giả, shadow report
+(`phone-ta/shadow_report.py`). Còn lại phía thiết bị theo
+`phone-ta/PHASE-D-DEVICE.md`: backfill + backtest FTMO đối
+chiếu, tuần shadow, lệnh test-mode 0,01 lot từ điện thoại,
+diễn tập chuyển máy (tùy chọn khi Windows tắt). Lệnh live từ
+điện thoại chỉ bật khi checklist thiết bị đạt và arm đủ hai
+khóa.
 
 ## Kiểm chứng đã làm (v2)
 
