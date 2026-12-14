@@ -1,0 +1,193 @@
+===== DX10 MT5 ALL-IN-ONE 20261215-0040 =====
+c7ebe3a v96: debug_mt5.sh all-in-one (kill leftovers, X-lock fix mt5bridge, start bridge, test-mt5, backfill, backtest, tee log, upload to GitHub)
+93eb156 v95: only clear X55 lock when no Xvfb is running (avoid breaking a live display on bridge relaunch)
+Tue Dec 15 00:40:54 +08 2026
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 38,
+--- 1. kill leftovers + clear stale locks ---
+cleaned
+--- 2. sync bridge_server.py into prefix ---
+copied
+--- 3. write mt5bridge.sh (X-lock fix + compile wait) ---
+written
+--- 4. start bridge session ---
+bridge session pid: 31566
+--- 5. wait for port 18812 (up to 420s) ---
+t+30s procs(terminal+xvfb+bridge)=1
+t+60s procs(terminal+xvfb+bridge)=1
+t+90s procs(terminal+xvfb+bridge)=1
+t+120s procs(terminal+xvfb+bridge)=1
+t+150s procs(terminal+xvfb+bridge)=1
+t+180s procs(terminal+xvfb+bridge)=1
+t+210s procs(terminal+xvfb+bridge)=1
+t+240s procs(terminal+xvfb+bridge)=1
+t+270s procs(terminal+xvfb+bridge)=1
+t+300s procs(terminal+xvfb+bridge)=1
+t+330s procs(terminal+xvfb+bridge)=1
+t+360s procs(terminal+xvfb+bridge)=1
+t+390s procs(terminal+xvfb+bridge)=1
+t+420s procs(terminal+xvfb+bridge)=1
+port still CLOSED after 420s
+--- session log ---
+MT5 up, waiting 120s for MQL compilation...
+--- xvfb log ---
+--- MT5 log 20261214.log ---
+4	Compiler	full recompilation has been started
+EJ	0	14:48:01.677	Terminal	exit with code 0
+CK	0	14:48:09.162	Terminal	stopped with 10053
+CS	0	14:48:10.187	Terminal	shutdown with 10053
+MF	0	14:54:15.384	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+CM	0	14:54:15.400	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+RQ	0	14:54:15.400	Terminal	C:\Program Files\MetaTrader 5
+DF	0	14:54:15.484	MCP	started on 127.0.0.1:22346
+OP	0	14:54:15.655	Compiler	full recompilation has been started
+PF	0	14:54:43.457	Terminal	exit with code 0
+KO	0	14:54:49.404	Terminal	stopped with 10053
+IO	0	14:54:50.401	Terminal	shutdown with 10053
+HJ	0	14:56:35.545	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JI	0	14:56:35.564	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+CD	0	14:56:35.564	Terminal	C:\Program Files\MetaTrader 5
+PR	0	14:56:35.635	MCP	started on 127.0.0.1:22346
+CD	0	14:56:35.798	Compiler	full recompilation has been started
+MR	0	14:57:05.286	Terminal	exit with code 0
+RP	0	14:57:11.674	Terminal	stopped with 10053
+HD	0	14:57:15.383	Terminal	shutdown with 10053
+RM	0	14:58:27.492	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+FE	0	14:58:27.507	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OH	0	14:58:27.507	Terminal	C:\Program Files\MetaTrader 5
+PN	0	14:58:27.607	MCP	started on 127.0.0.1:22346
+NH	0	14:58:27.756	Compiler	full recompilation has been started
+JN	0	14:58:46.973	Terminal	exit with code 0
+ID	0	14:58:52.099	Terminal	stopped with 10053
+CP	0	14:58:53.040	Terminal	shutdown with 10053
+MQ	0	15:35:25.600	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NQ	0	15:35:25.622	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OL	0	15:35:25.622	Terminal	C:\Program Files\MetaTrader 5
+DJ	0	15:35:25.706	MCP	started on 127.0.0.1:22346
+EM	0	15:35:25.876	Compiler	full recompilation has been started
+GG	0	15:38:09.574	LiveUpdate	new version build 6410 (IDE: 6410, Tester: 6410) is available
+NO	0	15:53:58.275	LiveUpdate	'mt5onnx64' downloaded and updated (43753 kb)
+CD	0	15:53:58.289	LiveUpdate	downloaded successfully
+MS	0	16:27:16.853	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DF	0	16:27:16.869	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+HM	0	16:27:16.869	Terminal	C:\Program Files\MetaTrader 5
+OI	0	16:27:16.958	MCP	started on 127.0.0.1:22346
+CK	0	16:27:17.103	Compiler	full recompilation has been started
+CM	0	16:27:56.858	Terminal	exit with code 0
+FK	0	16:28:03.246	Terminal	stopped with 10053
+ES	0	16:28:04.216	Terminal	shutdown with 10053
+
+--- 6. test-mt5 ---
+MT5 bridge FAILED: MT5 bridge failed: [Errno 111] Connection refused
+test-mt5 EXIT:0
+--- MT5 log 20261214.log ---
+4	Compiler	full recompilation has been started
+EJ	0	14:48:01.677	Terminal	exit with code 0
+CK	0	14:48:09.162	Terminal	stopped with 10053
+CS	0	14:48:10.187	Terminal	shutdown with 10053
+MF	0	14:54:15.384	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+CM	0	14:54:15.400	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+RQ	0	14:54:15.400	Terminal	C:\Program Files\MetaTrader 5
+DF	0	14:54:15.484	MCP	started on 127.0.0.1:22346
+OP	0	14:54:15.655	Compiler	full recompilation has been started
+PF	0	14:54:43.457	Terminal	exit with code 0
+KO	0	14:54:49.404	Terminal	stopped with 10053
+IO	0	14:54:50.401	Terminal	shutdown with 10053
+HJ	0	14:56:35.545	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JI	0	14:56:35.564	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+CD	0	14:56:35.564	Terminal	C:\Program Files\MetaTrader 5
+PR	0	14:56:35.635	MCP	started on 127.0.0.1:22346
+CD	0	14:56:35.798	Compiler	full recompilation has been started
+MR	0	14:57:05.286	Terminal	exit with code 0
+RP	0	14:57:11.674	Terminal	stopped with 10053
+HD	0	14:57:15.383	Terminal	shutdown with 10053
+RM	0	14:58:27.492	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+FE	0	14:58:27.507	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OH	0	14:58:27.507	Terminal	C:\Program Files\MetaTrader 5
+PN	0	14:58:27.607	MCP	started on 127.0.0.1:22346
+NH	0	14:58:27.756	Compiler	full recompilation has been started
+JN	0	14:58:46.973	Terminal	exit with code 0
+ID	0	14:58:52.099	Terminal	stopped with 10053
+CP	0	14:58:53.040	Terminal	shutdown with 10053
+MQ	0	15:35:25.600	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NQ	0	15:35:25.622	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OL	0	15:35:25.622	Terminal	C:\Program Files\MetaTrader 5
+DJ	0	15:35:25.706	MCP	started on 127.0.0.1:22346
+EM	0	15:35:25.876	Compiler	full recompilation has been started
+GG	0	15:38:09.574	LiveUpdate	new version build 6410 (IDE: 6410, Tester: 6410) is available
+NO	0	15:53:58.275	LiveUpdate	'mt5onnx64' downloaded and updated (43753 kb)
+CD	0	15:53:58.289	LiveUpdate	downloaded successfully
+MS	0	16:27:16.853	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DF	0	16:27:16.869	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+HM	0	16:27:16.869	Terminal	C:\Program Files\MetaTrader 5
+OI	0	16:27:16.958	MCP	started on 127.0.0.1:22346
+CK	0	16:27:17.103	Compiler	full recompilation has been started
+CM	0	16:27:56.858	Terminal	exit with code 0
+FK	0	16:28:03.246	Terminal	stopped with 10053
+ES	0	16:28:04.216	Terminal	shutdown with 10053
+
+--- 7. backfill FTMO history ---
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 256, in _call
+    return getattr(self._ensure_conn().root, name)(
+                   ~~~~~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 242, in _ensure_conn
+    self._connect()
+    ~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 219, in _connect
+    conn = rpyc.connect(self.host, self.port,
+                        config={"allow_pickle": False,
+                             "sync_request_timeout": 300})
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/utils/factory.py", line 98, in connect
+    s = SocketStream.connect(host, port, ipv6=ipv6, keepalive=keepalive)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 173, in connect
+    return cls(cls._connect(host, port, **kwargs))
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 125, in _connect
+    s = socket_backoff_connect(family, socktype, proto, sockaddr, timeout, attempts)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/lib/__init__.py", line 131, in socket_backoff_connect
+    sock.connect(addr)
+    ~~~~~~~~~~~~^^^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 220, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 178, in main
+    if not adapter.initialize():
+           ~~~~~~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 269, in initialize
+    return bool(self._call("initialize", path))
+                ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 264, in _call
+    return getattr(self._ensure_conn().root, name)(
+                   ~~~~~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 242, in _ensure_conn
+    self._connect()
+    ~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 219, in _connect
+    conn = rpyc.connect(self.host, self.port,
+                        config={"allow_pickle": False,
+                             "sync_request_timeout": 300})
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/utils/factory.py", line 98, in connect
+    s = SocketStream.connect(host, port, ipv6=ipv6, keepalive=keepalive)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 173, in connect
+    return cls(cls._connect(host, port, **kwargs))
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 125, in _connect
+    s = socket_backoff_connect(family, socktype, proto, sockaddr, timeout, attempts)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/lib/__init__.py", line 131, in socket_backoff_connect
+    sock.connect(addr)
+    ~~~~~~~~~~~~^^^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+backfill EXIT:1
+--- 8. backtest XA-AW1 ---
+CHUA CO data/history.db. Hay chay backfill truoc: python3 phone-ta/backfill_ftmo.py
+backtest EXIT:1
+--- processes at end ---
+u0_a297  31598  0.0  0.2  27312 16868 pts/31   S+    1970   0:00 Xvfb :55 -screen 0 1600x900x24
+===== END =====
