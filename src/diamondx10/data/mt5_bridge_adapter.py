@@ -217,7 +217,8 @@ class MT5BridgeAdapter:
         else:
             import rpyc
             conn = rpyc.connect(self.host, self.port,
-                                config={"allow_pickle": False})
+                                config={"allow_pickle": False,
+                                     "sync_request_timeout": 300})
         root = conn.root
         if not root.authenticate(self._secret):
             try:

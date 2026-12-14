@@ -403,7 +403,11 @@ def _fetch_mt5_inner(cfg):
     conn = rpyc.connect(
         cfg.get("mt5_bridge_host", "127.0.0.1"),
         int(cfg.get("mt5_bridge_port", 18812)),
-        config={"allow_pickle": False})
+        # initialize() launching the terminal under FEX can
+        # take minutes; rpyc's default 30s sync timeout expires
+        # first ("result expired", 2026-12-14).
+        config={"allow_pickle": False,
+                "sync_request_timeout": 300})
     try:
         root = conn.root
         if not root.authenticate(secret):
