@@ -253,18 +253,27 @@ def resolve_mt5_terminal_path(cfg=None, search_roots=None):
 def load_mt5(mt5_module=None):
     """Tra ve module MetaTrader5. Cho phep truyen module gia vao de test.
 
-    Neu khong truyen module va goi MetaTrader5 chua cai -> ImportError
-    voi huong dan cu the, thay vi loi import kho hieu.
+    Thu tu: (1) module truyen vao; (2) bien moi truong DX10_MT5_BRIDGE=1
+    -> MT5BridgeAdapter noi qua bridge dien thoai (Android/Termux —
+    Phase A parity, xem data/mt5_bridge_adapter.py); (3) goi
+    MetaTrader5 native (Windows, khong doi hanh vi). Neu khong co
+    duong nao -> ImportError voi huong dan cu the.
     """
     if mt5_module is not None:
         return mt5_module
+    if str(os.environ.get("DX10_MT5_BRIDGE") or "").strip().lower() in (
+            "1", "true", "yes"):
+        from .mt5_bridge_adapter import build_bridge_adapter_from_env
+        return build_bridge_adapter_from_env()
     try:
         import MetaTrader5 as mt5
     except ImportError as exc:
         raise ImportError(
             "Chua cai goi MetaTrader5. Cai tren may chay MT5 terminal "
             "(Windows): pip install MetaTrader5 — roi dang nhap tai "
-            "khoan DEMO Exness tren MT5 terminal truoc khi chay tool."
+            "khoan DEMO Exness tren MT5 terminal truoc khi chay tool. "
+            "Tren Android/Termux: dat DX10_MT5_BRIDGE=1 de dung bridge "
+            "MT5 tren dien thoai (phone-ta/bridge_server.py)."
         ) from exc
     return mt5
 

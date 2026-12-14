@@ -108,8 +108,9 @@ else
   IN_WINDOW=${IN_WINDOW:-full}
   export IN_TG_TOKEN IN_TG_CHAT IN_MT5_LOGIN IN_MT5_PW IN_MT5_SERVER IN_TD_KEY IN_GH_TOKEN IN_MODE IN_WINDOW
   $PY - <<'PYEOF'
-import json, os
+import json, os, secrets
 cfg = {
+    "bridge_secret": secrets.token_hex(32),
     "mode": os.environ.get("IN_MODE") or "alert",
     "window": os.environ.get("IN_WINDOW") or "full",
     "data_source": "mt5",
@@ -133,6 +134,59 @@ PYEOF
   if ! login_complete; then
     echo "Thông tin chưa đủ (cần Telegram token/chat ID + MT5 login/password/server). Chạy lại: bash run.sh"
     exit 1
+  fi
+fi
+
+echo "== 2b/5 Khóa cầu nối MT5 (bridge_secret) =="
+# Cầu nối MT5 (Phase A) chỉ nhận kết nối có khóa bí mật dùng chung.
+# Tạo khóa nếu config chưa có, rồi ghi bản sao vào Wine prefix cạnh
+# bridge_server.py để phía cầu nối đọc được.
+$PY - <<'PYEOF'
+import json, os, secrets
+cfg = json.load(open("config.json"))
+secret = str(cfg.get("bridge_secret") or "")
+if not secret or secret.startswith("GENERATED"):
+    secret = secrets.token_hex(32)
+    cfg["bridge_secret"] = secret
+    with open("config.json", "w") as f:
+        json.dump(cfg, f, indent=2)
+    os.chmod("config.json", 0o600)
+    print("Đã tạo bridge_secret mới trong config.json.")
+prefix = os.environ.get("PREFIX", "")
+drive_c = os.path.join(
+    prefix, "var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c")
+if os.path.isdir(drive_c):
+    with open(os.path.join(drive_c, "bridge_secret.txt"), "w") as f:
+        f.write(secret + "\n")
+    print("Đã đồng bộ khóa cầu nối sang phía MT5.")
+else:
+    print("Chưa thấy Wine prefix — khóa cầu nối sẽ đồng bộ khi cài MT5 xong.")
+PYEOF
+
+# Cầu nối cũ (bản trước Phase A, chưa có khóa) còn chạy sau khi
+# git pull sẽ từ chối client mới. Thử xác thực: thất bại thì chép
+# bridge_server.py mới vào Wine prefix, giết cầu nối cũ và bật lại.
+if [ -f "$HOME/mt5bridge.sh" ] && python3 -c "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1',18812)); s.close()" 2>/dev/null; then
+  if ! $PY - <<'PYEOF'
+import json, sys
+try:
+    import rpyc
+    cfg = json.load(open("config.json"))
+    conn = rpyc.connect("127.0.0.1", int(cfg.get("mt5_bridge_port", 18812)),
+                        config={"allow_pickle": False})
+    ok = bool(conn.root.authenticate(str(cfg.get("bridge_secret") or "")))
+    conn.close()
+    sys.exit(0 if ok else 1)
+except Exception:
+    sys.exit(1)
+PYEOF
+  then
+    echo "Cầu nối MT5 bản cũ hoặc sai khóa — cập nhật và bật lại cầu nối..."
+    DRIVE_C="$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c"
+    cp bridge_server.py "$DRIVE_C/bridge_server.py" 2>/dev/null || true
+    proot-distro login ubuntu -- bash -lc 'pkill -f bridge_server.py; sleep 1' >/dev/null 2>&1 || true
+    bash "$HOME/mt5bridge.sh" >/dev/null 2>&1 || true
+    sleep 8
   fi
 fi
 

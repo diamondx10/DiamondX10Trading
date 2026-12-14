@@ -44,6 +44,29 @@ wine python -c "import MetaTrader5, rpyc; print(\"MetaTrader5 + rpyc OK\")"
 
 echo "-- 3/4 Đặt bridge_server.py vào Wine prefix + tạo lệnh bật cầu nối --"
 cp bridge_server.py "$PREFIX/var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c/bridge_server.py"
+# Cầu nối Phase A chỉ nhận kết nối có khóa bí mật (bridge_secret
+# trong config.json). Đồng bộ khóa sang Wine prefix cạnh
+# bridge_server.py; thiếu khóa thì tạo mới vào config.json.
+python3 - <<'PYEOF'
+import json, os, secrets
+cfg = {}
+if os.path.exists("config.json"):
+    cfg = json.load(open("config.json"))
+secret = str(cfg.get("bridge_secret") or "")
+if not secret or secret.startswith("GENERATED"):
+    secret = secrets.token_hex(32)
+    cfg["bridge_secret"] = secret
+    with open("config.json", "w") as f:
+        json.dump(cfg, f, indent=2)
+    os.chmod("config.json", 0o600)
+    print("Đã tạo bridge_secret mới trong config.json.")
+drive_c = os.path.join(
+    os.environ.get("PREFIX", ""),
+    "var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c")
+with open(os.path.join(drive_c, "bridge_secret.txt"), "w") as f:
+    f.write(secret + "\n")
+print("Đã đồng bộ khóa cầu nối sang phía MT5.")
+PYEOF
 cat > "$HOME/mt5bridge.sh" <<'EOS'
 #!/data/data/com.termux/files/usr/bin/bash
 # Bật MT5 (nếu chưa chạy) + máy chủ cầu nối cổng 18812.
@@ -61,6 +84,7 @@ EOS
 chmod +x "$HOME/mt5bridge.sh"
 
 echo "-- 4/4 Cài rpyc phía Termux --"
+pkg install -y python-yaml >/dev/null 2>&1 || pkg install -y python-yaml || echo "Chưa cài được python-yaml — cần cho backtest Android (pkg install python-yaml)."
 PY=$(command -v python3 || command -v python)
 $PY -m pip --version >/dev/null 2>&1 || $PY -m ensurepip --default-pip
 $PY -m pip install rpyc==5.0.1

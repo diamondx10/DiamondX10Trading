@@ -69,11 +69,58 @@ vào `~/.termux/boot/`.
 - `full`: đăng bài TA mỗi chu kỳ M15
 - `both`: cả hai
 
+## Backtest XA-AW1 trên Android (không cần máy Windows)
+
+Xác nhận XA-AW1 trên feed FTMO chạy thẳng trên điện thoại:
+
+```bash
+cd ~/DiamondX10Trading
+git pull
+bash run.sh            # một lần: tạo bridge_secret + bật MT5/cầu nối
+python3 phone-ta/backfill_ftmo.py
+bash phone-ta/backtest-aw1.sh
+```
+
+- `backfill_ftmo.py` kéo XAUUSD M15+H1+D1 từ 2024-01-01 đến nay qua
+  cầu nối MT5 vào `data/history.db` (cùng schema bản Windows, giờ
+  nến đổi từ giờ máy chủ FTMO về UTC). Chạy lại chỉ lấy phần còn
+  thiếu (chunk 180 ngày, bỏ qua chunk đã đủ dữ liệu). Cần MT5 đã
+  đăng nhập FTMO và cầu nối đang chạy.
+- `backtest-aw1.sh` chạy 35 tháng (01/2024–11/2026) bằng
+  `config.aw1.yaml`, ghi `backtest-xauusd-aw1-ftmo.log` — gửi file
+  log này cho Muse so với mốc Dukascopy (113 lệnh / +66,23R).
+- Phụ thuộc: `python-yaml` + `rpyc` phía Termux (`install_bridge.sh`
+  cài cả hai; `pkg install python-yaml` nếu thiếu).
+
+## Cầu nối MT5 có khóa (Phase A)
+
+Cầu nối rpyc không còn mở tự do: chỉ 14 hàm MT5 engine dùng (+ 2
+hàm phụ TA) được phơi ra, và mọi kết nối phải trình `bridge_secret`
+(khóa trong `phone-ta/config.json`, quyền 600, không lên GitHub).
+`run.sh` tự tạo khóa lần đầu và đồng bộ sang phía MT5; điện thoại
+đã có config cũ chỉ cần chạy lại `bash run.sh` một lần. Engine phía
+Termux nối qua adapter `src/diamondx10/data/mt5_bridge_adapter.py`
+(biến `DX10_MT5_BRIDGE=1`), cùng giao diện module MetaTrader5 như
+bản Windows.
+
+## Trạng thái chương trình Android live đầy đủ
+
+Định hướng chốt 14/12/2026: Android là máy live duy nhất (ông chủ
+không chạy Windows chờ bản Android). Phase A đã xong: adapter MT5
+qua cầu nối có khóa + bộ backtest FTMO trên Android (kèm test hợp
+đồng). Đặt lệnh live từ điện thoại **chưa bật**: còn Phase B
+(launcher live trên Termux), C (khóa một-máy + nhận lại vị thế),
+D (kiểm chứng parity + lệnh test-mode), E (runbook chuyển máy).
+Cho tới khi Phase D đạt, điện thoại vẫn chỉ phân tích TA và chạy
+backtest; không lệnh thật nào đi qua cầu nối.
+
 ## Giới hạn
 
-- Chỉ phân tích, không đặt lệnh (MT5 Android không có API; lệnh vẫn
-  qua Windows). Feed Twelve Data là spot tổng hợp, lệch nhẹ so với
-  feed FTMO; bài đăng luôn ghi rõ nguồn điện thoại.
+- Chưa đặt lệnh live từ điện thoại (xem trạng thái Phase A ở trên;
+  app MT5 Android không có API — đường lệnh sẽ đi qua MT5 desktop
+  trong Wine + cầu nối có khóa). Feed Twelve Data là spot tổng
+  hợp, lệch nhẹ so với feed FTMO; bài đăng luôn ghi rõ nguồn điện
+  thoại.
 - Chi phí 0: Twelve Data miễn phí 800 lượt gọi/ngày, script dùng
   khoảng 21. Gói miễn phí cấp phép dùng cá nhân.
 - `config.json` chứa khóa/token của riêng máy — không bao giờ commit

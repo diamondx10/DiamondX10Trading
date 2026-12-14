@@ -371,74 +371,68 @@ def _mt5_server_to_utc(epoch_seconds):
 
 
 def _fetch_mt5_inner(cfg):
-    """Direct rpyc-classic client for bridge_server.py (no mt5linux /
-    numpy needed on the phone). The server side holds the real
-    MetaTrader5 package; rates are converted to plain lists there."""
+    """Client for the hardened whitelist bridge (bridge_server.py).
+
+    The server side holds the real MetaTrader5 package and exposes
+    only whitelisted functions behind a shared secret (Phase A — the
+    old rpyc-classic eval path is gone). Rates come back as plain
+    lists, same shapes as before; this client's TA output is
+    unchanged. The connection closes without a remote shutdown so
+    the shared terminal stays up for other node processes.
+    """
     import re
     import rpyc
     symbol = str(cfg.get("mt5_symbol", "XAUUSD"))
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,32}", symbol):
         raise RuntimeError(f"bad mt5_symbol: {symbol!r}")
-    conn = rpyc.classic.connect(
+    secret = str(cfg.get("bridge_secret") or "")
+    if not secret:
+        raise RuntimeError(
+            "config.json thiếu bridge_secret — chạy lại run.sh để "
+            "tạo khóa cầu nối (xem SETUP.md)")
+    conn = rpyc.connect(
         cfg.get("mt5_bridge_host", "127.0.0.1"),
-        int(cfg.get("mt5_bridge_port", 18812)))
+        int(cfg.get("mt5_bridge_port", 18812)),
+        config={"allow_pickle": False})
     try:
-        conn.execute("import MetaTrader5 as mt5")
-        if not conn.eval("mt5.initialize()"):
+        root = conn.root
+        if not root.authenticate(secret):
             raise RuntimeError(
-                f"MT5 initialize failed: {conn.eval('mt5.last_error()')}")
-        conn.execute(
-            "def _dx_account():\n"
-            "    a = mt5.account_info()\n"
-            "    if a is None:\n"
-            "        return None\n"
-            "    return [int(a.login), str(a.server),"
-            " float(a.balance), float(a.equity)]\n")
+                "MT5 bridge từ chối bridge_secret — khóa trong "
+                "config.json không khớp cầu nối; chạy lại run.sh "
+                "để đồng bộ khóa")
+        if not root.initialize():
+            raise RuntimeError(
+                f"MT5 initialize failed: {root.last_error()}")
         login = cfg.get("mt5_login")
         if login:
-            acct = conn.eval("_dx_account()")
+            acct = root.dx_account()
             if not acct or int(acct[0]) != int(login):
-                conn.execute(f"_dx_login = {int(login)}")
-                conn.execute(f"_dx_pw = {str(cfg.get('mt5_password', ''))!r}")
-                conn.execute(
-                    f"_dx_server = {str(cfg.get('mt5_server', 'FTMO-Server'))!r}")
-                ok = conn.eval(
-                    "mt5.login(_dx_login, password=_dx_pw,"
-                    " server=_dx_server)")
+                ok = root.login(
+                    int(login), str(cfg.get("mt5_password", "")),
+                    str(cfg.get("mt5_server", "FTMO-Server")))
                 if not ok:
                     raise RuntimeError(
                         "MT5 login failed (kiểm tra mt5_login/"
                         "mt5_password/mt5_server trong config.json): "
-                        f"{conn.eval('mt5.last_error()')}")
-                acct = conn.eval("_dx_account()")
+                        f"{root.last_error()}")
+                acct = root.dx_account()
                 if not acct or int(acct[0]) != int(login):
                     raise RuntimeError(
                         "MT5 login không vào được tài khoản: "
-                        f"{conn.eval('mt5.last_error()')}")
+                        f"{root.last_error()}")
                 log.info("MT5 logged in: %s @ %s", acct[0], acct[1])
-        conn.execute(
-            "def _dx_rates(sym, tf, n):\n"
-            "    r = mt5.copy_rates_from_pos(sym, tf, 0, n)\n"
-            "    if r is None:\n"
-            "        return None\n"
-            "    return [[int(x[0]), float(x[1]), float(x[2]),"
-            " float(x[3]), float(x[4])] for x in r]\n")
         out = {}
         for name, tf, count in (("m15", 15, 300), ("h1", 16385, 1200)):
-            rates = conn.eval(f"_dx_rates('{symbol}', {tf}, {count})")
+            rates = root.dx_rates(symbol, tf, count)
             if not rates or len(rates) < 50:
                 raise RuntimeError(
-                    f"MT5 {name} rates unavailable: "
-                    f"{conn.eval('mt5.last_error()')}")
+                    f"MT5 {name} rates unavailable: {root.last_error()}")
             out[name] = [(_mt5_server_to_utc(int(r[0])),
                           float(r[1]), float(r[2]),
                           float(r[3]), float(r[4])) for r in rates]
         return out["m15"], out["h1"]
     finally:
-        try:
-            conn.eval("mt5.shutdown()")
-        except Exception:
-            pass
         try:
             conn.close()
         except Exception:
@@ -963,6 +957,7 @@ def load_config():
     cfg.setdefault("aura_chat_id", AURA_CHAT_ID)
     if cfg.get("mode", "alert") not in ("alert", "full", "both"):
         sys.exit("config.json: mode must be alert, full or both")
+    cfg.setdefault("bridge_secret", "")
     cfg.setdefault("mode", "alert")
     if cfg.get("window", "full") not in ("full", "us_morning"):
         sys.exit("config.json: window must be full or us_morning")

@@ -36,8 +36,13 @@ Telegram (bot @DiamondX10_bot) → chat riêng của ông chủ
 
 ## Giới hạn phải biết
 
-- **Chỉ phân tích, không đặt lệnh.** MT5 trên Android không có API
-  cho Python; đường lệnh vẫn là Windows + ông chủ bấm [Place order].
+- **Chưa đặt lệnh live từ điện thoại (Phase A).** App MT5 Android
+  không có API; đường lệnh của chương trình parity đi qua MT5
+  desktop trong Wine + cầu nối rpyc có khóa (adapter đã xong và có
+  test hợp đồng, gồm cả `order_send`), nhưng live từ điện thoại
+  chỉ bật sau Phase B–D (launcher, khóa một-máy, kiểm chứng
+  parity + lệnh test-mode). Hiện điện thoại phân tích TA và chạy
+  backtest xác nhận XA-AW1 trên feed FTMO.
 - **Feed khác FTMO.** Twelve Data là giá spot tổng hợp, nến lệch nhẹ
   so với feed FTMO trên Windows. Tín hiệu sát ngưỡng có thể khác
   nhau — đó là lý do có cảnh báo lệch, và bài đăng luôn ghi rõ
@@ -144,6 +149,66 @@ Kiểm chứng: `python phone_ta.py --test-mt5`.
 App MT5 Android: script không mở được từ Termux (Android chặn mở
 app chéo), và app không có API cho app khác đọc dữ liệu. Mở bằng
 tay khi cần xem chart.
+
+### Cầu nối có khóa (bridge_secret, Phase A)
+
+Từ Phase A, cầu nối rpyc chỉ phơi 14 hàm MT5 engine dùng (+ 2 hàm
+phụ TA) và bắt buộc xác thực bằng khóa dùng chung `bridge_secret`
+trong `config.json` (quyền 600, không commit). `run.sh` tự tạo
+khóa nếu config chưa có và ghi bản sao `bridge_secret.txt` vào
+Wine prefix cạnh `bridge_server.py`; `install_bridge.sh` cũng
+đồng bộ khóa khi cài lại cầu nối. Điện thoại đã chạy bản cũ: chỉ
+cần `git pull` + `bash run.sh` một lần — khóa được tạo và đồng bộ
+tự động, cầu nối tự khởi động lại ở vòng lặp kế. Cầu nối từ chối
+khởi động nếu không tìm thấy khóa (không bao giờ chạy mở). Muốn
+đổi khóa: sửa `bridge_secret` trong config.json rồi chạy lại
+`bash run.sh` (khóa mới đồng bộ sang phía MT5; cầu nối đang chạy
+phải khởi động lại mới nhận khóa mới — tắt/mở lại MT5 bằng
+`bash ~/mt5bridge.sh` sau khi dừng tiến trình cầu nối cũ, hoặc
+khởi động lại điện thoại).
+
+## Backtest xác nhận XA-AW1 trên Android
+
+Ông chủ không chạy Windows; xác nhận XA-AW1 trên feed FTMO chạy
+trên điện thoại:
+
+```bash
+cd ~/DiamondX10Trading
+git pull
+bash run.sh                         # một lần: khóa + MT5 + cầu nối
+python3 phone-ta/backfill_ftmo.py   # kéo nến FTMO vào data/history.db
+bash phone-ta/backtest-aw1.sh       # 35 tháng -> backtest-xauusd-aw1-ftmo.log
+```
+
+- `backfill_ftmo.py`: XAUUSD M15+H1+D1 từ 2024-01-01 đến nay qua
+  cầu nối, chunk 180 ngày, giờ máy chủ FTMO (EET/EEST) đổi về UTC
+  trước khi ghi (kho lịch sử lưu epoch UTC). Chạy lại an toàn:
+  chunk đã đủ dữ liệu bị bỏ qua, ghi đè theo khóa chính nên không
+  nhân đôi nến. Tùy chọn: `--from YYYY-MM-DD`, `--to`, `--db`,
+  `--timeframes M15,H1,D1`. Không trộn `history.db` tạo trên
+  Windows (bản Windows lưu giờ máy chủ thô) với bản Android.
+- `backtest-aw1.sh`: bản Android của `backtest-xauusd-aw1-ftmo.bat`
+  — cùng guard, cùng tiêu đề log (dòng nguồn ghi cầu nối điện
+  thoại), 35 vòng tháng `python -m diamondx10 backtest --desk
+  xauusd --source history --config config.aw1.yaml`. Gửi
+  `backtest-xauusd-aw1-ftmo.log` cho Muse so với mốc Dukascopy
+  113 lệnh / +66,23R.
+- Phụ thuộc Termux: Python + `python-yaml` + `rpyc`
+  (`pkg install python-yaml`; rpyc do `install_bridge.sh` cài).
+  Engine backtest chỉ cần thư viện chuẩn + PyYAML.
+
+## Chương trình Android live đầy đủ — trạng thái
+
+Chốt 14/12/2026: Android là máy live duy nhất; Windows và Android
+chạy giống nhau, ông chủ bật một trong hai, Android cũng vào lệnh
+được. **Phase A đã xong:** adapter MT5 qua cầu nối
+(`src/diamondx10/data/mt5_bridge_adapter.py`, bật bằng
+`DX10_MT5_BRIDGE=1`), cầu nối whitelist có khóa, bộ backtest FTMO
+trên Android, test hợp đồng/parity/backfill/kit. Còn lại: Phase B
+launcher live Termux, Phase C khóa một-máy + nhận lại vị thế khi
+khởi động, Phase D kiểm chứng parity + lệnh test-mode 0,01 lot từ
+điện thoại + tuần shadow, Phase E runbook. Lệnh live từ điện
+thoại chỉ bật sau khi Phase D đạt.
 
 ## Kiểm chứng đã làm (v2)
 

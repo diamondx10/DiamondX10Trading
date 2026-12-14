@@ -1,17 +1,357 @@
 #!/usr/bin/env python
-"""DX10 Phone TA — MT5 bridge server.
+"""DX10 MT5 bridge server (Phase A — hardened whitelist service).
 
 Runs under the WINDOWS Python inside the Wine prefix (next to MT5).
-Serves an rpyc classic SlaveService on 127.0.0.1:18812; phone_ta.py
-connects, imports MetaTrader5 here, and reads candles. Localhost
-only: classic rpyc is unauthenticated, so never bind it externally.
+Serves a whitelisted rpyc service on 127.0.0.1:18812: ONLY the 14
+MetaTrader5 functions the DiamondX10 engine uses, plus the two
+phone-TA helpers (dx_account / dx_rates). Every call requires a
+shared-secret authenticate() first; there is no eval / module access
+(the old classic SlaveService is gone — it gave any local app full
+code execution next to an order-capable MT5 session).
+
+Secret resolution order (fail closed — no secret, no server):
+  1. env DX10_BRIDGE_SECRET
+  2. bridge_secret.txt next to this script (written by run.sh /
+     install_bridge.sh from phone-ta/config.json)
+  3. config.json next to this script or its parent (bridge_secret)
+
+All MT5 results are materialized to plain dicts/lists server-side;
+no rpyc netrefs leak to clients. MT5 calls are serialized with one
+lock (single terminal, several client processes).
 """
+import hmac
+import json
+import os
+import threading
+from datetime import datetime, timezone
+from pathlib import Path
+
 import rpyc
 from rpyc.utils.server import ThreadedServer
-from rpyc.core import SlaveService
+
+BRIDGE_HOST = "127.0.0.1"
+BRIDGE_PORT = 18812
+
+# Constants the engine reads via getattr(mt5, NAME, fallback).
+CONSTANT_NAMES = (
+    "TIMEFRAME_M1", "TIMEFRAME_M5", "TIMEFRAME_M15", "TIMEFRAME_M30",
+    "TIMEFRAME_H1", "TIMEFRAME_H4", "TIMEFRAME_D1", "TIMEFRAME_W1",
+    "TIMEFRAME_MN1",
+    "TRADE_ACTION_DEAL", "TRADE_ACTION_PENDING", "TRADE_ACTION_SLTP",
+    "TRADE_ACTION_MODIFY", "TRADE_ACTION_REMOVE",
+    "ORDER_TYPE_BUY", "ORDER_TYPE_SELL", "ORDER_TYPE_BUY_LIMIT",
+    "ORDER_TYPE_SELL_LIMIT", "ORDER_TYPE_BUY_STOP", "ORDER_TYPE_SELL_STOP",
+    "ORDER_TIME_GTC", "ORDER_TIME_DAY", "ORDER_TIME_SPECIFIED",
+    "ORDER_FILLING_FOK", "ORDER_FILLING_IOC", "ORDER_FILLING_RETURN",
+    "TRADE_RETCODE_DONE", "TRADE_RETCODE_DONE_PARTIAL",
+    "TRADE_RETCODE_PLACED",
+    "ACCOUNT_TRADE_MODE_DEMO", "ACCOUNT_TRADE_MODE_CONTEST",
+    "ACCOUNT_TRADE_MODE_REAL",
+    "POSITION_TYPE_BUY", "POSITION_TYPE_SELL",
+)
+
+_RATE_FIELDS = ("time", "open", "high", "low", "close",
+                "tick_volume", "spread", "real_volume")
+
+# Fields materialized for MT5 namedtuple results. MT5 results carry
+# _asdict(); we keep only primitive values so rpyc sends by value.
+_PRIMITIVES = (int, float, str, bool)
+
+
+def _materialize(obj):
+    """MT5 result object -> plain dict of primitives (or None)."""
+    if obj is None:
+        return None
+    if hasattr(obj, "_asdict"):
+        raw = dict(obj._asdict())
+    elif isinstance(obj, dict):
+        raw = dict(obj)
+    else:
+        raw = {name: getattr(obj, name)
+               for name in dir(obj) if not name.startswith("_")}
+    out = {}
+    for key, value in raw.items():
+        if isinstance(value, _PRIMITIVES):
+            out[str(key)] = value
+        elif value is None:
+            out[str(key)] = None
+    return out
+
+
+def _materialize_rates(rates):
+    """copy_rates_* result -> list of plain rate dicts (or None)."""
+    if rates is None:
+        return None
+    out = []
+    for row in rates:
+        try:
+            out.append({
+                "time": int(row[0]), "open": float(row[1]),
+                "high": float(row[2]), "low": float(row[3]),
+                "close": float(row[4]),
+                "tick_volume": float(row[5]) if len(row) > 5 else 0.0,
+                "spread": int(row[6]) if len(row) > 6 else 0,
+                "real_volume": float(row[7]) if len(row) > 7 else 0.0,
+            })
+        except (TypeError, IndexError, ValueError):
+            out.append({
+                "time": int(row.time), "open": float(row.open),
+                "high": float(row.high), "low": float(row.low),
+                "close": float(row.close),
+                "tick_volume": float(getattr(row, "tick_volume", 0.0) or 0.0),
+                "spread": int(getattr(row, "spread", 0) or 0),
+                "real_volume": float(getattr(row, "real_volume", 0.0) or 0.0),
+            })
+    return out
+
+
+def _sanitize_request(request):
+    """Order request -> plain dict of primitives (MT5 wire shape).
+
+    The request may arrive as an rpyc netref: iterate keys and use
+    getitem (attribute access like .items() is blocked by the
+    server protocol config).
+    """
+    if not isinstance(request, dict):
+        raise ValueError("order request must be a dict")
+    out = {}
+    for key in list(request):
+        value = request[key]
+        if isinstance(value, bool) or isinstance(value, (int, float, str)):
+            out[str(key)] = value
+        else:
+            raise ValueError(
+                f"order request field {key!r} is not a primitive: "
+                f"{type(value).__name__}")
+    return out
+
+
+def _epoch_to_naive(epoch):
+    """Server-wall epoch seconds -> naive datetime (MT5 range args)."""
+    return datetime.fromtimestamp(int(epoch), tz=timezone.utc).replace(
+        tzinfo=None)
+
+
+def make_service_class(mt5_module, secret):
+    """Build the whitelisted rpyc service class bound to an MT5 module.
+
+    mt5_module: the real MetaTrader5 package (or a fake in tests).
+    secret: shared secret every connection must present first.
+    """
+    if not secret:
+        raise ValueError("bridge secret must not be empty")
+    lock = threading.Lock()
+
+    class MT5BridgeService(rpyc.Service):
+        _mt5 = mt5_module
+        _secret = str(secret)
+        _lock = lock
+
+        def on_connect(self, conn):
+            self._authed = False
+
+        def _require_auth(self):
+            if not getattr(self, "_authed", False):
+                raise PermissionError(
+                    "MT5 bridge: not authenticated (call authenticate "
+                    "with the bridge secret first)")
+
+        def _call(self, name, *args, **kwargs):
+            self._require_auth()
+            with self._lock:
+                return getattr(self._mt5, name)(*args, **kwargs)
+
+        # --- auth + constants -------------------------------------
+        def exposed_authenticate(self, secret):
+            ok = hmac.compare_digest(str(secret or ""), self._secret)
+            self._authed = bool(ok)
+            return bool(ok)
+
+        def exposed_constants(self):
+            self._require_auth()
+            out = {}
+            for name in CONSTANT_NAMES:
+                value = getattr(self._mt5, name, None)
+                if isinstance(value, int):
+                    out[name] = int(value)
+            return out
+
+        # --- the 14 engine functions ------------------------------
+        def exposed_initialize(self, path=None):
+            # The bridge terminal is already chosen; a client-side
+            # terminal path is meaningless here and is ignored.
+            return bool(self._call("initialize"))
+
+        def exposed_login(self, login, password="", server=""):
+            return bool(self._call(
+                "login", int(login), password=str(password or ""),
+                server=str(server or "")))
+
+        def exposed_shutdown(self):
+            self._call("shutdown")
+            return None
+
+        def exposed_last_error(self):
+            err = self._call("last_error")
+            try:
+                return [int(err[0]), str(err[1])]
+            except (TypeError, IndexError, ValueError):
+                return [0, str(err)]
+
+        def exposed_account_info(self):
+            return _materialize(self._call("account_info"))
+
+        def exposed_symbol_info(self, name):
+            return _materialize(self._call("symbol_info", str(name)))
+
+        def exposed_symbol_select(self, name, enable=True):
+            return bool(self._call("symbol_select", str(name),
+                                   bool(enable)))
+
+        def exposed_symbol_info_tick(self, name):
+            return _materialize(self._call("symbol_info_tick", str(name)))
+
+        def exposed_copy_rates_from_pos(self, symbol, timeframe,
+                                        start_pos, count):
+            rates = self._call("copy_rates_from_pos", str(symbol),
+                               int(timeframe), int(start_pos), int(count))
+            return _materialize_rates(rates)
+
+        def exposed_copy_rates_range(self, symbol, timeframe,
+                                     date_from, date_to):
+            rates = self._call("copy_rates_range", str(symbol),
+                               int(timeframe), _epoch_to_naive(date_from),
+                               _epoch_to_naive(date_to))
+            return _materialize_rates(rates)
+
+        def exposed_order_check(self, request):
+            return _materialize(self._call(
+                "order_check", _sanitize_request(request)))
+
+        def exposed_order_send(self, request):
+            return _materialize(self._call(
+                "order_send", _sanitize_request(request)))
+
+        def exposed_positions_get(self, symbol=None, group=None,
+                                  ticket=None):
+            kwargs = {}
+            if symbol is not None:
+                kwargs["symbol"] = str(symbol)
+            if group is not None:
+                kwargs["group"] = str(group)
+            if ticket is not None:
+                kwargs["ticket"] = int(ticket)
+            positions = self._call("positions_get", **kwargs)
+            if positions is None:
+                return None
+            return [_materialize(p) for p in positions]
+
+        def exposed_history_deals_get(self, date_from=None, date_to=None,
+                                      group=None, ticket=None,
+                                      position=None):
+            if position is not None:
+                deals = self._call("history_deals_get",
+                                   position=int(position))
+            elif ticket is not None:
+                deals = self._call("history_deals_get", ticket=int(ticket))
+            else:
+                kwargs = {}
+                if group is not None:
+                    kwargs["group"] = str(group)
+                deals = self._call(
+                    "history_deals_get",
+                    _epoch_to_naive(date_from or 0),
+                    _epoch_to_naive(date_to or 0), **kwargs)
+            if deals is None:
+                return None
+            return [_materialize(d) for d in deals]
+
+        # --- phone-TA helpers (same shapes phone_ta.py already uses)
+        def exposed_dx_account(self):
+            self._require_auth()
+            with self._lock:
+                acct = self._mt5.account_info()
+            if acct is None:
+                return None
+            return [int(acct.login), str(acct.server),
+                    float(acct.balance), float(acct.equity)]
+
+        def exposed_dx_rates(self, symbol, timeframe, count):
+            self._require_auth()
+            with self._lock:
+                rates = self._mt5.copy_rates_from_pos(
+                    str(symbol), int(timeframe), 0, int(count))
+            if rates is None:
+                return None
+            out = []
+            for row in rates:
+                try:
+                    out.append([int(row[0]), float(row[1]), float(row[2]),
+                                float(row[3]), float(row[4])])
+                except (TypeError, IndexError, ValueError):
+                    out.append([int(row.time), float(row.open),
+                                float(row.high), float(row.low),
+                                float(row.close)])
+            return out
+
+    return MT5BridgeService
+
+
+def _load_secret():
+    """Shared secret: env, bridge_secret.txt, then config.json."""
+    env_secret = (os.environ.get("DX10_BRIDGE_SECRET") or "").strip()
+    if env_secret:
+        return env_secret
+    here = Path(__file__).resolve().parent
+    secret_file = here / "bridge_secret.txt"
+    try:
+        text = secret_file.read_text(encoding="utf-8").strip()
+        if text:
+            return text
+    except OSError:
+        pass
+    for cand in (here / "config.json", here.parent / "config.json"):
+        try:
+            cfg = json.loads(cand.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        secret = str(cfg.get("bridge_secret") or "").strip()
+        if secret:
+            return secret
+    return ""
+
+
+def serve(mt5_module=None, secret=None, host=BRIDGE_HOST,
+          port=BRIDGE_PORT):
+    """Start the bridge server (blocking). Returns the server object
+    only in tests that run start() in a thread via make_server()."""
+    server = make_server(mt5_module=mt5_module, secret=secret,
+                         host=host, port=port)
+    print(f"DX10 MT5 bridge (whitelist) listening on {host}:{port}",
+          flush=True)
+    server.start()
+    return server
+
+
+def make_server(mt5_module=None, secret=None, host=BRIDGE_HOST,
+                port=BRIDGE_PORT):
+    if mt5_module is None:
+        import MetaTrader5 as mt5_module  # noqa: N813 — bridge-side only
+    secret = secret if secret is not None else _load_secret()
+    if not secret:
+        raise SystemExit(
+            "MT5 bridge: no bridge secret found (env DX10_BRIDGE_SECRET, "
+            "bridge_secret.txt, or bridge_secret in config.json). "
+            "Refusing to serve an unauthenticated order-capable bridge.")
+    service = make_service_class(mt5_module, secret)
+    return ThreadedServer(
+        service, hostname=host, port=int(port), reuse_addr=True,
+        protocol_config={"allow_pickle": False,
+                         "allow_public_attrs": False,
+                         "allow_all_attrs": False,
+                         "allow_setattr": False,
+                         "allow_delattr": False})
+
 
 if __name__ == "__main__":
-    server = ThreadedServer(
-        SlaveService, hostname="127.0.0.1", port=18812, reuse_addr=True)
-    print("DX10 MT5 bridge listening on 127.0.0.1:18812", flush=True)
-    server.start()
+    serve(port=int(os.environ.get("DX10_BRIDGE_PORT", BRIDGE_PORT)))
