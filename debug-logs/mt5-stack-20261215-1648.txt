@@ -121,3 +121,16 @@ import-exit:0
 screenshot s0 saved (fresh)
 UPLOADED: debug-logs/mt5screen-20261215-1648-s0.png 4287ffc5
 uploaded debug-logs/mt5screen-20261215-1648-s0.png
+UPLOADED: debug-logs/mt5-stack-20261215-1648.txt 39b659af
+uploaded debug-logs/mt5-stack-20261215-1648.txt
+===== STAGE 1: stack ensure =====
+Xvfb already running
+warm stack kept: port 18812 open and terminal64 running (Task 012 supervisor survived)
+--- screenshot s1 (t+20s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 83693 Dec 15 08:48 /tmp/mt5screen.png
+screenshot s1 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1648-s1.png aff28a6a
+uploaded debug-logs/mt5screen-20261215-1648-s1.png
