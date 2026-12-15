@@ -1,0 +1,16 @@
+=== Task 039 diag 5.0.5735 20261216-0301 2026-12-15T19:01:34Z ===
+    Uninstalling metatrader5-5.0.6231:
+      Successfully uninstalled metatrader5-5.0.6231
+Successfully installed MetaTrader5-5.0.5735
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+MetaTrader5 5.0.5735
+Bridge up.
+initialize: True
+--- diag EURUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "trade_allowed": true}
+--- diag XAUUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "trade_allowed": true}
+trade_allowed (AutoTrading): True
+diag exit: 0
+engine alive
+DONE=1
