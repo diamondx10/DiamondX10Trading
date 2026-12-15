@@ -1,0 +1,67 @@
+=== live status 20261216-0649 2026-12-15T22:49:12Z ===
+--- processes ---
+8846 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+8928 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 -m diamondx10 telegram-listen
+31880 bash /data/data/com.termux/files/usr/bin/bash run-live.sh
+--- decisions log tail ---
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+--- android-live log tail ---
+[live-xauusd] Waiting 814s until the next M15 bar boundary...
+[live-forex] --- AUDUSD (risk 1%/order) ---
+[live-forex] WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo (rule 95).
+[live-forex] Note: could not read MT5 history_deals_get (<built-in function history_deals_get> returned a result with an exception set
+[live-forex] 
+[live-forex] ========= Remote Traceback (1) =========
+[live-forex] OSError: [Errno 22] Invalid argument
+[live-forex] 
+[live-forex] The above exception was the direct cause of the following exception:
+[live-forex] 
+[live-forex] Traceback (most recent call last):
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 324, in _dispatch_request
+[live-forex]     res = self._HANDLERS[handler](self, *args)
+[live-forex]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 592, in _handle_call
+[live-forex]     return obj(*args, **dict(kwargs))
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 542, in exposed_history_deals_get
+[live-forex]     deals = self._call(
+[live-forex]             ^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 283, in _call
+[live-forex]     return getattr(self._mt5, name)(*args, **kwargs)
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex] SystemError: <built-in function history_deals_get> returned a result with an exception set
+[live-forex] ) — reconciling positions from bars.
+[live-forex] Latest price AUDUSD: 0.64357
+[live-forex] Signal: HOLD — MR: RSI (32.6), deviation -1.81 ATR — no extreme to fade | patterns: 47 mau hinh tang, 81 mau hinh giam, 16 muc ho tro, 20 muc khang cu (score -0.26)
+[live-forex] HOLD signal — no order placed.
+[live-forex] Cycle forex M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 0 blocked, 0 errors.
+[live-forex] Waiting 836s until the next M15 bar boundary...
