@@ -312,3 +312,51 @@ IJ	0	07:21:24.744	MCP	started on 127.0.0.1:22346
 
 --- Network/authorized/failed lines ---
 (none)
+UPLOADED: debug-logs/mt5-stack-20261215-1518.txt 67498f54
+uploaded debug-logs/mt5-stack-20261215-1518.txt
+===== STAGE 3: GUI login, verified dialog only (t+863s) =====
+password tmp file written, len 15
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+main window: not found
+--- visible windows ---
+win 12582915 name=MetaTrader 5 - Netting - EURUSD,H1 geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+win 12582942 name=Login geo=Window 12582942   Position: 542,333 (screen: 0)   Geometry: 525x214 
+dialog verified at 542,333 size 525x214 (win 12582942, name-match)
+click password field 732,433
+type password from tmp file
+click save-password checkbox 692,486
+click OK 742,521
+gui login clicks done (dialog was verified)
+gui EXIT:0 (t+874s)
+password tmp file deleted
+--- screenshot s3 (t+874s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 92691 Dec 15 07:32 /tmp/mt5screen.png
+screenshot s3 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1518-s3.png b767abb0
+uploaded debug-logs/mt5screen-20261215-1518-s3.png
+auth wait t+0s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+15s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+30s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+45s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+60s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+75s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+90s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+105s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+120s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+135s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+150s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+165s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait timed out after 180s
+wait_auth result AUTH=0 (t+1058s)
+--- screenshot s4 (t+1058s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 80799 Dec 15 07:35 /tmp/mt5screen.png
+screenshot s4 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1518-s4.png 1bce23da
+uploaded debug-logs/mt5screen-20261215-1518-s4.png
