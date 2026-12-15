@@ -63,3 +63,39 @@ Symbols: XAUUSD
 BACKTEST SUMMARY: months_ok=1 months_failed=0 failed_months=none
 XONG - cac thang da chay xong. Xem ket qua trong backtest-month-tmp.log
 CHUNK PROGRESS: ok=2 failed=0 deferred=none (t+222s)
+==== 2026-09 ====
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: xauusd (XauusdTrend (Yumi — XAUUSD)) | von desk: 2500 USD | bars: 2015 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: XAUUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 11.04% | lenh: 8 (thang 6/thua 2) | win rate 75.00% | profit factor 7.63 | Sharpe 6.12 | max DD 4.37% | VaR95 0.11% | CVaR95 0.30% | P&L 275.94 USD
+  Train (1410 bars): return 2.32% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 2.39 | Sharpe 2.55 | max DD 4.09% | VaR95 0.05% | CVaR95 0.23% | P&L 58.04 USD
+  Test (605 bars): return 8.72% | lenh: 4 (thang 4/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 11.30 | max DD 1.52% | VaR95 0.18% | CVaR95 0.41% | P&L 217.90 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- XAUUSD: von 2500 USD, risk 1.5%/lenh, contract size 100, bo qua 0 tin hieu vi size = 0
+  Full: return 11.04% | lenh: 8 (thang 6/thua 2) | win rate 75.00% | profit factor 7.63 | Sharpe 6.12 | max DD 4.37% | VaR95 0.11% | CVaR95 0.30% | P&L 275.94 USD
+  Train (1410 bars): return 2.32% | lenh: 4 (thang 2/thua 2) | win rate 50.00% | profit factor 2.39 | Sharpe 2.55 | max DD 4.09% | VaR95 0.05% | CVaR95 0.23% | P&L 58.04 USD
+  Test (605 bars): return 8.72% | lenh: 4 (thang 4/thua 0) | win rate 100.00% | profit factor n/a | Sharpe 11.30 | max DD 1.52% | VaR95 0.18% | CVaR95 0.41% | P&L 217.90 USD
+
+== LENH DA DONG ==
+  XAUUSD SELL vao 4383.9600 -> ra 4310.4761 (TP) | units 1.28 (0.0128 lot) | P&L 91.51 USD (phi 1.12, truot gia 1.12)
+  XAUUSD SELL vao 4364.2300 -> ra 4352.5000 (time_exit) | units 0.82 (0.0082 lot) | P&L 8.15 USD (phi 0.71, truot gia 0.71) [DUOI 0,01 LOT — khong dat duoc tren MT5]
+  XAUUSD SELL vao 4310.5000 -> ra 4309.7900 (reversal) | units 1.53 (0.0153 lot) | P&L -1.55 USD (phi 1.32, truot gia 1.32)
+  XAUUSD SELL vao 4269.4500 -> ra 4294.3179 (SL) | units 1.51 (0.0151 lot) | P&L -40.08 USD (phi 1.29, truot gia 1.29)
+  XAUUSD SELL vao 4315.6400 -> ra 4277.8132 (TP) | units 2.48 (0.0248 lot) | P&L 89.47 USD (phi 2.14, truot gia 2.14)
+  XAUUSD SELL vao 4280.4200 -> ra 4255.5100 (time_exit) | units 1.13 (0.0113 lot) | P&L 26.33 USD (phi 0.97, truot gia 0.97)
+  XAUUSD SELL vao 4192.3600 -> ra 4137.8832 (TP) | units 1.72 (0.0172 lot) | P&L 90.86 USD (phi 1.44, truot gia 1.44)
+  XAUUSD SELL vao 4150.8500 -> ra 4139.9500 (time_exit) | units 1.22 (0.0122 lot) | P&L 11.23 USD (phi 1.01, truot gia 1.01)
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2026-09-01 00:00..2026-09-30 23:45 UTC; so bar/symbol: {'XAUUSD': 2015}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+BACKTEST SUMMARY: months_ok=1 months_failed=0 failed_months=none
+XONG - cac thang da chay xong. Xem ket qua trong backtest-month-tmp.log
+CHUNK PROGRESS: ok=3 failed=0 deferred=none (t+316s)
