@@ -76,7 +76,7 @@ def test_shipped_config_bnb_not_live():
     # tu v66 (muc 98) con 1 symbol (XAUUSD, FTMO1);
     # BNBUSD van ngoai tap live.
     assert live_enabled_symbols(cfg) == {
-        "XAUUSD"}
+        "XAUUSD", "EURUSD", "AUDUSD"}  # muc 110: + tang tham do
     assert "BNBUSD" not in symbol_schedule(cfg)
     # Desk crypto khong con symbol live nao (BTCUSD cung da rut
     # thanh research-only o muc 94).

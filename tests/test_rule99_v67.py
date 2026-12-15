@@ -51,8 +51,10 @@ def test_shipped_live_set_still_xauusd_only_ftmo1():
     # Muc 99 khong doi tap live / tham so FTMO1 (muc 98 giu nguyen).
     # Tu v77 (muc 108) rule ship la XA-AW1 (SMA 12/34).
     cfg = _shipped_cfg()
-    assert cfg["live"]["enabled_symbols"] == ["XAUUSD"]
-    assert cfg["capital"]["active_desks"] == ["xauusd"]
+    # Muc 110 (v127): tap live them EURUSD/AUDUSD tham do; XA-AW1
+    # va risk 1,5% cua XAUUSD giu nguyen.
+    assert cfg["live"]["enabled_symbols"] == ["XAUUSD", "EURUSD", "AUDUSD"]
+    assert cfg["capital"]["active_desks"] == ["xauusd", "forex"]
     params = cfg["strategy"]["per_symbol"]["XAUUSD"]
     assert params["sma_fast"] == 12 and params["sma_slow"] == 34
     assert params["adx_min"] == 35

@@ -112,12 +112,12 @@ def test_backtest_aw1_sh_one_month_end_to_end(tmp_path):
     assert proc.returncode == 0, proc.stderr
     log = (root / "backtest-xauusd-aw1-ftmo.log").read_text(
         encoding="utf-8", errors="replace")
-    assert "DiamondX10 XA-AW1 backtest - 35 thang 01/2024-11/2026" in log
+    assert "DiamondX10 XA-AW1 backtest - thang: 2024-02" in log
     assert "Nguon: FTMO MT5 qua bridge dien thoai" in log
     assert "==== 2024-02 ====" in log
     assert "BACKTEST" in log
     assert "TONG DESK" in log
-    assert "XONG - 35 thang da chay xong" in log
+    assert "XONG - cac thang da chay xong" in log
     # Synthetic wave bars must actually trade (engine ran end-to-end,
     # not an empty-range error): Full metrics line carries lenh > 0.
     import re
@@ -134,7 +134,7 @@ class FakeMT5ForBridge:
     TIMEFRAME_D1 = 16408
     TRADE_RETCODE_DONE = 10009
 
-    def initialize(self):
+    def initialize(self, *args, **kwargs):
         return True
 
     def login(self, login, password=None, server=None):

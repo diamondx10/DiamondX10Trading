@@ -158,6 +158,126 @@ def split_desk_capital(desk_cap, n_symbols):
     return desk_cap / n_symbols
 
 
+def _fixed_lot_for(cfg, symbol):
+    """Lot co dinh cua tang tham do (muc 110): risk.fixed_lot
+    {symbol: lot}. Tra float > 0 hoac None (symbol thuong)."""
+    table = ((cfg or {}).get("risk") or {}).get("fixed_lot") or {}
+    if not isinstance(table, dict):
+        return None
+    try:
+        lot = float(table.get(symbol))
+    except (TypeError, ValueError):
+        return None
+    return lot if lot > 0 else None
+
+
+def _probe_cfg(cfg):
+    return ((cfg or {}).get("risk") or {}).get("probe") or {}
+
+
+_PROBE_CURRENCIES = {
+    "EURUSD": ("EUR", "USD"), "AUDUSD": ("AUD", "USD"),
+    "USDJPY": ("USD", "JPY"), "EURGBP": ("EUR", "GBP"),
+    "GBPUSD": ("GBP", "USD"),
+}
+
+
+def _probe_event_blackout(cfg, symbol, now):
+    """Blackout su kien cho tang tham do (muc 110): chan lenh moi
+    trong +-event_blackout_min phut quanh su kien impact trung
+    binh/cao cua cac dong tien lien quan, doc tu file JSON
+    risk.probe.event_blackout_file (events-probe.json do VM cap
+    nhat hang tuan). Tra ten su kien neu bi chan, None neu khong.
+    Thieu file / loi doc -> None (fail-open, lenh tham do rui ro
+    ~1-2 USD; loi duoc ghi log o nguoi goi neu can)."""
+    import json as _json
+    from pathlib import Path as _Path
+    pcfg = _probe_cfg(cfg)
+    path = pcfg.get("event_blackout_file")
+    if not path:
+        return None
+    minutes = float(pcfg.get("event_blackout_min", 30))
+    currencies = _PROBE_CURRENCIES.get(symbol, ())
+    if not currencies:
+        return None
+    try:
+        events = _json.loads(_Path(path).read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 — fail-open co chu dich
+        return None
+    now_epoch = now.timestamp()
+    for ev in events if isinstance(events, list) else []:
+        if not isinstance(ev, dict):
+            continue
+        if str(ev.get("impact") or "").lower() not in ("medium", "high"):
+            continue
+        if str(ev.get("currency") or "").upper() not in currencies:
+            continue
+        try:
+            ev_epoch = float(ev.get("epoch_utc"))
+        except (TypeError, ValueError):
+            continue
+        if abs(now_epoch - ev_epoch) <= minutes * 60:
+            return str(ev.get("event") or "event")
+    return None
+
+
+def _probe_guard(cfg, mt5, symbol, now):
+    """Cong rieng cua tang tham do (muc 110), chi cho symbol
+    fixed_lot: toi da 1 vi the mo/symbol, toi da
+    max_trades_per_day lenh vao/ngay (UTC), cooldown sau deal
+    gan nhat, blackout su kien. Tra (action, reason) neu chan,
+    None neu qua. Loi doc MT5 -> fail-open (ghi chu trong
+    reason cua log o nguoi goi khong can — rui ro tham do nho)."""
+    pcfg = _probe_cfg(cfg)
+    max_day = int(pcfg.get("max_trades_per_day", 4))
+    cooldown_min = float(pcfg.get("cooldown_min", 60))
+    try:
+        raws = mt5.positions_get(symbol=symbol) \
+            if hasattr(mt5, "positions_get") else []
+        for raw in raws or []:
+            sym = raw.get("symbol") if isinstance(raw, dict) \
+                else getattr(raw, "symbol", None)
+            if sym == symbol:
+                return ("BLOCKED-PROBE-OPEN",
+                        f"Probe tier: {symbol} already has an open "
+                        "position — one at a time")
+    except Exception:  # noqa: BLE001 — fail-open
+        pass
+    try:
+        day_start = now.replace(hour=0, minute=0, second=0,
+                                microsecond=0)
+        deals = mt5.history_deals_get(day_start, now) \
+            if hasattr(mt5, "history_deals_get") else []
+        entries = 0
+        last_deal = None
+        for d in deals or []:
+            get = (lambda k: d.get(k)) if isinstance(d, dict) \
+                else (lambda k: getattr(d, k, None))
+            if get("symbol") != symbol:
+                continue
+            t = get("time")
+            if t is not None:
+                last_deal = max(last_deal or 0, float(t))
+            if int(get("entry") or 0) == 0:  # DEAL_ENTRY_IN
+                entries += 1
+        if entries >= max_day:
+            return ("BLOCKED-PROBE-DAILY-CAP",
+                    f"Probe tier: {symbol} already entered {entries} "
+                    f"trades today (cap {max_day})")
+        if last_deal and (now.timestamp() - last_deal) < cooldown_min * 60:
+            return ("BLOCKED-PROBE-COOLDOWN",
+                    f"Probe tier: {symbol} last deal "
+                    f"{int((now.timestamp() - last_deal) // 60)} min "
+                    f"ago — cooldown {int(cooldown_min)} min")
+    except Exception:  # noqa: BLE001 — fail-open
+        pass
+    event = _probe_event_blackout(cfg, symbol, now)
+    if event:
+        return ("BLOCKED-PROBE-EVENT",
+                f"Probe tier: event blackout around {event}")
+    return None
+
+
 def risk_pct_for_symbol(cfg, symbol):
     """% rui ro moi lenh cho 1 symbol: lay trong bang per_symbol_pct neu co,
     khong thi dung muc chung max_risk_per_trade_pct."""
@@ -246,8 +366,22 @@ def resolve_live_capital(cfg, account=None):
     if balance is None:
         return None, None
     active = active_live_desks(cfg)
-    per_desk = balance / max(1, len(active))
-    return balance, {d: per_desk for d in active}
+    # Desk tham do (muc 110): capital.probe_desks chay live nhung
+    # KHONG chia von — desk chinh (xauusd) giu nguyen co so von
+    # de risk/lenh khong doi khi bat tang tham do. Desk tham do
+    # nhan von danh nghia capital.probe_desk_capital_usd (mac
+    # dinh 1000) chi de canh bao drawdown desk co y nghia; size
+    # lenh tham do co dinh theo risk.fixed_lot, khong theo von.
+    capital_cfg = (cfg or {}).get("capital") or {}
+    probe_desks = [d for d in (capital_cfg.get("probe_desks") or [])
+                   if d in active]
+    main_desks = [d for d in active if d not in probe_desks]
+    per_desk = balance / max(1, len(main_desks))
+    caps = {d: per_desk for d in main_desks}
+    probe_cap = float(capital_cfg.get("probe_desk_capital_usd", 1000))
+    for d in probe_desks:
+        caps[d] = probe_cap
+    return balance, caps
 
 
 def test_mode_enabled(test_mode=False):
@@ -1074,12 +1208,32 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
         tprint("term.live.hold", cfg)
         return _ta_result({"symbol": symbol, "action": "HOLD", "status": "HELD",
                 "reason": sig["reason"]})
+    # (4b) Cong tang tham do (muc 110): chi symbol fixed_lot —
+    # 1 vi the/symbol, tran lenh/ngay, cooldown, blackout su kien.
+    fixed_lot = _fixed_lot_for(cfg, symbol)
+    if fixed_lot is not None:
+        blocked = _probe_guard(cfg, mt5, symbol,
+                               now or datetime.now(timezone.utc))
+        if blocked is not None:
+            action, reason = blocked
+            log_decision(symbol, action, reason, desk=desk,
+                         manager=manager)
+            tprint("term.live.blocked_symbol", cfg, reason=reason,
+                   symbol=symbol)
+            return _ta_result({"symbol": symbol, "action": action,
+                    "status": action, "reason": reason})
     # (5) SL/TP theo ATR, tinh lai tu gia vao live.
     if not sig.get("levels"):
         tprint("term.live.no_levels", cfg)
         return _ta_result({"symbol": symbol, "action": sig["action"],
                 "status": "BLOCKED-NO-LEVELS",
                 "reason": "no levels from strategy"})
+    # Che do TP ve trung binh (muc 110): duong trung binh lay tu
+    # tin hieu (generate_signals dung instance rieng) — nap vao
+    # strat cua chu ky nay de levels_for_entry neo TP dung SMA
+    # luc phat tin hieu, SL tinh lai tu gia live nhu thuong.
+    if str((strat.params or {}).get("tp_mode") or "mult") == "mean":
+        strat._mr_mean = float(sig["levels"]["tp"])
     levels = strat.levels_for_entry(sig["action"], entry,
                                     sig["levels"]["atr"])
     if not levels:
@@ -1105,15 +1259,21 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             desk, resolved_total / max(1, len(resolved_caps)))
     contract = CONTRACT_SIZES.get(desk, 100000)
     risk_pct = risk_pct_for_symbol(cfg, symbol)
-    vol = volume or position_size_lots(
-        per_symbol_cap, risk_pct, entry, sl, contract_size=contract)
+    if fixed_lot is not None and volume is None:
+        # Tang tham do (muc 110): lot co dinh, khong theo von/risk%
+        # va khong bi soft-rule scale (scale 0.5 se lam tron 0.01
+        # thanh 0). Rui ro thuc = khoang cach SL x contract x lot.
+        vol = fixed_lot
+    else:
+        vol = volume or position_size_lots(
+            per_symbol_cap, risk_pct, entry, sl, contract_size=contract)
     # Soft rule scale: size_scale trong tin hieu (<= 1.0) chi GIAM
     # volume — lam tron XUONG buoc 0.01 lot nhu position_size_lots.
     # volume truyen tay (tham so volume) KHONG bi scale: no la ghi de
     # thu cong cua nguoi chay, khong phai size cung da tinh.
     size_scale = float((sig.get("levels") or {}).get("size_scale", 1.0)
                        or 1.0)
-    if volume is None and size_scale < 1.0:
+    if volume is None and fixed_lot is None and size_scale < 1.0:
         vol = int(vol * size_scale * 100) / 100.0
     if vol <= 0:
         tprint("term.live.volume_zero", cfg)
@@ -1125,10 +1285,21 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # (muc 90 — moi symbol an verdict rieng; thieu verdict symbol thi
     # roi ve verdict cap desk nhu cu). Chan khi tong hop bao KHONG
     # MUA (size 0); thieu/cu thi van chay nhung ghi ro vao ket qua
-    # de log thay.
-    synth, fa_note, verdict = _apply_fa_gate(cfg, desk, sig["action"],
-                                             verdict_store=verdict_store,
-                                             symbol=symbol)
+    # de log thay. Tang tham do (muc 110) BO QUA cong PTCB: khong
+    # co verdict PTCB cho symbol tham do, FA-lite cua no la
+    # blackout su kien o buoc (4b); he so size PTCB khong duoc
+    # dong vao lot co dinh.
+    if fixed_lot is not None:
+        synth = {"size": 1.0, "blocked": False,
+                 "fa_status": "probe-bypass",
+                 "rationale": "Probe tier: FA verdict gate bypassed "
+                              "(event blackout applies instead)"}
+        fa_note = "FA: probe tier (event blackout only)"
+        verdict = None
+    else:
+        synth, fa_note, verdict = _apply_fa_gate(
+            cfg, desk, sig["action"], verdict_store=verdict_store,
+            symbol=symbol)
     # TA sync (muc 83): huong/do tin cay PTCB + he so tong hop.
     _ta["fa"] = {
         "direction": verdict.get("direction") if verdict else None,
@@ -1174,9 +1345,12 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # place_demo_order (sau chan demo-only, truoc order_send).
     # Che do khuyen nghi: moi gate tren da vuot qua giong het duong dat
     # lenh, nhung KHONG goi place_demo_order — tao lenh cho xac nhan.
-    risk_usd = round(per_symbol_cap * risk_pct / 100.0, 2)
-    if size_scale < 1.0:
-        risk_usd = round(risk_usd * size_scale, 2)
+    if fixed_lot is not None:
+        risk_usd = round(abs(entry - sl) * contract * vol, 2)
+    else:
+        risk_usd = round(per_symbol_cap * risk_pct / 100.0, 2)
+        if size_scale < 1.0:
+            risk_usd = round(risk_usd * size_scale, 2)
     when = now or datetime.now(timezone.utc)
     # Node guard (Phase C): node dang nhuong / chua chung minh
     # duoc quyen so huu thi KHONG tao khuyen nghi, KHONG dat lenh

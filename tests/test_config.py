@@ -67,13 +67,21 @@ def test_shipped_config_has_no_session_gate():  # muc 88, v52; thay o muc 94, v6
     assert not any(r.get("name") == "xauusd-morning-gate" for r in rules)
     gates = {r.get("name"): r for r in rules
              if (r.get("condition") or {}).get("type") == "hour_window"}
-    assert set(gates) == {"eurusd-morning-gate",
+    assert set(gates) == {"eurusd-awake-window-sgt",
+                          "eurusd-awake-window-et",
+                          "audusd-awake-window-sgt",
+                          "audusd-awake-window-et",
                           "xauusd-awake-window-sgt",
                           "xauusd-awake-window-et"}
     for gate in gates.values():
         assert gate.get("effect") == "require"
-    assert gates["eurusd-morning-gate"].get("condition") == {
-        "type": "hour_window", "hours": [8, 9, 10, 11],
+    assert gates["eurusd-awake-window-sgt"].get("condition") == {
+        "type": "hour_window",
+        "hours": [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0],
+        "tz": "Asia/Singapore"}
+    assert gates["eurusd-awake-window-et"].get("condition") == {
+        "type": "hour_window",
+        "hours": [23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
         "tz": "America/New_York"}
     assert gates["xauusd-awake-window-sgt"].get("condition") == {
         "type": "hour_window",

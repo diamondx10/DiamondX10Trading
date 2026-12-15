@@ -95,7 +95,7 @@ class ScriptedMT5:
             return self._h1
         return self._d1
 
-    def initialize(self):
+    def initialize(self, *args, **kwargs):
         return True
 
     def login(self, login, password=None, server=None):

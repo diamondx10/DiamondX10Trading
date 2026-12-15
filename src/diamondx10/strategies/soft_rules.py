@@ -182,7 +182,7 @@ KNOWN_DESKS = ("forex", "xauusd", "crypto", "us_securities", "oil")
 # v56 danh sach nay thieu dau -> Strategy.__init__ validate lai
 # bang danh sach nay lam sup engine voi moi soft rule scope
 # UKOIL/USOIL (bug muc 91).
-KNOWN_SYMBOLS = ("EURUSD", "XAUUSD", "BTCUSD", "ETHUSD", "BNBUSD",
+KNOWN_SYMBOLS = ("EURUSD", "AUDUSD", "XAUUSD", "BTCUSD", "ETHUSD", "BNBUSD",
                  "AMD", "INTC", "NVDA", "UKOIL", "USOIL")
 
 CONDITION_TYPES = ("rsi_range", "sma_cross", "adx_min", "adx_max",

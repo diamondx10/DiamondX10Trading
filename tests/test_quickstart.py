@@ -587,7 +587,7 @@ def test_write_config_preserves_symbol_suffix(tmp_path, monkeypatch):
     text = (tmp_path / "config.yaml").read_text(encoding="utf-8")
     assert 'symbol_suffix: "auto"' in text
     # Danh sach symbol chuan khong doi.
-    assert 'forex: ["EURUSD"]' in text
+    assert 'forex: ["EURUSD", "AUDUSD"]' in text
     assert 'crypto: ["BTCUSD", "ETHUSD", "BNBUSD"]' in text
 
 

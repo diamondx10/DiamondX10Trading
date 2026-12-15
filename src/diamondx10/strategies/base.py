@@ -48,6 +48,17 @@ SHARED_DEFAULTS = {
     # 0 = tat (giu nguyen hanh vi cu: khong gioi han thoi gian giu lenh).
     "max_hold_bars": 0,
     "adx_min": 0,
+    # Che do tin hieu (muc 110, v127 — tang tham do PROBE-MR):
+    # "trend" = quy tac chung SMA/RSI nhu cu; "mean_reversion" =
+    # hoi quy ve duong trung binh (RSI cuc tri + lech SMA theo ATR
+    # + loc ADX thap), TP ve SMA (tp_mode "mean"). Mac dinh trend
+    # de moi symbol cu giu nguyen hanh vi.
+    "signal_mode": "trend",
+    "tp_mode": "mult",
+    "mr_rsi_thr": 30,
+    "mr_dev_k": 0.8,
+    "mr_adx_max": 0,
+    "mr_sma_period": 20,
 }
 
 
@@ -198,6 +209,11 @@ class Strategy:
         # Reset truoc: HOLD dung som (chua du du lieu / RSI cuc doan)
         # khong duoc mang context cua lan tinh truoc.
         self.last_context = None
+        self._mr_mean = None
+        if str(self.params.get("signal_mode") or "trend") == "mean_reversion":
+            return self._signal_mr(bars, apply_soft_rules=apply_soft_rules,
+                                   d1_regimes=d1_regimes, d1_adx=d1_adx,
+                                   d1_persist=d1_persist)
         closes = [b["close"] for b in bars]
         highs = [b["high"] for b in bars]
         lows = [b["low"] for b in bars]
@@ -270,16 +286,97 @@ class Strategy:
                 apply=apply_soft_rules)
         return "HOLD", f"SMA{sma_fast_p} == SMA{sma_slow_p}", None
 
+    def _signal_mr(self, bars, apply_soft_rules=True, d1_regimes=None,
+                   d1_adx=None, d1_persist=None):
+        """Tin hieu hoi quy ve duong trung binh (muc 110, PROBE-MR).
+
+        BUY khi RSI <= mr_rsi_thr VA gia lech duoi SMA(mr_sma_period)
+        it nhat mr_dev_k x ATR; SELL doi xung (RSI >= 100-thr, lech
+        tren). Loc thi truong di ngang: ADX <= mr_adx_max (0 = tat).
+        TP ve duong trung binh (tp_mode "mean"): levels_for_entry
+        dung SMA cua lan tinh nay (self._mr_mean). Khong ap gate
+        RSI cuc doan cua che do trend — RSI cuc tri CHINH LA dieu
+        kien vao cua hoi quy. Soft rule van ap dung nhu thuong.
+        """
+        closes = [b["close"] for b in bars]
+        highs = [b["high"] for b in bars]
+        lows = [b["low"] for b in bars]
+        sma_p = int(self._p("mr_sma_period"))
+        rsi_p = self._p("rsi_period")
+        atr_p = self._p("atr_period")
+        need = max(sma_p, rsi_p + 1, atr_p + 1)
+        if len(closes) < need:
+            return ("HOLD",
+                    f"not enough data: need {need} bars, have {len(closes)}",
+                    None)
+        mean = sma(closes, sma_p)
+        rsi_val = rsi(closes, rsi_p)
+        atr_val = atr(highs, lows, closes, atr_p)
+        if mean is None or rsi_val is None or atr_val is None or atr_val <= 0:
+            return ("HOLD",
+                    "not enough data: could not compute SMA/RSI/ATR",
+                    None)
+        entry = closes[-1]
+        self._mr_mean = float(mean)
+        ctx = self._soft_context(bars, atr_val, entry, d1_regimes,
+                                 d1_adx, d1_persist)
+        adx_max = self.params.get("mr_adx_max", 0) or 0
+        if adx_max > 0 and ctx.get("adx") is not None \
+                and ctx["adx"] > adx_max:
+            return ("HOLD",
+                    f"ADX(14) ({ctx['adx']:.1f}) > mr_adx_max {adx_max} — "
+                    "trending market, mean reversion stands aside",
+                    None)
+        thr = float(self._p("mr_rsi_thr"))
+        dev_k = float(self._p("mr_dev_k"))
+        dev = (entry - mean) / atr_val
+        if rsi_val <= thr and dev <= -dev_k:
+            reason = (f"MR BUY: RSI ({rsi_val:.1f}) <= {thr:g}, deviation "
+                      f"{dev:+.2f} ATR below SMA{sma_p} ({mean:.5f})")
+            return self._apply_soft_rules(
+                "BUY", reason,
+                self.levels_for_entry("BUY", entry, atr_val), ctx,
+                apply=apply_soft_rules)
+        if rsi_val >= 100.0 - thr and dev >= dev_k:
+            reason = (f"MR SELL: RSI ({rsi_val:.1f}) >= {100.0 - thr:g}, "
+                      f"deviation {dev:+.2f} ATR above SMA{sma_p} "
+                      f"({mean:.5f})")
+            return self._apply_soft_rules(
+                "SELL", reason,
+                self.levels_for_entry("SELL", entry, atr_val), ctx,
+                apply=apply_soft_rules)
+        return ("HOLD",
+                f"MR: RSI ({rsi_val:.1f}), deviation {dev:+.2f} ATR — "
+                "no extreme to fade",
+                None)
+
     def levels_for_entry(self, action, entry, atr_value):
         """Tinh SL/TP theo ATR tu mot gia vao bat ky (vd gia live luc dat
         lenh). BUY: SL duoi gia, TP tren gia; SELL: nguoc lai.
         SL cach entry atr_sl_mult x ATR; TP cach entry tp_mult x
-        khoang cach SL (ti le 2:1). Tra None neu khong tinh duoc."""
+        khoang cach SL (ti le 2:1). tp_mode "mean" (muc 110): TP =
+        SMA cua lan signal() gan nhat (self._mr_mean); TP khong con
+        o phia loi so voi gia vao live thi tra None (khong vao lenh
+        voi muc tieu da troi qua). Tra None neu khong tinh duoc."""
         if action not in ("BUY", "SELL"):
             return None
         if atr_value is None or atr_value <= 0:
             return None
         sl_dist = self._p("atr_sl_mult") * atr_value
+        if str(self.params.get("tp_mode") or "mult") == "mean":
+            mean = getattr(self, "_mr_mean", None)
+            if mean is None:
+                return None
+            if action == "BUY":
+                if mean <= entry:
+                    return None
+                sl, tp = entry - sl_dist, float(mean)
+            else:
+                if mean >= entry:
+                    return None
+                sl, tp = entry + sl_dist, float(mean)
+            return {"entry": float(entry), "sl": float(sl),
+                    "tp": float(tp), "atr": float(atr_value)}
         if action == "BUY":
             sl = entry - sl_dist
             tp = entry + self._p("tp_mult") * sl_dist

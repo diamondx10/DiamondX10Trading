@@ -172,14 +172,16 @@ def test_per_symbol_table_from_example_yaml():
                    "symbols": example["data"]["symbols"]}
     cfg["strategy"] = example["strategy"]
     expected = {
-        # EU-P1 (muc 91, v56).
-        "EURUSD": {"sma_fast": 8, "sma_slow": 21, "rsi_buy_low": 60,
-                   "rsi_buy_high": 80, "rsi_sell_low": 30,
-                   "rsi_sell_high": 50, "rsi_extreme_high": 80,
-                   "rsi_extreme_low": 20, "atr_sl_mult": 3.5,
-                   "tp_mult": 1.5, "trail_mult": 1.5,
-                   "trailing_enabled": 0, "max_hold_bars": 144,
-                   "adx_min": 40, "min_atr_pct": 0.001},
+        # PROBE-MR (muc 110, v127) thay EU-P1.
+        "EURUSD": {"signal_mode": "mean_reversion", "tp_mode": "mean",
+                   "mr_rsi_thr": 30, "mr_dev_k": 0.8, "mr_adx_max": 30,
+                   "mr_sma_period": 20, "atr_sl_mult": 1.5,
+                   "trailing_enabled": 0, "max_hold_bars": 12},
+        # PROBE-MR AUDUSD (muc 110, v127).
+        "AUDUSD": {"signal_mode": "mean_reversion", "tp_mode": "mean",
+                   "mr_rsi_thr": 30, "mr_dev_k": 0.8, "mr_adx_max": 25,
+                   "mr_sma_period": 20, "atr_sl_mult": 1.0,
+                   "trailing_enabled": 0, "max_hold_bars": 24},
         # XA-AW1 (muc 108, v77).
         "XAUUSD": {"sma_fast": 12, "sma_slow": 34, "rsi_buy_low": 50,
                    "rsi_buy_high": 70, "rsi_sell_low": 30,
@@ -235,7 +237,7 @@ def test_per_symbol_table_from_example_yaml():
         "UKOIL": {"sma_fast": 5, "sma_slow": 20, "trailing_enabled": 1,
                   "adx_min": 0, "min_atr_pct": 0.0},
     }
-    desk_of = {"EURUSD": "forex", "XAUUSD": "xauusd",
+    desk_of = {"EURUSD": "forex", "AUDUSD": "forex", "XAUUSD": "xauusd",
                "BTCUSD": "crypto", "ETHUSD": "crypto",
                "AMD": "us_securities",
                "NVDA": "us_securities", "INTC": "us_securities",

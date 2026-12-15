@@ -69,6 +69,13 @@ KNOWN_PARAMS = set(SHARED_DEFAULTS) | {"donchian_period", "min_atr_pct",
                                         "adx_min", "trailing_enabled",
                                         "max_hold_bars"}
 
+# Tham so chuoi (muc 110): signal_mode / tp_mode nhan gia tri trong
+# tap cho phep; validate rieng, khong qua PARAM_RANGES so.
+STR_PARAMS = {
+    "signal_mode": ("trend", "mean_reversion"),
+    "tp_mode": ("mult", "mean"),
+}
+
 # Khoang hop ly cho tung tham so (so). Vuot khoang -> ValueError.
 # Day la gioi han ve sinh (tranh so vo nghia), khong phai khuyen nghi
 # gia tri tot — gia tri tot chi biet sau walk-forward tren du lieu that.
@@ -91,11 +98,16 @@ PARAM_RANGES = {
     "donchian_period": (5, 100),
     "min_atr_pct": (0.0, 0.05),
     "adx_min": (0, 100),
+    "mr_rsi_thr": (5, 50),
+    "mr_dev_k": (0.0, 5.0),
+    "mr_adx_max": (0, 100),
+    "mr_sma_period": (5, 200),
 }
 
 # Tham so phai la so nguyen (khong le).
 _INT_PARAMS = {"sma_fast", "sma_slow", "rsi_period", "atr_period",
-               "donchian_period", "trailing_enabled", "max_hold_bars"}
+               "donchian_period", "trailing_enabled", "max_hold_bars",
+               "mr_sma_period"}
 
 
 def list_strategies():
@@ -179,6 +191,12 @@ def validate_strategy_params(params, strategy_name="default"):
             raise ValueError(
                 f"Tham so chien luoc khong biet: {key!r} "
                 f"(co: {', '.join(sorted(KNOWN_PARAMS))})")
+        if key in STR_PARAMS:
+            if value not in STR_PARAMS[key]:
+                raise ValueError(
+                    f"Tham so {key!r} = {value!r} khong hop le "
+                    f"(chon: {', '.join(STR_PARAMS[key])})")
+            continue
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError(
                 f"Tham so {key!r} phai la so, nhan {value!r}")

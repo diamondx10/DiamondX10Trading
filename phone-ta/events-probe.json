@@ -1,0 +1,98 @@
+[
+ {
+  "event": "Fed Musalem speech (St. Louis Fed President)",
+  "epoch_utc": 1797255000,
+  "currency": "USD",
+  "impact": "low"
+ },
+ {
+  "event": "China activity data (November): industrial output, retail sales, fixed-asset inv",
+  "epoch_utc": 1797300000,
+  "currency": "CNY",
+  "impact": "low"
+ },
+ {
+  "event": "US PPI (November)",
+  "epoch_utc": 1797341400,
+  "currency": "USD",
+  "impact": "medium"
+ },
+ {
+  "event": "Fed Williams speech (New York Fed President, FOMC Vice Chair)",
+  "epoch_utc": 1797358500,
+  "currency": "USD",
+  "impact": "medium"
+ },
+ {
+  "event": "UK CPI (November)",
+  "epoch_utc": 1797404400,
+  "currency": "GBP",
+  "impact": "low"
+ },
+ {
+  "event": "US retail sales (November)",
+  "epoch_utc": 1797427800,
+  "currency": "USD",
+  "impact": "medium"
+ },
+ {
+  "event": "Fed Bowman speech on monetary policy and supervision (Yale CEO Summit)",
+  "epoch_utc": 1797429600,
+  "currency": "USD",
+  "impact": "low"
+ },
+ {
+  "event": "US industrial production (November) + S&P Global flash PMIs (December)",
+  "epoch_utc": 1797430500,
+  "currency": "USD",
+  "impact": "low"
+ },
+ {
+  "event": "Bank of England rate decision + minutes",
+  "epoch_utc": 1797508800,
+  "currency": "GBP",
+  "impact": "medium"
+ },
+ {
+  "event": "ECB rate decision + Lagarde press conference + December staff projections",
+  "epoch_utc": 1797513300,
+  "currency": "EUR",
+  "impact": "medium"
+ },
+ {
+  "event": "US weekly jobless claims (week ending Dec 12)",
+  "epoch_utc": 1797514200,
+  "currency": "USD",
+  "impact": "low"
+ },
+ {
+  "event": "Bank of Japan rate decision + Governor Ueda press conference",
+  "epoch_utc": 1797562800,
+  "currency": "JPY",
+  "impact": "medium"
+ },
+ {
+  "event": "U. Michigan consumer sentiment (December, final)",
+  "epoch_utc": 1797606000,
+  "currency": "USD",
+  "impact": "low"
+ },
+ {
+  "event": "US consumer confidence (December, Conference Board)",
+  "epoch_utc": 1797951600,
+  "currency": "USD",
+  "impact": "low"
+ },
+ {
+  "event": "US PCE price index (November) + Q3 GDP (3rd estimate)",
+  "epoch_utc": 1798032600,
+  "currency": "USD",
+  "impact": "medium"
+ },
+ {
+  "event": "Christmas Eve \u2014 early market close (US)",
+  "epoch_utc": 1798135200,
+  "currency": "USD",
+  "impact": "low"
+ }
+]

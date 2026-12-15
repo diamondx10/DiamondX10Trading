@@ -64,18 +64,19 @@ def test_shipped_live_set_is_confirmed_three():
     # con 1 symbol — XAUUSD (XA-M1.FTMO1); EURUSD rut thanh
     # research-only cho FTMO Challenge Phase 1.
     cfg = _shipped_cfg()
-    # Thu tu trong config: XAUUSD dau tien.
+    # Thu tu trong config: XAUUSD dau tien. Muc 110 (v127): tap
+    # live = XAUUSD + EURUSD/AUDUSD (tang tham do).
     assert cfg["live"]["enabled_symbols"] == [
-        "XAUUSD"]
+        "XAUUSD", "EURUSD", "AUDUSD"]
     assert live_enabled_symbols(cfg) == {
-        "XAUUSD"}
-    assert active_live_desks(cfg) == ["xauusd"]
+        "XAUUSD", "EURUSD", "AUDUSD"}
+    assert active_live_desks(cfg) == ["xauusd", "forex"]
 
 
 def test_shipped_stagger_offsets_three_symbols():
     cfg = _shipped_cfg()
     assert symbol_schedule(cfg) == {
-        "XAUUSD": 0}
+        "XAUUSD": 0, "EURUSD": 60, "AUDUSD": 120}
 
 
 def test_shipped_capital_split_three_desks():
@@ -87,7 +88,7 @@ def test_shipped_capital_split_three_desks():
     cfg = _shipped_cfg()
     total, caps = resolve_live_capital(cfg, _Account(10000.0))
     assert total == pytest.approx(10000.0)
-    assert caps == {"xauusd": pytest.approx(10000.0)}
+    assert caps == {"xauusd": pytest.approx(10000.0), "forex": pytest.approx(1000.0)}  # muc 110: desk tham do khong chia von
     expected_risk = {"XAUUSD": 150.00}
     for desk, symbol in (("xauusd", "XAUUSD"),):
         symbols = _desk_symbols(cfg, desk)
@@ -103,7 +104,8 @@ def test_research_coverage_unchanged():
     cfg = _shipped_cfg()
     symbols = cfg["data"]["symbols"]
     assert symbols["xauusd"] == ["XAUUSD"]
-    assert symbols["forex"] == ["EURUSD"]
+    # Muc 110 (v127): AUDUSD vao data.symbols (tang tham do).
+    assert symbols["forex"] == ["EURUSD", "AUDUSD"]
     assert symbols["crypto"] == ["BTCUSD", "ETHUSD", "BNBUSD"]
     assert symbols["us_securities"] == ["AMD", "INTC", "NVDA"]
     assert symbols["oil"] == ["UKOIL", "USOIL"]
@@ -115,8 +117,9 @@ def test_watched_symbols_default_is_live_set():
     pairs = verdict_auto.watched_symbols(cfg)
     # Tu v60 (muc 94): tap live con XAUUSD + EURUSD.
     # Tu v66 (muc 98): tap live con XAUUSD (FTMO1).
-    assert {s for _d, s in pairs} == {"XAUUSD"}
-    assert {d for d, _s in pairs} == {"xauusd"}
+    # Muc 110 (v127): + EURUSD/AUDUSD tang tham do.
+    assert {s for _d, s in pairs} == {"XAUUSD", "EURUSD", "AUDUSD"}
+    assert {d for d, _s in pairs} == {"xauusd", "forex"}
 
 
 def test_watched_symbols_desk_override_unfiltered():
@@ -136,7 +139,7 @@ def test_watched_symbols_no_enabled_key_watches_all():
     cfg = _shipped_cfg()
     del cfg["live"]["enabled_symbols"]
     pairs = verdict_auto.watched_symbols(cfg)
-    assert len(pairs) == 10
+    assert len(pairs) == 11  # muc 110: + AUDUSD
 
 
 def _verdict(desk, symbol, direction="buy"):

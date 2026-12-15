@@ -1,0 +1,34 @@
+# PROBE-MR — tang tham do hoi quy ve duong trung binh (muc 110, v127)
+# Ong chu duyet 2026-12-15: cai ca AUDUSD va EURUSD lam tang tham do,
+# bo shadow, vao live truc tiep. Muc dich: tham do duong lenh that
+# (dat/khop/dong/SL/TP) o 0.01 lot + giu tai khoan hoat dong.
+# KHONG phai ung vien loi nhuan — chuong trinh da symbol van dong
+# cho ung vien loi nhuan; day la brief moi (tham do) + duyet cua
+# ong chu. Nguong chiu lo tham do: $50.
+#
+# ===== HUNT (feed FTMO that, 35 thang, chi phi 1 pip, khung thuc) =====
+# Vong 1 (trend EURUSD): 0/864 qua bar. Vong 2 (hoi quy + trend
+# muc tieu nho, 4 symbol): 0/896 qua du bar; AUDUSD hoi quy duong
+# ky vong, chi rot tan suat.
+# AUDUSD: 353 lenh, 0.38/ngay, WR 37.7%, ky vong +0.212R,
+#   maxDD 20.0R, ngay te nhat -$2.17, hai nua +0.090/+0.332,
+#   +$40.07/35 thang o 0.01 lot.
+# EURUSD: 648 lenh, 0.7/ngay, WR 40.1%, ky vong -0.030R,
+#   maxDD 38.1R, ngay te nhat -$2.77, +$15.79/35 thang o 0.01 lot.
+#
+# ===== THAM SO LIVE (config.example.yaml, ship) =====
+# Chung: signal_mode mean_reversion, tp_mode mean (TP ve SMA20),
+# mr_rsi_thr 30, mr_dev_k 0.8, mr_sma_period 20, trailing TAT,
+# loc H1 TAT, cong khung gio thuc (12:15 SGT-12:00 ET).
+# AUDUSD: mr_adx_max 25, SL 1.0xATR, max_hold 24 bar (6h).
+# EURUSD: mr_adx_max 30, SL 1.5xATR, max_hold 12 bar (3h).
+#
+# ===== CO CHE THAM DO =====
+# Lot co dinh 0.01 (risk.fixed_lot): khong theo von/risk%, khong
+# soft-rule scale, bo qua cong PTCB. FA-lite: blackout +-30 phut
+# quanh su kien impact trung binh/cao (phone-ta/events-probe.json).
+# Cong rieng: 1 vi the/symbol, toi da 4 lenh vao/ngay (UTC),
+# cooldown 60 phut. Desk forex la capital.probe_desks (khong chia
+# von; XA-AW1 van $150/lenh). Van recommend-mode: ong chu bam moi
+# dat. Ket qua tham do ghi rieng, khong tron thong ke XA-AW1.
+# Max-hold qua review danh muc (de xuat dong som), khong tu dong.

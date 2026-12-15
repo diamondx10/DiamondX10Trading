@@ -61,12 +61,14 @@ def test_shipped_config_has_the_five_accepted_rules():
     per_symbol = cfg["strategy"]["per_symbol"]
 
     eu = build_strategy("forex", symbol="EURUSD", cfg=cfg).params
-    assert (eu["sma_fast"], eu["sma_slow"]) == (8, 21)
-    assert (eu["rsi_buy_low"], eu["rsi_buy_high"]) == (60, 80)
-    assert (eu["rsi_sell_low"], eu["rsi_sell_high"]) == (30, 50)
-    assert eu["atr_sl_mult"] == 3.5 and eu["tp_mult"] == 1.5
-    assert eu["trailing_enabled"] == 0 and eu["max_hold_bars"] == 144
-    assert eu["adx_min"] == 40 and eu["min_atr_pct"] == 0.001
+    # v127 (muc 110): EURUSD live la PROBE-MR tham do, EU-P1 chi
+    # con lich su nghien cuu trong backup.
+    assert eu["signal_mode"] == "mean_reversion"
+    assert eu["tp_mode"] == "mean"
+    assert eu["mr_rsi_thr"] == 30 and eu["mr_dev_k"] == 0.8
+    assert eu["mr_adx_max"] == 30 and eu["mr_sma_period"] == 20
+    assert eu["atr_sl_mult"] == 1.5
+    assert eu["trailing_enabled"] == 0 and eu["max_hold_bars"] == 12
 
     btc_strat = build_strategy("crypto", symbol="BTCUSD", cfg=cfg)
     btc = btc_strat.params
@@ -138,16 +140,19 @@ def test_shipped_config_live_set_is_three_symbols():
     # — XAUUSD (XA-M1.FTMO1) cho FTMO Challenge Phase 1; EURUSD
     # rut thanh research-only.
     cfg = load_config(str(REPO_ROOT / "config.example.yaml"))
+    # v127 (muc 110): tap live = XAUUSD (XA-AW1) + EURUSD/AUDUSD
+    # (tang tham do PROBE-MR 0.01 lot).
     assert cfg["live"]["enabled_symbols"] == [
-        "XAUUSD"]
+        "XAUUSD", "EURUSD", "AUDUSD"]
     assert live_enabled_symbols(cfg) == {
-        "XAUUSD"}
+        "XAUUSD", "EURUSD", "AUDUSD"}
     assert symbol_schedule(cfg) == {
-        "XAUUSD": 0}
-    # capital.active_desks cung thu hep con 1 desk co symbol live
-    # (muc 98) — von demo khong chia nua, XAUUSD nhan toan bo.
+        "XAUUSD": 0, "EURUSD": 60, "AUDUSD": 120}
+    # capital.active_desks: xauusd + forex (desk tham do, khong
+    # chia von — muc 110).
     assert cfg["capital"]["active_desks"] == [
-        "xauusd"]
+        "xauusd", "forex"]
+    assert cfg["capital"]["probe_desks"] == ["forex"]
     assert _desk_symbols(cfg, "crypto") == []
     assert _desk_symbols(cfg, "us_securities") == []
     assert _desk_symbols(cfg, "oil") == []
@@ -182,7 +187,9 @@ def test_shipped_config_nvda_trend_override_off():
     assert trend_enabled_for(tf_cfg, "INTC") is True
     assert trend_enabled_for(tf_cfg, "XAUUSD") is True
     assert trend_enabled_for(tf_cfg, "BTCUSD") is True
-    assert trend_enabled_for(tf_cfg, "EURUSD") is True
+    # v127 (muc 110): PROBE-MR khong dung loc H1.
+    assert trend_enabled_for(tf_cfg, "EURUSD") is False
+    assert trend_enabled_for(tf_cfg, "AUDUSD") is False
     assert trend_enabled_for(tf_cfg, "USOIL") is True
 
 

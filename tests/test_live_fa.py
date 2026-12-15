@@ -129,6 +129,21 @@ def _write_verdict_store(tmp_path, desk="forex", direction="sell",
     return store
 
 
+def _cfg():
+    """Config ship nhung EURUSD ve tham so trend mac dinh de test
+    cong PTCB doc lap voi rule live cua EURUSD (muc 110: PROBE-MR)."""
+    cfg = load_config(str(Path(__file__).resolve().parents[1]
+                          / "config.example.yaml"))
+    cfg["strategy"]["per_symbol"]["EURUSD"] = {}
+    cfg["strategy"]["soft_rules"] = [
+        r for r in cfg["strategy"]["soft_rules"]
+        if (r.get("scope") or {}).get("symbol") != "EURUSD"]
+    # EURUSD khong phai tang tham do trong test nay (cong PTCB
+    # phai ap dung nhu thuong).
+    cfg["risk"]["fixed_lot"] = {}
+    return cfg
+
+
 def _call(cfg, mt5, feed, store=None, **kwargs):
     return process_symbol(
         cfg, "forex", "EURUSD", feed=feed, mt5=mt5,
@@ -146,7 +161,7 @@ def _log_rows(log_path):
 
 def test_fa_conflict_blocks_buy(tmp_decisions):
     log_path, _ = tmp_decisions
-    cfg = load_config()
+    cfg = _cfg()
     mt5 = FakeMT5Live()
     feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
     store = _write_verdict_store(tmp_decisions[0].parent, direction="sell",
@@ -161,7 +176,7 @@ def test_fa_conflict_blocks_buy(tmp_decisions):
 
 
 def test_fa_aligned_buy_trades(tmp_decisions):
-    cfg = load_config()
+    cfg = _cfg()
     mt5 = FakeMT5Live()
     feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
     store = _write_verdict_store(tmp_decisions[0].parent, direction="buy",
@@ -174,7 +189,7 @@ def test_fa_aligned_buy_trades(tmp_decisions):
 
 
 def test_fa_missing_verdict_passes_through(tmp_decisions):
-    cfg = load_config()
+    cfg = _cfg()
     mt5 = FakeMT5Live()
     feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
     store = tmp_decisions[0].parent / "khong-co-file.json"
@@ -185,7 +200,7 @@ def test_fa_missing_verdict_passes_through(tmp_decisions):
 
 
 def test_fa_stale_verdict_passes_through(tmp_decisions):
-    cfg = load_config()
+    cfg = _cfg()
     mt5 = FakeMT5Live()
     feed = FakeLiveFeed(trend_bars(), latest=103.0, mt5=mt5)
     store = _write_verdict_store(tmp_decisions[0].parent, direction="sell",
@@ -197,7 +212,7 @@ def test_fa_stale_verdict_passes_through(tmp_decisions):
 
 
 def test_fa_require_fa_blocks_when_missing(tmp_decisions):
-    cfg = load_config()
+    cfg = _cfg()
     cfg["synthesis"] = {"verdict_max_age_hours": 24, "require_fa": True,
                         "fa_high_confidence": 0.6}
     mt5 = FakeMT5Live()
@@ -209,7 +224,7 @@ def test_fa_require_fa_blocks_when_missing(tmp_decisions):
 
 
 def test_fa_conflict_sends_blocked_alert(tmp_decisions):
-    cfg = load_config()
+    cfg = _cfg()
     cfg["telegram"] = {"enabled": True, "chat_id": "123",
                        "bot_token_env": "DIAMONDX10_TELEGRAM_TOKEN"}
     cfg["language"] = "en"

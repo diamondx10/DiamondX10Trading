@@ -88,13 +88,14 @@ class _Account:
 
 # ---------------------------------------------------------- live set
 def test_shipped_live_set_is_xauusd_only():
+    # Muc 110 (v127): tap live = XAUUSD + EURUSD/AUDUSD tham do.
     cfg = _shipped_cfg()
-    assert cfg["live"]["enabled_symbols"] == ["XAUUSD"]
-    assert live_enabled_symbols(cfg) == {"XAUUSD"}
-    assert active_live_desks(cfg) == ["xauusd"]
-    assert symbol_schedule(cfg) == {"XAUUSD": 0}
+    assert cfg["live"]["enabled_symbols"] == ["XAUUSD", "EURUSD", "AUDUSD"]
+    assert live_enabled_symbols(cfg) == {"XAUUSD", "EURUSD", "AUDUSD"}
+    assert active_live_desks(cfg) == ["xauusd", "forex"]
+    assert symbol_schedule(cfg) == {"XAUUSD": 0, "EURUSD": 60, "AUDUSD": 120}
     assert _desk_symbols(cfg, "xauusd") == ["XAUUSD"]
-    assert _desk_symbols(cfg, "forex") == []
+    assert _desk_symbols(cfg, "forex") == ["EURUSD", "AUDUSD"]
     assert _desk_symbols(cfg, "crypto") == []
 
 
@@ -104,7 +105,7 @@ def test_shipped_capital_single_desk_150_per_trade():
     cfg = _shipped_cfg()
     total, caps = resolve_live_capital(cfg, _Account(10000.0))
     assert total == pytest.approx(10000.0)
-    assert caps == {"xauusd": pytest.approx(10000.0)}
+    assert caps == {"xauusd": pytest.approx(10000.0), "forex": pytest.approx(1000.0)}  # muc 110: desk tham do khong chia von
     assert risk_pct_for_symbol(cfg, "XAUUSD") == pytest.approx(1.5)
     per_symbol = split_desk_capital(caps["xauusd"], 1)
     assert per_symbol == pytest.approx(10000.0)
@@ -172,25 +173,26 @@ def test_ftmo1_config_xauusd_soft_rules_three_d1_no_morning_gate():
 # ------------------------------------------------- EURUSD research
 def test_eurusd_params_kept_but_not_live():
     cfg = _shipped_cfg()
-    # Params EU-P1 nguyen van nhu v56/v58/v60 (khong doi 1 so).
+    # Muc 110 (v127): EURUSD live la PROBE-MR tham do (EU-P1 +
+    # cong sang My da thay, giu trong backup).
     eu = build_strategy("forex", symbol="EURUSD", cfg=cfg)
-    assert {k: eu.params[k] for k in EU_P1_PARAMS} == EU_P1_PARAMS
-    assert cfg["risk"]["per_symbol_pct"]["EURUSD"] == 3.0
-    # Cong sang GIU NGUYEN cho backtest/nghien cuu.
+    assert eu.params["signal_mode"] == "mean_reversion"
+    assert eu.params["tp_mode"] == "mean"
+    assert eu.params["mr_adx_max"] == 30
+    assert eu.params["atr_sl_mult"] == 1.5
+    assert eu.params["max_hold_bars"] == 12
+    assert cfg["risk"]["fixed_lot"]["EURUSD"] == 0.01
     rules = resolve_soft_rules(cfg, "forex", "EURUSD")
-    assert [r["name"] for r in rules] == ["eurusd-morning-gate"]
-    assert rules[0]["condition"] == {
-        "type": "hour_window", "hours": [8, 9, 10, 11],
-        "tz": "America/New_York"}
-    assert rules[0]["effect"] == "require"
-    assert rules[0]["scope"] == {"symbol": "EURUSD"}
-    # ...nhung EURUSD khong live, khong lech pha, khong verdict
-    # mac dinh (verdict-watch loc theo tap live).
-    assert "EURUSD" not in live_enabled_symbols(cfg)
-    assert "EURUSD" not in symbol_schedule(cfg)
+    assert [r["name"] for r in rules] == [
+        "eurusd-awake-window-sgt", "eurusd-awake-window-et"]
+    assert all(r["effect"] == "require" for r in rules)
+    assert all(r["scope"] == {"symbol": "EURUSD"} for r in rules)
+    # EURUSD live o vai tham do (muc 110).
+    assert "EURUSD" in live_enabled_symbols(cfg)
+    assert "EURUSD" in symbol_schedule(cfg)
     pairs = verdict_auto.watched_symbols(cfg)
-    assert {s for _d, s in pairs} == {"XAUUSD"}
-    assert {d for d, _s in pairs} == {"xauusd"}
+    assert {s for _d, s in pairs} == {"XAUUSD", "EURUSD", "AUDUSD"}
+    assert {d for d, _s in pairs} == {"xauusd", "forex"}
 
 
 # ------------------------------------------------- khong doi

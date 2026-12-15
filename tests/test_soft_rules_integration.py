@@ -199,13 +199,15 @@ def _run_live(cfg, tmp_path, mt5=None, feed=None, volume=None,
 
 def test_per_symbol_priority_from_real_example_yaml():
     cfg = _cfg_from_example()
-    # EURUSD (EU-P1, muc 91): symbol ghi de gan nhu toan bo bang —
-    # SMA 8/21, RSI mua 60-80, ADX 40, ATR% 0.001, SL 3.5.
+    # EURUSD (PROBE-MR, muc 110): symbol ghi de che do hoi quy —
+    # RSI cuc tri 30, lech 0.8 ATR, ADX toi da 30, SL 1.5.
     eur = resolve_strategy_params(cfg, "forex", "EURUSD")
-    assert (eur["sma_fast"], eur["sma_slow"]) == (8, 21)
-    assert eur["adx_min"] == 40 and eur["min_atr_pct"] == 0.001
-    assert (eur["rsi_buy_low"], eur["rsi_buy_high"]) == (60, 80)
-    assert eur["atr_sl_mult"] == 3.5  # ghi de symbol (chung 1.5)
+    assert eur["signal_mode"] == "mean_reversion"
+    assert eur["tp_mode"] == "mean"
+    assert eur["mr_rsi_thr"] == 30 and eur["mr_dev_k"] == 0.8
+    assert eur["mr_adx_max"] == 30 and eur["mr_sma_period"] == 20
+    assert eur["atr_sl_mult"] == 1.5  # ghi de symbol (chung 1.5)
+    assert eur["max_hold_bars"] == 12
     # XAUUSD: XA-AW1 (muc 108, v77) — SMA 12/34, RSI mua 50-70 /
     # ban 30-50, TP 2.5, SL 3.0, ADX 35.
     xau = resolve_strategy_params(cfg, "xauusd", "XAUUSD")

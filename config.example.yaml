@@ -41,7 +41,15 @@ fund:
 # bao gio am tham roi ve von mo phong.
 capital:
   use_demo_balance: true
-  active_desks: [xauusd]
+  active_desks: [xauusd, forex]
+  # Tang tham do (muc 110, v127 — Phu duyet 2026-12-15): desk
+  # forex chay live o vai tham do (EURUSD + AUDUSD, lot co dinh
+  # 0.01) nhung KHONG chia von — desk xauusd giu toan bo so du
+  # lam co so risk (XA-AW1 van $150/lenh). probe_desk_capital_usd
+  # la von danh nghia chi de canh bao drawdown desk (5% = $50,
+  # dung nguong chiu lo tham do Phu dat).
+  probe_desks: [forex]
+  probe_desk_capital_usd: 1000
 risk:
   max_risk_per_trade_pct: 1.0
   # Rui ro RIENG theo symbol (% von cua symbol do). Chi nhung symbol can
@@ -80,6 +88,21 @@ risk:
   fund_daily_loss_pct: 3.0
   max_open_positions_fund: 10
   max_open_positions_desk: 2
+  # Tang tham do (muc 110, v127): lot CO DINH theo symbol — size
+  # khong theo von/risk%, khong bi soft-rule scale, bo qua cong
+  # PTCB (FA-lite = blackout su kien o muc probe duoi day).
+  # EURUSD + AUDUSD 0.01 lot: rui ro moi lenh ~1-2 USD, muc dich
+  # tham do duong lenh that + giu tai khoan hoat dong, KHONG phai
+  # ung vien loi nhuan (chuong trinh da symbol van dong cho
+  # ung vien loi nhuan — muc 110 la brief moi + Phu duyet).
+  fixed_lot:
+    EURUSD: 0.01
+    AUDUSD: 0.01
+  probe:
+    max_trades_per_day: 4
+    cooldown_min: 60
+    event_blackout_file: "phone-ta/events-probe.json"
+    event_blackout_min: 30
   # Rui ro DANH MUC (xem portfolio_risk.py): VaR toan danh muc la CHI
   # SO BAO CAO + canh bao, KHONG chan lenh (chan lenh van theo
   # drawdown 10% / kill switch / gioi han quy o tren).
@@ -173,7 +196,21 @@ strategy:
     # 30-50 + ADX>=40 + ATR%>=0.001 + loc H1 BAT + trailing TAT,
     # max hold 144. Gop: WR 55,2%, +612/1000 o risk 3%, 17/35 thang
     # lai — mien tru tieu chi thang lai kieu R2 (xem muc 91).
-    EURUSD: {sma_fast: 8, sma_slow: 21, rsi_buy_low: 60, rsi_buy_high: 80, rsi_sell_low: 30, rsi_sell_high: 50, rsi_extreme_high: 80, rsi_extreme_low: 20, atr_sl_mult: 3.5, tp_mult: 1.5, trail_mult: 1.5, trailing_enabled: 0, max_hold_bars: 144, adx_min: 40, min_atr_pct: 0.001}
+    # Tu v127 (muc 110): EURUSD live la PROBE-MR tham do (duoi
+    # day), EU-P1 chi con la lich su nghien cuu trong backup.
+    # PROBE-MR EURUSD (muc 110, v127 — Phu duyet 2026-12-15):
+    # tang tham do hoi quy ve trung binh, lot co dinh 0.01.
+    # Hunt vong 2 tren feed FTMO 35 thang: 648 lenh, 0.7/ngay,
+    # WR 40,1%, ky vong -0.030R nhung +$15.79 o 0.01 lot (thang
+    # loi roi vao ATR cao), ngay te nhat -$2.77. EU-P1 (muc 91)
+    # duoc thay o day; tham so EU-P1 giu trong backup
+    # docs/rule-backups/config.example.xa-m1-eup1-pre-ftmo1.2026-12-07.yaml.
+    EURUSD: {signal_mode: mean_reversion, tp_mode: mean, mr_rsi_thr: 30, mr_dev_k: 0.8, mr_adx_max: 30, mr_sma_period: 20, atr_sl_mult: 1.5, trailing_enabled: 0, max_hold_bars: 12}
+    # PROBE-MR AUDUSD (muc 110, v127 — Phu duyet 2026-12-15):
+    # ung vien tham do manh nhat hunt vong 2: 353 lenh,
+    # 0.38/ngay, WR 37,7%, ky vong +0.212R, maxDD 20R, ngay te
+    # nhat -$2.17, hai nua mau +0.090/+0.332, +$40.07 o 0.01 lot.
+    AUDUSD: {signal_mode: mean_reversion, tp_mode: mean, mr_rsi_thr: 30, mr_dev_k: 0.8, mr_adx_max: 25, mr_sma_period: 20, atr_sl_mult: 1.0, trailing_enabled: 0, max_hold_bars: 24}
     # XA-AW1 (muc 108, v77 — Phu duyet 2026-12-14): rule live
     # XAUUSD cho FTMO Challenge Phase 1, thay XA-M1.FTMO1 (muc
     # 98). Ly do: Phu ngu qua sang A (07:00-12:00 SGT) va chieu
@@ -296,10 +333,25 @@ strategy:
     # (2 rule xauusd-awake-window-* o duoi); eurusd-morning-gate
     # nay chi con cho EURUSD research-only (gate GIU NGUYEN cho
     # backtest).
-    - name: eurusd-morning-gate
+    # Tu v127 (muc 110): EURUSD live la tang tham do PROBE-MR
+    # trong khung gio thuc nhu XAUUSD — cong sang My cua EU-P1
+    # duoc thay bang cap cong khung gio thuc o duoi.
+    - name: eurusd-awake-window-sgt
       scope: {symbol: EURUSD}
       effect: require
-      condition: {type: hour_window, hours: [8, 9, 10, 11], tz: "America/New_York"}
+      condition: {type: hour_window, hours: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0], tz: "Asia/Singapore"}
+    - name: eurusd-awake-window-et
+      scope: {symbol: EURUSD}
+      effect: require
+      condition: {type: hour_window, hours: [23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], tz: "America/New_York"}
+    - name: audusd-awake-window-sgt
+      scope: {symbol: AUDUSD}
+      effect: require
+      condition: {type: hour_window, hours: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0], tz: "Asia/Singapore"}
+    - name: audusd-awake-window-et
+      scope: {symbol: AUDUSD}
+      effect: require
+      condition: {type: hour_window, hours: [23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], tz: "America/New_York"}
     # A3 (muc 87, v50 — thay C1 lam phuong phap live): loc regime D1
     # (SMA20 close ngay, xem multitimeframe.d1_regime_state). C1 cu
     # (chi co session-gate, khong co rule nay) da backup tai
@@ -465,6 +517,10 @@ timeframes:
   # co ghi de thi theo co global.
   per_symbol:
     NVDA: {trend_enabled: false}
+    # Tang tham do PROBE-MR (muc 110): hunt khong dung loc xu
+    # huong H1 — tat de live khop hunt.
+    EURUSD: {trend_enabled: false}
+    AUDUSD: {trend_enabled: false}
 data:
   # provider: simulated | mt5
   #   simulated: du lieu mo phong (mac dinh, khong can MT5).
@@ -474,7 +530,7 @@ data:
   # api_key: "ĐIỀN VÀO config.yaml, KHÔNG commit"
   # api_key_env: DIAMONDX10_API_KEY
   symbols:
-    forex: ["EURUSD"]
+    forex: ["EURUSD", "AUDUSD"]
     # CDNS, SNPS: khong co tren Exness-MT5Trial6 (kiem chung 2026-11-29) —
     #   ra khoi danh muc cho toi khi server co; quickstart/test_run chi
     #   canh bao khi thieu symbol, chi loi khi khong tim thay symbol nao.
@@ -582,7 +638,7 @@ live:
   timeframe: M15
   interval_min: 15
   stagger_step_seconds: 60
-  enabled_symbols: ["XAUUSD"]
+  enabled_symbols: ["XAUUSD", "EURUSD", "AUDUSD"]
 # Che do khuyen nghi (xem docs/live-loop.md §6).
 # require_confirmation: true thi tool KHONG tu dat lenh khi co tin hieu:
 #   chi gui khuyen nghi Telegram kem nut "Dat lenh", cho bam nut moi dat
@@ -599,6 +655,9 @@ trading:
 # anh huong (observe chi bat khi DX10_OBSERVE=1 hoac node bridge
 # Android chua arm). Xem phone-ta/README.md muc Android live.
 android_live:
+  # Khoa 1/2: mac dinh false trong ban mau. Khi vao live that
+  # (muc 110, Phu duyet 2026-12-15) dat true trong config.yaml
+  # tren may chay + DX10_ARM_ORDERS=1 luc chay.
   arm_orders: false
 # Khoa mot-may (Phase C — Windows/Android cung chay 1 engine, 1
 # tai khoan FTMO, 1 bot Telegram; chi 1 node active tai 1 thoi

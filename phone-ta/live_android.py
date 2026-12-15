@@ -167,6 +167,24 @@ def generate_config(phone_cfg, repo_root=REPO_ROOT, quickstart_mod=None):
             profiles=profiles, broker_id=broker)
     finally:
         qs.ROOT = old_root
+    # Khoa arm 1/2 (muc 110): phone config "arm_orders": true thi
+    # dat android_live.arm_orders=true trong config.yaml vua sinh.
+    # Mac dinh (khong co khoa) giu false cua ban mau — arm la
+    # hanh dong chu dich cua nguoi van hanh tren dien thoai, ghi
+    # trong config.json (khong commit), song qua moi lan sinh lai
+    # config. Khoa 2 (DX10_ARM_ORDERS=1) van phai co luc chay.
+    if phone_cfg.get("arm_orders") is True:
+        import yaml as _yaml
+        cfg_path = repo_root / "config.yaml"
+        data = _yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        section = data.get("android_live")
+        if not isinstance(section, dict):
+            section = {}
+            data["android_live"] = section
+        section["arm_orders"] = True
+        cfg_path.write_text(
+            _yaml.safe_dump(data, allow_unicode=True, sort_keys=False),
+            encoding="utf-8")
     from diamondx10.config import load_config
     return load_config(str(repo_root / "config.yaml"))
 
