@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 043 (2026-12-16, v147): EA buoc 4 — kiem tra Xvfb,
-# mo Navigator tung buoc, chup man hinh day du output.
+# Task 044 (2026-12-16, v148): EA buoc 5 — phien GUI don
+# gui_nav.sh mo Navigator + chup man hinh.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task043_ea_step4.sh
+bash phone-ta/task044_ea_step5.sh
