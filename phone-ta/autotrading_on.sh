@@ -37,11 +37,29 @@ echo "Dang gui Ctrl+E vao cua so MT5..."
 proot-distro login ubuntu -- bash -lc '
 export DISPLAY=:55
 command -v xdotool >/dev/null 2>&1 || apt-get install -y xdotool >/dev/null 2>&1
-W=$(xdotool search --name "MetaTrader" | head -1)
-if [ -z "$W" ]; then echo "khong tim thay cua so MT5"; exit 1; fi
-xdotool windowactivate --sync "$W"
-sleep 1
-xdotool key ctrl+e
+W=""
+for pat in "MetaTrader" "FTMO" "terminal"; do
+  W=$(xdotool search --name "$pat" 2>/dev/null | head -1)
+  [ -n "$W" ] && break
+done
+if [ -z "$W" ]; then
+  PID=$(pgrep -f "terminal6[4].exe" | head -1)
+  [ -n "$PID" ] && W=$(xdotool search --pid "$PID" 2>/dev/null | head -1)
+fi
+if [ -z "$W" ]; then
+  echo "khong tim thay cua so MT5 — danh sach cua so hien co:"
+  xdotool search --name ".*" getwindowname %@ 2>/dev/null | head -20
+  exit 1
+fi
+echo "cua so MT5: $W ($(xdotool getwindowname "$W" 2>/dev/null))"
+# Chi gui Ctrl+E MOT lan (nut gat bat/tat). Xvfb khong co
+# window manager nen dung windowfocus thay windowactivate.
+if xdotool windowfocus --sync "$W" 2>/dev/null; then
+  sleep 1
+  xdotool key ctrl+e
+else
+  xdotool key --window "$W" ctrl+e
+fi
 sleep 1
 echo "da gui Ctrl+E"
 ' || { echo "Gui phim that bai."; exit 1; }
