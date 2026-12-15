@@ -1,0 +1,32 @@
+{
+ "EURUSD": {
+  "n": 21,
+  "min_pips": 0.0,
+  "avg_pips": 0.07,
+  "max_pips": 0.1
+ },
+ "AUDUSD": {
+  "n": 21,
+  "min_pips": 0.2,
+  "avg_pips": 0.27,
+  "max_pips": 0.3
+ },
+ "USDJPY": {
+  "n": 21,
+  "min_pips": 0.2,
+  "avg_pips": 0.29,
+  "max_pips": 0.3
+ },
+ "EURGBP": {
+  "n": 21,
+  "min_pips": 0.4,
+  "avg_pips": 0.52,
+  "max_pips": 0.6
+ },
+ "XAUUSD": {
+  "n": 21,
+  "min_pips": 43.0,
+  "avg_pips": 46.0,
+  "max_pips": 47.0
+ }
+}
