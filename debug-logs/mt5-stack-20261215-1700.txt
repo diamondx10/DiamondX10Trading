@@ -439,3 +439,90 @@ RR	2	08:06:48.254	WebView2	couldn't find WebView2 Runtime
 
 --- Network/authorized/failed lines ---
 (none)
+UPLOADED: debug-logs/mt5-stack-20261215-1700.txt ff3ec814
+uploaded debug-logs/mt5-stack-20261215-1700.txt
+wizard flow done SCAN_FTMO=0 (wizard left open on the account-type page; caller closes it when needed)
+GUI login attempt (wizard closed first so the modal cannot block the menus)
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+Escape x2 to close the wizard
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+active window:  name= geo=
+--- screenshot w5 (t+133s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 118696 Dec 15 09:02 /tmp/mt5screen.png
+screenshot w5 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1700-w5.png acb828b2
+uploaded debug-logs/mt5screen-20261215-1700-w5.png
+===== STAGE 4: GUI login, verified dialog only (t+136s) =====
+password tmp file written, len 15
+attempt A: expand Accounts, double-click account row
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+click Accounts expander (16,348)
+double-click account row (90,366)
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+active window:  name= geo=
+--- screenshot g1 (t+146s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 121546 Dec 15 09:02 /tmp/mt5screen.png
+screenshot g1 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1700-g1.png c1aa1482
+uploaded debug-logs/mt5screen-20261215-1700-g1.png
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+DIALOG NOT VERIFIED: password NOT typed (blind typing forbidden)
+attempt B: Accounts menu, Login to Trade Account
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+right-click Accounts (58,348), click 2nd menu item (150,380) = Login to Trade Account
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+active window:  name= geo=
+--- screenshot g2 (t+159s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 123722 Dec 15 09:03 /tmp/mt5screen.png
+screenshot g2 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1700-g2.png b5b090a3
+uploaded debug-logs/mt5screen-20261215-1700-g2.png
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+DIALOG NOT VERIFIED: password NOT typed (blind typing forbidden)
+attempt C: File menu, Login to Trade Account
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+File menu (24,41), Down x3 Return = Login to Trade Account
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+active window:  name= geo=
+--- screenshot g3 (t+173s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 130100 Dec 15 09:03 /tmp/mt5screen.png
+screenshot g3 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1700-g3.png a9f4829d
+uploaded debug-logs/mt5screen-20261215-1700-g3.png
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+DIALOG NOT VERIFIED: password NOT typed (blind typing forbidden)
+gui EXIT:3 (t+177s)
+password tmp file deleted
+preok screenshot missing
+--- screenshot s3 (t+177s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 130107 Dec 15 09:03 /tmp/mt5screen.png
+screenshot s3 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1700-s3.png c2333638
+uploaded debug-logs/mt5screen-20261215-1700-s3.png
+gui dialog not verified: auth poll skipped, screenshots carry the evidence
