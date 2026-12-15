@@ -134,3 +134,22 @@ import-exit:0
 screenshot s1 saved (fresh)
 UPLOADED: debug-logs/mt5screen-20261215-1700-s1.png c9154e14
 uploaded debug-logs/mt5screen-20261215-1700-s1.png
+UPLOADED: debug-logs/mt5-stack-20261215-1700.txt 34bc7d51
+uploaded debug-logs/mt5-stack-20261215-1700.txt
+===== STAGE 2: close AI Assistant window (t+23s) =====
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting - EURUSD,H1 geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+active window:  name= geo=
+main title before: 510370736 - FTMO-Server - Netting - EURUSD,H1
+no AI Assistant in main title; nothing to close
+AI-CLOSED
+--- screenshot c1 (t+25s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 86615 Dec 15 09:00 /tmp/mt5screen.png
+screenshot c1 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1700-c1.png b9a074af
+uploaded debug-logs/mt5screen-20261215-1700-c1.png
