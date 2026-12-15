@@ -1,0 +1,18 @@
+===== DX10 AGENT RUN 20261216-0219 =====
+3f6f37c node heartbeat android-localhost active
+57d4588 live status 20261216-0218
+224f75b node heartbeat android-localhost active
+=== Task 037 diag lai 20261216-0219 2026-12-15T18:19:45Z ===
+--- diag + adapter order_check (python -u, cho bridge am) ---
+initialize attempt 1: True
+--- diag_order_check (dict dung trong bridge) ---
+{"numpy": "1.26.4", "mt5_version": "5.0.6231", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "trade_allowed": true}
+--- adapter order_check (JSON transport) ---
+adapter order_check: None
+adapter last_error: (-2, 'Unnamed arguments not allowed')
+trade_allowed (AutoTrading): True
+python exit: 0
+engine alive
+DONE=1
+UPLOADED: debug-logs/bridge-json2-20261216-0219.txt fd9e6f79
+autorun EXIT:0
