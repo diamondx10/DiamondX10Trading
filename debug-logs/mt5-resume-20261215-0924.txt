@@ -1,0 +1,449 @@
+===== DX10 MT5 RESUME 20261215-0924 =====
+ea1b2d7 v103: Task 003 resume - self-select warm retry vs cold debug after loop silence
+6bb6b14 ta sync xauusd 20261215-0100: HOLD HELD (phone)
+Tue Dec 15 09:24:51 +08 2026
+  "plugged": "PLUGGED_AC",
+  "status": "CHARGING",
+  "percentage": 72,
+--- warm state: processes + port 18812 ---
+u0_a297  15289  0.0  0.2  31408 18024 pts/29   S     1970   0:01 Xvfb :55 -screen 0 1600x900x24
+u0_a297  15705  9.6  0.2  21960 18756 ?        Ss    1970  38:24 /usr/lib/wine/../../bin/wineserver
+u0_a297  15754  4.8  1.6 20433052 130320 pts/29 S<l  1970  19:11 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe C:\bridge_server.py
+u0_a297  15817  2.9  4.2 29722304 334200 pts/29 S<l  1970  11:41 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+port 18812 OPEN
+PORT_OK=1 TERM_OK=1
+--- branch: WARM (bridge+terminal alive) -> task002_warm.sh ---
+===== DX10 MT5 WARM RETRY 20261215-0924 =====
+ea1b2d7 v103: Task 003 resume - self-select warm retry vs cold debug after loop silence
+6bb6b14 ta sync xauusd 20261215-0100: HOLD HELD (phone)
+Tue Dec 15 09:24:53 +08 2026
+  "plugged": "PLUGGED_AC",
+  "status": "CHARGING",
+  "percentage": 72,
+--- 1. warm state: processes + port 18812 ---
+u0_a297  15289  0.0  0.2  31408 18024 pts/29   S     1970   0:01 Xvfb :55 -screen 0 1600x900x24
+u0_a297  15705  9.6  0.2  21960 18756 ?        Ss    1970  38:25 /usr/lib/wine/../../bin/wineserver
+u0_a297  15754  4.8  1.6 20433052 130320 pts/29 S<l  1970  19:11 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe C:\bridge_server.py
+u0_a297  15817  2.9  4.2 29722304 334200 pts/29 S<l  1970  11:41 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+port 18812 OPEN
+--- bridge.log (before) ---
+2026-12-15T00:09:43.452726+00:00 initialize: portable attempt start
+2026-12-15T00:12:55.683373+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:12:55.704024+00:00 initialize: bare attempt start
+2026-12-15T00:14:00.002829+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:14:10.065807+00:00 initialize: portable attempt start
+2026-12-15T00:17:22.310241+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:17:22.333415+00:00 initialize: bare attempt start
+2026-12-15T00:18:26.743501+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:18:26.831270+00:00 initialize: portable attempt start
+2026-12-15T00:21:39.307487+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:21:39.326957+00:00 initialize: portable attempt start
+2026-12-15T00:21:39.330303+00:00 initialize: bare attempt start
+2026-12-15T00:25:56.354770+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:25:56.364872+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:25:56.389378+00:00 initialize: bare attempt start
+2026-12-15T00:27:00.735387+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:30:45.098459+00:00 initialize: portable attempt start
+2026-12-15T00:33:57.168990+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:33:57.190350+00:00 initialize: bare attempt start
+2026-12-15T00:35:01.451359+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:35:11.512589+00:00 initialize: portable attempt start
+2026-12-15T00:38:23.746657+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:38:23.768948+00:00 initialize: bare attempt start
+2026-12-15T00:39:28.109473+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:39:38.173331+00:00 initialize: portable attempt start
+2026-12-15T00:42:49.177124+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:42:49.201288+00:00 initialize: bare attempt start
+2026-12-15T00:43:53.608884+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:44:03.670000+00:00 initialize: portable attempt start
+2026-12-15T00:47:15.880898+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:47:15.902474+00:00 initialize: bare attempt start
+2026-12-15T00:48:20.309562+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:48:20.398517+00:00 initialize: portable attempt start
+2026-12-15T00:51:32.800324+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:51:32.823471+00:00 initialize: portable attempt start
+2026-12-15T00:51:32.826236+00:00 initialize: bare attempt start
+2026-12-15T00:55:49.728211+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:55:49.731533+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:55:49.759788+00:00 initialize: bare attempt start
+2026-12-15T00:56:54.103162+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:00:45.097966+00:00 initialize: portable attempt start
+2026-12-15T01:03:57.211127+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:03:57.230462+00:00 initialize: bare attempt start
+2026-12-15T01:05:01.560471+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:05:11.623026+00:00 initialize: portable attempt start
+2026-12-15T01:08:23.795992+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:08:23.819508+00:00 initialize: bare attempt start
+2026-12-15T01:09:28.193672+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:09:38.255369+00:00 initialize: portable attempt start
+2026-12-15T01:12:50.335060+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:12:50.353094+00:00 initialize: bare attempt start
+2026-12-15T01:13:54.749267+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:14:04.813980+00:00 initialize: portable attempt start
+2026-12-15T01:17:17.144839+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:17:17.167192+00:00 initialize: bare attempt start
+2026-12-15T01:18:21.640470+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:18:21.721004+00:00 initialize: portable attempt start
+2026-12-15T01:21:34.170498+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:21:34.200403+00:00 initialize: bare attempt start
+2026-12-15T01:21:34.202719+00:00 initialize: portable attempt start
+--- MT5 log 20261214.log ---
+﻿DP	0	13:27:54.851	Terminal	shutdown with 0
+RQ	0	14:47:30.628	Terminal	updating C:\Program Files\MetaTrader 5\MQL5 folder
+KG	0	14:47:30.631	Terminal	453 files updated
+NR	0	14:47:40.909	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+KF	0	14:47:40.929	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+JM	0	14:47:40.930	Terminal	C:\Program Files\MetaTrader 5
+MI	0	14:47:41.059	MCP	started on 127.0.0.1:22346
+LL	0	14:47:41.224	Compiler	full recompilation has been started
+EJ	0	14:48:01.677	Terminal	exit with code 0
+CK	0	14:48:09.162	Terminal	stopped with 10053
+CS	0	14:48:10.187	Terminal	shutdown with 10053
+MF	0	14:54:15.384	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+CM	0	14:54:15.400	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+RQ	0	14:54:15.400	Terminal	C:\Program Files\MetaTrader 5
+DF	0	14:54:15.484	MCP	started on 127.0.0.1:22346
+OP	0	14:54:15.655	Compiler	full recompilation has been started
+PF	0	14:54:43.457	Terminal	exit with code 0
+KO	0	14:54:49.404	Terminal	stopped with 10053
+IO	0	14:54:50.401	Terminal	shutdown with 10053
+HJ	0	14:56:35.545	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JI	0	14:56:35.564	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+CD	0	14:56:35.564	Terminal	C:\Program Files\MetaTrader 5
+PR	0	14:56:35.635	MCP	started on 127.0.0.1:22346
+CD	0	14:56:35.798	Compiler	full recompilation has been started
+MR	0	14:57:05.286	Terminal	exit with code 0
+RP	0	14:57:11.674	Terminal	stopped with 10053
+HD	0	14:57:15.383	Terminal	shutdown with 10053
+RM	0	14:58:27.492	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+FE	0	14:58:27.507	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OH	0	14:58:27.507	Terminal	C:\Program Files\MetaTrader 5
+PN	0	14:58:27.607	MCP	started on 127.0.0.1:22346
+NH	0	14:58:27.756	Compiler	full recompilation has been started
+JN	0	14:58:46.973	Terminal	exit with code 0
+ID	0	14:58:52.099	Terminal	stopped with 10053
+CP	0	14:58:53.040	Terminal	shutdown with 10053
+MQ	0	15:35:25.600	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NQ	0	15:35:25.622	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OL	0	15:35:25.622	Terminal	C:\Program Files\MetaTrader 5
+DJ	0	15:35:25.706	MCP	started on 127.0.0.1:22346
+EM	0	15:35:25.876	Compiler	full recompilation has been started
+GG	0	15:38:09.574	LiveUpdate	new version build 6410 (IDE: 6410, Tester: 6410) is available
+NO	0	15:53:58.275	LiveUpdate	'mt5onnx64' downloaded and updated (43753 kb)
+CD	0	15:53:58.289	LiveUpdate	downloaded successfully
+MS	0	16:27:16.853	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DF	0	16:27:16.869	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+HM	0	16:27:16.869	Terminal	C:\Program Files\MetaTrader 5
+OI	0	16:27:16.958	MCP	started on 127.0.0.1:22346
+CK	0	16:27:17.103	Compiler	full recompilation has been started
+CM	0	16:27:56.858	Terminal	exit with code 0
+FK	0	16:28:03.246	Terminal	stopped with 10053
+ES	0	16:28:04.216	Terminal	shutdown with 10053
+GF	0	17:19:36.266	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NR	0	17:19:36.285	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+JQ	0	17:19:36.285	Terminal	C:\Program Files\MetaTrader 5
+ME	0	17:19:36.374	MCP	started on 127.0.0.1:22346
+LO	0	17:19:36.514	Compiler	full recompilation has been started
+CE	0	17:29:42.645	Compiler	full recompilation has been finished:  24 file(s) compiled
+FQ	0	17:44:02.891	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DP	0	17:44:02.909	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+PL	0	17:44:02.909	Terminal	C:\Program Files\MetaTrader 5
+IK	0	17:44:03.019	MCP	started on 127.0.0.1:22346
+HN	0	18:23:20.884	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+KJ	0	18:23:20.902	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OI	0	18:23:20.902	Terminal	C:\Program Files\MetaTrader 5
+PM	0	18:23:20.990	MCP	started on 127.0.0.1:22346
+OK	0	18:51:24.459	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+EO	0	18:51:24.477	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+QF	0	18:51:24.477	Terminal	C:\Program Files\MetaTrader 5
+MP	0	18:51:24.570	MCP	started on 127.0.0.1:22346
+
+--- 2. screenshot (warm) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+-rw-r--r--+ 1 root root 82238 Dec 15 01:24 /tmp/mt5screen.png
+screenshot-saved
+--- 3. test-mt5 (warm) ---
+MT5 bridge FAILED: MT5 bridge failed: MT5 initialize failed: (-10005, 'IPC timeout')
+test-mt5 EXIT:1
+--- bridge.log (after-test) ---
+2026-12-15T00:35:11.512589+00:00 initialize: portable attempt start
+2026-12-15T00:38:23.746657+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:38:23.768948+00:00 initialize: bare attempt start
+2026-12-15T00:39:28.109473+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:39:38.173331+00:00 initialize: portable attempt start
+2026-12-15T00:42:49.177124+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:42:49.201288+00:00 initialize: bare attempt start
+2026-12-15T00:43:53.608884+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:44:03.670000+00:00 initialize: portable attempt start
+2026-12-15T00:47:15.880898+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:47:15.902474+00:00 initialize: bare attempt start
+2026-12-15T00:48:20.309562+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:48:20.398517+00:00 initialize: portable attempt start
+2026-12-15T00:51:32.800324+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:51:32.823471+00:00 initialize: portable attempt start
+2026-12-15T00:51:32.826236+00:00 initialize: bare attempt start
+2026-12-15T00:55:49.728211+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:55:49.731533+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:55:49.759788+00:00 initialize: bare attempt start
+2026-12-15T00:56:54.103162+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:00:45.097966+00:00 initialize: portable attempt start
+2026-12-15T01:03:57.211127+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:03:57.230462+00:00 initialize: bare attempt start
+2026-12-15T01:05:01.560471+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:05:11.623026+00:00 initialize: portable attempt start
+2026-12-15T01:08:23.795992+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:08:23.819508+00:00 initialize: bare attempt start
+2026-12-15T01:09:28.193672+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:09:38.255369+00:00 initialize: portable attempt start
+2026-12-15T01:12:50.335060+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:12:50.353094+00:00 initialize: bare attempt start
+2026-12-15T01:13:54.749267+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:14:04.813980+00:00 initialize: portable attempt start
+2026-12-15T01:17:17.144839+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:17:17.167192+00:00 initialize: bare attempt start
+2026-12-15T01:18:21.640470+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:18:21.721004+00:00 initialize: portable attempt start
+2026-12-15T01:21:34.170498+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:21:34.200403+00:00 initialize: bare attempt start
+2026-12-15T01:21:34.202719+00:00 initialize: portable attempt start
+2026-12-15T01:25:49.744137+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:25:49.760469+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:25:49.799455+00:00 initialize: bare attempt start
+2026-12-15T01:26:53.944233+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:26:54.070670+00:00 initialize: portable attempt start
+2026-12-15T01:30:05.932261+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:30:05.956454+00:00 initialize: bare attempt start
+2026-12-15T01:31:10.321721+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:31:10.404074+00:00 initialize: portable attempt start
+2026-12-15T01:34:22.871973+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:34:22.901034+00:00 initialize: portable attempt start
+2026-12-15T01:34:22.904589+00:00 initialize: bare attempt start
+2026-12-15T01:38:39.898803+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:38:39.901977+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:38:39.934231+00:00 initialize: bare attempt start
+2026-12-15T01:39:44.240068+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:39:59.303095+00:00 initialize: portable attempt start
+2026-12-15T01:43:11.409681+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:43:11.429039+00:00 initialize: bare attempt start
+2026-12-15T01:44:15.775137+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+--- MT5 log 20261214.log ---
+﻿DP	0	13:27:54.851	Terminal	shutdown with 0
+RQ	0	14:47:30.628	Terminal	updating C:\Program Files\MetaTrader 5\MQL5 folder
+KG	0	14:47:30.631	Terminal	453 files updated
+NR	0	14:47:40.909	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+KF	0	14:47:40.929	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+JM	0	14:47:40.930	Terminal	C:\Program Files\MetaTrader 5
+MI	0	14:47:41.059	MCP	started on 127.0.0.1:22346
+LL	0	14:47:41.224	Compiler	full recompilation has been started
+EJ	0	14:48:01.677	Terminal	exit with code 0
+CK	0	14:48:09.162	Terminal	stopped with 10053
+CS	0	14:48:10.187	Terminal	shutdown with 10053
+MF	0	14:54:15.384	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+CM	0	14:54:15.400	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+RQ	0	14:54:15.400	Terminal	C:\Program Files\MetaTrader 5
+DF	0	14:54:15.484	MCP	started on 127.0.0.1:22346
+OP	0	14:54:15.655	Compiler	full recompilation has been started
+PF	0	14:54:43.457	Terminal	exit with code 0
+KO	0	14:54:49.404	Terminal	stopped with 10053
+IO	0	14:54:50.401	Terminal	shutdown with 10053
+HJ	0	14:56:35.545	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JI	0	14:56:35.564	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+CD	0	14:56:35.564	Terminal	C:\Program Files\MetaTrader 5
+PR	0	14:56:35.635	MCP	started on 127.0.0.1:22346
+CD	0	14:56:35.798	Compiler	full recompilation has been started
+MR	0	14:57:05.286	Terminal	exit with code 0
+RP	0	14:57:11.674	Terminal	stopped with 10053
+HD	0	14:57:15.383	Terminal	shutdown with 10053
+RM	0	14:58:27.492	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+FE	0	14:58:27.507	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OH	0	14:58:27.507	Terminal	C:\Program Files\MetaTrader 5
+PN	0	14:58:27.607	MCP	started on 127.0.0.1:22346
+NH	0	14:58:27.756	Compiler	full recompilation has been started
+JN	0	14:58:46.973	Terminal	exit with code 0
+ID	0	14:58:52.099	Terminal	stopped with 10053
+CP	0	14:58:53.040	Terminal	shutdown with 10053
+MQ	0	15:35:25.600	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NQ	0	15:35:25.622	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OL	0	15:35:25.622	Terminal	C:\Program Files\MetaTrader 5
+DJ	0	15:35:25.706	MCP	started on 127.0.0.1:22346
+EM	0	15:35:25.876	Compiler	full recompilation has been started
+GG	0	15:38:09.574	LiveUpdate	new version build 6410 (IDE: 6410, Tester: 6410) is available
+NO	0	15:53:58.275	LiveUpdate	'mt5onnx64' downloaded and updated (43753 kb)
+CD	0	15:53:58.289	LiveUpdate	downloaded successfully
+MS	0	16:27:16.853	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DF	0	16:27:16.869	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+HM	0	16:27:16.869	Terminal	C:\Program Files\MetaTrader 5
+OI	0	16:27:16.958	MCP	started on 127.0.0.1:22346
+CK	0	16:27:17.103	Compiler	full recompilation has been started
+CM	0	16:27:56.858	Terminal	exit with code 0
+FK	0	16:28:03.246	Terminal	stopped with 10053
+ES	0	16:28:04.216	Terminal	shutdown with 10053
+GF	0	17:19:36.266	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NR	0	17:19:36.285	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+JQ	0	17:19:36.285	Terminal	C:\Program Files\MetaTrader 5
+ME	0	17:19:36.374	MCP	started on 127.0.0.1:22346
+LO	0	17:19:36.514	Compiler	full recompilation has been started
+CE	0	17:29:42.645	Compiler	full recompilation has been finished:  24 file(s) compiled
+FQ	0	17:44:02.891	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DP	0	17:44:02.909	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+PL	0	17:44:02.909	Terminal	C:\Program Files\MetaTrader 5
+IK	0	17:44:03.019	MCP	started on 127.0.0.1:22346
+HN	0	18:23:20.884	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+KJ	0	18:23:20.902	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OI	0	18:23:20.902	Terminal	C:\Program Files\MetaTrader 5
+PM	0	18:23:20.990	MCP	started on 127.0.0.1:22346
+OK	0	18:51:24.459	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+EO	0	18:51:24.477	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+QF	0	18:51:24.477	Terminal	C:\Program Files\MetaTrader 5
+MP	0	18:51:24.570	MCP	started on 127.0.0.1:22346
+
+--- 4. screenshot after test ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+-rw-r--r--+ 1 root root 82238 Dec 15 01:44 /tmp/mt5screen.png
+screenshot-saved
+--- warm test failed: waiting 180s, then re-dump ---
+--- bridge.log (late) ---
+2026-12-15T00:38:23.746657+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:38:23.768948+00:00 initialize: bare attempt start
+2026-12-15T00:39:28.109473+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:39:38.173331+00:00 initialize: portable attempt start
+2026-12-15T00:42:49.177124+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:42:49.201288+00:00 initialize: bare attempt start
+2026-12-15T00:43:53.608884+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:44:03.670000+00:00 initialize: portable attempt start
+2026-12-15T00:47:15.880898+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:47:15.902474+00:00 initialize: bare attempt start
+2026-12-15T00:48:20.309562+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:48:20.398517+00:00 initialize: portable attempt start
+2026-12-15T00:51:32.800324+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:51:32.823471+00:00 initialize: portable attempt start
+2026-12-15T00:51:32.826236+00:00 initialize: bare attempt start
+2026-12-15T00:55:49.728211+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:55:49.731533+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T00:55:49.759788+00:00 initialize: bare attempt start
+2026-12-15T00:56:54.103162+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:00:45.097966+00:00 initialize: portable attempt start
+2026-12-15T01:03:57.211127+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:03:57.230462+00:00 initialize: bare attempt start
+2026-12-15T01:05:01.560471+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:05:11.623026+00:00 initialize: portable attempt start
+2026-12-15T01:08:23.795992+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:08:23.819508+00:00 initialize: bare attempt start
+2026-12-15T01:09:28.193672+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:09:38.255369+00:00 initialize: portable attempt start
+2026-12-15T01:12:50.335060+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:12:50.353094+00:00 initialize: bare attempt start
+2026-12-15T01:13:54.749267+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:14:04.813980+00:00 initialize: portable attempt start
+2026-12-15T01:17:17.144839+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:17:17.167192+00:00 initialize: bare attempt start
+2026-12-15T01:18:21.640470+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:18:21.721004+00:00 initialize: portable attempt start
+2026-12-15T01:21:34.170498+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:21:34.200403+00:00 initialize: bare attempt start
+2026-12-15T01:21:34.202719+00:00 initialize: portable attempt start
+2026-12-15T01:25:49.744137+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:25:49.760469+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:25:49.799455+00:00 initialize: bare attempt start
+2026-12-15T01:26:53.944233+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:26:54.070670+00:00 initialize: portable attempt start
+2026-12-15T01:30:05.932261+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:30:05.956454+00:00 initialize: bare attempt start
+2026-12-15T01:31:10.321721+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:31:10.404074+00:00 initialize: portable attempt start
+2026-12-15T01:34:22.871973+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:34:22.901034+00:00 initialize: portable attempt start
+2026-12-15T01:34:22.904589+00:00 initialize: bare attempt start
+2026-12-15T01:38:39.898803+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:38:39.901977+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:38:39.934231+00:00 initialize: bare attempt start
+2026-12-15T01:39:44.240068+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:39:59.303095+00:00 initialize: portable attempt start
+2026-12-15T01:43:11.409681+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:43:11.429039+00:00 initialize: bare attempt start
+2026-12-15T01:44:15.775137+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T01:45:45.090672+00:00 initialize: portable attempt start
+--- MT5 log 20261214.log ---
+﻿DP	0	13:27:54.851	Terminal	shutdown with 0
+RQ	0	14:47:30.628	Terminal	updating C:\Program Files\MetaTrader 5\MQL5 folder
+KG	0	14:47:30.631	Terminal	453 files updated
+NR	0	14:47:40.909	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+KF	0	14:47:40.929	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+JM	0	14:47:40.930	Terminal	C:\Program Files\MetaTrader 5
+MI	0	14:47:41.059	MCP	started on 127.0.0.1:22346
+LL	0	14:47:41.224	Compiler	full recompilation has been started
+EJ	0	14:48:01.677	Terminal	exit with code 0
+CK	0	14:48:09.162	Terminal	stopped with 10053
+CS	0	14:48:10.187	Terminal	shutdown with 10053
+MF	0	14:54:15.384	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+CM	0	14:54:15.400	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+RQ	0	14:54:15.400	Terminal	C:\Program Files\MetaTrader 5
+DF	0	14:54:15.484	MCP	started on 127.0.0.1:22346
+OP	0	14:54:15.655	Compiler	full recompilation has been started
+PF	0	14:54:43.457	Terminal	exit with code 0
+KO	0	14:54:49.404	Terminal	stopped with 10053
+IO	0	14:54:50.401	Terminal	shutdown with 10053
+HJ	0	14:56:35.545	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JI	0	14:56:35.564	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+CD	0	14:56:35.564	Terminal	C:\Program Files\MetaTrader 5
+PR	0	14:56:35.635	MCP	started on 127.0.0.1:22346
+CD	0	14:56:35.798	Compiler	full recompilation has been started
+MR	0	14:57:05.286	Terminal	exit with code 0
+RP	0	14:57:11.674	Terminal	stopped with 10053
+HD	0	14:57:15.383	Terminal	shutdown with 10053
+RM	0	14:58:27.492	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+FE	0	14:58:27.507	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OH	0	14:58:27.507	Terminal	C:\Program Files\MetaTrader 5
+PN	0	14:58:27.607	MCP	started on 127.0.0.1:22346
+NH	0	14:58:27.756	Compiler	full recompilation has been started
+JN	0	14:58:46.973	Terminal	exit with code 0
+ID	0	14:58:52.099	Terminal	stopped with 10053
+CP	0	14:58:53.040	Terminal	shutdown with 10053
+MQ	0	15:35:25.600	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NQ	0	15:35:25.622	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OL	0	15:35:25.622	Terminal	C:\Program Files\MetaTrader 5
+DJ	0	15:35:25.706	MCP	started on 127.0.0.1:22346
+EM	0	15:35:25.876	Compiler	full recompilation has been started
+GG	0	15:38:09.574	LiveUpdate	new version build 6410 (IDE: 6410, Tester: 6410) is available
+NO	0	15:53:58.275	LiveUpdate	'mt5onnx64' downloaded and updated (43753 kb)
+CD	0	15:53:58.289	LiveUpdate	downloaded successfully
+MS	0	16:27:16.853	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DF	0	16:27:16.869	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+HM	0	16:27:16.869	Terminal	C:\Program Files\MetaTrader 5
+OI	0	16:27:16.958	MCP	started on 127.0.0.1:22346
+CK	0	16:27:17.103	Compiler	full recompilation has been started
+CM	0	16:27:56.858	Terminal	exit with code 0
+FK	0	16:28:03.246	Terminal	stopped with 10053
+ES	0	16:28:04.216	Terminal	shutdown with 10053
+GF	0	17:19:36.266	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NR	0	17:19:36.285	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+JQ	0	17:19:36.285	Terminal	C:\Program Files\MetaTrader 5
+ME	0	17:19:36.374	MCP	started on 127.0.0.1:22346
+LO	0	17:19:36.514	Compiler	full recompilation has been started
+CE	0	17:29:42.645	Compiler	full recompilation has been finished:  24 file(s) compiled
+FQ	0	17:44:02.891	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DP	0	17:44:02.909	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+PL	0	17:44:02.909	Terminal	C:\Program Files\MetaTrader 5
+IK	0	17:44:03.019	MCP	started on 127.0.0.1:22346
+HN	0	18:23:20.884	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+KJ	0	18:23:20.902	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OI	0	18:23:20.902	Terminal	C:\Program Files\MetaTrader 5
+PM	0	18:23:20.990	MCP	started on 127.0.0.1:22346
+OK	0	18:51:24.459	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+EO	0	18:51:24.477	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+QF	0	18:51:24.477	Terminal	C:\Program Files\MetaTrader 5
+MP	0	18:51:24.570	MCP	started on 127.0.0.1:22346
+
+--- processes at end ---
+u0_a297  15289  0.0  0.2  29360 15996 pts/29   S     1970   0:01 Xvfb :55 -screen 0 1600x900x24
+u0_a297  15705  9.7  0.2  21960 18756 ?        ts    1970  40:44 /usr/lib/wine/../../bin/wineserver
+u0_a297  15754  4.8  1.5 20129732 126192 pts/29 S<l  1970  20:23 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe C:\bridge_server.py
+u0_a297  15817  2.9  4.2 29722304 334068 pts/29 S<l  1970  12:18 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+===== END =====
+--- uploading log to GitHub ---
+UPLOADED: debug-logs/mt5-warm-20261215-0924.txt 728fc2a3
+UPLOADED: debug-logs/mt5screen-20261215-0924.png 936d03e0
+task002 EXIT:0
+===== END RESUME =====
