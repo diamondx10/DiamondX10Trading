@@ -1,0 +1,119 @@
+=== Task 027 diagnose+rearm 20261216-0002 2026-12-15T16:02:37Z ===
+--- processes ---
+u0_a297   3799  0.0  0.0 2165432 3400 ?        S     1970   0:00 bash /data/data/com.termux/files/usr/bin/bash run.sh
+u0_a297   4620  0.5  0.0 2232596 4696 pts/29   S     1970   0:00 timeout /data/data/com.termux/files/usr/bin/timeout 1800 bash phone-ta/autorun.sh
+u0_a297   4621  1.0  0.0 2198200 4656 pts/29   S     1970   0:00 bash /data/data/com.termux/files/usr/bin/bash phone-ta/autorun.sh
+u0_a297   7208  0.6  0.2 20975828 22728 pts/29 S<l   1970   2:27 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py
+u0_a297  31880  0.0  0.0 2202296 4656 ?        Ss    1970   0:00 bash /data/data/com.termux/files/usr/bin/bash run-live.sh
+u0_a297  31882  0.0  0.0 2224824 4604 ?        Ss    1970   0:00 bash /data/data/com.termux/files/usr/bin/bash phone-ta/live_status_upload.sh
+u0_a297  31918  0.0  0.0 2239160 4668 ?        S     1970   0:00 bash /data/data/com.termux/files/usr/bin/bash run.sh
+u0_a297  32039  0.1  0.4 2329812 35832 ?       S     1970   0:01 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 phone_ta.py
+u0_a297  32171  0.0  0.4 2264276 35716 ?       S     1970   0:01 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 phone_ta.py
+--- memory ---
+               total        used        free      shared  buff/cache   available
+Mem:            7723        4495         223          48        3004        2841
+Swap:           6143        3691        2452
+--- node mode file ---
+(none)
+--- run-live-arm log (task026) ---
+== Android live (observe mac dinh) ==
+Python: Python 3.13.13
+MT5 + cau noi: dang chay (cong 18812).
+Khoi dong live engine (watchdog tu khoi dong lai khi crash).
+--- logs dir ---
+total 12
+drwx------.  2 u0_a297 u0_a297 3488 Dec 15 23:33 .
+drwx------. 17 u0_a297 u0_a297 4096 Dec 15 23:33 ..
+-rw-------.  1 u0_a297 u0_a297    0 Dec 15 23:33 live-status-upload.log
+-rw-------.  1 u0_a297 u0_a297  161 Dec 15 23:33 run-live-arm-20261215-2333.log
+--- phone config arm key ---
+arm_orders: True
+--- config.yaml arm key ---
+522:  arm_orders: true
+--- foreground engine test 120s ---
+foreground exit code: 124 (124 = song het 120s, tot)
+--- fg log tail ---
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 16:02:40] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 16:02:40] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+[live-android 16:02:41] bridge health OK: login 510370736 @ FTMO-Server, balance 10000.00, trade_mode 2 (accepted via allow_non_demo)
+[live-android 16:02:41] kill switch: off
+[live-android 16:02:44] node guard: node android-localhost is active — heartbeat claimed
+[live-android 16:02:44] components: live-xauusd, live-forex, listener, verdict-watch
+[live-android 16:02:44] live engine starting — Ctrl+C stops everything and releases the TA writer lock.
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started live-forex
+[live-forex] DiamondX10 LIVE [forex] — M15, symbols EURUSD, AUDUSD
+[live-forex] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-15 16:30 UTC
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 731s until the next M15 bar boundary...
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 789s until the next M15 bar boundary...
+[listener] WARNING listener: AutoTrading is OFF in the MT5 terminal — [Place order] will be refused (retcode 10027) until Algo Trading is turned on (Tools → Options → Expert Advisors → Allow automated trading).
+FG OK — phong lai detached
+engine pid 4935
+uploader relaunched
+--- verify detached ---
+live_android alive: 1
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 16:04:40] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 16:04:40] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+[live-android 16:04:41] bridge health OK: login 510370736 @ FTMO-Server, balance 10000.00, trade_mode 2 (accepted via allow_non_demo)
+[live-android 16:04:41] kill switch: off
+[live-android 16:04:44] node guard: node android-localhost is active — heartbeat claimed
+[live-android 16:04:44] components: live-xauusd, live-forex, listener, verdict-watch
+[live-android 16:04:44] live engine starting — Ctrl+C stops everything and releases the TA writer lock.
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started live-forex
+[live-forex] DiamondX10 LIVE [forex] — M15, symbols EURUSD, AUDUSD
+[live-forex] DEMO ACCOUNTS ONLY. Never places real orders.
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 612s until the next M15 bar boundary...
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-15 16:30 UTC
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 669s until the next M15 bar boundary...
+[listener] WARNING listener: AutoTrading is OFF in the MT5 terminal — [Place order] will be refused (retcode 10027) until Algo Trading is turned on (Tools → Options → Expert Advisors → Allow automated trading).
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started live-forex
+[live-forex] DiamondX10 LIVE [forex] — M15, symbols EURUSD, AUDUSD
+[live-forex] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-15 16:30 UTC
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 731s until the next M15 bar boundary...
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 789s until the next M15 bar boundary...
+[listener] WARNING listener: AutoTrading is OFF in the MT5 terminal — [Place order] will be refused (retcode 10027) until Algo Trading is turned on (Tools → Options → Expert Advisors → Allow automated trading).
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started live-forex
+[live-forex] DiamondX10 LIVE [forex] — M15, symbols EURUSD, AUDUSD
+[live-forex] DEMO ACCOUNTS ONLY. Never places real orders.
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 612s until the next M15 bar boundary...
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-15 16:30 UTC
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 669s until the next M15 bar boundary...
+[listener] WARNING listener: AutoTrading is OFF in the MT5 terminal — [Place order] will be refused (retcode 10027) until Algo Trading is turned on (Tools → Options → Expert Advisors → Allow automated trading).
+DONE=1
