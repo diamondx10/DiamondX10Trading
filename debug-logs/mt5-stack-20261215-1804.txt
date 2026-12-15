@@ -221,3 +221,11 @@ import-exit:0
 screenshot s0 saved (fresh)
 UPLOADED: debug-logs/mt5screen-20261215-1804-s0.png 0272e752
 uploaded debug-logs/mt5screen-20261215-1804-s0.png
+UPLOADED: debug-logs/mt5-stack-20261215-1804.txt f7dc358e
+uploaded debug-logs/mt5-stack-20261215-1804.txt
+===== STAGE 1: tzdata (t+10s) =====
+tzdata missing: pip install tzdata (timeout 240)
+pip install EXIT:0
+TZ_OK=1
+IMPORT OK: long_break_flat + ZoneInfo
+import smoke EXIT:0
