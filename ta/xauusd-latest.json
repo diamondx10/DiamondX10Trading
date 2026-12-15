@@ -1,38 +1,36 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-15T16:00:49.113997+00:00",
-  "cycle_time_utc": "2026-12-15T16:00:00+00:00",
-  "stamp": "20261215-1600",
+  "updated_utc": "2026-12-15T16:15:07.353240+00:00",
+  "cycle_time_utc": "2026-12-15T16:15:06.562357+00:00",
+  "stamp": "20261215-1615",
   "indicators": {
-    "sma10": 3691.4725,
-    "sma30": 3697.9785294117646,
-    "rsi": 46.42221918183059,
-    "adx": 15.380071473095333,
-    "atr_pct": 0.003182780494966136,
+    "sma10": 3689.3233333333333,
+    "sma30": 3697.2279411764707,
+    "rsi": 42.878850669982064,
+    "adx": 14.702465775777478,
+    "atr_pct": 0.0030378643745788366,
     "h1_trend": "up",
     "d1_trend": "down",
-    "d1_adx": 22.778771274950756
+    "d1_adx": 23.192732265712433
   },
   "ta_signal": "HOLD",
-  "ta_reason": "ADX(14) (15.4) < adx_min 35 — not enough trend, no new orders",
+  "ta_reason": "ADX(14) (14.7) < adx_min 35 — not enough trend, no new orders",
   "fa": null,
   "ai": null,
   "gates": {
-    "kill_switch": null,
+    "kill_switch": false,
     "session": true,
     "market_closed": false,
     "margin": null,
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "ADX(14) (15.4) < adx_min 35 — not enough trend, no new orders",
-  "price": 3697.8,
+  "reason": "ADX(14) (14.7) < adx_min 35 — not enough trend, no new orders",
+  "price": null,
   "sl": null,
   "tp": null,
   "volume": null,
   "risk_usd": null,
-  "pending_order_id": null,
-  "source": "phone",
-  "data_source": "mt5"
+  "pending_order_id": null
 }
