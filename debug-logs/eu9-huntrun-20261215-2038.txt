@@ -1,0 +1,14 @@
+candidates evaluated: 864 over 926 days
+EU9 hunt: 864 candidates, 0 passing, 926 days, M15 bars 73592
+SMA10/30 RSI[50, 70] ADX>=18 H1=0 D1=1 SL1.5x TP1.25x hold16: n=1458 tpd=1.575 WR=46.2% exp=-0.091R total=-132.3R maxDD=164.4R worstDay=-4.5R activeDays=68%
+SMA10/30 RSI[50, 70] ADX>=18 H1=0 D1=1 SL1.5x TP1.25x hold24: n=1457 tpd=1.573 WR=46.1% exp=-0.091R total=-133.2R maxDD=166.4R worstDay=-4.5R activeDays=68%
+SMA10/30 RSI[48, 68] ADX>=18 H1=0 D1=1 SL1.5x TP1.25x hold16: n=1470 tpd=1.587 WR=46.1% exp=-0.092R total=-135.8R maxDD=162.0R worstDay=-4.6R activeDays=68%
+SMA10/30 RSI[48, 68] ADX>=18 H1=0 D1=1 SL1.5x TP1.25x hold24: n=1468 tpd=1.585 WR=45.9% exp=-0.096R total=-140.4R maxDD=167.0R worstDay=-4.6R activeDays=68%
+SMA10/30 RSI[50, 70] ADX>=15 H1=0 D1=1 SL1.5x TP1.25x hold24: n=1670 tpd=1.803 WR=45.9% exp=-0.096R total=-161.0R maxDD=200.2R worstDay=-4.5R activeDays=72%
+SMA10/30 RSI[50, 70] ADX>=15 H1=0 D1=1 SL1.5x TP1.25x hold16: n=1673 tpd=1.807 WR=45.8% exp=-0.097R total=-162.3R maxDD=198.6R worstDay=-4.5R activeDays=72%
+SMA12/34 RSI[48, 68] ADX>=15 H1=1 D1=1 SL1.5x TP1.25x hold16: n=1397 tpd=1.509 WR=45.7% exp=-0.097R total=-136.2R maxDD=155.3R worstDay=-4.8R activeDays=63%
+SMA10/30 RSI[48, 68] ADX>=18 H1=1 D1=1 SL1.5x TP1.25x hold16: n=1258 tpd=1.359 WR=45.6% exp=-0.103R total=-129.0R maxDD=138.7R worstDay=-4.6R activeDays=61%
+SMA10/30 RSI[48, 68] ADX>=15 H1=0 D1=1 SL1.5x TP1.25x hold24: n=1698 tpd=1.834 WR=45.6% exp=-0.103R total=-175.7R maxDD=205.6R worstDay=-4.6R activeDays=73%
+SMA12/34 RSI[50, 70] ADX>=15 H1=1 D1=1 SL1.5x TP1.25x hold16: n=1393 tpd=1.504 WR=45.3% exp=-0.104R total=-144.5R maxDD=169.6R worstDay=-3.7R activeDays=63%
+WINNER monthly R: {'2024-01': -1.23, '2024-02': -12.42, '2024-03': -10.22, '2024-04': -9.01, '2024-05': -3.22, '2024-06': 5.27, '2024-07': -19.29, '2024-08': -7.51, '2024-09': -12.44, '2024-10': -4.32, '2024-11': 1.11, '2024-12': -8.4, '2025-01': -10.39, '2025-02': -11.53, '2025-03': -0.71, '2025-04': -15.45, '2025-05': 2.29, '2025-06': -5.82, '2025-07': -16.03, '2025-08': 0.76, '2025-09': -3.3, '2025-10': 0.53, '2025-11': 0.65, '2025-12': -3.94, '2026-01': -0.59, '2026-02': -9.93, '2026-03': -1.01, '2026-04': 11.68, '2026-05': -1.63, '2026-06': -5.42, '2026-07': 7.16, '2026-08': -6.63, '2026-09': 1.0, '2026-10': 15.85, '2026-11': 3.11, '2026-12': -1.27}
+WINNER halves exp: H1=-0.175R H2=-0.007R; $ at 0.01 lot total -146.49, worst day -14.79
