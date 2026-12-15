@@ -386,3 +386,19 @@ import-exit:0
 screenshot s2 saved (fresh)
 UPLOADED: debug-logs/mt5screen-20261215-1321-s2.png 6d19a843
 uploaded debug-logs/mt5screen-20261215-1321-s2.png
+UPLOADED: debug-logs/mt5-stack-20261215-1321.txt 9bac0577
+uploaded debug-logs/mt5-stack-20261215-1321.txt
+===== STAGE 4: direct MT5 probe (bypass bridge) =====
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 15131).
+direct probe EXIT:1 (t+847s)
+--- screenshot s3 (t+847s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 126613 Dec 15 05:35 /tmp/mt5screen.png
+screenshot s3 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1321-s3.png dd21b504
+uploaded debug-logs/mt5screen-20261215-1321-s3.png
