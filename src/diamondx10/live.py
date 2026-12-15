@@ -221,16 +221,62 @@ def _probe_event_blackout(cfg, symbol, now):
     return None
 
 
+def _probe_intraday_block(cfg, symbol, now):
+    """Cong trong-ngay cua tang tham do (muc 110, Phu chot
+    2026-12-16): TP/SL phai phan giai trong ngay giao dich —
+    chan lenh moi neu cua so giu toi da (max_hold_bars x 15
+    phut) vuot qua moc phang trong ngay risk.probe.
+    intraday_flat_sgt ("HH:MM" gio Singapore, mac dinh tat neu
+    khong khai). Moc 05:45 SGT dung truoc rollover ngay FTMO ca
+    hai mua (07:00 SGT dong / 06:00 SGT he). Tra reason neu
+    chan, None neu qua."""
+    pcfg = _probe_cfg(cfg)
+    flat = pcfg.get("intraday_flat_sgt")
+    if not flat:
+        return None
+    try:
+        hh, mm = (int(x) for x in str(flat).split(":"))
+    except (TypeError, ValueError):
+        return None
+    per_symbol = ((cfg or {}).get("strategy") or {}).get(
+        "per_symbol") or {}
+    try:
+        max_hold = int((per_symbol.get(symbol) or {}).get(
+            "max_hold_bars", 24))
+    except (TypeError, ValueError):
+        max_hold = 24
+    from datetime import timedelta as _td
+    from zoneinfo import ZoneInfo as _ZI
+    sgt = _ZI("Asia/Singapore")
+    now_sgt = now.astimezone(sgt)
+    cutoff = now_sgt.replace(hour=hh, minute=mm, second=0,
+                              microsecond=0)
+    if cutoff <= now_sgt:
+        cutoff += _td(days=1)
+    exit_by = now_sgt + _td(minutes=max_hold * 15)
+    if exit_by > cutoff:
+        return (f"Probe tier: {symbol} max-hold window would "
+                f"cross the {flat} SGT intraday flat — entries "
+                "resolve within the trading day")
+    return None
+
+
 def _probe_guard(cfg, mt5, symbol, now):
     """Cong rieng cua tang tham do (muc 110), chi cho symbol
     fixed_lot: toi da 1 vi the mo/symbol, toi da
     max_trades_per_day lenh vao/ngay (UTC), cooldown sau deal
-    gan nhat, blackout su kien. Tra (action, reason) neu chan,
+    gan nhat, blackout su kien, tran lo ngay gop
+    daily_loss_cap_usd (Phu chot 2026-12-16: lo duoi 10 USD la
+    gioi han), cong trong-ngay. Tra (action, reason) neu chan,
     None neu qua. Loi doc MT5 -> fail-open (ghi chu trong
     reason cua log o nguoi goi khong can — rui ro tham do nho)."""
     pcfg = _probe_cfg(cfg)
     max_day = int(pcfg.get("max_trades_per_day", 4))
     cooldown_min = float(pcfg.get("cooldown_min", 60))
+    loss_cap = pcfg.get("daily_loss_cap_usd")
+    probe_symbols = set(
+        (((cfg or {}).get("risk") or {}).get("fixed_lot")
+         or {}).keys())
     try:
         raws = mt5.positions_get(symbol=symbol) \
             if hasattr(mt5, "positions_get") else []
@@ -250,16 +296,32 @@ def _probe_guard(cfg, mt5, symbol, now):
             if hasattr(mt5, "history_deals_get") else []
         entries = 0
         last_deal = None
+        realized = 0.0
         for d in deals or []:
             get = (lambda k: d.get(k)) if isinstance(d, dict) \
                 else (lambda k: getattr(d, k, None))
-            if get("symbol") != symbol:
+            dsym = get("symbol")
+            if dsym in probe_symbols and int(get("entry") or 0) == 1:
+                # DEAL_ENTRY_OUT: P&L da chot cua tang tham do
+                # (gop moi symbol fixed_lot) cho tran lo ngay.
+                for k in ("profit", "swap", "commission"):
+                    try:
+                        realized += float(get(k) or 0)
+                    except (TypeError, ValueError):
+                        pass
+            if dsym != symbol:
                 continue
             t = get("time")
             if t is not None:
                 last_deal = max(last_deal or 0, float(t))
             if int(get("entry") or 0) == 0:  # DEAL_ENTRY_IN
                 entries += 1
+        if loss_cap is not None and realized <= -float(loss_cap):
+            return ("BLOCKED-PROBE-LOSS-CAP",
+                    f"Probe tier: realized probe P&L today "
+                    f"{realized:.2f} USD hit the "
+                    f"-{float(loss_cap):.0f} USD daily loss limit "
+                    "— no new probe entries today")
         if entries >= max_day:
             return ("BLOCKED-PROBE-DAILY-CAP",
                     f"Probe tier: {symbol} already entered {entries} "
@@ -275,6 +337,9 @@ def _probe_guard(cfg, mt5, symbol, now):
     if event:
         return ("BLOCKED-PROBE-EVENT",
                 f"Probe tier: event blackout around {event}")
+    intraday = _probe_intraday_block(cfg, symbol, now)
+    if intraday:
+        return ("BLOCKED-PROBE-INTRADAY", intraday)
     return None
 
 

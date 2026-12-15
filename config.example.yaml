@@ -103,6 +103,13 @@ risk:
     cooldown_min: 60
     event_blackout_file: "phone-ta/events-probe.json"
     event_blackout_min: 30
+    # Phu chot 2026-12-16: lot giu 0.01; lo duoi 10 USD/ngay
+    # (gop ca tang tham do) la gioi han — cham tran thi dung
+    # vao lenh probe moi trong ngay. TP/SL phan giai trong
+    # ngay: chan lenh neu cua so giu toi da vuot moc 05:45 SGT
+    # (truoc rollover ngay FTMO ca hai mua).
+    daily_loss_cap_usd: 10
+    intraday_flat_sgt: "05:45"
   # Rui ro DANH MUC (xem portfolio_risk.py): VaR toan danh muc la CHI
   # SO BAO CAO + canh bao, KHONG chan lenh (chan lenh van theo
   # drawdown 10% / kill switch / gioi han quy o tren).

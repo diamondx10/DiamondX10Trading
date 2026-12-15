@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 028 (2026-12-16, v129): chan doan duong lenh qua bridge
-# (order_check None + history_deals_get loi). Chi doc.
+# Task 029 (2026-12-16, v130): khoi dong lai engine voi tran lo
+# ngay probe 10 USD + cong trong-ngay (muc 110e).
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task028_diag.sh
+bash phone-ta/task029_restart.sh

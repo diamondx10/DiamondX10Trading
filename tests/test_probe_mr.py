@@ -276,6 +276,39 @@ def test_probe_guard_event_blackout(tmp_path):
     assert _probe_guard(cfg, mt5, "AUDUSD", NOW) is None
 
 
+def test_probe_guard_daily_loss_cap():
+    # Phu chot 2026-12-16: lo gop tang tham do cham -10 USD
+    # trong ngay thi dung vao lenh probe moi.
+    cfg = load_example()
+    old = int(NOW.timestamp()) - 7200
+    deals = [
+        SimpleNamespace(symbol="EURUSD", entry=1, time=old,
+                        profit=-6.0, swap=0.0, commission=-0.06),
+        SimpleNamespace(symbol="AUDUSD", entry=1, time=old,
+                        profit=-5.0, swap=0.0, commission=-0.06),
+    ]
+    mt5 = FakeMT5Probe(deals=deals)
+    blocked = _probe_guard(cfg, mt5, "AUDUSD", NOW)
+    assert blocked[0] == "BLOCKED-PROBE-LOSS-CAP"
+    # Duoi tran: van qua cong.
+    deals[1].profit = -2.0
+    assert _probe_guard(cfg, mt5, "AUDUSD", NOW) is None
+
+
+def test_probe_guard_intraday_flat():
+    # TP/SL phan giai trong ngay: lenh AUDUSD (giu toi da 24
+    # nen = 6h) luc 01:30 SGT se vuot moc phang 05:45 SGT.
+    cfg = load_example()
+    mt5 = FakeMT5Probe()
+    late = datetime(2026, 12, 15, 17, 30, tzinfo=timezone.utc)
+    blocked = _probe_guard(cfg, mt5, "AUDUSD", late)
+    assert blocked[0] == "BLOCKED-PROBE-INTRADAY"
+    # EURUSD giu toi da 12 nen = 3h -> thoat 04:30 SGT, qua cong.
+    assert _probe_guard(cfg, mt5, "EURUSD", late) is None
+    # Ban ngay (14:00 SGT) ca hai deu qua cong.
+    assert _probe_guard(cfg, mt5, "AUDUSD", NOW) is None
+
+
 def test_probe_open_position_blocks_cycle(tmp_decisions):
     cfg = load_example()
     pos = SimpleNamespace(symbol="AUDUSD", ticket=1)
