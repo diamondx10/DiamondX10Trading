@@ -283,6 +283,40 @@ def test_adapter_history_deals_both_call_shapes(adapter):
     assert by_range[0].commission == -0.3
 
 
+def test_initialize_retries_portable_until_terminal_ready(bridge,
+                                                          monkeypatch):
+    # Task 010 (2026-12-15): a cold-starting terminal misses
+    # the package's 60s pipe wait; initialize must retry the
+    # portable attempt instead of falling back to a bare call.
+    fake, _port = bridge
+    calls = []
+
+    def flaky_initialize(path=None, **kwargs):
+        calls.append((path, kwargs))
+        if len(calls) < 3:
+            fake._err = (-10003, "Pipe server didn't answer")
+            return False
+        fake._err = (0, "ok")
+        return True
+
+    monkeypatch.setattr(fake, "initialize", flaky_initialize)
+    monkeypatch.setattr(bridge_server.time, "sleep",
+                        lambda _s: None)
+    import rpyc
+    conn = rpyc.connect("127.0.0.1", _port,
+                        config={"allow_pickle": False})
+    try:
+        assert conn.root.authenticate(SECRET) is True
+        assert conn.root.initialize() is True
+    finally:
+        conn.close()
+    assert len(calls) == 3
+    assert all(kwargs.get("portable") is True
+               for _path, kwargs in calls)
+    assert all(path and path.endswith("terminal64.exe")
+               for path, _kwargs in calls)
+
+
 def test_adapter_shutdown_keeps_terminal(adapter, bridge):
     fake, _port = bridge
     adapter.initialize()

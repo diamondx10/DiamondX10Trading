@@ -1,27 +1,32 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 010 (2026-12-15, v111): single-supervisor Wine stack.
-# Task 009 ran to completion (agent-20261215-1321, autorun
-# EXIT:0, DONE=0 at t+854s): Xvfb revived and the terminal
-# relaunched with /config (MCP 127.0.0.1:22346) but never
-# authorized (journal last entry 05:26:34, no Network
-# lines, Market Watch 0/0), and the bridge wine client in
-# its own proot session could not attach to wineserver
-# 15131 ("a wine server seems to be running, but I cannot
-# connect to it"), so port 18812 never opened in 300s and
-# test-mt5 FAILED (Connection refused). Task 010 dumps
-# wineserver socket forensics first (socket dirs, /proc
-# state, WINEPREFIX dev/ino from two proot invocations,
-# +server attach attempt, servers.dat FTMO presence, full
-# journal), then runs terminal64 and bridge_server.py as
-# wine clients inside ONE supervisor proot session (same-
-# session attach check logged), drops the /config wait
-# (test-mt5 does initialize -> login -> rates through the
-# bridge), waits for port 18812 with fail-fast, runs
-# test-mt5 500s, probes rpyc only when the port is open,
-# and on "MT5 bridge OK" runs backfill + XA-AW1 backtest.
-# The supervisor stays running after the task. Uploads
-# after every stage; timeout -k everywhere so the 1800s
-# autorun cap cannot eat Stage 4.
+# Task 011 (2026-12-15, v112): authorize the terminal,
+# then prove the bridge.
+# Task 010 (mt5-stack-20261215-1345, DONE=0 at t+1012s)
+# fixed the cross-session wineserver attach: terminal +
+# bridge in one supervisor proot session opened port
+# 18812 after ~75s. But test-mt5 still FAILED: portable
+# initialize start 05:48:59Z died 05:50:44Z elapsed=104s
+# (-10003, "Pipe server didn't answer in 60 sec") before
+# the terminal journal start segment appeared 05:51:12Z;
+# the bare fallback wasted 384s (-10005) with "terminal
+# process already started" logged twice. Screenshots
+# s2/final show MT5 waiting at the login dialog (login +
+# FTMO-Server pre-filled, password empty, save-password
+# unchecked), Market Watch 0/0, zero Network/authorized
+# journal lines, servers.dat missing. rpyc probe
+# connected in 0.2s then timed out on root while the
+# bridge was busy inside initialize. Backfill/backtest
+# never ran; battery 96% UNPLUGGED at S0.
+# Task 011: bridge initialize retries the portable
+# attempt 3x (180s, 20s apart) with no bare fallback;
+# the supervisor launches the terminal WITH /config
+# login ini and waits 420s for journal authorization;
+# if that fails, xdotool GUI login types the password,
+# ticks save-password and clicks OK, then polls 300s.
+# Only then test-mt5 1000s; on "MT5 bridge OK" it runs
+# backfill + XA-AW1 backtest. Supervisor stays running;
+# uploads after every stage; timeout -k everywhere so
+# the 1800s autorun cap cannot eat the final upload.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task010_stack.sh
+bash phone-ta/task011_login.sh

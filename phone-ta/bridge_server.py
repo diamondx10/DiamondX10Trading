@@ -227,11 +227,24 @@ def make_service_class(mt5_module, secret):
             # 02:41 round: cold terminal launch + MQL compile
             # outlived the old 180s MT5 timeout and the client's
             # 300s rpyc sync timeout ("result expired"), and
-            # bridge.log showed only the start line. Now: 600s
-            # MT5 timeout, a heartbeat thread logging every 30s
-            # while the call blocks (so a hang is visible in
-            # bridge.log, not silent), and exceptions logged
-            # instead of swallowed by the rpyc layer.
+            # bridge.log showed only the start line. Now: a
+            # heartbeat thread logging every 30s while the call
+            # blocks (so a hang is visible in bridge.log, not
+            # silent), and exceptions logged instead of
+            # swallowed by the rpyc layer.
+            # 2026-12-15 Task 010: the portable attempt failed
+            # after 104s with (-10003, "Pipe server didn't
+            # answer in 60 sec") because the terminal was
+            # still cold-starting (journal start segment came
+            # ~2 min after the attempt began); the old bare
+            # fallback then wasted 384s (-10005) and made the
+            # journal log "terminal process already started"
+            # twice. The package's internal pipe wait is 60s,
+            # so one long call cannot outwait a cold start:
+            # retry the portable attempt (3 x 180s, 20s
+            # apart) so a later attempt lands after the
+            # terminal is up and authorized. No bare attempt:
+            # it cannot address a /portable terminal.
             stop = threading.Event()
             started = time.monotonic()
 
@@ -243,22 +256,24 @@ def make_service_class(mt5_module, secret):
             threading.Thread(target=_heartbeat,
                              daemon=True).start()
             try:
-                _blog("initialize: portable attempt start")
-                ok = self._call(
-                    "initialize",
-                    r"C:\Program Files\MetaTrader 5\terminal64.exe",
-                    timeout=600000, portable=True)
-                _blog(f"initialize: portable -> {ok} "
-                      f"elapsed={time.monotonic() - started:.0f}s "
-                      f"last_error={self._mt5.last_error()}")
-                if ok:
-                    return True
-                _blog("initialize: bare attempt start")
-                ok = bool(self._call("initialize", timeout=180000))
-                _blog(f"initialize: bare -> {ok} "
-                      f"elapsed={time.monotonic() - started:.0f}s "
-                      f"last_error={self._mt5.last_error()}")
-                return ok
+                for attempt in (1, 2, 3):
+                    _blog(f"initialize: portable attempt "
+                          f"{attempt}/3 start")
+                    ok = self._call(
+                        "initialize",
+                        r"C:\Program Files\MetaTrader 5"
+                        r"\terminal64.exe",
+                        timeout=180000, portable=True)
+                    _blog(f"initialize: portable attempt "
+                          f"{attempt}/3 -> {ok} "
+                          f"elapsed="
+                          f"{time.monotonic() - started:.0f}s "
+                          f"last_error={self._mt5.last_error()}")
+                    if ok:
+                        return True
+                    if attempt < 3:
+                        time.sleep(20)
+                return False
             except Exception as exc:  # noqa: BLE001 — log + reraise
                 _blog(f"initialize: raised {type(exc).__name__}: "
                       f"{exc} elapsed="
