@@ -210,3 +210,58 @@ import-exit:0
 screenshot s2 saved (fresh)
 UPLOADED: debug-logs/mt5screen-20261215-1417-s2.png 60733170
 uploaded debug-logs/mt5screen-20261215-1417-s2.png
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt a24b4b88
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+===== STAGE 4: GUI login via xdotool =====
+xdotool missing: bounded apt install attempt (240s)
+Unpacking xdotool (1:3.20160805.1-5.1build1) ...
+Setting up libxdo3:arm64 (1:3.20160805.1-5.1build1) ...
+Setting up xdotool (1:3.20160805.1-5.1build1) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+proot info: vpid 1: terminated with signal 15
+password tmp file written, len 15
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+--- visible windows ---
+win 10485763 name=510370736 - FTMO-Server - Netting - EURUSD,H1 geo=Window 10485763   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+dialog window not found by geometry: fixed 1600x900 coords
+click password field 720,440
+type password from tmp file
+click save-password checkbox 680,493
+click OK 730,528
+gui login clicks done
+gui EXIT:0 (t+820s)
+password tmp file deleted
+--- screenshot s3 (t+820s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 88995 Dec 15 06:31 /tmp/mt5screen.png
+screenshot s3 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1417-s3.png 7232533e
+uploaded debug-logs/mt5screen-20261215-1417-s3.png
+auth wait t+0s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+20s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+40s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+60s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+80s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+100s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+120s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+140s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+160s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+180s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+200s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+220s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+240s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+260s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+280s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait timed out after 300s
+wait_auth result AUTH=0 (t+1124s)
+--- screenshot s4 (t+1124s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 88988 Dec 15 06:36 /tmp/mt5screen.png
+screenshot s4 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1417-s4.png 4ba487df
+uploaded debug-logs/mt5screen-20261215-1417-s4.png
