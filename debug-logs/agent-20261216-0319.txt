@@ -1,0 +1,27 @@
+===== DX10 AGENT RUN 20261216-0319 =====
+dc14718 node heartbeat android-localhost active
+2dcc404 live status 20261216-0318
+f82dd07 node heartbeat android-localhost active
+=== Task 040 EA step1 20261216-0319 2026-12-15T19:19:52Z ===
+--- dung bridge, dong bo bridge_server + EA ---
+bridge_server synced
+EA copied
+--- bien dich EA ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+error: expected absolute path: "--shm-helper"
+-rw-------.  1 u0_a297 u0_a297 7542 Dec 16 03:19 DX10Exec.mq5
+--- mo lai bridge ---
+Bridge up.
+--- chup man hinh MT5 (Navigator) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+W=
+shot-ok
+screenshot: /data/data/com.termux/files/home/mt5-nav-20261216-0319.png
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step1-20261216-0319.txt 5375e2dd
+UPLOADED: debug-logs/mt5-nav-20261216-0319.png c5a9a4f0
+autorun EXIT:0
