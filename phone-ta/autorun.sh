@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 049 (2026-12-16, v153): EA buoc 10 — gan EA moi
-# profile, restart, kiem chung + log Experts.
+# Task 050 (2026-12-16, v154): EA buoc 11 — expertmode=1 +
+# StartUp config gan EA luc khoi dong terminal.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task049_ea_step10.sh
+bash phone-ta/task050_ea_step11.sh
