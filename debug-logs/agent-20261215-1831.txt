@@ -1,0 +1,597 @@
+===== DX10 AGENT RUN 20261215-1831 =====
+757985c v119 task018: XA-AW1 backtest chunk 2/4 (2024-07..2025-06) - per-month cumulative upload, 1400s budget guard (Task 017: bridge OK + backfill 88241 bars done, backtest EXIT:124 at 650s after 6 months ~106s/month)
+bb83186 ta sync xauusd 20261215-1030: HOLD HELD (phone)
+89e138e agent run 20261215-1804
+===== DX10 MT5 BACKTEST TASK 018 20261215-1831 =====
+757985c v119 task018: XA-AW1 backtest chunk 2/4 (2024-07..2025-06) - per-month cumulative upload, 1400s budget guard (Task 017: bridge OK + backfill 88241 bars done, backtest EXIT:124 at 650s after 6 months ~106s/month)
+bb83186 ta sync xauusd 20261215-1030: HOLD HELD (phone)
+89e138e agent run 20261215-1804
+Tue Dec 15 18:31:27 +08 2026
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_AC",
+  "status": "FULL",
+  "temperature": 30.0,
+  "voltage": 4402,
+  "current": 0,
+  "current_average": 0,
+  "percentage": 100,
+  "level": 100,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+--- processes (S0) ---
+u0_a297   4468  0.0  0.2 2271436 19652 ?       S     1970   0:31 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 phone_ta.py
+u0_a297   6969 20.0  0.2  21960 19488 ?        Ss    1970  14:26 /usr/lib/wine/../../bin/wineserver
+u0_a297   7208  0.7  1.6 20958420 132080 pts/29 S<l  1970   0:33 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py
+u0_a297   7340 40.3  8.7 43475676 695844 pts/29 t<l  1970  28:47 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+u0_a297  15017  1.2  0.1 2673204 12444 pts/29  S     1970   3:56 /data/data/com.termux/files/usr/bin/proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash -lc 'Xvfb :55 -screen 0 1600x900x24'
+u0_a297  15026  1.8  0.2  31276 17976 pts/29   S     1970   5:36 Xvfb :55 -screen 0 1600x900x24
+port 18812 OPEN at S0
+--- bridge.log (S0) ---
+2026-12-15T09:04:03.154551+00:00 initialize: still running 198s
+2026-12-15T09:04:03.162430+00:00 initialize: portable attempt 1/3 -> False elapsed=198s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:04:23.198367+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:04:23.282552+00:00 initialize: portable attempt 2/3 -> False elapsed=218s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:04:33.182054+00:00 initialize: still running 228s
+2026-12-15T09:04:43.394060+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:04:43.647147+00:00 initialize: portable attempt 3/3 -> True elapsed=239s last_error=(1, 'Success')
+2026-12-15T09:15:45.305120+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:15:45.641051+00:00 initialize: portable attempt 1/3 -> True elapsed=0s last_error=(1, 'Success')
+2026-12-15T09:20:11.191192+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:21:55.562207+00:00 initialize: still running 104s
+2026-12-15T09:21:55.566101+00:00 initialize: portable attempt 1/3 -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T09:22:15.615717+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:26:40.197449+00:00 initialize: portable attempt 2/3 -> False elapsed=389s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:26:40.202664+00:00 initialize: still running 389s
+2026-12-15T09:27:00.217579+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:27:49.406779+00:00 initialize: portable attempt 3/3 -> False elapsed=458s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:27:49.425090+00:00 initialize: still running 458s
+2026-12-15T09:27:49.459660+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:27:49.515219+00:00 initialize: portable attempt 1/3 -> False elapsed=0s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:28:09.608838+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:28:10.187805+00:00 initialize: portable attempt 2/3 -> True elapsed=21s last_error=(1, 'Success')
+2026-12-15T09:28:20.313176+00:00 initialize: already initialized, returning True
+2026-12-15T09:30:45.893399+00:00 initialize: already initialized, returning True
+2026-12-15T09:45:46.204181+00:00 initialize: already initialized, returning True
+2026-12-15T10:00:45.880475+00:00 initialize: already initialized, returning True
+2026-12-15T10:04:49.378785+00:00 initialize: already initialized, returning True
+2026-12-15T10:04:53.668961+00:00 initialize: already initialized, returning True
+2026-12-15T10:15:46.198996+00:00 initialize: already initialized, returning True
+2026-12-15T10:30:45.929276+00:00 initialize: already initialized, returning True
+--- supervisor log tail (S0) ---
+no supervisor log yet
+--- MT5 log 20261215.log (FULL, cap 12000 chars) ---
+﻿DM	0	05:23:10.976	Startup	successfully initialized from start config "C:\dx10-start.ini"
+MD	0	05:23:17.021	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JL	0	05:23:17.038	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+GG	0	05:23:17.038	Terminal	C:\Program Files\MetaTrader 5
+RF	0	05:23:17.038	Terminal	launched with C:\dx10-start.ini
+QO	0	05:23:17.131	MCP	started on 127.0.0.1:22346
+JI	0	05:23:20.522	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\EURUSD, last access time 2024.08.21 04:44
+RM	0	05:23:20.631	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\GBPUSD, last access time 2024.08.21 04:44
+HN	0	05:23:20.851	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDCHF, last access time 2024.08.21 04:44
+KQ	0	05:23:21.109	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDJPY, last access time 2024.08.21 04:44
+JF	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+NS	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+NE	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+LL	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+FJ	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+RG	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+FM	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+JJ	2	05:50:45.173	Terminal	terminal process already started
+EO	0	05:50:45.193	Terminal	exit with code 0
+HD	0	05:50:47.642	Terminal	stopped with 0
+QP	0	05:50:53.371	Terminal	shutdown with 0
+MR	2	05:54:08.131	Terminal	terminal process already started
+MG	0	05:54:08.149	Terminal	exit with code 0
+MM	0	05:54:08.781	Terminal	stopped with 0
+FH	0	05:54:09.760	Terminal	shutdown with 0
+DR	0	05:51:12.255	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	05:51:12.276	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+IL	0	05:51:12.276	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	05:51:12.382	MCP	started on 127.0.0.1:22346
+GE	0	06:21:01.037	Startup	successfully initialized from start config "C:\dx10-start.ini"
+FL	0	06:21:10.260	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+OG	0	06:21:10.278	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+ON	0	06:21:10.278	Terminal	C:\Program Files\MetaTrader 5
+JI	0	06:21:10.278	Terminal	launched with C:\dx10-start.ini
+LG	0	06:21:10.381	MCP	started on 127.0.0.1:22346
+MQ	0	07:21:24.610	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	07:21:24.638	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+QL	0	07:21:24.638	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	07:21:24.744	MCP	started on 127.0.0.1:22346
+RR	2	08:06:48.254	WebView2	couldn't find WebView2 Runtime
+MG	0	09:02:23.862	Broker	FTMO-Server2: no demo/preliminary groups on server side
+KM	0	09:02:23.995	Broker	FTMO-Server5: no demo/preliminary groups on server side
+EK	0	09:02:24.048	Broker	FTMO-Server5: no demo/preliminary groups on server side
+PS	0	09:02:24.095	Broker	FTMO-Demo: no demo/preliminary groups on server side
+GL	0	09:02:24.128	Broker	FTMO-Demo: no demo/preliminary groups on server side
+NE	0	09:02:24.298	Broker	FTMO-Server3: no demo/preliminary groups on server side
+JQ	0	09:02:24.365	Broker	FTMO-Server: no demo/preliminary groups on server side
+CK	0	09:02:24.423	Broker	FTMO-Server: no demo/preliminary groups on server side
+OD	1	09:03:29.558	Network	'510370736': connection to FTMO-Server lost
+HM	0	09:04:03.143	Network	'510370736': authorized on FTMO-Server
+JG	0	09:04:03.144	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.12 00:02:09
+HK	2	09:04:07.382	FTMO-Server	'510370736': error sending synchronization command
+LS	0	09:04:17.975	Network	'510370736': authorized on FTMO-Server
+JI	0	09:04:17.975	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:02:29
+RF	0	09:04:24.472	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+HH	0	09:04:24.472	Network	'510370736': trading has been enabled - hedging mode
+FO	0	09:04:24.472	Network	'510370736': balance management has been enabled
+JO	0	09:04:24.884	Network	'510370736': scanning network for access points
+IK	0	09:04:50.619	Network	'510370736': scanning network finished
+FL	2	09:25:04.123	Terminal	terminal process already started
+LH	0	09:25:04.137	Terminal	exit with code 0
+QN	0	09:25:04.668	Terminal	stopped with 0
+FM	0	09:25:06.282	Terminal	shutdown with 0
+IL	0	09:22:26.547	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+PD	0	09:22:26.579	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 70 / 107 Gb disk, GMT+0
+HO	0	09:22:26.579	Terminal	C:\Program Files\MetaTrader 5
+PO	0	09:22:26.881	MCP	started on 127.0.0.1:22346
+NH	1	09:25:43.708	Network	'510370736': connection to FTMO-Server lost
+FS	0	09:27:45.288	Network	'510370736': authorized on FTMO-Server through Access Server 1b
+IO	0	09:27:45.293	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:04:12
+PS	2	09:27:48.999	FTMO-Server	'510370736': error sending synchronization command
+CI	0	09:27:58.344	Network	'510370736': authorized on FTMO-Server through Access Server 2a
+PR	0	09:27:58.344	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:25:53
+LM	0	09:28:01.916	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+FE	0	09:28:01.916	Network	'510370736': trading has been enabled - hedging mode
+HR	0	09:28:01.916	Network	'510370736': balance management has been enabled
+IJ	0	09:28:03.592	Network	'510370736': scanning network for access points
+EL	0	09:28:22.265	Network	'510370736': scanning network finished
+
+--- Network/authorized/failed lines ---
+OD	1	09:03:29.558	Network	'510370736': connection to FTMO-Server lost
+HM	0	09:04:03.143	Network	'510370736': authorized on FTMO-Server
+JG	0	09:04:03.144	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.12 00:02:09
+LS	0	09:04:17.975	Network	'510370736': authorized on FTMO-Server
+JI	0	09:04:17.975	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:02:29
+RF	0	09:04:24.472	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+HH	0	09:04:24.472	Network	'510370736': trading has been enabled - hedging mode
+FO	0	09:04:24.472	Network	'510370736': balance management has been enabled
+JO	0	09:04:24.884	Network	'510370736': scanning network for access points
+IK	0	09:04:50.619	Network	'510370736': scanning network finished
+NH	1	09:25:43.708	Network	'510370736': connection to FTMO-Server lost
+FS	0	09:27:45.288	Network	'510370736': authorized on FTMO-Server through Access Server 1b
+IO	0	09:27:45.293	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:04:12
+CI	0	09:27:58.344	Network	'510370736': authorized on FTMO-Server through Access Server 2a
+PR	0	09:27:58.344	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:25:53
+LM	0	09:28:01.916	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+FE	0	09:28:01.916	Network	'510370736': trading has been enabled - hedging mode
+HR	0	09:28:01.916	Network	'510370736': balance management has been enabled
+IJ	0	09:28:03.592	Network	'510370736': scanning network for access points
+EL	0	09:28:22.265	Network	'510370736': scanning network finished
+journal segment: 1341 chars, network_lines=10
+   LM	0	09:28:01.916	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+   FE	0	09:28:01.916	Network	'510370736': trading has been enabled - hedging mode
+   HR	0	09:28:01.916	Network	'510370736': balance management has been enabled
+   IJ	0	09:28:03.592	Network	'510370736': scanning network for access points
+   EL	0	09:28:22.265	Network	'510370736': scanning network finished
+journal_auth_now AUTH=1 (t+1s)
+--- history.db coverage (S0) ---
+XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+M15_COUNT=69972
+XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+COVERAGE_OK=1 (M15=69972, gate >=69000)
+--- screenshot s0 (t+2s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 117416 Dec 15 10:31 /tmp/mt5screen.png
+screenshot s0 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1831-s0.png 8b07a39b
+uploaded debug-logs/mt5screen-20261215-1831-s0.png
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 5fbfe0c8
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+===== STAGE 1: warm test-mt5 (t+7s) =====
+--- test-mt5 (timeout 420, t+7s) ---
+MT5 bridge OK: 300 M15 bars, 1200 H1 bars; last closed M15 2026-12-15 10:15:00+00:00 UTC close 3701.74
+MT5 account: 510370736 @ FTMO-Server (đăng nhập tự động từ config.json)
+test-mt5 OK
+--- bridge.log (stage1) ---
+2026-12-15T09:04:03.162430+00:00 initialize: portable attempt 1/3 -> False elapsed=198s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:04:23.198367+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:04:23.282552+00:00 initialize: portable attempt 2/3 -> False elapsed=218s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:04:33.182054+00:00 initialize: still running 228s
+2026-12-15T09:04:43.394060+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:04:43.647147+00:00 initialize: portable attempt 3/3 -> True elapsed=239s last_error=(1, 'Success')
+2026-12-15T09:15:45.305120+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:15:45.641051+00:00 initialize: portable attempt 1/3 -> True elapsed=0s last_error=(1, 'Success')
+2026-12-15T09:20:11.191192+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:21:55.562207+00:00 initialize: still running 104s
+2026-12-15T09:21:55.566101+00:00 initialize: portable attempt 1/3 -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T09:22:15.615717+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:26:40.197449+00:00 initialize: portable attempt 2/3 -> False elapsed=389s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:26:40.202664+00:00 initialize: still running 389s
+2026-12-15T09:27:00.217579+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:27:49.406779+00:00 initialize: portable attempt 3/3 -> False elapsed=458s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:27:49.425090+00:00 initialize: still running 458s
+2026-12-15T09:27:49.459660+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:27:49.515219+00:00 initialize: portable attempt 1/3 -> False elapsed=0s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:28:09.608838+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:28:10.187805+00:00 initialize: portable attempt 2/3 -> True elapsed=21s last_error=(1, 'Success')
+2026-12-15T09:28:20.313176+00:00 initialize: already initialized, returning True
+2026-12-15T09:30:45.893399+00:00 initialize: already initialized, returning True
+2026-12-15T09:45:46.204181+00:00 initialize: already initialized, returning True
+2026-12-15T10:00:45.880475+00:00 initialize: already initialized, returning True
+2026-12-15T10:04:49.378785+00:00 initialize: already initialized, returning True
+2026-12-15T10:04:53.668961+00:00 initialize: already initialized, returning True
+2026-12-15T10:15:46.198996+00:00 initialize: already initialized, returning True
+2026-12-15T10:30:45.929276+00:00 initialize: already initialized, returning True
+2026-12-15T10:31:35.217733+00:00 initialize: already initialized, returning True
+--- supervisor log tail (stage1) ---
+no supervisor log yet
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 59a601a4
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+===== STAGE 2: backtest chunk 2 (2024-07..2025-06) (t+11s) =====
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 8777f182
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+--- month 2024-07 start (t+13s) ---
+Dang chay thang 07/2024...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2024-07 EXIT:0 dur=100s (t+113s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 50a6a035
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 410f7bb0
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2024-08 start (t+118s) ---
+Dang chay thang 08/2024...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2024-08 EXIT:0 dur=103s (t+221s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 7aab7d32
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt adfb7a5c
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2024-09 start (t+227s) ---
+Dang chay thang 09/2024...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2024-09 EXIT:0 dur=98s (t+325s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 33cf7aa0
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 6ce20c77
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2024-10 start (t+331s) ---
+Dang chay thang 10/2024...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2024-10 EXIT:0 dur=113s (t+444s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 656a9e31
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 2249f507
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2024-11 start (t+450s) ---
+Dang chay thang 11/2024...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2024-11 EXIT:0 dur=87s (t+537s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 6bc8a040
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt e5029495
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2024-12 start (t+542s) ---
+Dang chay thang 12/2024...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2024-12 EXIT:0 dur=98s (t+640s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt ec43ada3
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 4ad15bbc
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2025-01 start (t+646s) ---
+Dang chay thang 01/2025...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2025-01 EXIT:0 dur=96s (t+742s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt f0f2974d
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 4c6941c9
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2025-02 start (t+747s) ---
+Dang chay thang 02/2025...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2025-02 EXIT:0 dur=85s (t+832s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 4158b4d0
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 6c5b1904
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2025-03 start (t+837s) ---
+Dang chay thang 03/2025...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2025-03 EXIT:0 dur=83s (t+920s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt bd6d4acc
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt eeb23d1f
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2025-04 start (t+925s) ---
+Dang chay thang 04/2025...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2025-04 EXIT:0 dur=86s (t+1011s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 43699edb
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt c9e38803
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2025-05 start (t+1016s) ---
+Dang chay thang 05/2025...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2025-05 EXIT:0 dur=104s (t+1120s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 7679fb08
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 9f2859e8
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+--- month 2025-06 start (t+1125s) ---
+Dang chay thang 06/2025...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2025-06 EXIT:0 dur=97s (t+1222s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 99ec8372
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 599e976e
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt dca05aac
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+--- chunk log tail ---
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-05-01 00:00..2025-05-30 19:45 UTC; so bar/symbol: {'XAUUSD': 2002}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+BACKTEST SUMMARY: months_ok=1 months_failed=0 failed_months=none
+XONG - cac thang da chay xong. Xem ket qua trong backtest-month-tmp.log
+CHUNK PROGRESS: ok=11 failed=0 deferred=none (t+1120s)
+==== 2025-06 ====
+DiamondX10 BACKTEST (DU LIEU THAT — MT5 DEMO)
+Ket qua tren nen that tu kho lich su (MT5 demo). Van KHONG phai bao dam loi nhuan tuong lai — chi dung de kiem dinh chien luoc / sizing tren gia that.
+Desk: xauusd (XauusdTrend (Yumi — XAUUSD)) | von desk: 2500 USD | bars: 1935 (gom 20 bar warm-up) | train/test: 70% / 30%
+Symbols: XAUUSD
+
+== TONG DESK (gop moi symbol) ==
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (1354 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (581 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== THEO SYMBOL (von chia deu, moi symbol 1 chuoi bar rieng tu kho) ==
+-- XAUUSD: von 2500 USD, risk 1.5%/lenh, contract size 100, bo qua 0 tin hieu vi size = 0
+  Full: return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Train (1354 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+  Test (581 bars): return 0.00% | lenh: 0 (thang 0/thua 0) | win rate 0.00% | profit factor n/a | Sharpe n/a | max DD 0.00% | VaR95 0.00% | CVaR95 0.00% | P&L 0.00 USD
+
+== LENH DA DONG ==
+  Khong co lenh nao (toan HOLD, hoac size tinh ra = 0).
+
+== GIA DINH ==
+  Phi: 0.02% notional/lenh tron; truot gia: 0.01% gia vao, ca 2 chan.
+  Warm-up: 20 bar. units = risk.position_size(von symbol, risk% symbol, entry, SL); lots = units / contract size (tham khao); lenh duoi 0,01 lot van mo trong backtest, danh dau below_min_lot — khong dat duoc tren MT5 that.
+  trong 1 bar: trailing SL -> SL truoc TP -> dao chieu -> het thoi gian giu (max_hold_bars). vi the mo o bar cuoi dong ep o gia dong cua (end_of_data).
+  Sharpe annualize sqrt(24192) (252 ngay x 96 bar M15/ngay) — gia dinh lich giao dich deu, chung khoan chi co bar trong phien My.
+  NGUON: kho lich su, M15, 2025-06-01 22:00..2025-06-30 23:45 UTC; so bar/symbol: {'XAUUSD': 1935}. Moi symbol chay chuoi bar RIENG cua no. Chung khoan chi co bar trong phien My (nghi cuoi tuan/le) — duong equity cap desk noi theo truc thoi gian, forward-fill symbol chua co bar.
+BACKTEST SUMMARY: months_ok=1 months_failed=0 failed_months=none
+XONG - cac thang da chay xong. Xem ket qua trong backtest-month-tmp.log
+CHUNK PROGRESS: ok=12 failed=0 deferred=none (t+1222s)
+BACKTEST CHUNK SUMMARY: chunk=2 months_ok=12 months_failed=0 failed_months=none deferred_months=none
+===== FINAL STATE =====
+DONE=0 CHUNK_OK=1 BRIDGE_OK=1 COVERAGE_OK=1 AUTH=1 months_ok=12 months_failed=0 failed=none deferred=none (t+1230s)
+port 18812 OPEN at end
+--- history.db coverage (final) ---
+XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+M15_COUNT=69972
+XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+COVERAGE_OK=1 (M15=69972, gate >=69000)
+--- MT5 log 20261215.log (FULL, cap 12000 chars) ---
+﻿DM	0	05:23:10.976	Startup	successfully initialized from start config "C:\dx10-start.ini"
+MD	0	05:23:17.021	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JL	0	05:23:17.038	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+GG	0	05:23:17.038	Terminal	C:\Program Files\MetaTrader 5
+RF	0	05:23:17.038	Terminal	launched with C:\dx10-start.ini
+QO	0	05:23:17.131	MCP	started on 127.0.0.1:22346
+JI	0	05:23:20.522	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\EURUSD, last access time 2024.08.21 04:44
+RM	0	05:23:20.631	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\GBPUSD, last access time 2024.08.21 04:44
+HN	0	05:23:20.851	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDCHF, last access time 2024.08.21 04:44
+KQ	0	05:23:21.109	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDJPY, last access time 2024.08.21 04:44
+JF	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+NS	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+NE	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+LL	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+FJ	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+RG	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+FM	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+JJ	2	05:50:45.173	Terminal	terminal process already started
+EO	0	05:50:45.193	Terminal	exit with code 0
+HD	0	05:50:47.642	Terminal	stopped with 0
+QP	0	05:50:53.371	Terminal	shutdown with 0
+MR	2	05:54:08.131	Terminal	terminal process already started
+MG	0	05:54:08.149	Terminal	exit with code 0
+MM	0	05:54:08.781	Terminal	stopped with 0
+FH	0	05:54:09.760	Terminal	shutdown with 0
+DR	0	05:51:12.255	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	05:51:12.276	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+IL	0	05:51:12.276	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	05:51:12.382	MCP	started on 127.0.0.1:22346
+GE	0	06:21:01.037	Startup	successfully initialized from start config "C:\dx10-start.ini"
+FL	0	06:21:10.260	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+OG	0	06:21:10.278	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+ON	0	06:21:10.278	Terminal	C:\Program Files\MetaTrader 5
+JI	0	06:21:10.278	Terminal	launched with C:\dx10-start.ini
+LG	0	06:21:10.381	MCP	started on 127.0.0.1:22346
+MQ	0	07:21:24.610	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	07:21:24.638	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+QL	0	07:21:24.638	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	07:21:24.744	MCP	started on 127.0.0.1:22346
+RR	2	08:06:48.254	WebView2	couldn't find WebView2 Runtime
+MG	0	09:02:23.862	Broker	FTMO-Server2: no demo/preliminary groups on server side
+KM	0	09:02:23.995	Broker	FTMO-Server5: no demo/preliminary groups on server side
+EK	0	09:02:24.048	Broker	FTMO-Server5: no demo/preliminary groups on server side
+PS	0	09:02:24.095	Broker	FTMO-Demo: no demo/preliminary groups on server side
+GL	0	09:02:24.128	Broker	FTMO-Demo: no demo/preliminary groups on server side
+NE	0	09:02:24.298	Broker	FTMO-Server3: no demo/preliminary groups on server side
+JQ	0	09:02:24.365	Broker	FTMO-Server: no demo/preliminary groups on server side
+CK	0	09:02:24.423	Broker	FTMO-Server: no demo/preliminary groups on server side
+OD	1	09:03:29.558	Network	'510370736': connection to FTMO-Server lost
+HM	0	09:04:03.143	Network	'510370736': authorized on FTMO-Server
+JG	0	09:04:03.144	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.12 00:02:09
+HK	2	09:04:07.382	FTMO-Server	'510370736': error sending synchronization command
+LS	0	09:04:17.975	Network	'510370736': authorized on FTMO-Server
+JI	0	09:04:17.975	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:02:29
+RF	0	09:04:24.472	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+HH	0	09:04:24.472	Network	'510370736': trading has been enabled - hedging mode
+FO	0	09:04:24.472	Network	'510370736': balance management has been enabled
+JO	0	09:04:24.884	Network	'510370736': scanning network for access points
+IK	0	09:04:50.619	Network	'510370736': scanning network finished
+FL	2	09:25:04.123	Terminal	terminal process already started
+LH	0	09:25:04.137	Terminal	exit with code 0
+QN	0	09:25:04.668	Terminal	stopped with 0
+FM	0	09:25:06.282	Terminal	shutdown with 0
+IL	0	09:22:26.547	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+PD	0	09:22:26.579	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 70 / 107 Gb disk, GMT+0
+HO	0	09:22:26.579	Terminal	C:\Program Files\MetaTrader 5
+PO	0	09:22:26.881	MCP	started on 127.0.0.1:22346
+NH	1	09:25:43.708	Network	'510370736': connection to FTMO-Server lost
+FS	0	09:27:45.288	Network	'510370736': authorized on FTMO-Server through Access Server 1b
+IO	0	09:27:45.293	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:04:12
+PS	2	09:27:48.999	FTMO-Server	'510370736': error sending synchronization command
+CI	0	09:27:58.344	Network	'510370736': authorized on FTMO-Server through Access Server 2a
+PR	0	09:27:58.344	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:25:53
+LM	0	09:28:01.916	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+FE	0	09:28:01.916	Network	'510370736': trading has been enabled - hedging mode
+HR	0	09:28:01.916	Network	'510370736': balance management has been enabled
+IJ	0	09:28:03.592	Network	'510370736': scanning network for access points
+EL	0	09:28:22.265	Network	'510370736': scanning network finished
+
+--- Network/authorized/failed lines ---
+OD	1	09:03:29.558	Network	'510370736': connection to FTMO-Server lost
+HM	0	09:04:03.143	Network	'510370736': authorized on FTMO-Server
+JG	0	09:04:03.144	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.12 00:02:09
+LS	0	09:04:17.975	Network	'510370736': authorized on FTMO-Server
+JI	0	09:04:17.975	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:02:29
+RF	0	09:04:24.472	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+HH	0	09:04:24.472	Network	'510370736': trading has been enabled - hedging mode
+FO	0	09:04:24.472	Network	'510370736': balance management has been enabled
+JO	0	09:04:24.884	Network	'510370736': scanning network for access points
+IK	0	09:04:50.619	Network	'510370736': scanning network finished
+NH	1	09:25:43.708	Network	'510370736': connection to FTMO-Server lost
+FS	0	09:27:45.288	Network	'510370736': authorized on FTMO-Server through Access Server 1b
+IO	0	09:27:45.293	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:04:12
+CI	0	09:27:58.344	Network	'510370736': authorized on FTMO-Server through Access Server 2a
+PR	0	09:27:58.344	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:25:53
+LM	0	09:28:01.916	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+FE	0	09:28:01.916	Network	'510370736': trading has been enabled - hedging mode
+HR	0	09:28:01.916	Network	'510370736': balance management has been enabled
+IJ	0	09:28:03.592	Network	'510370736': scanning network for access points
+EL	0	09:28:22.265	Network	'510370736': scanning network finished
+--- bridge.log (final) ---
+2026-12-15T09:04:23.198367+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:04:23.282552+00:00 initialize: portable attempt 2/3 -> False elapsed=218s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:04:33.182054+00:00 initialize: still running 228s
+2026-12-15T09:04:43.394060+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:04:43.647147+00:00 initialize: portable attempt 3/3 -> True elapsed=239s last_error=(1, 'Success')
+2026-12-15T09:15:45.305120+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:15:45.641051+00:00 initialize: portable attempt 1/3 -> True elapsed=0s last_error=(1, 'Success')
+2026-12-15T09:20:11.191192+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:21:55.562207+00:00 initialize: still running 104s
+2026-12-15T09:21:55.566101+00:00 initialize: portable attempt 1/3 -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T09:22:15.615717+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:26:40.197449+00:00 initialize: portable attempt 2/3 -> False elapsed=389s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:26:40.202664+00:00 initialize: still running 389s
+2026-12-15T09:27:00.217579+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:27:49.406779+00:00 initialize: portable attempt 3/3 -> False elapsed=458s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:27:49.425090+00:00 initialize: still running 458s
+2026-12-15T09:27:49.459660+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:27:49.515219+00:00 initialize: portable attempt 1/3 -> False elapsed=0s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:28:09.608838+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:28:10.187805+00:00 initialize: portable attempt 2/3 -> True elapsed=21s last_error=(1, 'Success')
+2026-12-15T09:28:20.313176+00:00 initialize: already initialized, returning True
+2026-12-15T09:30:45.893399+00:00 initialize: already initialized, returning True
+2026-12-15T09:45:46.204181+00:00 initialize: already initialized, returning True
+2026-12-15T10:00:45.880475+00:00 initialize: already initialized, returning True
+2026-12-15T10:04:49.378785+00:00 initialize: already initialized, returning True
+2026-12-15T10:04:53.668961+00:00 initialize: already initialized, returning True
+2026-12-15T10:15:46.198996+00:00 initialize: already initialized, returning True
+2026-12-15T10:30:45.929276+00:00 initialize: already initialized, returning True
+2026-12-15T10:31:35.217733+00:00 initialize: already initialized, returning True
+2026-12-15T10:45:46.305663+00:00 initialize: already initialized, returning True
+--- supervisor log tail (final) ---
+no supervisor log yet
+--- screenshot final (t+1230s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 119362 Dec 15 10:51 /tmp/mt5screen.png
+screenshot final saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1831-final.png aa219f88
+uploaded debug-logs/mt5screen-20261215-1831-final.png
+--- processes at end (supervisor left running) ---
+u0_a297   4468  0.0  0.2 2271436 20728 ?       S     1970   0:32 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 phone_ta.py
+u0_a297   6969 20.7  0.2  21960 19488 ?        ts    1970  19:13 /usr/lib/wine/../../bin/wineserver
+u0_a297   7208  0.6  1.6 20958420 132060 pts/29 S<l  1970   0:35 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py
+u0_a297   7340 41.3  8.7 43475676 695856 pts/29 S<l  1970  38:00 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+u0_a297  15017  1.3  0.1 2673204 8608 pts/29   S     1970   4:27 /data/data/com.termux/files/usr/bin/proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash -lc 'Xvfb :55 -screen 0 1600x900x24'
+u0_a297  15026  1.9  0.2  29228 16804 pts/29   S     1970   6:25 Xvfb :55 -screen 0 1600x900x24
+===== END =====
+--- final upload ---
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt a8c35bb7
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt f11ce32c
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+autorun EXIT:0
