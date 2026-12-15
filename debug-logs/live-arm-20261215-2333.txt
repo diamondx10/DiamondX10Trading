@@ -1,0 +1,27 @@
+=== Task 026 arm+start live 20261215-2333 2026-12-15T15:33:15Z ===
+Bridge up.
+phone config arm_orders=true set
+--- check-only gate ---
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 15:33:16] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 15:33:16] WARNING: arming requested with only ONE key (need android_live.arm_orders=true AND DX10_ARM_ORDERS=1) — staying in OBSERVE mode.
+[live-android 15:33:16] OBSERVE MODE: order paths GATED OFF — signals, gates, review and rule-104 run, would-be actions are logged, no order_send, no Telegram recommendations. Arming needs android_live.arm_orders=true AND DX10_ARM_ORDERS=1 (Phase D).
+[live-android 15:33:17] bridge health OK: login 510370736 @ FTMO-Server, balance 10000.00, trade_mode 2 (accepted via allow_non_demo)
+[live-android 15:33:17] kill switch: off
+[live-android 15:33:19] node guard: node android-localhost is active — heartbeat claimed
+[live-android 15:33:19] check-only: config + health OK. Not starting components.
+Check-only OK.
+--- starting armed live engine ---
+launcher pid 31880
+status uploader started
+--- verify ---
+live_android alive: 0
+--- run-live log tail ---
+== Android live (observe mac dinh) ==
+Python: Python 3.13.13
+MT5 + cau noi: dang chay (cong 18812).
+Khoi dong live engine (watchdog tu khoi dong lai khi crash).
+--- android-live log tail ---
+armed marker: 0 observe marker: 0
+DONE=0
