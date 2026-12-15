@@ -1,13 +1,16 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 006 (2026-12-15): MT5 login + bridge recovery, conditional.
-# Task 005's 11:17 screenshots show the first-run wizard dialog
-# dismissed (s1: main terminal, no modal), but the terminal is
-# still not logged in (Accounts empty, Market Watch 0/0, Journal
-# stops at start lines). Task 006 tests the bridge, restarts it
-# with current code on IPC failure, relaunches the terminal with
-# a /config auto-login ini on any remaining failure, and on
-# "MT5 bridge OK" runs backfill + XA-AW1 backtest. Uploads after
+# Task 007 (2026-12-15): localize the MT5 IPC hang.
+# Task 006 stage 2 restarted the bridge, but bridge.log gained
+# no new lines during the 360s test (no attempt-start, no v102
+# heartbeat) and the port reported OPEN after ~0s, so the
+# restart itself is unverified. Task 007 snapshots the port
+# owner and bridge stdout logs, tests with an 850s budget,
+# restarts the bridge with proof the port closes and the owner
+# pid changes, probes rpyc stepwise, probes MT5 directly under
+# wine python bypassing the bridge, and relaunches the terminal
+# with /config auto-login only if still unauthorized. On
+# "MT5 bridge OK": backfill + XA-AW1 backtest. Uploads after
 # every stage; all external calls use timeout -k.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task006_login.sh
+bash phone-ta/task007_ipc.sh
