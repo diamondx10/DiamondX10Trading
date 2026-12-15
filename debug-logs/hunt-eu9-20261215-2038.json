@@ -1,0 +1,510 @@
+{
+ "symbol": "EURUSD",
+ "bars_m15": 73592,
+ "days": 926,
+ "candidates": 864,
+ "passing": 0,
+ "bars_rule": "tpd[0.7,4.5] exp>=0 maxdd<=25R worstday>=-6R",
+ "winner": {
+  "trades": 1458,
+  "win_rate": 0.4615912208504801,
+  "expectancy_r": -0.09073824733558698,
+  "total_r": -132.29636461528582,
+  "max_dd_r": 164.41078219432055,
+  "worst_day_r": -4.52907725461046,
+  "active_day_pct": 0.6803455723542117,
+  "trades_per_day": 1.575,
+  "params": {
+   "sma_fast": 10,
+   "sma_slow": 30,
+   "rsi_buy": [
+    50,
+    70
+   ],
+   "rsi_sell": [
+    30,
+    50
+   ],
+   "adx_min": 18,
+   "h1_filter": false,
+   "d1_align": true,
+   "sl_atr": 1.5,
+   "tp_mult": 1.25,
+   "max_hold": 16
+  }
+ },
+ "top": [
+  {
+   "trades": 1458,
+   "win_rate": 0.4615912208504801,
+   "expectancy_r": -0.09073824733558698,
+   "total_r": -132.29636461528582,
+   "max_dd_r": 164.41078219432055,
+   "worst_day_r": -4.52907725461046,
+   "active_day_pct": 0.6803455723542117,
+   "trades_per_day": 1.575,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     50,
+     70
+    ],
+    "rsi_sell": [
+     30,
+     50
+    ],
+    "adx_min": 18,
+    "h1_filter": false,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 16
+   }
+  },
+  {
+   "trades": 1457,
+   "win_rate": 0.4605353466026081,
+   "expectancy_r": -0.09140880803991117,
+   "total_r": -133.18263331415056,
+   "max_dd_r": 166.42850258876936,
+   "worst_day_r": -4.52907725461046,
+   "active_day_pct": 0.6803455723542117,
+   "trades_per_day": 1.573,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     50,
+     70
+    ],
+    "rsi_sell": [
+     30,
+     50
+    ],
+    "adx_min": 18,
+    "h1_filter": false,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 24
+   }
+  },
+  {
+   "trades": 1470,
+   "win_rate": 0.46122448979591835,
+   "expectancy_r": -0.0923802450354107,
+   "total_r": -135.79896020205373,
+   "max_dd_r": 161.97793888637872,
+   "worst_day_r": -4.568455378047731,
+   "active_day_pct": 0.6846652267818575,
+   "trades_per_day": 1.587,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     48,
+     68
+    ],
+    "rsi_sell": [
+     32,
+     52
+    ],
+    "adx_min": 18,
+    "h1_filter": false,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 16
+   }
+  },
+  {
+   "trades": 1468,
+   "win_rate": 0.4591280653950954,
+   "expectancy_r": -0.09565269605951321,
+   "total_r": -140.4181578153654,
+   "max_dd_r": 166.96359310865793,
+   "worst_day_r": -4.568455378047731,
+   "active_day_pct": 0.6846652267818575,
+   "trades_per_day": 1.585,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     48,
+     68
+    ],
+    "rsi_sell": [
+     32,
+     52
+    ],
+    "adx_min": 18,
+    "h1_filter": false,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 24
+   }
+  },
+  {
+   "trades": 1670,
+   "win_rate": 0.4592814371257485,
+   "expectancy_r": -0.09639085159510374,
+   "total_r": -160.97272216382325,
+   "max_dd_r": 200.1813904348856,
+   "worst_day_r": -4.501051450384958,
+   "active_day_pct": 0.7213822894168467,
+   "trades_per_day": 1.803,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     50,
+     70
+    ],
+    "rsi_sell": [
+     30,
+     50
+    ],
+    "adx_min": 15,
+    "h1_filter": false,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 24
+   }
+  },
+  {
+   "trades": 1673,
+   "win_rate": 0.45786013150029886,
+   "expectancy_r": -0.09702244659101168,
+   "total_r": -162.31855314676255,
+   "max_dd_r": 198.60282122429098,
+   "worst_day_r": -4.501051450384958,
+   "active_day_pct": 0.7213822894168467,
+   "trades_per_day": 1.807,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     50,
+     70
+    ],
+    "rsi_sell": [
+     30,
+     50
+    ],
+    "adx_min": 15,
+    "h1_filter": false,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 16
+   }
+  },
+  {
+   "trades": 1397,
+   "win_rate": 0.4566929133858268,
+   "expectancy_r": -0.09748666518313764,
+   "total_r": -136.18887126084329,
+   "max_dd_r": 155.29025742708816,
+   "worst_day_r": -4.772898713665001,
+   "active_day_pct": 0.6317494600431965,
+   "trades_per_day": 1.509,
+   "params": {
+    "sma_fast": 12,
+    "sma_slow": 34,
+    "rsi_buy": [
+     48,
+     68
+    ],
+    "rsi_sell": [
+     32,
+     52
+    ],
+    "adx_min": 15,
+    "h1_filter": true,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 16
+   }
+  },
+  {
+   "trades": 1258,
+   "win_rate": 0.4562798092209857,
+   "expectancy_r": -0.10257450309678386,
+   "total_r": -129.0387248957541,
+   "max_dd_r": 138.72676066261573,
+   "worst_day_r": -4.568455378047731,
+   "active_day_pct": 0.6069114470842333,
+   "trades_per_day": 1.359,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     48,
+     68
+    ],
+    "rsi_sell": [
+     32,
+     52
+    ],
+    "adx_min": 18,
+    "h1_filter": true,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 16
+   }
+  },
+  {
+   "trades": 1698,
+   "win_rate": 0.45641931684334514,
+   "expectancy_r": -0.10347291871955258,
+   "total_r": -175.69701598580028,
+   "max_dd_r": 205.5826849354572,
+   "worst_day_r": -4.568455378047731,
+   "active_day_pct": 0.7300215982721382,
+   "trades_per_day": 1.834,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     48,
+     68
+    ],
+    "rsi_sell": [
+     32,
+     52
+    ],
+    "adx_min": 15,
+    "h1_filter": false,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 24
+   }
+  },
+  {
+   "trades": 1393,
+   "win_rate": 0.4529791816223977,
+   "expectancy_r": -0.10376793338175345,
+   "total_r": -144.54873120078256,
+   "max_dd_r": 169.64637249401258,
+   "worst_day_r": -3.663677778460842,
+   "active_day_pct": 0.6306695464362851,
+   "trades_per_day": 1.504,
+   "params": {
+    "sma_fast": 12,
+    "sma_slow": 34,
+    "rsi_buy": [
+     50,
+     70
+    ],
+    "rsi_sell": [
+     30,
+     50
+    ],
+    "adx_min": 15,
+    "h1_filter": true,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 16
+   }
+  },
+  {
+   "trades": 1268,
+   "win_rate": 0.45425867507886436,
+   "expectancy_r": -0.10444279517912641,
+   "total_r": -132.4334642871323,
+   "max_dd_r": 145.20567413638187,
+   "worst_day_r": -4.52907725461046,
+   "active_day_pct": 0.6079913606911447,
+   "trades_per_day": 1.369,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     50,
+     70
+    ],
+    "rsi_sell": [
+     30,
+     50
+    ],
+    "adx_min": 18,
+    "h1_filter": true,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 16
+   }
+  },
+  {
+   "trades": 1392,
+   "win_rate": 0.4540229885057471,
+   "expectancy_r": -0.1052160901486674,
+   "total_r": -146.460797486945,
+   "max_dd_r": 160.19571635049218,
+   "worst_day_r": -4.772898713665001,
+   "active_day_pct": 0.6317494600431965,
+   "trades_per_day": 1.503,
+   "params": {
+    "sma_fast": 12,
+    "sma_slow": 34,
+    "rsi_buy": [
+     48,
+     68
+    ],
+    "rsi_sell": [
+     32,
+     52
+    ],
+    "adx_min": 15,
+    "h1_filter": true,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 24
+   }
+  },
+  {
+   "trades": 1700,
+   "win_rate": 0.4541176470588235,
+   "expectancy_r": -0.10533594795843923,
+   "total_r": -179.0711115293467,
+   "max_dd_r": 206.99318312514285,
+   "worst_day_r": -4.568455378047731,
+   "active_day_pct": 0.7300215982721382,
+   "trades_per_day": 1.836,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     48,
+     68
+    ],
+    "rsi_sell": [
+     32,
+     52
+    ],
+    "adx_min": 15,
+    "h1_filter": false,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 16
+   }
+  },
+  {
+   "trades": 1249,
+   "win_rate": 0.45636509207365894,
+   "expectancy_r": -0.10609498918190977,
+   "total_r": -132.5126414882053,
+   "max_dd_r": 142.7306842143219,
+   "worst_day_r": -4.772898713665001,
+   "active_day_pct": 0.5982721382289417,
+   "trades_per_day": 1.349,
+   "params": {
+    "sma_fast": 12,
+    "sma_slow": 34,
+    "rsi_buy": [
+     48,
+     68
+    ],
+    "rsi_sell": [
+     32,
+     52
+    ],
+    "adx_min": 18,
+    "h1_filter": true,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 16
+   }
+  },
+  {
+   "trades": 1267,
+   "win_rate": 0.452249408050513,
+   "expectancy_r": -0.10697470607251003,
+   "total_r": -135.5369525938702,
+   "max_dd_r": 148.9095180018189,
+   "worst_day_r": -4.52907725461046,
+   "active_day_pct": 0.6079913606911447,
+   "trades_per_day": 1.368,
+   "params": {
+    "sma_fast": 10,
+    "sma_slow": 30,
+    "rsi_buy": [
+     50,
+     70
+    ],
+    "rsi_sell": [
+     30,
+     50
+    ],
+    "adx_min": 18,
+    "h1_filter": true,
+    "d1_align": true,
+    "sl_atr": 1.5,
+    "tp_mult": 1.25,
+    "max_hold": 24
+   }
+  }
+ ],
+ "winner_detail": {
+  "trades": 1458,
+  "win_rate": 0.4615912208504801,
+  "expectancy_r": -0.09073824733558698,
+  "total_r": -132.29636461528582,
+  "max_dd_r": 164.41078219432055,
+  "worst_day_r": -4.52907725461046,
+  "active_day_pct": 0.6803455723542117,
+  "trades_per_day": 1.575,
+  "monthly": {
+   "2024-01": -1.23,
+   "2024-02": -12.42,
+   "2024-03": -10.22,
+   "2024-04": -9.01,
+   "2024-05": -3.22,
+   "2024-06": 5.27,
+   "2024-07": -19.29,
+   "2024-08": -7.51,
+   "2024-09": -12.44,
+   "2024-10": -4.32,
+   "2024-11": 1.11,
+   "2024-12": -8.4,
+   "2025-01": -10.39,
+   "2025-02": -11.53,
+   "2025-03": -0.71,
+   "2025-04": -15.45,
+   "2025-05": 2.29,
+   "2025-06": -5.82,
+   "2025-07": -16.03,
+   "2025-08": 0.76,
+   "2025-09": -3.3,
+   "2025-10": 0.53,
+   "2025-11": 0.65,
+   "2025-12": -3.94,
+   "2026-01": -0.59,
+   "2026-02": -9.93,
+   "2026-03": -1.01,
+   "2026-04": 11.68,
+   "2026-05": -1.63,
+   "2026-06": -5.42,
+   "2026-07": 7.16,
+   "2026-08": -6.63,
+   "2026-09": 1.0,
+   "2026-10": 15.85,
+   "2026-11": 3.11,
+   "2026-12": -1.27
+  },
+  "exp_h1": -0.1746999533600247,
+  "exp_h2": -0.006776541311149286,
+  "usd_total": -146.48795308609087,
+  "usd_worst_day": -14.785179682598436
+ }
+}
