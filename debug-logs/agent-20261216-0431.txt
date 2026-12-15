@@ -1,0 +1,48 @@
+===== DX10 AGENT RUN 20261216-0431 =====
+c053f09 ta sync forex 20261215-2031: HOLD HELD
+014e040 node heartbeat android-localhost active
+2d2efd5 node heartbeat android-localhost active
+=== Task 044 EA step5 20261216-0431 2026-12-15T20:31:12Z ===
+gui_nav synced
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+xvfb: 15026 Xvfb :55 -screen 0 1600x900x24
+terminal pid=19075
+W=543 name=[] pid= geo=Window 543   Position: 0,0 (screen: 0)   Geometry: 1600x900 
+W=4194307 name=[] pid= geo=Window 4194307   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=6291459 name=[] pid= geo=Window 6291459   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194309 name=[Default IME] pid=19085 geo=Window 4194309   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194308 name=[] pid=19085 geo=Window 4194308   Position: 3,29 (screen: 0)   Geometry: 160x20 
+W=4194310 name=[] pid=19085 geo=Window 4194310   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194311 name=[] pid=19085 geo=Window 4194311   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194312 name=[] pid=19085 geo=Window 4194312   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194313 name=[] pid=19085 geo=Window 4194313   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485764 name=[Default IME] pid=19075 geo=Window 10485764   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485763 name=[510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd] pid=19075 geo=Window 10485763   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+W=10485765 name=[] pid=19075 geo=Window 10485765   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485766 name=[] pid=19075 geo=Window 10485766   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485767 name=[] pid=19075 geo=Window 10485767   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485768 name=[] pid=19075 geo=Window 10485768   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485769 name=[] pid=19075 geo=Window 10485769   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485770 name=[] pid=19075 geo=Window 10485770   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485771 name=[] pid=19075 geo=Window 10485771   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485772 name=[] pid=19075 geo=Window 10485772   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485773 name=[] pid=19075 geo=Window 10485773   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485774 name=[] pid=19075 geo=Window 10485774   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485775 name=[] pid=19075 geo=Window 10485775   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485776 name=[] pid=19075 geo=Window 10485776   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485777 name=[] pid=19075 geo=Window 10485777   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485778 name=[] pid=19075 geo=Window 10485778   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485785 name=[] pid=19075 geo=Window 10485785   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485786 name=[] pid=19075 geo=Window 10485786   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485787 name=[] pid=19075 geo=Window 10485787   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485788 name=[] pid=19075 geo=Window 10485788   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485789 name=[] pid=19075 geo=Window 10485789   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485790 name=[] pid=19075 geo=Window 10485790   Position: 0,0 (screen: 0)   Geometry: 1x1 
+proot info: vpid 1: terminated with signal 15
+gui exit: 124
+screenshot FAILED
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step5-20261216-0431.txt a01df28b
+autorun EXIT:0
