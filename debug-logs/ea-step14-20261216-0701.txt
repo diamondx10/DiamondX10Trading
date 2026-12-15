@@ -1,0 +1,185 @@
+=== Task 053 EA step14 20261216-0701 2026-12-15T23:01:34Z ===
+--- dung bridge + terminal ---
+--- expert block xuong cuoi file .chr ---
+block at end: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr
+block at end: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart01.chr
+block at end: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart02.chr
+block at end: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart03.chr
+block at end: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart04.chr
+block at end: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart03.chr
+--- StartUp config: ban trong thu muc terminal, Period=15 ---
+written: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/dx10start.ini
+written: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/dx10start.ini
+--- khoi dong terminal + bridge ---
+error: expected absolute path: "--shm-helper"
+terminal-up
+Bridge up.
+--- dx10_alive ---
+no dx10 files yet
+no alive file
+--- chup man hinh MT5 ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+terminal W= pid=
+shot-ok
+-rw-r--r--. 1 u0_a297 u0_a297 313 Dec 16 07:04 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/mt5-step14-20261216-0701.png
+--- Journal 100 dong cuoi + MQL5 Logs ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261215.log
+PN	1	21:15:26.353	Network	'510370736': connection to FTMO-Server lost
+QD	0	21:16:48.116	Network	'510370736': authorized on FTMO-Server through Access Server 1b (ping: 184.50 ms, build 6230)
+GF	0	21:16:48.151	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 21:40:53
+DJ	2	21:16:51.636	FTMO-Server	'510370736': error sending synchronization command
+FM	0	21:17:00.797	Network	'510370736': authorized on FTMO-Server through Access Server 1c (ping: 306.45 ms, build 6230)
+DQ	0	21:17:00.797	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 23:15:35
+RN	0	21:17:04.485	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+IP	0	21:17:04.486	Network	'510370736': trading has been enabled - hedging mode
+CG	0	21:17:04.486	Network	'510370736': balance management has been enabled
+OG	0	21:17:04.777	Network	'510370736': scanning network for access points
+NS	0	21:17:36.085	Network	'510370736': scanning network finished
+QK	0	21:17:36.090	Network	'510370736': auto connecting to a better access point with 69 % quality (previous: 67 %)
+CD	1	21:17:36.575	Network	'510370736': connection to FTMO-Server lost
+KR	0	21:17:49.245	Network	'510370736': authorized on FTMO-Server through Access Server 2e (ping: 185.69 ms, build 6230)
+NL	0	21:17:49.245	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 23:16:57
+PS	0	21:17:52.288	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+JO	0	21:17:52.288	Network	'510370736': trading has been enabled - hedging mode
+DD	0	21:17:52.288	Network	'510370736': balance management has been enabled
+LR	0	21:41:01.814	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+QQ	0	21:41:01.836	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 60 / 107 Gb disk, GMT+0
+RL	0	21:41:01.836	Terminal	C:\Program Files\MetaTrader 5
+HJ	0	21:41:01.940	MCP	started on 127.0.0.1:22346
+DM	1	21:43:49.605	Network	'510370736': connection to FTMO-Server lost
+FI	0	21:45:10.834	Network	'510370736': authorized on FTMO-Server through Access Server 1b (ping: 182.59 ms, build 6230)
+FE	0	21:45:10.861	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 23:17:44
+QI	2	21:45:13.851	FTMO-Server	'510370736': error sending synchronization command
+FR	0	21:45:23.460	Network	'510370736': authorized on FTMO-Server through Access Server 2d (ping: 190.14 ms, build 6230)
+HL	0	21:45:23.460	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 23:43:59
+FS	0	21:45:27.452	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+LO	0	21:45:27.452	Network	'510370736': trading has been enabled - hedging mode
+QD	0	21:45:27.453	Network	'510370736': balance management has been enabled
+OP	0	21:45:27.771	Network	'510370736': scanning network for access points
+OF	0	21:46:00.193	Network	'510370736': scanning network finished
+EN	0	21:46:00.194	Network	'510370736': auto connecting to a better access point with 70 % quality (previous: 54 %)
+NS	1	21:46:00.490	Network	'510370736': connection to FTMO-Server lost
+EG	0	21:46:11.780	Network	'510370736': authorized on FTMO-Server through Access Server 2e (ping: 178.20 ms, build 6230)
+FK	0	21:46:11.780	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 23:45:18
+JD	0	21:46:14.952	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+PJ	0	21:46:14.952	Network	'510370736': trading has been enabled - hedging mode
+NI	0	21:46:14.952	Network	'510370736': balance management has been enabled
+OO	1	22:01:07.353	Network	'510370736': connection to FTMO-Server lost
+HD	0	22:04:12.175	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+RO	0	22:04:12.196	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 60 / 107 Gb disk, GMT+0
+QF	0	22:04:12.196	Terminal	C:\Program Files\MetaTrader 5
+MP	0	22:04:12.312	MCP	started on 127.0.0.1:22346
+CS	1	22:06:39.577	Network	'510370736': connection to FTMO-Server lost
+LG	0	22:08:01.090	Network	'510370736': authorized on FTMO-Server through Access Server 1b (ping: 197.99 ms, build 6230)
+RK	0	22:08:01.119	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 23:46:06
+QG	2	22:08:04.507	FTMO-Server	'510370736': error sending synchronization command
+CH	0	22:08:13.405	Network	'510370736': authorized on FTMO-Server through Access Server 2b (ping: 196.79 ms, build 6230)
+MR	0	22:08:13.405	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.16 00:06:48
+NM	0	22:08:17.279	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+LE	0	22:08:17.279	Network	'510370736': trading has been enabled - hedging mode
+RR	0	22:08:17.279	Network	'510370736': balance management has been enabled
+LJ	0	22:08:19.104	Network	'510370736': scanning network for access points
+KL	0	22:08:57.273	Network	'510370736': scanning network finished
+FJ	0	22:21:57.506	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+KI	0	22:21:57.528	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 60 / 107 Gb disk, GMT+0
+LD	0	22:21:57.528	Terminal	C:\Program Files\MetaTrader 5
+PR	0	22:21:57.625	MCP	started on 127.0.0.1:22346
+PE	1	22:24:45.164	Network	'510370736': connection to FTMO-Server lost
+QQ	0	22:26:05.951	Network	'510370736': authorized on FTMO-Server through Access Server 1c (ping: 205.20 ms, build 6230)
+CM	0	22:26:05.988	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.16 00:08:09
+OQ	2	22:26:09.188	FTMO-Server	'510370736': error sending synchronization command
+OJ	0	22:26:19.297	Network	'510370736': authorized on FTMO-Server through Access Server 1a (ping: 206.65 ms, build 6230)
+OD	0	22:26:19.297	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.16 00:24:54
+RK	0	22:26:23.276	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+OG	0	22:26:23.277	Network	'510370736': trading has been enabled - hedging mode
+ML	0	22:26:23.277	Network	'510370736': balance management has been enabled
+LH	0	22:26:24.700	Network	'510370736': scanning network for access points
+FN	0	22:26:56.990	Network	'510370736': scanning network finished
+DF	0	22:26:56.998	Network	'510370736': auto connecting to a better access point with 71 % quality (previous: 65 %)
+JK	1	22:26:57.307	Network	'510370736': connection to FTMO-Server lost
+NO	0	22:27:06.834	Network	'510370736': authorized on FTMO-Server through Access Server 2c (ping: 173.75 ms, build 6230)
+LS	0	22:27:06.835	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.16 00:26:14
+OL	0	22:27:09.971	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+IR	0	22:27:09.971	Network	'510370736': trading has been enabled - hedging mode
+CQ	0	22:27:09.971	Network	'510370736': balance management has been enabled
+LE	0	22:41:39.171	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+CL	0	22:41:39.191	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 60 / 107 Gb disk, GMT+0
+DG	0	22:41:39.191	Terminal	C:\Program Files\MetaTrader 5
+HG	0	22:41:39.272	MCP	started on 127.0.0.1:22346
+NP	1	22:44:13.761	Network	'510370736': connection to FTMO-Server lost
+RF	0	22:45:34.366	Network	'510370736': authorized on FTMO-Server through Access Server 2b (ping: 173.28 ms, build 6230)
+LH	0	22:45:34.398	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.16 00:27:01
+GD	2	22:45:37.405	FTMO-Server	'510370736': error sending synchronization command
+GO	0	22:45:47.040	Network	'510370736': authorized on FTMO-Server through Access Server 2a (ping: 175.09 ms, build 6230)
+OS	0	22:45:47.040	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.16 00:44:23
+ML	0	22:45:50.968	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+LR	0	22:45:50.969	Network	'510370736': trading has been enabled - hedging mode
+JQ	0	22:45:50.970	Network	'510370736': balance management has been enabled
+IE	0	22:45:51.861	Network	'510370736': scanning network for access points
+RM	0	22:46:26.962	Network	'510370736': scanning network finished
+HE	0	22:46:26.964	Network	'510370736': auto connecting to a better access point with 71 % quality (previous: 36 %)
+OF	1	22:46:27.284	Network	'510370736': connection to FTMO-Server lost
+DL	0	22:46:37.344	Network	'510370736': authorized on FTMO-Server through Access Server 2e (ping: 176.02 ms, build 6230)
+JN	0	22:46:37.344	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.16 00:45:42
+MQ	0	22:46:40.366	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+CQ	0	22:46:40.366	Network	'510370736': trading has been enabled - hedging mode
+IF	0	22:46:40.366	Network	'510370736': balance management has been enabled
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+﻿0	2026.12.14 17:22:42.281	Compile	C:\Program Files\MetaTrader 5\MQL5\Indicators\Free Indicators\Parabolic Channel.mq5 - 0 errors, 0 warnings, 11727 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:22:45.117	Compiler	compiled Parabolic Channel.mq5
+0	2026.12.14 17:22:57.000	Compile	C:\Program Files\MetaTrader 5\MQL5\Indicators\Free Indicators\Pivot Channel.mq5 - 0 errors, 0 warnings, 8106 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:22:59.072	Compiler	compiled Pivot Channel.mq5
+0	2026.12.14 17:23:06.562	Compile	C:\Program Files\MetaTrader 5\MQL5\Indicators\Free Indicators\Woodie Channel.mq5 - 0 errors, 0 warnings, 4688 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:23:08.996	Compiler	compiled Woodie Channel.mq5
+0	2026.12.14 17:23:20.113	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\AccountInfo\AccountInfoSample.mq5 - 0 errors, 0 warnings, 5150 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:23:22.302	Compiler	compiled AccountInfoSample.mq5
+0	2026.12.14 17:23:35.065	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\ArrayDouble\ArrayDoubleSample.mq5 - 0 errors, 0 warnings, 6281 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:23:38.437	Compiler	compiled ArrayDoubleSample.mq5
+0	2026.12.14 17:23:53.525	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Canvas\CanvasSample.mq5 - 0 errors, 0 warnings, 8723 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:23:56.010	Compiler	compiled CanvasSample.mq5
+0	2026.12.14 17:24:09.774	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Canvas\Charts\HistogramChartSample.mq5 - 0 errors, 0 warnings, 8527 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:24:14.178	Compiler	compiled HistogramChartSample.mq5
+0	2026.12.14 17:24:27.950	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Canvas\Charts\LineChartSample.mq5 - 0 errors, 0 warnings, 9314 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:24:30.109	Compiler	compiled LineChartSample.mq5
+0	2026.12.14 17:24:44.018	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Canvas\Charts\PieChartSample.mq5 - 0 errors, 0 warnings, 9765 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:24:46.885	Compiler	compiled PieChartSample.mq5
+0	2026.12.14 17:25:02.551	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\ObjectChart\ObjChartSample.mq5 - 0 errors, 0 warnings, 7898 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:25:05.919	Compiler	compiled ObjChartSample.mq5
+0	2026.12.14 17:25:18.452	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\ObjectSphere\SphereSample.mq5 - 0 errors, 0 warnings, 7487 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:25:21.910	Compiler	compiled SphereSample.mq5
+0	2026.12.14 17:25:36.062	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Double\BitonicSort.mq5 - 0 errors, 0 warnings, 7003 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:25:37.743	Compiler	compiled BitonicSort.mq5
+0	2026.12.14 17:25:52.246	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Double\FFT.mq5 - 0 errors, 0 warnings, 7539 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:25:56.574	Compiler	compiled FFT.mq5
+0	2026.12.14 17:26:09.275	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Double\MatrixMult.mq5 - 0 errors, 0 warnings, 6926 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:26:11.847	Compiler	compiled MatrixMult.mq5
+0	2026.12.14 17:26:27.204	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Double\Wavelet.mq5 - 0 errors, 0 warnings, 11013 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:26:31.750	Compiler	compiled Wavelet.mq5
+0	2026.12.14 17:26:48.252	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Float\BitonicSort.mq5 - 0 errors, 0 warnings, 9030 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:26:52.837	Compiler	compiled BitonicSort.mq5
+0	2026.12.14 17:27:05.570	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Float\FFT.mq5 - 0 errors, 0 warnings, 6852 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:27:09.092	Compiler	compiled FFT.mq5
+0	2026.12.14 17:27:19.972	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Float\MatrixMult.mq5 - 0 errors, 0 warnings, 6252 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:27:23.704	Compiler	compiled MatrixMult.mq5
+0	2026.12.14 17:27:43.464	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Float\Wavelet.mq5 - 0 errors, 0 warnings, 14104 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:27:46.363	Compiler	compiled Wavelet.mq5
+0	2026.12.14 17:28:01.155	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Seascape\Seascape.mqproj - 0 errors, 0 warnings, 9537 ms elapsed, cpu='X64 Regular'
+0	2026.12.14 17:28:04.546	Compiler	compiled Seascape.mqproj
+0	2026.12.14 17:28:13.502	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OrderInfo\OrderInfoSample.mq5 - 0 errors, 0 warnings, 5394 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:28:16.671	Compiler	compiled OrderInfoSample.mq5
+0	2026.12.14 17:28:35.774	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\PositionInfo\PositionInfoSample.mq5 - 0 errors, 0 warnings, 6567 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:28:41.312	Compiler	compiled PositionInfoSample.mq5
+0	2026.12.14 17:29:07.319	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Remnant 3D\Remnant 3D.mqproj - 0 errors, 0 warnings, 13564 ms elapsed, cpu='X64 Regular'
+0	2026.12.14 17:29:13.263	Compiler	compiled Remnant 3D.mqproj
+0	2026.12.14 17:29:36.883	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\SymbolInfo\SymbolInfoSample.mq5 - 0 errors, 0 warnings, 11053 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:29:39.100	Compiler	compiled SymbolInfoSample.mq5
+0	2026.12.15 19:34:17.876	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 20458 ms elapsed, cpu='X64 Regular'
+--- ea_probe ---
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+probe exit: 0
+engine alive
+DONE=1
