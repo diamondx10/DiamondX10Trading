@@ -109,17 +109,18 @@ def test_backfill_stores_utc_bars_readable_via_history_store(tmp_path):
         assert bar["volume"] == 7.0
 
 
-def test_backfill_chunking_180_days(tmp_path):
+def test_backfill_chunking_per_timeframe(tmp_path):
+    # Task 017: chunk days are per-timeframe (H1 = 90d).
     adapter = FakeAdapter()
     start, end = _epoch(2024, 1, 1), _epoch(2024, 12, 31)
     with HistoryStore(tmp_path / "history.db") as store:
         backfill.run_backfill(adapter, store, timeframes=("H1",),
                               start_epoch=start, end_epoch=end,
                               log=lambda *a: None)
-    assert len(adapter.calls) == 3  # 365 days / 180-day chunks
+    assert len(adapter.calls) == 5  # 365 days / 90-day chunks
     for _sym, _tf, frm, to in adapter.calls:
         # Phase D: exact UTC chunks, no server-offset pad.
-        assert to - frm <= 180 * 86400
+        assert to - frm <= 90 * 86400
 
 
 def test_backfill_resume_skips_covered_chunks(tmp_path):
@@ -153,7 +154,9 @@ def test_backfill_partial_resume_fetches_only_missing(tmp_path):
                               log=lambda *a: None)
         cov = store.coverage("XAUUSD", "M15")
     # Full run adds only the uncovered chunk(s), not a full refetch.
-    assert 0 < len(adapter.calls) - calls_partial < 3
+    # Task 017 M15 chunks are 30d: partial run covers 2 chunks
+    # (Jan1..Mar1), full run has 8, so exactly 6 new fetches.
+    assert len(adapter.calls) - calls_partial == 6
     assert cov["start"] == start
     assert cov["end"] >= end - 900
 
@@ -169,3 +172,122 @@ def test_backfill_all_timeframes(tmp_path):
         assert store.count("XAUUSD", "H1") == 9 * 24
         assert store.count("XAUUSD", "D1") == 9
     assert set(summary) == {"M15", "H1", "D1"}
+
+
+# --- Task 017: range-None retry, pos fallback, failure isolation ---
+
+class FlakyRangeAdapter(FakeAdapter):
+    """Range pull returns None `fail_times` times, then works."""
+
+    def __init__(self, fail_times=2):
+        super().__init__()
+        self.fail_times = fail_times
+        self.range_attempts = 0
+        self.pos_calls = 0
+
+    def copy_rates_range(self, symbol, tf, date_from, date_to):
+        self.range_attempts += 1
+        if self.range_attempts <= self.fail_times:
+            self.calls.append((symbol, tf, int(date_from), int(date_to)))
+            return None
+        return super().copy_rates_range(symbol, tf, date_from, date_to)
+
+    def copy_rates_from_pos(self, symbol, tf, start_pos, count):
+        self.pos_calls += 1
+        return []
+
+
+def test_range_none_retries_then_succeeds(tmp_path):
+    adapter = FlakyRangeAdapter(fail_times=2)
+    start, end = _epoch(2024, 6, 1), _epoch(2024, 6, 3)
+    with HistoryStore(tmp_path / "history.db") as store:
+        summary = backfill.run_backfill(
+            adapter, store, timeframes=("M15",),
+            start_epoch=start, end_epoch=end,
+            log=lambda *a: None, sleep_fn=lambda s: None)
+    assert summary["M15"]["coverage"]["count"] == 2 * 96
+    assert summary["M15"]["failed_chunks"] == []
+    assert adapter.range_attempts == 3  # 2 None + 1 success
+    assert adapter.pos_calls >= 1  # history warmed between attempts
+
+
+class PosOnlyAdapter(FakeAdapter):
+    """Range always None; pos paging serves a fixed history window."""
+
+    def __init__(self, hist_start, hist_end):
+        super().__init__()
+        self.hist_start = hist_start
+        self.hist_end = hist_end  # exclusive; bars on the tf grid
+
+    def copy_rates_range(self, symbol, tf, date_from, date_to):
+        self.calls.append((symbol, tf, int(date_from), int(date_to)))
+        return None
+
+    def copy_rates_from_pos(self, symbol, tf, start_pos, count):
+        step = STEP[tf]
+        total = (self.hist_end - self.hist_start) // step
+        out = []
+        # pos 0 = newest bar (hist_end - step), paging backward.
+        for i in range(start_pos, min(start_pos + count, total)):
+            t = self.hist_end - step * (i + 1)
+            o, h, l, c = _ohlc(t)
+            out.append(SimpleNamespace(
+                time=t, open=o, high=h, low=l, close=c,
+                tick_volume=7.0, spread=2, real_volume=0.0))
+        return out
+
+
+def test_range_none_falls_back_to_pos_paging(tmp_path):
+    hist_start, hist_end = _epoch(2024, 6, 1), _epoch(2024, 6, 5)
+    adapter = PosOnlyAdapter(hist_start, hist_end)
+    with HistoryStore(tmp_path / "history.db") as store:
+        summary = backfill.run_backfill(
+            adapter, store, timeframes=("M15",),
+            start_epoch=_epoch(2024, 6, 2), end_epoch=_epoch(2024, 6, 4),
+            log=lambda *a: None, sleep_fn=lambda s: None)
+        bars = store.get_bars("XAUUSD", "M15")
+    assert summary["M15"]["failed_chunks"] == []
+    assert len(bars) == 2 * 96
+    assert bars[0]["time"] == _epoch(2024, 6, 2)
+    assert bars[-1]["time"] == _epoch(2024, 6, 4) - 900
+
+
+def test_chunk_before_history_start_is_empty_not_failed(tmp_path):
+    # History starts 2024-06-01; the Apr15..May15 chunk predates it.
+    adapter = PosOnlyAdapter(_epoch(2024, 6, 1), _epoch(2024, 6, 3))
+    with HistoryStore(tmp_path / "history.db") as store:
+        summary = backfill.run_backfill(
+            adapter, store, timeframes=("M15",),
+            start_epoch=_epoch(2024, 4, 15), end_epoch=_epoch(2024, 6, 3),
+            log=lambda *a: None, sleep_fn=lambda s: None)
+    assert summary["M15"]["failed_chunks"] == []
+    assert summary["M15"]["empty_chunks"] >= 1
+    assert summary["M15"]["coverage"]["count"] == 2 * 96
+
+
+class DeadAdapter(FakeAdapter):
+    """Both range and pos return None (terminal call failing)."""
+
+    def copy_rates_range(self, symbol, tf, date_from, date_to):
+        self.calls.append((symbol, tf, int(date_from), int(date_to)))
+        return None
+
+    def copy_rates_from_pos(self, symbol, tf, start_pos, count):
+        return None
+
+    def last_error(self):
+        return (-1, "Terminal: Call failed")
+
+
+def test_dead_chunk_is_isolated_and_counted(tmp_path):
+    adapter = DeadAdapter()
+    with HistoryStore(tmp_path / "history.db") as store:
+        summary = backfill.run_backfill(
+            adapter, store, timeframes=("M15", "H1"),
+            start_epoch=_epoch(2024, 6, 1), end_epoch=_epoch(2024, 6, 3),
+            log=lambda *a: None, sleep_fn=lambda s: None)
+    # Run completes for both timeframes; failures are counted,
+    # not raised (Task 016 died on chunk 1 with a traceback).
+    assert len(summary["M15"]["failed_chunks"]) == 1
+    assert len(summary["H1"]["failed_chunks"]) == 1
+    assert summary["M15"]["coverage"]["count"] == 0
