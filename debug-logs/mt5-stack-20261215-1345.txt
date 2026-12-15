@@ -372,3 +372,107 @@ wine: a wine server seems to be running, but I cannot connect to it.
 0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
 021c: select( flags=2, cookie=1010fd414, timeout=+0.0047871, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
 021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+UPLOADED: debug-logs/mt5-stack-20261215-1345.txt 668b02a5
+uploaded debug-logs/mt5-stack-20261215-1345.txt
+--- rpyc probe (t+698s) ---
+[    0.2s] rpyc connect start
+[    0.2s] connected
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/protocol.py", line 506, in root
+    self._remote_root = self.sync_request(consts.HANDLE_GETROOT)
+                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/protocol.py", line 473, in sync_request
+    return self.async_request(handler, *args, timeout=timeout).value
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/async_.py", line 100, in value
+    self.wait()
+    ~~~~~~~~~^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/async_.py", line 49, in wait
+    raise AsyncResultTimeout("result expired")
+TimeoutError: result expired
+probe EXIT:1 (t+899s)
+--- bridge.log (after-probe) ---
+2026-12-15T03:15:45.101699+00:00 initialize: portable attempt start
+2026-12-15T03:18:57.376849+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:18:57.406011+00:00 initialize: bare attempt start
+2026-12-15T03:20:01.750377+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:20:01.843336+00:00 initialize: portable attempt start
+2026-12-15T03:23:13.823238+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:23:13.843093+00:00 initialize: portable attempt start
+2026-12-15T03:26:26.217451+00:00 initialize: bare attempt start
+2026-12-15T03:27:30.708451+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.743554+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.755245+00:00 initialize: bare attempt start
+2026-12-15T03:28:35.220598+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:28:35.226113+00:00 initialize: portable attempt start
+2026-12-15T03:31:47.471259+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:31:47.495404+00:00 initialize: bare attempt start
+2026-12-15T03:32:51.823674+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:32:51.908846+00:00 initialize: portable attempt start
+2026-12-15T03:36:04.059679+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:36:04.085344+00:00 initialize: bare attempt start
+2026-12-15T03:37:08.520901+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:37:08.629004+00:00 initialize: portable attempt start
+2026-12-15T03:40:20.865051+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:40:20.897661+00:00 initialize: bare attempt start
+2026-12-15T05:48:59.859997+00:00 initialize: portable attempt start
+2026-12-15T05:50:44.074623+00:00 initialize: still running 104s
+2026-12-15T05:50:44.078897+00:00 initialize: portable -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T05:50:44.089843+00:00 initialize: bare attempt start
+2026-12-15T05:55:24.293909+00:00 initialize: still running 384s
+d=384s last_error=(-10005, 'IPC timeout')
+2026-12-15T05:55:39.384817+00:00 initialize: portable attempt start
+--- bridge stdout logs ---
+-rw-------. 1 u0_a297 u0_a297 192 Dec 15 13:30 /data/data/com.termux/files/home/mt5-bridge-20261215-1321.log
+-rw-------. 1 u0_a297 u0_a297 192 Dec 15 13:01 /data/data/com.termux/files/home/mt5-bridge-20261215-1246.log
+-rw-------. 1 u0_a297 u0_a297 136 Dec 15 11:53 /data/data/com.termux/files/home/mt5-bridge-20261215-1134.log
+--- tail /data/data/com.termux/files/home/mt5-bridge-20261215-1321.log ---
+=== bridge start 20261215-1321 2026-12-15T05:30:06Z ===
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 15131).
+--- tail /data/data/com.termux/files/home/mt5-bridge-20261215-1246.log ---
+=== bridge start 20261215-1246 2026-12-15T05:01:32Z ===
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 15705).
+--- supervisor log tail (after-probe) ---
+0138: *wakeup* signaled=TIMEOUT
+021c: *wakeup* signaled=TIMEOUT
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0047551, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+021c: select( flags=2, cookie=1010fd414, timeout=+0.0048160, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0138: *wakeup* signaled=TIMEOUT
+021c: *wakeup* signaled=TIMEOUT
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0048117, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+021c: select( flags=2, cookie=1010fd414, timeout=+0.0048117, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+021c: *wakeup* signaled=TIMEOUT
+0138: *wakeup* signaled=TIMEOUT
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0047461, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+021c: select( flags=2, cookie=1010fd414, timeout=+0.0047867, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0138: *wakeup* signaled=TIMEOUT
+021c: *wakeup* signaled=TIMEOUT
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0047179, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+021c: select( flags=2, cookie=1010fd414, timeout=+0.0048541, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0138: *wakeup* signaled=TIMEOUT
+021c: *wakeup* signaled=TIMEOUT
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0047723, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+021c: select( flags=2, cookie=1010fd414, timeout=+0.0048108, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0138: *wakeup* signaled=TIMEOUT
+021c: *wakeup* signaled=TIMEOUT
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0047231, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+021c: select( flags=2, cookie=1010fd414, timeout=+0.0048869, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0138: *wakeup* signaled=TIMEOUT
+021c: *wakeup* signaled=TIMEOUT
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0046474, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
