@@ -1,0 +1,70 @@
+===== DX10 AGENT RUN 20261216-0138 =====
+6477c11 node heartbeat android-localhost active
+63c5b36 v136: Task 033 - probe order_check truc tiep trong Wine Python (numpy 1.26.4 van -2, tach loi MT5 vs rpyc); autorun 032+033
+5ebc10d node heartbeat android-localhost active
+=== Task 032 autotrading debug 20261216-0138 2026-12-15T17:38:21Z ===
+--- trang thai truoc ---
+AutoTrading: OFF
+--- chan doan cua so X :55 ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+terminal pids:
+13684 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+--- tat ca cua so ---
+W=543 name=[] pid= geo=Window 543   Position: 0,0 (screen: 0)   Geometry: 1600x900 
+W=4194307 name=[] pid= geo=Window 4194307   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194309 name=[Default IME] pid=13688 geo=Window 4194309   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194308 name=[] pid=13688 geo=Window 4194308   Position: 3,29 (screen: 0)   Geometry: 160x20 
+W=6291459 name=[] pid= geo=Window 6291459   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194310 name=[] pid=13688 geo=Window 4194310   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194311 name=[] pid=13688 geo=Window 4194311   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194312 name=[] pid=13688 geo=Window 4194312   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=4194313 name=[] pid=13688 geo=Window 4194313   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485764 name=[Default IME] pid=13684 geo=Window 10485764   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485763 name=[510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd] pid=13684 geo=Window 10485763   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+W=10485765 name=[] pid=13684 geo=Window 10485765   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485766 name=[] pid=13684 geo=Window 10485766   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485767 name=[] pid=13684 geo=Window 10485767   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485768 name=[] pid=13684 geo=Window 10485768   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485769 name=[] pid=13684 geo=Window 10485769   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485770 name=[] pid=13684 geo=Window 10485770   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485771 name=[] pid=13684 geo=Window 10485771   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485772 name=[] pid=13684 geo=Window 10485772   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485773 name=[] pid=13684 geo=Window 10485773   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485774 name=[] pid=13684 geo=Window 10485774   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485775 name=[] pid=13684 geo=Window 10485775   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485776 name=[] pid=13684 geo=Window 10485776   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485777 name=[] pid=13684 geo=Window 10485777   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485778 name=[] pid=13684 geo=Window 10485778   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485785 name=[] pid=13684 geo=Window 10485785   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485786 name=[] pid=13684 geo=Window 10485786   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485787 name=[] pid=13684 geo=Window 10485787   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485788 name=[] pid=13684 geo=Window 10485788   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485789 name=[] pid=13684 geo=Window 10485789   Position: 0,0 (screen: 0)   Geometry: 1x1 
+W=10485790 name=[] pid=13684 geo=Window 10485790   Position: 0,0 (screen: 0)   Geometry: 1x1 
+--- chup man hinh ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+shot-ok
+screenshot FAILED
+--- cach 1: windowfocus + Ctrl+E ---
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+window 10485763 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd]
+sent
+Sau cach 1: ON
+DONE=1
+UPLOADED: debug-logs/autotrading-debug-20261216-0138.txt ce88290c
+=== Task 033 direct order_check probe 20261216-0138 2026-12-15T17:38:40Z ===
+cp: cannot create regular file '/data/data/com.termux/files/usr/var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c/probe_ordercheck.py': No such file or directory
+--- direct probe (bypass bridge) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 13486).
+--- via bridge (adapter) de so sanh ---
+bridge initialize: True
+bridge order_check: None
+bridge last_error: (-2, 'Unnamed arguments not allowed')
+DONE=1
+UPLOADED: debug-logs/ordercheck-probe-20261216-0138.txt e1fb8d66
+autorun EXIT:0
