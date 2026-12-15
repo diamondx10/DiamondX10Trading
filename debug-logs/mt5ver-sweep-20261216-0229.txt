@@ -1,0 +1,20 @@
+=== Task 038 MT5 version sweep 20261216-0229 2026-12-15T18:29:57Z ===
+===== thu MetaTrader5 5.0.5735 =====
+    Uninstalling metatrader5-5.0.6231:
+      Successfully uninstalled metatrader5-5.0.6231
+Successfully installed MetaTrader5-5.0.5735
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+MetaTrader5 5.0.5735
+Bridge up.
+===== thu MetaTrader5 latest =====
+    Uninstalling metatrader5-5.0.5735:
+      Successfully uninstalled metatrader5-5.0.5735
+Successfully installed MetaTrader5-5.0.6231
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+MetaTrader5 5.0.6231
+Bridge up.
+--- trang thai cuoi ---
+initialize: True
+trade_allowed (AutoTrading): True
+engine alive
+DONE=1
