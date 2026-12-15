@@ -1,0 +1,37 @@
+=== Task 043 EA step4 20261216-0411 2026-12-15T20:11:00Z ===
+--- kiem tra Xvfb + terminal ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+xvfb:
+15026 Xvfb :55 -screen 0 1600x900x24
+terminal:
+19075
+windows:
+543
+4194307
+6291459
+4194309
+4194308
+4194310
+4194311
+4194312
+4194313
+10485764
+10485763
+10485765
+10485766
+10485767
+10485768
+10485769
+10485770
+10485771
+10485772
+10485773
+--- mo Navigator tung buoc ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+pid=19075
+proot info: vpid 1: terminated with signal 15
+screenshot FAILED
+engine alive
+DONE=1
