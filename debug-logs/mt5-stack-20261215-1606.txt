@@ -231,3 +231,36 @@ RR	2	08:06:48.254	WebView2	couldn't find WebView2 Runtime
 
 --- Network/authorized/failed lines ---
 (none)
+UPLOADED: debug-logs/mt5-stack-20261215-1606.txt 86bdeb09
+uploaded debug-logs/mt5-stack-20261215-1606.txt
+===== STAGE 3: GUI login, verified dialog only (t+57s) =====
+password tmp file written, len 15
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+main window: 12582915
+Your windowmanager claims not to support _NET_ACTIVE_WINDOW, so the attempt to activate the window was aborted.
+xdo_activate_window on window:12582915 reported an error
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting - AI Assistant: MQL5\Experts geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+attempt A: Navigator keyboard route (click Accounts, Right, Down, Enter)
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting - AI Assistant: MQL5\Experts geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+attempt B: Navigator double-click route (expander, then account row)
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting - AI Assistant: MQL5\Experts geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+attempt C: File menu, Login to Trade Account (keyboard Down x6, Return)
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting - AI Assistant: MQL5\Experts geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+DIALOG NOT VERIFIED: password NOT typed (blind typing forbidden)
+gui EXIT:2 (t+81s)
+password tmp file deleted
+preok screenshot missing
+--- screenshot s3 (t+81s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 83718 Dec 15 08:07 /tmp/mt5screen.png
+screenshot s3 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1606-s3.png 772ffb64
+uploaded debug-logs/mt5screen-20261215-1606-s3.png
+gui dialog not verified: auth poll skipped, screenshots carry the evidence
