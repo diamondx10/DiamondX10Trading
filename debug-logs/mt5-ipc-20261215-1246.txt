@@ -1,0 +1,113 @@
+===== DX10 MT5 IPC PROBE 20261215-1246 =====
+f97cb16 v107 task007: localize MT5 IPC hang (port-owner proof, rpyc probe, direct MT5 probe)
+0cce7e0 ta sync xauusd 20261215-0415: HOLD HELD (phone)
+Tue Dec 15 12:46:09 +08 2026
+  "plugged": "PLUGGED_AC",
+  "status": "FULL",
+  "percentage": 100,
+--- processes ---
+u0_a297   4468  0.0  0.4 2294984 32040 ?       Rl    1970   0:20 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 phone_ta.py
+u0_a297  15705 19.6  0.2  21960 18596 ?        Rs    1970 117:41 /usr/lib/wine/../../bin/wineserver
+--- port owner (S0) ---
+listen inodes: none
+authorized state: not-authorized
+--- bridge.log (S0) ---
+2026-12-15T03:06:34.801735+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:06:34.826933+00:00 initialize: portable attempt start
+2026-12-15T03:09:47.289272+00:00 initialize: bare attempt start
+2026-12-15T03:10:51.814684+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:10:51.825868+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:10:51.843182+00:00 initialize: bare attempt start
+2026-12-15T03:11:56.215224+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:15:45.101699+00:00 initialize: portable attempt start
+2026-12-15T03:18:57.376849+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:18:57.406011+00:00 initialize: bare attempt start
+2026-12-15T03:20:01.750377+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:20:01.843336+00:00 initialize: portable attempt start
+2026-12-15T03:23:13.823238+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:23:13.843093+00:00 initialize: portable attempt start
+2026-12-15T03:26:26.217451+00:00 initialize: bare attempt start
+2026-12-15T03:27:30.708451+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.743554+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.755245+00:00 initialize: bare attempt start
+2026-12-15T03:28:35.220598+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:28:35.226113+00:00 initialize: portable attempt start
+2026-12-15T03:31:47.471259+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:31:47.495404+00:00 initialize: bare attempt start
+2026-12-15T03:32:51.823674+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:32:51.908846+00:00 initialize: portable attempt start
+2026-12-15T03:36:04.059679+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:36:04.085344+00:00 initialize: bare attempt start
+2026-12-15T03:37:08.520901+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:37:08.629004+00:00 initialize: portable attempt start
+2026-12-15T03:40:20.865051+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:40:20.897661+00:00 initialize: bare attempt start
+--- bridge stdout logs ---
+-rw-------. 1 u0_a297 u0_a297 136 Dec 15 11:53 /data/data/com.termux/files/home/mt5-bridge-20261215-1134.log
+--- tail /data/data/com.termux/files/home/mt5-bridge-20261215-1134.log ---
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 15705).
+--- MT5 log 20261214.log (tail) ---
+0.1:22346
+OP	0	14:54:15.655	Compiler	full recompilation has been started
+PF	0	14:54:43.457	Terminal	exit with code 0
+KO	0	14:54:49.404	Terminal	stopped with 10053
+IO	0	14:54:50.401	Terminal	shutdown with 10053
+HJ	0	14:56:35.545	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JI	0	14:56:35.564	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+CD	0	14:56:35.564	Terminal	C:\Program Files\MetaTrader 5
+PR	0	14:56:35.635	MCP	started on 127.0.0.1:22346
+CD	0	14:56:35.798	Compiler	full recompilation has been started
+MR	0	14:57:05.286	Terminal	exit with code 0
+RP	0	14:57:11.674	Terminal	stopped with 10053
+HD	0	14:57:15.383	Terminal	shutdown with 10053
+RM	0	14:58:27.492	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+FE	0	14:58:27.507	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OH	0	14:58:27.507	Terminal	C:\Program Files\MetaTrader 5
+PN	0	14:58:27.607	MCP	started on 127.0.0.1:22346
+NH	0	14:58:27.756	Compiler	full recompilation has been started
+JN	0	14:58:46.973	Terminal	exit with code 0
+ID	0	14:58:52.099	Terminal	stopped with 10053
+CP	0	14:58:53.040	Terminal	shutdown with 10053
+MQ	0	15:35:25.600	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NQ	0	15:35:25.622	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OL	0	15:35:25.622	Terminal	C:\Program Files\MetaTrader 5
+DJ	0	15:35:25.706	MCP	started on 127.0.0.1:22346
+EM	0	15:35:25.876	Compiler	full recompilation has been started
+GG	0	15:38:09.574	LiveUpdate	new version build 6410 (IDE: 6410, Tester: 6410) is available
+NO	0	15:53:58.275	LiveUpdate	'mt5onnx64' downloaded and updated (43753 kb)
+CD	0	15:53:58.289	LiveUpdate	downloaded successfully
+MS	0	16:27:16.853	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DF	0	16:27:16.869	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+HM	0	16:27:16.869	Terminal	C:\Program Files\MetaTrader 5
+OI	0	16:27:16.958	MCP	started on 127.0.0.1:22346
+CK	0	16:27:17.103	Compiler	full recompilation has been started
+CM	0	16:27:56.858	Terminal	exit with code 0
+FK	0	16:28:03.246	Terminal	stopped with 10053
+ES	0	16:28:04.216	Terminal	shutdown with 10053
+GF	0	17:19:36.266	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+NR	0	17:19:36.285	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+JQ	0	17:19:36.285	Terminal	C:\Program Files\MetaTrader 5
+ME	0	17:19:36.374	MCP	started on 127.0.0.1:22346
+LO	0	17:19:36.514	Compiler	full recompilation has been started
+CE	0	17:29:42.645	Compiler	full recompilation has been finished:  24 file(s) compiled
+FQ	0	17:44:02.891	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+DP	0	17:44:02.909	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+PL	0	17:44:02.909	Terminal	C:\Program Files\MetaTrader 5
+IK	0	17:44:03.019	MCP	started on 127.0.0.1:22346
+HN	0	18:23:20.884	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+KJ	0	18:23:20.902	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+OI	0	18:23:20.902	Terminal	C:\Program Files\MetaTrader 5
+PM	0	18:23:20.990	MCP	started on 127.0.0.1:22346
+OK	0	18:51:24.459	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+EO	0	18:51:24.477	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 74 / 107 Gb disk, GMT+0
+QF	0	18:51:24.477	Terminal	C:\Program Files\MetaTrader 5
+MP	0	18:51:24.570	MCP	started on 127.0.0.1:22346
+
+--- screenshot s0 (t+2s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+-rw-r--r--+ 1 root root 80325 Dec 15 03:34 /tmp/mt5screen.png
+screenshot s0 saved
+UPLOADED: debug-logs/mt5screen-20261215-1246-s0.png 10b7cbb6
+uploaded debug-logs/mt5screen-20261215-1246-s0.png
