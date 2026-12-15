@@ -1,0 +1,12 @@
+=== Task 033 direct order_check probe 20261216-0138 2026-12-15T17:38:40Z ===
+cp: cannot create regular file '/data/data/com.termux/files/usr/var/lib/proot-distro/installed-rootfs/ubuntu/root/.mt5/drive_c/probe_ordercheck.py': No such file or directory
+--- direct probe (bypass bridge) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 13486).
+--- via bridge (adapter) de so sanh ---
+bridge initialize: True
+bridge order_check: None
+bridge last_error: (-2, 'Unnamed arguments not allowed')
+DONE=1
