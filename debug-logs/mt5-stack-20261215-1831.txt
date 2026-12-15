@@ -222,3 +222,19 @@ test-mt5 OK
 2026-12-15T10:31:35.217733+00:00 initialize: already initialized, returning True
 --- supervisor log tail (stage1) ---
 no supervisor log yet
+UPLOADED: debug-logs/mt5-stack-20261215-1831.txt 59a601a4
+uploaded debug-logs/mt5-stack-20261215-1831.txt
+===== STAGE 2: backtest chunk 2 (2024-07..2025-06) (t+11s) =====
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 8777f182
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
+--- month 2024-07 start (t+13s) ---
+Dang chay thang 07/2024...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2024-07 EXIT:0 dur=100s (t+113s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1831-p2.txt 50a6a035
+uploaded debug-logs/backtest-aw1-20261215-1831-p2.txt
