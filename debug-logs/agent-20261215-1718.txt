@@ -1,0 +1,683 @@
+===== DX10 AGENT RUN 20261215-1718 =====
+778fab2 v117 task016: cold /config login with FTMO servers registered by task015 scan, wizard Connect-existing grounded coords, corrected GUI login coords (Task 015 wizard found FTMO Global Markets Ltd, servers.dat 37652->58944, w4 account-type page)
+813e2d9 ta sync xauusd 20261215-0915: HOLD HELD (phone)
+f0fd960 agent run 20261215-1700
+===== DX10 MT5 LOGIN STACK 20261215-1718 =====
+778fab2 v117 task016: cold /config login with FTMO servers registered by task015 scan, wizard Connect-existing grounded coords, corrected GUI login coords (Task 015 wizard found FTMO Global Markets Ltd, servers.dat 37652->58944, w4 account-type page)
+813e2d9 ta sync xauusd 20261215-0915: HOLD HELD (phone)
+Tue Dec 15 17:18:54 +08 2026
+  "plugged": "PLUGGED_AC",
+  "status": "FULL",
+  "percentage": 100,
+--- processes (S0) ---
+u0_a297   2753 14.5  6.1 156093168 488692 ?    S<sl  1970   2:05 C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe --embedded-browser-webview=1 --webview-exe-name=terminal64.exe --webview-exe-version=5.0.0.6411 --user-data-dir=C:\Program Files\MetaTrader 5\temp\EBWebView --noerrdialogs --embedded-browser-webview-dpi-awareness=1 --edge-webview-disable-crash-reporting=1 --force-color-profile=srgb --in-process-gpu --no-sandbox --mojo-named-platform-channel-pipe=360.1264.2021616984264000184
+u0_a297   2890  0.3  4.9 152505684 389380 ?    S<sl  1970   0:02 C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --no-sandbox --noerrdialogs --user-data-dir=C:\Program Files\MetaTrader 5\temp\EBWebView --webview-exe-name=terminal64.exe --webview-exe-version=5.0.0.6411 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=1 --always-read-main-dll --metrics-shmem-handle=1200,i,18182177717843482270,13839980314575340069,524288 --field-trial-handle=1256,i,11317062103435128645,13568314056251718191,262144 --variations-seed-version --pseudonymization-salt-handle=1232,i,16890865446352845911,8421713494624230276,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=1196 /prefetch:3
+u0_a297   3020  0.1  4.8 152008688 386820 ?    S<sl  1970   0:01 C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe --type=utility --utility-sub-type=storage.mojom.StorageService --lang=en-US --service-sandbox-type=service --no-sandbox --noerrdialogs --user-data-dir=C:\Program Files\MetaTrader 5\temp\EBWebView --webview-exe-name=terminal64.exe --webview-exe-version=5.0.0.6411 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=1 --always-read-main-dll --metrics-shmem-handle=1272,i,17640675112761028807,15427681436808543978,524288 --field-trial-handle=1256,i,11317062103435128645,13568314056251718191,262144 --variations-seed-version --pseudonymization-salt-handle=1232,i,16890865446352845911,8421713494624230276,4 --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=1312 /prefetch:8
+u0_a297   3037  0.2  5.2 256317472 417960 ?    S<sl  1970   0:02 C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe --type=renderer --noerrdialogs --user-data-dir=C:\Program Files\MetaTrader 5\temp\EBWebView --webview-exe-name=terminal64.exe --webview-exe-version=5.0.0.6411 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=1 --no-sandbox --force-color-profile=srgb --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=5 --always-read-main-dll --launch-time-ticks=153345070022 --metrics-shmem-handle=2092,i,13644764187943918511,7254881358757131677,1048576 --field-trial-handle=1256,i,11317062103435128645,13568314056251718191,262144 --variations-seed-version --pseudonymization-salt-handle=1232,i,16890865446352845911,8421713494624230276,4 --trace-process-track-uuid=3190708990997080739 --mojo-platform-channel-handle=2052 /prefetch:1
+u0_a297   4468  0.0  0.2 2281596 20260 ?       S     1970   0:29 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 phone_ta.py
+u0_a297  15017  1.0  0.1 2673204 12428 pts/29  S     1970   2:26 /data/data/com.termux/files/usr/bin/proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash -lc 'Xvfb :55 -screen 0 1600x900x24'
+u0_a297  15026  1.4  0.1  29228 15692 pts/29   S     1970   3:22 Xvfb :55 -screen 0 1600x900x24
+u0_a297  24742 20.0  0.2  24008 20340 ?        ts    1970  24:10 /usr/lib/wine/../../bin/wineserver
+u0_a297  24905  5.1  1.5 22055128 125488 pts/29 S<l  1970   6:12 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py
+u0_a297  25007 16.6  8.6 97281992 686324 pts/29 S<l  1970  19:50 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+port 18812 OPEN at S0
+--- bridge.log (S0) ---
+2026-12-15T08:26:47.066160+00:00 initialize: still running 661s
+2026-12-15T08:26:47.070567+00:00 initialize: portable attempt 3/3 -> False elapsed=661s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:30:45.153005+00:00 initialize: portable attempt 1/3 start
+2026-12-15T08:34:09.516919+00:00 initialize: portable attempt 1/3 -> False elapsed=204s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:34:09.542513+00:00 initialize: still running 204s
+2026-12-15T08:34:29.573394+00:00 initialize: portable attempt 2/3 start
+2026-12-15T08:37:54.282761+00:00 initialize: portable attempt 2/3 -> False elapsed=429s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:37:54.291665+00:00 initialize: still running 429s
+2026-12-15T08:38:14.342036+00:00 initialize: portable attempt 3/3 start
+2026-12-15T08:41:39.444771+00:00 initialize: still running 654s
+2026-12-15T08:41:39.455824+00:00 initialize: portable attempt 3/3 -> False elapsed=654s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:45:45.156453+00:00 initialize: portable attempt 1/3 start
+2026-12-15T08:49:08.823183+00:00 initialize: portable attempt 1/3 -> False elapsed=204s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:49:08.825222+00:00 initialize: still running 204s
+2026-12-15T08:49:28.871980+00:00 initialize: portable attempt 2/3 start
+2026-12-15T08:52:52.627940+00:00 initialize: still running 427s
+2026-12-15T08:52:52.660473+00:00 initialize: portable attempt 2/3 -> False elapsed=427s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:53:12.711489+00:00 initialize: portable attempt 3/3 start
+2026-12-15T08:56:36.758481+00:00 initialize: still running 652s
+2026-12-15T08:56:36.760677+00:00 initialize: portable attempt 3/3 -> False elapsed=652s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:00:45.144039+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:04:03.154551+00:00 initialize: still running 198s
+2026-12-15T09:04:03.162430+00:00 initialize: portable attempt 1/3 -> False elapsed=198s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:04:23.198367+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:04:23.282552+00:00 initialize: portable attempt 2/3 -> False elapsed=218s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:04:33.182054+00:00 initialize: still running 228s
+2026-12-15T09:04:43.394060+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:04:43.647147+00:00 initialize: portable attempt 3/3 -> True elapsed=239s last_error=(1, 'Success')
+2026-12-15T09:15:45.305120+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:15:45.641051+00:00 initialize: portable attempt 1/3 -> True elapsed=0s last_error=(1, 'Success')
+--- supervisor log tail (S0) ---
+no supervisor log yet
+--- MT5 log 20261215.log (FULL, cap 12000 chars) ---
+﻿DM	0	05:23:10.976	Startup	successfully initialized from start config "C:\dx10-start.ini"
+MD	0	05:23:17.021	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JL	0	05:23:17.038	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+GG	0	05:23:17.038	Terminal	C:\Program Files\MetaTrader 5
+RF	0	05:23:17.038	Terminal	launched with C:\dx10-start.ini
+QO	0	05:23:17.131	MCP	started on 127.0.0.1:22346
+JI	0	05:23:20.522	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\EURUSD, last access time 2024.08.21 04:44
+RM	0	05:23:20.631	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\GBPUSD, last access time 2024.08.21 04:44
+HN	0	05:23:20.851	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDCHF, last access time 2024.08.21 04:44
+KQ	0	05:23:21.109	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDJPY, last access time 2024.08.21 04:44
+JF	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+NS	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+NE	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+LL	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+FJ	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+RG	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+FM	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+JJ	2	05:50:45.173	Terminal	terminal process already started
+EO	0	05:50:45.193	Terminal	exit with code 0
+HD	0	05:50:47.642	Terminal	stopped with 0
+QP	0	05:50:53.371	Terminal	shutdown with 0
+MR	2	05:54:08.131	Terminal	terminal process already started
+MG	0	05:54:08.149	Terminal	exit with code 0
+MM	0	05:54:08.781	Terminal	stopped with 0
+FH	0	05:54:09.760	Terminal	shutdown with 0
+DR	0	05:51:12.255	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	05:51:12.276	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+IL	0	05:51:12.276	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	05:51:12.382	MCP	started on 127.0.0.1:22346
+GE	0	06:21:01.037	Startup	successfully initialized from start config "C:\dx10-start.ini"
+FL	0	06:21:10.260	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+OG	0	06:21:10.278	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+ON	0	06:21:10.278	Terminal	C:\Program Files\MetaTrader 5
+JI	0	06:21:10.278	Terminal	launched with C:\dx10-start.ini
+LG	0	06:21:10.381	MCP	started on 127.0.0.1:22346
+MQ	0	07:21:24.610	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	07:21:24.638	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+QL	0	07:21:24.638	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	07:21:24.744	MCP	started on 127.0.0.1:22346
+RR	2	08:06:48.254	WebView2	couldn't find WebView2 Runtime
+MG	0	09:02:23.862	Broker	FTMO-Server2: no demo/preliminary groups on server side
+KM	0	09:02:23.995	Broker	FTMO-Server5: no demo/preliminary groups on server side
+EK	0	09:02:24.048	Broker	FTMO-Server5: no demo/preliminary groups on server side
+PS	0	09:02:24.095	Broker	FTMO-Demo: no demo/preliminary groups on server side
+GL	0	09:02:24.128	Broker	FTMO-Demo: no demo/preliminary groups on server side
+NE	0	09:02:24.298	Broker	FTMO-Server3: no demo/preliminary groups on server side
+JQ	0	09:02:24.365	Broker	FTMO-Server: no demo/preliminary groups on server side
+CK	0	09:02:24.423	Broker	FTMO-Server: no demo/preliminary groups on server side
+OD	1	09:03:29.558	Network	'510370736': connection to FTMO-Server lost
+HM	0	09:04:03.143	Network	'510370736': authorized on FTMO-Server
+JG	0	09:04:03.144	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.12 00:02:09
+HK	2	09:04:07.382	FTMO-Server	'510370736': error sending synchronization command
+LS	0	09:04:17.975	Network	'510370736': authorized on FTMO-Server
+JI	0	09:04:17.975	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:02:29
+RF	0	09:04:24.472	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+HH	0	09:04:24.472	Network	'510370736': trading has been enabled - hedging mode
+FO	0	09:04:24.472	Network	'510370736': balance management has been enabled
+JO	0	09:04:24.884	Network	'510370736': scanning network for access points
+IK	0	09:04:50.619	Network	'510370736': scanning network finished
+
+--- Network/authorized/failed lines ---
+OD	1	09:03:29.558	Network	'510370736': connection to FTMO-Server lost
+HM	0	09:04:03.143	Network	'510370736': authorized on FTMO-Server
+JG	0	09:04:03.144	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.12 00:02:09
+LS	0	09:04:17.975	Network	'510370736': authorized on FTMO-Server
+JI	0	09:04:17.975	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:02:29
+RF	0	09:04:24.472	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+HH	0	09:04:24.472	Network	'510370736': trading has been enabled - hedging mode
+FO	0	09:04:24.472	Network	'510370736': balance management has been enabled
+JO	0	09:04:24.884	Network	'510370736': scanning network for access points
+IK	0	09:04:50.619	Network	'510370736': scanning network finished
+--- servers.dat check (S0) ---
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Config/servers.dat: 61464 bytes, hits: (none)
+servers.dat size grew past 40000: FTMO scan registered (size-growth signal)
+journal FTMO-Server mentions: 10
+journal Broker FTMO lines present: server scan registered
+SCAN_FTMO=1 (S0)
+--- dx10-start.ini (password redacted to length) ---
+dx10-start.ini read failed: [Errno 2] No such file or directory: '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/dx10-start.ini'
+--- network forensics (termux side) ---
+dns www.mql5.com -> 203.29.60.247
+https www.mql5.com: HTTP/1.1 200 OK
+dns www.metaquotes.net -> 194.164.179.197
+https www.metaquotes.net: HTTP/1.1 200 OK
+--- network forensics (proot side) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+nameserver 8.8.8.8
+nameserver 8.8.4.4
+2401:fce0:31:1::247 www.mql5.com
+2a01:f680:30:1::197 www.metaquotes.net
+HTTP/2 200 
+server: Angie
+date: Tue, 15 Dec 2026 09:19:00 GMT
+HTTP/2 200 
+cache-control: public, max-age=86400
+content-length: 29669
+--- screenshot s0 (t+7s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 147372 Dec 15 09:19 /tmp/mt5screen.png
+screenshot s0 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1718-s0.png 5f003a0d
+uploaded debug-logs/mt5screen-20261215-1718-s0.png
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 4ab0274f
+uploaded debug-logs/mt5-stack-20261215-1718.txt
+===== STAGE 1: stack ensure =====
+Xvfb already running
+warm stack kept: port 18812 open and terminal64 running (Task 012 supervisor survived)
+--- screenshot s1 (t+13s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 144868 Dec 15 09:19 /tmp/mt5screen.png
+screenshot s1 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1718-s1.png 71624dd1
+uploaded debug-logs/mt5screen-20261215-1718-s1.png
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 9f109de0
+uploaded debug-logs/mt5-stack-20261215-1718.txt
+===== STAGE 2: cold /config login (FTMO servers registered by Task 015 scan) =====
+===== STAGE: cold /config restart + test (t+20s) =====
+--- cold restart: terminal /config login first, bridge (init-lock build) after MCP journal line ---
+ini written: login 510370736 server FTMO-Server password_len 15
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wineserver sockets cleared
+wine stack clear
+bridge-copied
+supervisor written
+supervisor session pid: 6953
+wait port t+0s closed
+wait port t+15s closed
+wait port t+30s closed
+port 18812 OPEN after ~45s
+port wait EXIT:0 (t+72s)
+0180: get_thread_info() = 0 { pid=015c, tid=0180, teb=7ff40000, entry_point=6ffe4dcbf0, affinity=000000ff, exit_code=259, priority=8, base_priority=0, suspend_count=0, flags=00000000, desc_len=0, desc=L"" }
+0180: close_handle( handle=0000 )
+0180: close_handle() = INVALID_HANDLE
+0180: close_handle( handle=00dc )
+0180: close_handle() = 0
+0180: get_object_info( handle=fffffffe )
+0180: get_object_info() = 0 { access=f3ffffff, ref_count=00000004, handle_count=00000000 }
+0180: dup_handle( src_process=ffffffff, src_handle=fffffffe, dst_process=ffffffff, access=00000042, attributes=00000000, options=00000000 )
+0180: dup_handle() = 0 { handle=00a8 }
+0180: get_thread_info( handle=00a8, access=00000000 )
+0180: get_thread_info() = 0 { pid=015c, tid=0180, teb=7ff40000, entry_point=6ffe4dcbf0, affinity=000000ff, exit_code=259, priority=8, base_priority=0, suspend_count=0, flags=00000000, desc_len=0, desc=L"" }
+0180: get_thread_info( handle=00a8, access=00000000 )
+0180: get_thread_info() = 0 { pid=015c, tid=0180, teb=7ff40000, entry_point=6ffe4dcbf0, affinity=000000ff, exit_code=259, priority=8, base_priority=0, suspend_count=0, flags=00000000, desc_len=0, desc=L"" }
+0180: close_handle( handle=00a8 )
+0180: close_handle() = 0
+0180: terminate_thread( handle=fffffffe, exit_code=0 )
+0180: terminate_thread() = 0 { self=1 }
+0180: select( flags=2, cookie=1010fd514, timeout=0, size=0, prev_apc=0000, result={}, data={}, contexts={} )
+0180: select() = TIMEOUT { apc_handle=0000, signaled=1, call={}, contexts={} }
+0180: *killed* exit_code=0
+ini-deleted
+--- screenshot s5 (t+72s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 313 Dec 15 09:20 /tmp/mt5screen.png
+screenshot s5 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1718-s5.png 538670d8
+uploaded debug-logs/mt5screen-20261215-1718-s5.png
+auth wait t+0s log=20261215.log seg_chars=1996 network_lines=10 authorized=True
+last Network line: IK	0	09:04:50.619	Network	'510370736': scanning network finished
+AUTHORIZED in journal segment
+wait_auth result AUTH=1 (t+76s)
+--- test-mt5 (timeout 300, t+76s) ---
+
+test-mt5 FAILED
+--- bridge.log (after-cold-test) ---
+2026-12-15T08:34:09.542513+00:00 initialize: still running 204s
+2026-12-15T08:34:29.573394+00:00 initialize: portable attempt 2/3 start
+2026-12-15T08:37:54.282761+00:00 initialize: portable attempt 2/3 -> False elapsed=429s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:37:54.291665+00:00 initialize: still running 429s
+2026-12-15T08:38:14.342036+00:00 initialize: portable attempt 3/3 start
+2026-12-15T08:41:39.444771+00:00 initialize: still running 654s
+2026-12-15T08:41:39.455824+00:00 initialize: portable attempt 3/3 -> False elapsed=654s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:45:45.156453+00:00 initialize: portable attempt 1/3 start
+2026-12-15T08:49:08.823183+00:00 initialize: portable attempt 1/3 -> False elapsed=204s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:49:08.825222+00:00 initialize: still running 204s
+2026-12-15T08:49:28.871980+00:00 initialize: portable attempt 2/3 start
+2026-12-15T08:52:52.627940+00:00 initialize: still running 427s
+2026-12-15T08:52:52.660473+00:00 initialize: portable attempt 2/3 -> False elapsed=427s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:53:12.711489+00:00 initialize: portable attempt 3/3 start
+2026-12-15T08:56:36.758481+00:00 initialize: still running 652s
+2026-12-15T08:56:36.760677+00:00 initialize: portable attempt 3/3 -> False elapsed=652s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:00:45.144039+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:04:03.154551+00:00 initialize: still running 198s
+2026-12-15T09:04:03.162430+00:00 initialize: portable attempt 1/3 -> False elapsed=198s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:04:23.198367+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:04:23.282552+00:00 initialize: portable attempt 2/3 -> False elapsed=218s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:04:33.182054+00:00 initialize: still running 228s
+2026-12-15T09:04:43.394060+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:04:43.647147+00:00 initialize: portable attempt 3/3 -> True elapsed=239s last_error=(1, 'Success')
+2026-12-15T09:15:45.305120+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:15:45.641051+00:00 initialize: portable attempt 1/3 -> True elapsed=0s last_error=(1, 'Success')
+2026-12-15T09:20:11.191192+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:21:55.562207+00:00 initialize: still running 104s
+2026-12-15T09:21:55.566101+00:00 initialize: portable attempt 1/3 -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T09:22:15.615717+00:00 initialize: portable attempt 2/3 start
+--- supervisor log tail (after-cold-test) ---
+0190: get_window_region( window=0001034c, surface=0 )
+0190: get_window_region() = 0 { visible_rect={0,236;1574,259}, total_size=0, region={} }
+0190: set_window_pos( swp_flags=1817, paint_flags=0000, monitor_dpi=00000060, handle=0001034c, previous=00000000, window={0,236;1574,259}, client={3,236;1574,256}, valid={{0,236;1574,259},{0,236;1574,259},{3,236;1574,256}} )
+0190: set_window_pos() = 0 { new_style=54000002, new_ex_style=00000000, surface_win=000102fa }
+0190: get_window_region( window=000102fa, surface=0 )
+0190: get_window_region() = 0 { visible_rect={4,30;1596,896}, total_size=0, region={} }
+0190: get_window_region( window=000102fa, surface=1 )
+0190: get_window_region() = 0 { visible_rect={4,30;1596,896}, total_size=16, region={{4,30;1596,896}} }
+0190: get_window_children_from_point( parent=00010020, x=-1, y=235, dpi=96 )
+0190: get_window_children_from_point() = 0 { count=0, children={} }
+0190: get_update_region( window=00010348, from_child=00000000, flags=00000003 )
+0190: get_update_region() = 0 { child=00010348, flags=00000000, total_size=16, region={{4,614;1596,874}} }
+0190: get_window_tree( handle=0001039e )
+0190: get_window_tree() = 0 { parent=000102fa, owner=00000000, next_sibling=00010348, prev_sibling=000103a2, first_sibling=000103ca, last_sibling=00020396, first_child=00000000, last_child=00000000 }
+0190: get_window_tree( handle=000103a2 )
+0190: get_window_tree() = 0 { parent=000102fa, owner=00000000, next_sibling=0001039e, prev_sibling=000103ba, first_sibling=000103ca, last_sibling=00020396, first_child=000103a6, last_child=000103b6 }
+0190: get_window_region( window=000103a6, surface=0 )
+0190: get_window_region() = 0 { visible_rect={0,0;260,447}, total_size=0, region={} }
+0190: set_window_pos( swp_flags=1817, paint_flags=0000, monitor_dpi=00000060, handle=000103a6, previous=00000000, window={0,0;260,447}, client={0,0;260,447}, valid={{0,0;260,447},{0,0;260,447},{0,0;260,447}} )
+0190: set_window_pos() = 0 { new_style=5000140d, new_ex_style=00000000, surface_win=000102fa }
+0190: get_window_region( window=000102fa, surface=0 )
+0190: get_window_region() = 0 { visible_rect={4,30;1596,896}, total_size=0, region={} }
+0190: get_window_region( window=000102fa, surface=1 )
+0190: get_window_region() = 0 { visible_rect={4,30;1596,896}, total_size=16, region={{4,30;1596,896}} }
+0190: get_window_children_from_point( parent=00010020, x=-1, y=-1, dpi=96 )
+0190: get_window_children_from_point() = 0 { count=0, children={} }
+0190: get_update_region( window=000103a2, from_child=00000000, flags=00000003 )
+0190: get_update_region() = 0 { child=000103a2, flags=00000000, total_size=16, region={{4,120;264,610}} }
+0190: get_window_tree( handle=000103a6 )
+0190: get_window_tree() = 0 { parent=000103a2, owner=00000000, next_sibling=000103aa, prev_sibling=00000000, first_sibling=000103a6, last_sibling=000103b6, first_child=000103a8, last_child=000103a8 }
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 8b3fc781
+uploaded debug-logs/mt5-stack-20261215-1718.txt
+===== STAGE: test-mt5 on authorized terminal (t+378s) =====
+--- test-mt5 (timeout 300, t+378s) ---
+MT5 bridge OK: 300 M15 bars, 1200 H1 bars; last closed M15 2026-12-15 08:45:00+00:00 UTC close 3699.13
+MT5 account: 510370736 @ FTMO-Server (đăng nhập tự động từ config.json)
+test-mt5 OK
+--- bridge.log (after-test) ---
+2026-12-15T08:49:08.825222+00:00 initialize: still running 204s
+2026-12-15T08:49:28.871980+00:00 initialize: portable attempt 2/3 start
+2026-12-15T08:52:52.627940+00:00 initialize: still running 427s
+2026-12-15T08:52:52.660473+00:00 initialize: portable attempt 2/3 -> False elapsed=427s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:53:12.711489+00:00 initialize: portable attempt 3/3 start
+2026-12-15T08:56:36.758481+00:00 initialize: still running 652s
+2026-12-15T08:56:36.760677+00:00 initialize: portable attempt 3/3 -> False elapsed=652s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:00:45.144039+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:04:03.154551+00:00 initialize: still running 198s
+2026-12-15T09:04:03.162430+00:00 initialize: portable attempt 1/3 -> False elapsed=198s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:04:23.198367+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:04:23.282552+00:00 initialize: portable attempt 2/3 -> False elapsed=218s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:04:33.182054+00:00 initialize: still running 228s
+2026-12-15T09:04:43.394060+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:04:43.647147+00:00 initialize: portable attempt 3/3 -> True elapsed=239s last_error=(1, 'Success')
+2026-12-15T09:15:45.305120+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:15:45.641051+00:00 initialize: portable attempt 1/3 -> True elapsed=0s last_error=(1, 'Success')
+2026-12-15T09:20:11.191192+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:21:55.562207+00:00 initialize: still running 104s
+2026-12-15T09:21:55.566101+00:00 initialize: portable attempt 1/3 -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T09:22:15.615717+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:26:40.197449+00:00 initialize: portable attempt 2/3 -> False elapsed=389s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:26:40.202664+00:00 initialize: still running 389s
+2026-12-15T09:27:00.217579+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:27:49.406779+00:00 initialize: portable attempt 3/3 -> False elapsed=458s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:27:49.425090+00:00 initialize: still running 458s
+2026-12-15T09:27:49.459660+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:27:49.515219+00:00 initialize: portable attempt 1/3 -> False elapsed=0s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:28:09.608838+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:28:10.187805+00:00 initialize: portable attempt 2/3 -> True elapsed=21s last_error=(1, 'Success')
+--- supervisor log tail (after-test) ---
+01e8: recv_socket() = ALERTED { wait=092c, options=00000000, nonblocking=0 }
+0190: select( flags=2, cookie=1000feac4, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={0064}}, contexts={} )
+0190: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+01e8: set_async_direct_result( handle=092c, information=0000000f, status=00000000, mark_pending=0 )
+01e4: *wakeup* signaled=0
+sock_reselect(0x3001105900): new mask 0
+01e8: set_async_direct_result() = 0 { handle=0000 }
+01e8: remove_completion( handle=0308, alertable=0 )
+01e8: remove_completion() = PENDING { ckey=00000000, cvalue=00000000, information=00000000, status=00000000, wait_handle=031c }
+01e4: get_thread_completion( )
+01e4: get_thread_completion() = 0 { ckey=00000000, cvalue=73540801d8, information=0000000f, status=00000000 }
+01e8: select( flags=2, cookie=1008fd364, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={031c}}, contexts={} )
+01e8: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+01e4: event_op( handle=0098, op=1 )
+02b0: *wakeup* signaled=0
+01e4: event_op() = 0 { state=0 }
+01e4: recv_socket( oob=0, async={handle=03d0,event=0000,iosb=7354080298,user=7008000b80,apc=00000000,apc_context=7354080298}, force_async=1 )
+sock_reselect(0x3001105900): new mask 3
+01e4: recv_socket() = PENDING { wait=0000, options=00000000, nonblocking=0 }
+02b0: event_op( handle=00cc, op=1 )
+02b0: event_op() = 0 { state=1 }
+02c0: *wakeup* signaled=TIMEOUT
+01e4: remove_completion( handle=0308, alertable=0 )
+01e4: remove_completion() = PENDING { ckey=00000000, cvalue=00000000, information=00000000, status=00000000, wait_handle=0314 }
+02b0: event_op( handle=0554, op=1 )
+02bc: *wakeup* signaled=0
+02b0: event_op() = 0 { state=0 }
+02c0: select( flags=2, cookie=102cfd414, timeout=+0.0047785, size=8, prev_apc=0000, result={}, data={WAIT,handles={0608}}, contexts={} )
+02c0: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02c4: *wakeup* signaled=TIMEOUT
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 1864ba46
+uploaded debug-logs/mt5-stack-20261215-1718.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 835f9514
+uploaded debug-logs/mt5-stack-20261215-1718.txt
+===== SUCCESS: backfill FTMO history (t+564s) =====
+Backfill XAUUSD M15,H1,D1 2024-01-01 -> 2026-12-15 vao /data/data/com.termux/files/home/DiamondX10Trading/data/history.db
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 220, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 208, in main
+    summary = run_backfill(adapter, store, symbol=symbol,
+                           timeframes=timeframes,
+                           start_epoch=start_epoch,
+                           end_epoch=end_epoch)
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 128, in run_backfill
+    bars = fetch_chunk_bars(adapter, symbol, timeframe,
+                            c_start, c_end)
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 84, in fetch_chunk_bars
+    raise ConnectionError(
+    ...<2 lines>...
+        f"{adapter.last_error()}")
+ConnectionError: MT5 bridge copy_rates_range returned None for XAUUSD M15 [1704067200, 1719619200): (-1, 'Terminal: Call failed')
+backfill EXIT:1 (t+590s)
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 2dcd37cd
+uploaded debug-logs/mt5-stack-20261215-1718.txt
+===== SUCCESS: backtest XA-AW1 (t+593s) =====
+Dang chay thang 05/2025...
+Dang chay thang 06/2025...
+Dang chay thang 07/2025...
+Dang chay thang 08/2025...
+Dang chay thang 09/2025...
+Dang chay thang 10/2025...
+Dang chay thang 11/2025...
+Dang chay thang 12/2025...
+Dang chay thang 01/2026...
+Dang chay thang 02/2026...
+Dang chay thang 03/2026...
+Dang chay thang 04/2026...
+Dang chay thang 05/2026...
+Dang chay thang 06/2026...
+Dang chay thang 07/2026...
+Dang chay thang 08/2026...
+Dang chay thang 09/2026...
+Dang chay thang 10/2026...
+Dang chay thang 11/2026...
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+backtest EXIT:0 (t+614s)
+--- backtest log tail ---
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1310, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1310, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1324, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'tzdata'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/__main__.py", line 68, in <module>
+    from .live import (
+    ...<15 lines>...
+    )
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/live.py", line 19, in <module>
+    from . import long_break_flat
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/long_break_flat.py", line 67, in <module>
+    ET = ZoneInfo("America/New_York")
+  File "/data/data/com.termux/files/usr/lib/python3.13/zoneinfo/_common.py", line 29, in load_tzdata
+    raise ZoneInfoNotFoundError(f"No time zone found with key {key}")
+zoneinfo._common.ZoneInfoNotFoundError: 'No time zone found with key America/New_York'
+==== 2026-11 ====
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/usr/lib/python3.13/zoneinfo/_common.py", line 12, in load_tzdata
+    path = resources.files(package_name).joinpath(resource_name)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/importlib/resources/_common.py", line 46, in wrapper
+    return func(anchor)
+  File "/data/data/com.termux/files/usr/lib/python3.13/importlib/resources/_common.py", line 56, in files
+    return from_package(resolve(anchor))
+                        ~~~~~~~^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/functools.py", line 934, in wrapper
+    return dispatch(args[0].__class__)(*args, **kw)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/importlib/resources/_common.py", line 82, in _
+    return importlib.import_module(cand)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1310, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1310, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1324, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'tzdata'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/__main__.py", line 68, in <module>
+    from .live import (
+    ...<15 lines>...
+    )
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/live.py", line 19, in <module>
+    from . import long_break_flat
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/long_break_flat.py", line 67, in <module>
+    ET = ZoneInfo("America/New_York")
+  File "/data/data/com.termux/files/usr/lib/python3.13/zoneinfo/_common.py", line 29, in load_tzdata
+    raise ZoneInfoNotFoundError(f"No time zone found with key {key}")
+zoneinfo._common.ZoneInfoNotFoundError: 'No time zone found with key America/New_York'
+XONG - 35 thang da chay xong. Xem ket qua trong backtest-xauusd-aw1-ftmo.log
+UPLOADED: debug-logs/backtest-aw1-20261215-1718.txt 8347cf34
+uploaded debug-logs/backtest-aw1-20261215-1718.txt
+===== FINAL STATE =====
+DONE=1 AUTH=1 SCAN_FTMO=1 (t+617s)
+port 18812 OPEN at end
+--- MT5 log 20261215.log (FULL, cap 12000 chars) ---
+﻿DM	0	05:23:10.976	Startup	successfully initialized from start config "C:\dx10-start.ini"
+MD	0	05:23:17.021	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JL	0	05:23:17.038	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+GG	0	05:23:17.038	Terminal	C:\Program Files\MetaTrader 5
+RF	0	05:23:17.038	Terminal	launched with C:\dx10-start.ini
+QO	0	05:23:17.131	MCP	started on 127.0.0.1:22346
+JI	0	05:23:20.522	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\EURUSD, last access time 2024.08.21 04:44
+RM	0	05:23:20.631	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\GBPUSD, last access time 2024.08.21 04:44
+HN	0	05:23:20.851	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDCHF, last access time 2024.08.21 04:44
+KQ	0	05:23:21.109	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDJPY, last access time 2024.08.21 04:44
+JF	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+NS	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+NE	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+LL	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+FJ	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+RG	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+FM	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+JJ	2	05:50:45.173	Terminal	terminal process already started
+EO	0	05:50:45.193	Terminal	exit with code 0
+HD	0	05:50:47.642	Terminal	stopped with 0
+QP	0	05:50:53.371	Terminal	shutdown with 0
+MR	2	05:54:08.131	Terminal	terminal process already started
+MG	0	05:54:08.149	Terminal	exit with code 0
+MM	0	05:54:08.781	Terminal	stopped with 0
+FH	0	05:54:09.760	Terminal	shutdown with 0
+DR	0	05:51:12.255	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	05:51:12.276	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+IL	0	05:51:12.276	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	05:51:12.382	MCP	started on 127.0.0.1:22346
+GE	0	06:21:01.037	Startup	successfully initialized from start config "C:\dx10-start.ini"
+FL	0	06:21:10.260	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+OG	0	06:21:10.278	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+ON	0	06:21:10.278	Terminal	C:\Program Files\MetaTrader 5
+JI	0	06:21:10.278	Terminal	launched with C:\dx10-start.ini
+LG	0	06:21:10.381	MCP	started on 127.0.0.1:22346
+MQ	0	07:21:24.610	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	07:21:24.638	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+QL	0	07:21:24.638	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	07:21:24.744	MCP	started on 127.0.0.1:22346
+RR	2	08:06:48.254	WebView2	couldn't find WebView2 Runtime
+MG	0	09:02:23.862	Broker	FTMO-Server2: no demo/preliminary groups on server side
+KM	0	09:02:23.995	Broker	FTMO-Server5: no demo/preliminary groups on server side
+EK	0	09:02:24.048	Broker	FTMO-Server5: no demo/preliminary groups on server side
+PS	0	09:02:24.095	Broker	FTMO-Demo: no demo/preliminary groups on server side
+GL	0	09:02:24.128	Broker	FTMO-Demo: no demo/preliminary groups on server side
+NE	0	09:02:24.298	Broker	FTMO-Server3: no demo/preliminary groups on server side
+JQ	0	09:02:24.365	Broker	FTMO-Server: no demo/preliminary groups on server side
+CK	0	09:02:24.423	Broker	FTMO-Server: no demo/preliminary groups on server side
+OD	1	09:03:29.558	Network	'510370736': connection to FTMO-Server lost
+HM	0	09:04:03.143	Network	'510370736': authorized on FTMO-Server
+JG	0	09:04:03.144	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.12 00:02:09
+HK	2	09:04:07.382	FTMO-Server	'510370736': error sending synchronization command
+LS	0	09:04:17.975	Network	'510370736': authorized on FTMO-Server
+JI	0	09:04:17.975	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:02:29
+RF	0	09:04:24.472	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+HH	0	09:04:24.472	Network	'510370736': trading has been enabled - hedging mode
+FO	0	09:04:24.472	Network	'510370736': balance management has been enabled
+JO	0	09:04:24.884	Network	'510370736': scanning network for access points
+IK	0	09:04:50.619	Network	'510370736': scanning network finished
+FL	2	09:25:04.123	Terminal	terminal process already started
+LH	0	09:25:04.137	Terminal	exit with code 0
+QN	0	09:25:04.668	Terminal	stopped with 0
+FM	0	09:25:06.282	Terminal	shutdown with 0
+IL	0	09:22:26.547	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+PD	0	09:22:26.579	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 70 / 107 Gb disk, GMT+0
+HO	0	09:22:26.579	Terminal	C:\Program Files\MetaTrader 5
+PO	0	09:22:26.881	MCP	started on 127.0.0.1:22346
+NH	1	09:25:43.708	Network	'510370736': connection to FTMO-Server lost
+FS	0	09:27:45.288	Network	'510370736': authorized on FTMO-Server through Access Server 1b
+IO	0	09:27:45.293	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:04:12
+PS	2	09:27:48.999	FTMO-Server	'510370736': error sending synchronization command
+CI	0	09:27:58.344	Network	'510370736': authorized on FTMO-Server through Access Server 2a
+PR	0	09:27:58.344	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:25:53
+LM	0	09:28:01.916	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+FE	0	09:28:01.916	Network	'510370736': trading has been enabled - hedging mode
+HR	0	09:28:01.916	Network	'510370736': balance management has been enabled
+IJ	0	09:28:03.592	Network	'510370736': scanning network for access points
+EL	0	09:28:22.265	Network	'510370736': scanning network finished
+
+--- Network/authorized/failed lines ---
+OD	1	09:03:29.558	Network	'510370736': connection to FTMO-Server lost
+HM	0	09:04:03.143	Network	'510370736': authorized on FTMO-Server
+JG	0	09:04:03.144	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.12 00:02:09
+LS	0	09:04:17.975	Network	'510370736': authorized on FTMO-Server
+JI	0	09:04:17.975	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:02:29
+RF	0	09:04:24.472	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+HH	0	09:04:24.472	Network	'510370736': trading has been enabled - hedging mode
+FO	0	09:04:24.472	Network	'510370736': balance management has been enabled
+JO	0	09:04:24.884	Network	'510370736': scanning network for access points
+IK	0	09:04:50.619	Network	'510370736': scanning network finished
+NH	1	09:25:43.708	Network	'510370736': connection to FTMO-Server lost
+FS	0	09:27:45.288	Network	'510370736': authorized on FTMO-Server through Access Server 1b
+IO	0	09:27:45.293	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:04:12
+CI	0	09:27:58.344	Network	'510370736': authorized on FTMO-Server through Access Server 2a
+PR	0	09:27:58.344	Network	'510370736': previous successful authorization performed from 149.199.100.250 on 2026.12.15 11:25:53
+LM	0	09:28:01.916	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+FE	0	09:28:01.916	Network	'510370736': trading has been enabled - hedging mode
+HR	0	09:28:01.916	Network	'510370736': balance management has been enabled
+IJ	0	09:28:03.592	Network	'510370736': scanning network for access points
+EL	0	09:28:22.265	Network	'510370736': scanning network finished
+--- servers.dat check (final) ---
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Config/servers.dat: 61464 bytes, hits: (none)
+servers.dat size grew past 40000: FTMO scan registered (size-growth signal)
+journal FTMO-Server mentions: 14
+journal Broker FTMO lines present: server scan registered
+SCAN_FTMO=1 (final)
+--- bridge.log (final) ---
+2026-12-15T08:49:28.871980+00:00 initialize: portable attempt 2/3 start
+2026-12-15T08:52:52.627940+00:00 initialize: still running 427s
+2026-12-15T08:52:52.660473+00:00 initialize: portable attempt 2/3 -> False elapsed=427s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:53:12.711489+00:00 initialize: portable attempt 3/3 start
+2026-12-15T08:56:36.758481+00:00 initialize: still running 652s
+2026-12-15T08:56:36.760677+00:00 initialize: portable attempt 3/3 -> False elapsed=652s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:00:45.144039+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:04:03.154551+00:00 initialize: still running 198s
+2026-12-15T09:04:03.162430+00:00 initialize: portable attempt 1/3 -> False elapsed=198s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:04:23.198367+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:04:23.282552+00:00 initialize: portable attempt 2/3 -> False elapsed=218s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:04:33.182054+00:00 initialize: still running 228s
+2026-12-15T09:04:43.394060+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:04:43.647147+00:00 initialize: portable attempt 3/3 -> True elapsed=239s last_error=(1, 'Success')
+2026-12-15T09:15:45.305120+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:15:45.641051+00:00 initialize: portable attempt 1/3 -> True elapsed=0s last_error=(1, 'Success')
+2026-12-15T09:20:11.191192+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:21:55.562207+00:00 initialize: still running 104s
+2026-12-15T09:21:55.566101+00:00 initialize: portable attempt 1/3 -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T09:22:15.615717+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:26:40.197449+00:00 initialize: portable attempt 2/3 -> False elapsed=389s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:26:40.202664+00:00 initialize: still running 389s
+2026-12-15T09:27:00.217579+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:27:49.406779+00:00 initialize: portable attempt 3/3 -> False elapsed=458s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:27:49.425090+00:00 initialize: still running 458s
+2026-12-15T09:27:49.459660+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:27:49.515219+00:00 initialize: portable attempt 1/3 -> False elapsed=0s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:28:09.608838+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:28:10.187805+00:00 initialize: portable attempt 2/3 -> True elapsed=21s last_error=(1, 'Success')
+2026-12-15T09:28:20.313176+00:00 initialize: already initialized, returning True
+--- supervisor log tail (final) ---
+0190: event_op( handle=0068, op=1 )
+0190: event_op() = 0 { state=1 }
+0190: select( flags=2, cookie=1000feac4, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={0064}}, contexts={} )
+0190: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02d8: *wakeup* signaled=TIMEOUT
+02c0: *wakeup* signaled=TIMEOUT
+02c4: *wakeup* signaled=TIMEOUT
+02d8: select( flags=2, cookie=1028fd414, timeout=+0.0043702, size=8, prev_apc=0000, result={}, data={WAIT,handles={0850}}, contexts={} )
+02d8: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02c0: select( flags=2, cookie=102cfd414, timeout=+0.0045403, size=8, prev_apc=0000, result={}, data={WAIT,handles={0608}}, contexts={} )
+02c0: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02c4: select( flags=2, cookie=102efd414, timeout=+0.0046760, size=8, prev_apc=0000, result={}, data={WAIT,handles={06b8}}, contexts={} )
+02c4: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02bc: *wakeup* signaled=TIMEOUT
+02c8: *wakeup* signaled=TIMEOUT
+02bc: select( flags=2, cookie=102afd414, timeout=+0.0046582, size=8, prev_apc=0000, result={}, data={WAIT,handles={0554}}, contexts={} )
+02bc: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02c8: select( flags=2, cookie=1030fd414, timeout=+0.0047932, size=8, prev_apc=0000, result={}, data={WAIT,handles={0770}}, contexts={} )
+02c8: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02d8: *wakeup* signaled=TIMEOUT
+02c0: *wakeup* signaled=TIMEOUT
+02c4: *wakeup* signaled=TIMEOUT
+02c0: select( flags=2, cookie=102cfd414, timeout=+0.0048526, size=8, prev_apc=0000, result={}, data={WAIT,handles={0608}}, contexts={} )
+02c0: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02d8: select( flags=2, cookie=1028fd414, timeout=+0.0049535, size=8, prev_apc=0000, result={}, data={WAIT,handles={0850}}, contexts={} )
+02d8: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02bc: *wakeup* signaled=TIMEOUT
+02c8: *wakeup* signaled=TIMEOUT
+02c4: select( flags=2, cookie=102efd414, timeout=+0.0040185, size=8, prev_apc=0000, result={}, data={WAIT,handles={06b8}}, contexts={} )
+02c4: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+--- screenshot final (t+617s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 118699 Dec 15 09:29 /tmp/mt5screen.png
+screenshot final saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1718-final.png 0ddc7f14
+uploaded debug-logs/mt5screen-20261215-1718-final.png
+--- processes at end (supervisor left running) ---
+u0_a297   4468  0.0  0.2 2281596 20216 ?       S     1970   0:29 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 phone_ta.py
+u0_a297   6969 10.4  0.2  21960 19500 ?        ts    1970   1:02 /usr/lib/wine/../../bin/wineserver
+u0_a297   7208  3.4  1.7 20957396 141572 pts/29 S<l  1970   0:19 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py
+u0_a297   7340 40.8  9.0 43504796 716528 pts/29 t<l  1970   3:43 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+u0_a297  15017  1.0  0.1 2673204 12460 pts/29  S     1970   2:29 /data/data/com.termux/files/usr/bin/proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash -lc 'Xvfb :55 -screen 0 1600x900x24'
+u0_a297  15026  1.3  0.2  29228 18488 pts/29   S     1970   3:26 Xvfb :55 -screen 0 1600x900x24
+===== END =====
+--- final upload ---
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 4dfc1701
+uploaded debug-logs/mt5-stack-20261215-1718.txt
+autorun EXIT:0
