@@ -1,9 +1,9 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-15T23:00:12.205724+00:00",
-  "cycle_time_utc": "2026-12-15T23:00:06.546513+00:00",
-  "stamp": "20261215-2300",
+  "updated_utc": "2026-12-15T23:15:12.211583+00:00",
+  "cycle_time_utc": "2026-12-15T23:15:06.053112+00:00",
+  "stamp": "20261215-2315",
   "indicators": {
     "sma10": 3710.495833333333,
     "sma30": 3702.9273529411767,
@@ -12,7 +12,7 @@
     "atr_pct": 0.0014518684035114736,
     "h1_trend": "up",
     "d1_trend": "down",
-    "d1_adx": 25.9735546030388
+    "d1_adx": 23.195668390358602
   },
   "ta_signal": "HOLD",
   "ta_reason": "ADX(14) (17.7) < adx_min 35 — not enough trend, no new orders",
