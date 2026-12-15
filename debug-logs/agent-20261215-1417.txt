@@ -1,0 +1,318 @@
+===== DX10 AGENT RUN 20261215-1417 =====
+f687f71 ta sync xauusd 20261215-0600: HOLD HELD (phone)
+8bc26fb v112 task011: terminal authorization via /config + xdotool GUI login fallback, bridge initialize portable retries (no bare fallback)
+c678b05 agent run 20261215-1345
+===== DX10 MT5 LOGIN STACK 20261215-1417 =====
+f687f71 ta sync xauusd 20261215-0600: HOLD HELD (phone)
+8bc26fb v112 task011: terminal authorization via /config + xdotool GUI login fallback, bridge initialize portable retries (no bare fallback)
+Tue Dec 15 14:17:55 +08 2026
+  "plugged": "PLUGGED_AC",
+  "status": "CHARGING",
+  "percentage": 97,
+--- processes ---
+u0_a297   4468  0.0  0.3 2296000 31556 ?       Sl    1970   0:23 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 phone_ta.py
+u0_a297  15017  0.6  0.3 2673204 24512 pts/29  S     1970   0:22 /data/data/com.termux/files/usr/bin/proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash -lc 'Xvfb :55 -screen 0 1600x900x24'
+u0_a297  15026  0.8  0.2  29228 17828 pts/29   S     1970   0:29 Xvfb :55 -screen 0 1600x900x24
+u0_a297  17517 13.4  0.2  21960 19016 ?        ts    1970   4:03 /usr/lib/wine/../../bin/wineserver
+u0_a297  17626  5.1  1.7 21578720 140728 pts/29 S<l  1970   1:31 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py
+u0_a297  17698  8.1  4.4 29673260 350648 pts/29 S<l  1970   2:22 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+--- port owner (S0) ---
+listen inodes: none
+--- bridge.log (S0) ---
+2026-12-15T03:23:13.843093+00:00 initialize: portable attempt start
+2026-12-15T03:26:26.217451+00:00 initialize: bare attempt start
+2026-12-15T03:27:30.708451+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.743554+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.755245+00:00 initialize: bare attempt start
+2026-12-15T03:28:35.220598+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:28:35.226113+00:00 initialize: portable attempt start
+2026-12-15T03:31:47.471259+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:31:47.495404+00:00 initialize: bare attempt start
+2026-12-15T03:32:51.823674+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:32:51.908846+00:00 initialize: portable attempt start
+2026-12-15T03:36:04.059679+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:36:04.085344+00:00 initialize: bare attempt start
+2026-12-15T03:37:08.520901+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:37:08.629004+00:00 initialize: portable attempt start
+2026-12-15T03:40:20.865051+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:40:20.897661+00:00 initialize: bare attempt start
+2026-12-15T05:48:59.859997+00:00 initialize: portable attempt start
+2026-12-15T05:50:44.074623+00:00 initialize: still running 104s
+2026-12-15T05:50:44.078897+00:00 initialize: portable -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T05:50:44.089843+00:00 initialize: bare attempt start
+2026-12-15T05:55:24.293909+00:00 initialize: still running 384s
+d=384s last_error=(-10005, 'IPC timeout')
+2026-12-15T05:55:39.384817+00:00 initialize: portable attempt start
+2026-12-15T06:06:35.829025+00:00 initialize: portable -> False elapsed=656s last_error=(-10005, 'IPC timeout')
+2026-12-15T06:06:35.831265+00:00 initialize: still running 656s
+2026-12-15T06:06:35.874512+00:00 initialize: bare attempt start
+2026-12-15T06:09:55.480940+00:00 initialize: bare -> False elapsed=856s last_error=(-10005, 'IPC timeout')
+2026-12-15T06:09:55.496196+00:00 initialize: still running 856s
+2026-12-15T06:15:45.101461+00:00 initialize: portable attempt start
+--- supervisor log tail (S0) ---
+no supervisor log yet
+--- MT5 log 20261215.log (FULL, cap 12000 chars) ---
+﻿DM	0	05:23:10.976	Startup	successfully initialized from start config "C:\dx10-start.ini"
+MD	0	05:23:17.021	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JL	0	05:23:17.038	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+GG	0	05:23:17.038	Terminal	C:\Program Files\MetaTrader 5
+RF	0	05:23:17.038	Terminal	launched with C:\dx10-start.ini
+QO	0	05:23:17.131	MCP	started on 127.0.0.1:22346
+JI	0	05:23:20.522	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\EURUSD, last access time 2024.08.21 04:44
+RM	0	05:23:20.631	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\GBPUSD, last access time 2024.08.21 04:44
+HN	0	05:23:20.851	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDCHF, last access time 2024.08.21 04:44
+KQ	0	05:23:21.109	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDJPY, last access time 2024.08.21 04:44
+JF	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+NS	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+NE	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+LL	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+FJ	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+RG	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+FM	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+JJ	2	05:50:45.173	Terminal	terminal process already started
+EO	0	05:50:45.193	Terminal	exit with code 0
+HD	0	05:50:47.642	Terminal	stopped with 0
+QP	0	05:50:53.371	Terminal	shutdown with 0
+MR	2	05:54:08.131	Terminal	terminal process already started
+MG	0	05:54:08.149	Terminal	exit with code 0
+MM	0	05:54:08.781	Terminal	stopped with 0
+FH	0	05:54:09.760	Terminal	shutdown with 0
+DR	0	05:51:12.255	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	05:51:12.276	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+IL	0	05:51:12.276	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	05:51:12.382	MCP	started on 127.0.0.1:22346
+
+--- Network/authorized/failed lines ---
+(none)
+--- MT5 config files (find) ---
+-rw-r--r--. 1 u0_a297 u0_a297 5908 Dec 15 13:54 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Config/settings.ini
+-rw-r--r--. 1 u0_a297 u0_a297 16262 Dec 15 13:53 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Config/terminal.ini
+-rw-r--r--. 1 u0_a297 u0_a297 586 Dec 14 22:47 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Config/common.ini
+-rw-r--r--. 1 u0_a297 u0_a297 37652 Dec 14 23:38 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Config/servers.dat
+-rw-r--r--. 1 u0_a297 u0_a297 4635 Dec 15 13:23 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Config/accounts.dat
+--- install dir top ---
+total 305711
+drwxr-xr-x. 10 u0_a297 u0_a297      3488 Dec 14 23:53 .
+drwxr-xr-x.  7 u0_a297 u0_a297      3488 Dec 14 21:26 ..
+drwxr-xr-x.  5 u0_a297 u0_a297      3488 Dec 14 22:47 Bases
+drwxr-xr-x.  3 u0_a297 u0_a297      3488 Dec 15 13:23 Config
+drwxr-xr-x. 12 u0_a297 u0_a297      3488 Dec 14 22:48 MQL5
+-rwxr-xr-x.  1 u0_a297 u0_a297  75490344 Dec 14 21:26 MetaEditor64.exe
+drwxr-xr-x.  5 u0_a297 u0_a297      3488 Dec 14 21:26 Profiles
+drwxr-xr-x.  2 u0_a297 u0_a297      3488 Dec 14 21:26 Sounds
+-rw-r--r--.  1 u0_a297 u0_a297    410598 Dec 14 21:26 Terminal.ico
+drwxr-xr-x.  3 u0_a297 u0_a297      3488 Dec 15 13:24 Tester
+drwxr-xr-x.  3 u0_a297 u0_a297      3488 Dec 14 22:47 llm-agent
+drwxr-xr-x.  2 u0_a297 u0_a297      3488 Dec 15 13:23 logs
+-rwxr-xr-x.  1 u0_a297 u0_a297  30029424 Dec 14 21:26 metatester64.exe
+-rwxr-xr-x.  1 u0_a297 u0_a297 182965120 Dec 14 21:26 terminal64.exe
+-rwxr-xr-x.  1 u0_a297 u0_a297  23784536 Dec 14 21:21 uninstall.exe
+--- xdotool / Xlib availability ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+xdotool MISSING
+/usr/bin/xwininfo
+proot info: vpid 1: terminated with signal 15
+--- screenshot s0 (t+62s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 91922 Dec 15 06:18 /tmp/mt5screen.png
+screenshot s0 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1417-s0.png acfa7ee1
+uploaded debug-logs/mt5screen-20261215-1417-s0.png
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt 598e7715
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+===== STAGE 1: revive Xvfb :55 =====
+Xvfb already running
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt d56948d0
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+===== STAGE 2: supervisor stack, terminal with /config login =====
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wineserver sockets cleared
+wine stack clear
+ini written: login 510370736 server FTMO-Server password_len 15
+bridge-copied
+supervisor written
+supervisor session pid: 20696
+wait port t+0s closed
+wait port t+15s closed
+wait port t+30s closed
+wait port t+45s closed
+port 18812 OPEN after ~60s
+port wait EXIT:0 (t+137s)
+0158: close_handle() = 0
+0158: close_handle( handle=00c8 )
+0158: close_handle() = 0
+0158: close_handle( handle=00d4 )
+0158: close_handle() = 0
+0158: close_handle( handle=00c0 )
+0158: close_handle() = 0
+0158: close_handle( handle=00a0 )
+0158: close_handle() = 0
+0158: get_thread_info( handle=fffffffe, access=00000000 )
+0158: get_thread_info() = 0 { pid=0134, tid=0158, teb=7ff40000, entry_point=6ffe4dcbf0, affinity=000000ff, exit_code=259, priority=8, base_priority=0, suspend_count=0, flags=00000000, desc_len=0, desc=L"" }
+0158: close_handle( handle=0000 )
+0158: close_handle() = INVALID_HANDLE
+0158: close_handle( handle=00d8 )
+0158: close_handle() = 0
+0158: get_object_info( handle=fffffffe )
+0158: get_object_info() = 0 { access=f3ffffff, ref_count=00000004, handle_count=00000000 }
+0158: dup_handle( src_process=ffffffff, src_handle=fffffffe, dst_process=ffffffff, access=00000042, attributes=00000000, options=00000000 )
+0158: dup_handle() = 0 { handle=00a0 }
+0158: get_thread_info( handle=00a0, access=00000000 )
+0158: get_thread_info() = 0 { pid=0134, tid=0158, teb=7ff40000, entry_point=6ffe4dcbf0, affinity=000000ff, exit_code=259, priority=8, base_priority=0, suspend_count=0, flags=00000000, desc_len=0, desc=L"" }
+0158: get_thread_info( handle=00a0, access=00000000 )
+0158: get_thread_info() = 0 { pid=0134, tid=0158, teb=7ff40000, entry_point=6ffe4dcbf0, affinity=000000ff, exit_code=259, priority=8, base_priority=0, suspend_count=0, flags=00000000, desc_len=0, desc=L"" }
+0158: close_handle( handle=00a0 )
+0158: close_handle() = 0
+0158: terminate_thread( handle=fffffffe, exit_code=0 )
+0158: terminate_thread() = 0 { self=1 }
+0158: select( flags=2, cookie=1010fd514, timeout=0, size=0, prev_apc=0000, result={}, data={}, contexts={} )
+0158: select() = TIMEOUT { apc_handle=0000, signaled=1, call={}, contexts={} }
+0158: *killed* exit_code=0
+--- screenshot s1 (t+137s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 313 Dec 15 06:20 /tmp/mt5screen.png
+screenshot s1 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1417-s1.png 03baab63
+uploaded debug-logs/mt5screen-20261215-1417-s1.png
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt 9d6edec4
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+===== STAGE 3: wait for /config authorization (420s) =====
+auth wait t+0s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+20s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+40s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+60s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+80s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+100s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+120s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+140s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+160s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+180s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+200s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+220s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+240s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+260s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+280s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+300s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+320s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+340s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+360s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+380s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+400s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait timed out after 420s
+wait_auth result AUTH=0 (t+565s)
+--- screenshot s2 (t+565s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 87846 Dec 15 06:27 /tmp/mt5screen.png
+screenshot s2 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1417-s2.png 60733170
+uploaded debug-logs/mt5screen-20261215-1417-s2.png
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt a24b4b88
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+===== STAGE 4: GUI login via xdotool =====
+xdotool missing: bounded apt install attempt (240s)
+Unpacking xdotool (1:3.20160805.1-5.1build1) ...
+Setting up libxdo3:arm64 (1:3.20160805.1-5.1build1) ...
+Setting up xdotool (1:3.20160805.1-5.1build1) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+proot info: vpid 1: terminated with signal 15
+password tmp file written, len 15
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+--- visible windows ---
+win 10485763 name=510370736 - FTMO-Server - Netting - EURUSD,H1 geo=Window 10485763   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+dialog window not found by geometry: fixed 1600x900 coords
+click password field 720,440
+type password from tmp file
+click save-password checkbox 680,493
+click OK 730,528
+gui login clicks done
+gui EXIT:0 (t+820s)
+password tmp file deleted
+--- screenshot s3 (t+820s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 88995 Dec 15 06:31 /tmp/mt5screen.png
+screenshot s3 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1417-s3.png 7232533e
+uploaded debug-logs/mt5screen-20261215-1417-s3.png
+auth wait t+0s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+20s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+40s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+60s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+80s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+100s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+120s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+140s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+160s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+180s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+200s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+220s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+240s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+260s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+280s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait timed out after 300s
+wait_auth result AUTH=0 (t+1124s)
+--- screenshot s4 (t+1124s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 88988 Dec 15 06:36 /tmp/mt5screen.png
+screenshot s4 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1417-s4.png 4ba487df
+uploaded debug-logs/mt5screen-20261215-1417-s4.png
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt 5acc14c1
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+ini-deleted
+--- MT5 log 20261215.log (FULL, cap 12000 chars) ---
+﻿DM	0	05:23:10.976	Startup	successfully initialized from start config "C:\dx10-start.ini"
+MD	0	05:23:17.021	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JL	0	05:23:17.038	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+GG	0	05:23:17.038	Terminal	C:\Program Files\MetaTrader 5
+RF	0	05:23:17.038	Terminal	launched with C:\dx10-start.ini
+QO	0	05:23:17.131	MCP	started on 127.0.0.1:22346
+JI	0	05:23:20.522	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\EURUSD, last access time 2024.08.21 04:44
+RM	0	05:23:20.631	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\GBPUSD, last access time 2024.08.21 04:44
+HN	0	05:23:20.851	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDCHF, last access time 2024.08.21 04:44
+KQ	0	05:23:21.109	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDJPY, last access time 2024.08.21 04:44
+JF	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+NS	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+NE	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+LL	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+FJ	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+RG	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+FM	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+JJ	2	05:50:45.173	Terminal	terminal process already started
+EO	0	05:50:45.193	Terminal	exit with code 0
+HD	0	05:50:47.642	Terminal	stopped with 0
+QP	0	05:50:53.371	Terminal	shutdown with 0
+MR	2	05:54:08.131	Terminal	terminal process already started
+MG	0	05:54:08.149	Terminal	exit with code 0
+MM	0	05:54:08.781	Terminal	stopped with 0
+FH	0	05:54:09.760	Terminal	shutdown with 0
+DR	0	05:51:12.255	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	05:51:12.276	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+IL	0	05:51:12.276	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	05:51:12.382	MCP	started on 127.0.0.1:22346
+GE	0	06:21:01.037	Startup	successfully initialized from start config "C:\dx10-start.ini"
+FL	0	06:21:10.260	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+OG	0	06:21:10.278	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+ON	0	06:21:10.278	Terminal	C:\Program Files\MetaTrader 5
+JI	0	06:21:10.278	Terminal	launched with C:\dx10-start.ini
+LG	0	06:21:10.381	MCP	started on 127.0.0.1:22346
+
+--- Network/authorized/failed lines ---
+(none)
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt d51fe299
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+===== STAGE 5: test-mt5 (initialize retry + login via bridge) =====
+--- test-mt5 (timeout 1000, t+1133s) ---
+autorun EXIT:124
