@@ -1,0 +1,5 @@
+DiamondX10 XA-AW1 backtest - chunk 3 (2025-07..2026-06), Task 019 20261215-1902
+Nguon: FTMO MT5 qua bridge dien thoai - data/history.db
+Rule: XA-AW1 - SMA 12/34, RSI mua 50-70 / ban 30-50, ADX>=35, ATR%>=0.0003, loc H1 BAT, 3 rule D1, cong khung gio thuc (2 rule hour_window neo mui gio), SL 3.0xATR, TP 2.5xSL, max hold 72, trailing TAT
+Config: config.aw1.yaml qua --config - von desk mo phong 2500 - risk 1.5 phan tram = 37.5 USD/lenh - R = P&L / 37.5
+Chunk 1 (2024-01..2024-06) is in debug-logs/backtest-aw1-20261215-1804.txt; chunk 2 (2024-07..2025-06) is in debug-logs/backtest-aw1-20261215-1831-p2.txt
