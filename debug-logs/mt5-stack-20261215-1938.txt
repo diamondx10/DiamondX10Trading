@@ -299,3 +299,16 @@ PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
 PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
 UPLOADED: debug-logs/backtest-aw1-20261215-1938-p4.txt 56205fc8
 uploaded debug-logs/backtest-aw1-20261215-1938-p4.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1938.txt 2fe0b2a8
+uploaded debug-logs/mt5-stack-20261215-1938.txt
+--- month 2026-11 start (t+428s) ---
+Dang chay thang 11/2026...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2026-11 EXIT:0 dur=93s (t+521s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1938-p4.txt 8db0c3e1
+uploaded debug-logs/backtest-aw1-20261215-1938-p4.txt
