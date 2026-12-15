@@ -1,0 +1,44 @@
+===== DX10 AGENT RUN 20261216-0101 =====
+f806760 ta event forex 20261215-1701: SELL BLOCKED-MARGIN
+aafb20e ta sync forex 20261215-1701: SELL BLOCKED-MARGIN
+de612b1 node heartbeat android-localhost active
+=== Task 030 numpy pin 20261216-0101 2026-12-15T17:01:21Z ===
+--- versions truoc khi sua ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 6969).
+--- pip install numpy<2 ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 6969).
+--- versions sau khi sua ---
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 6969).
+--- khoi dong lai bridge ---
+Bridge up.
+--- kiem chung order_check (Task 028 diag) ---
+=== Task 028 order-path diag 20261216-0102 2026-12-15T17:02:27Z ===
+initialize: True last_error: (1, 'Success')
+terminal_info: namespace(community_account=False, community_connection=False, connected=True, dlls_allowed=False, trade_allowed=False, tradeapi_disabled=False, email_enabled=False, ftp_enabled=False, notifications_enabled=False, mqid=True, build=6411, maxbars=100000, codepage=0, ping_last=182135, community_balance=0.0, retransmission=0.0, company='MetaQuotes Ltd.', name='MetaTrader 5', language='English', path='C:\\Program Files\\MetaTrader 5', data_path='C:\\Program Files\\MetaTrader 5', commondata_path='C:\\users\\root\\AppData\\Roaming\\MetaQuotes\\Terminal\\Common')
+trade_allowed (AutoTrading): False
+account: login 510370736 balance 10000.0 margin_free 10000.0 trade_allowed True
+--- EURUSD info trade_mode: 4 tick: namespace(time=1797354505, bid=1.07667, ask=1.07668, last=0.0, volume=0, time_msc=1797354505204, flags=1026, volume_real=0.0)
+  order_check EURUSD type=1 price=1.07667: None
+  last_error: (-2, 'Unnamed arguments not allowed')
+--- AUDUSD info trade_mode: 4 tick: namespace(time=1797354506, bid=0.64417, ask=0.6442, last=0.0, volume=0, time_msc=1797354506257, flags=1030, volume_real=0.0)
+  order_check AUDUSD type=0 price=0.6442: None
+  last_error: (-2, 'Unnamed arguments not allowed')
+--- history_deals_get epoch args ---
+deals: 0
+last_error: (1, 'Success')
+DONE=1
+diag exit: 0
+UPLOADED: debug-logs/orderpath-diag-20261216-0102.txt 01e9de66
+--- engine con song? ---
+engine alive
+DONE=1
+UPLOADED: debug-logs/numpy-fix-20261216-0101.txt 2e5d9b85
+autorun EXIT:0
