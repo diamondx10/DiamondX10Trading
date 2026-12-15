@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 045 (2026-12-16, v149): EA buoc 6 — GUI v2 khong
-# --sync, timeout tung lenh, mo Navigator + chup.
+# Task 046 (2026-12-16, v150): EA buoc 7 — do dinh dang
+# .chr + cau hinh Experts de gan EA khong can GUI.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task045_ea_step6.sh
+bash phone-ta/task046_ea_step7.sh
