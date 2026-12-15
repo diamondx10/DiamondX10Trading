@@ -153,3 +153,26 @@ FM	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
 
 --- Network/authorized/failed lines ---
 (none)
+UPLOADED: debug-logs/mt5-stack-20261215-1345.txt 0e7601bb
+uploaded debug-logs/mt5-stack-20261215-1345.txt
+===== STAGE 1: revive Xvfb :55 =====
+Xvfb already running
+--- Xvfb state ---
+u0_a297  15017  1.2  0.3 2673204 30060 pts/29  S     1970   0:18 /data/data/com.termux/files/usr/bin/proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash -lc 'Xvfb :55 -screen 0 1600x900x24'
+u0_a297  15026  1.5  0.2  29228 19464 pts/29   S     1970   0:24 Xvfb :55 -screen 0 1600x900x24
+total 7
+drwxrwxrwt. 2 u0_a297 u0_a297 3488 Dec 15 13:21 .
+drwxrwxrwt. 5 u0_a297 u0_a297 3488 Dec 15 13:35 ..
+srwxrwxrwx. 1 u0_a297 u0_a297    0 Dec 15 13:21 X55
+lrwxrwxrwx. 1 u0_a297 u0_a297 114 Dec 15 13:21 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp/.X55-lock -> /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/.l2s/.l2s..tX55-lock0006
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+X55 socket ACCEPTS
+--- screenshot s0 (t+98s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 126615 Dec 15 05:47 /tmp/mt5screen.png
+screenshot s0 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1345-s0.png 5ba42ad0
+uploaded debug-logs/mt5screen-20261215-1345-s0.png
