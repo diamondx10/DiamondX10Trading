@@ -1,15 +1,13 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 004 (2026-12-15): dismiss the MT5 first-run wizard.
-# The 07:36 screenshot proved the terminal is blocked by the
-# modal "Select a company to open an account with" dialog, so
-# every initialize() IPC-times-out (-10005) even warm. Task 004
-# dismisses the wizard via X11 automation, retests, restarts
-# the bridge with current code if needed, and as a last stage
-# relaunches the terminal with a /config auto-login ini built
-# from phone-ta/config.json. On "MT5 bridge OK" it runs
-# backfill + XA-AW1 backtest and uploads log + screenshots.
-# (Supersedes Task 003, whose warm branch would only repeat
-# the failing warm retry.)
+# Task 005 (2026-12-15): recover stranded 09:52 evidence and
+# dismiss the MT5 wizard hang-proof. The 09:52 run hung in its
+# dismiss stage until the agent cap killed it (EXIT:124) with
+# no upload; bridge still IPC-times-out (-10005), port 18812
+# OPEN, wizard screenshot unchanged (82238 bytes). Task 005
+# uploads the stranded files, probes X11 tools without apt-get,
+# dismisses via ctypes libX11/libXtst, uploads after every
+# stage, then one time-boxed test-mt5 (backfill + backtest on
+# "MT5 bridge OK"). All external calls use timeout -k.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task004_wizard.sh
+bash phone-ta/task005_recover.sh
