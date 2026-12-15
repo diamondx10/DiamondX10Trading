@@ -36,7 +36,7 @@ if [ ! -f data/history.db ]; then
   exit 1
 fi
 
-echo "DiamondX10 XA-AW1 backtest - 35 thang 01/2024-11/2026" > "$LOG"
+echo "DiamondX10 XA-AW1 backtest - thang: ${DX10_BACKTEST_MONTHS:-35 thang 01/2024-11/2026}" > "$LOG"
 echo "Nguon: FTMO MT5 qua bridge dien thoai - data/history.db" >> "$LOG"
 echo "Rule: XA-AW1 - SMA 12/34, RSI mua 50-70 / ban 30-50, ADX>=35, ATR%>=0.0003, loc H1 BAT, 3 rule D1, cong khung gio thuc (2 rule hour_window neo mui gio), SL 3.0xATR, TP 2.5xSL, max hold 72, trailing TAT" >> "$LOG"
 echo "Config: config.aw1.yaml qua --config - von desk mo phong 2500 - risk 1.5 phan tram = 37.5 USD/lenh - R = P&L / 37.5" >> "$LOG"
@@ -123,7 +123,7 @@ print(f"{y:04d}-{m:02d}-01 {y:04d}-{m:02d}-{calendar.monthrange(y, m)[1]:02d}")
 done
 
 echo "BACKTEST SUMMARY: months_ok=$MONTHS_OK months_failed=$MONTHS_FAILED failed_months=${FAILED_LIST:-none}" >> "$LOG"
-echo "XONG - 35 thang da chay xong. Xem ket qua trong $LOG" >> "$LOG"
+echo "XONG - cac thang da chay xong. Xem ket qua trong $LOG" >> "$LOG"
 echo "BACKTEST SUMMARY: months_ok=$MONTHS_OK months_failed=$MONTHS_FAILED"
 echo "XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh."
 if [ "$MONTHS_FAILED" -gt 0 ]; then
