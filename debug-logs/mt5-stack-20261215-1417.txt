@@ -121,3 +121,58 @@ UPLOADED: debug-logs/mt5-stack-20261215-1417.txt 598e7715
 uploaded debug-logs/mt5-stack-20261215-1417.txt
 ===== STAGE 1: revive Xvfb :55 =====
 Xvfb already running
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt d56948d0
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+===== STAGE 2: supervisor stack, terminal with /config login =====
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wineserver sockets cleared
+wine stack clear
+ini written: login 510370736 server FTMO-Server password_len 15
+bridge-copied
+supervisor written
+supervisor session pid: 20696
+wait port t+0s closed
+wait port t+15s closed
+wait port t+30s closed
+wait port t+45s closed
+port 18812 OPEN after ~60s
+port wait EXIT:0 (t+137s)
+0158: close_handle() = 0
+0158: close_handle( handle=00c8 )
+0158: close_handle() = 0
+0158: close_handle( handle=00d4 )
+0158: close_handle() = 0
+0158: close_handle( handle=00c0 )
+0158: close_handle() = 0
+0158: close_handle( handle=00a0 )
+0158: close_handle() = 0
+0158: get_thread_info( handle=fffffffe, access=00000000 )
+0158: get_thread_info() = 0 { pid=0134, tid=0158, teb=7ff40000, entry_point=6ffe4dcbf0, affinity=000000ff, exit_code=259, priority=8, base_priority=0, suspend_count=0, flags=00000000, desc_len=0, desc=L"" }
+0158: close_handle( handle=0000 )
+0158: close_handle() = INVALID_HANDLE
+0158: close_handle( handle=00d8 )
+0158: close_handle() = 0
+0158: get_object_info( handle=fffffffe )
+0158: get_object_info() = 0 { access=f3ffffff, ref_count=00000004, handle_count=00000000 }
+0158: dup_handle( src_process=ffffffff, src_handle=fffffffe, dst_process=ffffffff, access=00000042, attributes=00000000, options=00000000 )
+0158: dup_handle() = 0 { handle=00a0 }
+0158: get_thread_info( handle=00a0, access=00000000 )
+0158: get_thread_info() = 0 { pid=0134, tid=0158, teb=7ff40000, entry_point=6ffe4dcbf0, affinity=000000ff, exit_code=259, priority=8, base_priority=0, suspend_count=0, flags=00000000, desc_len=0, desc=L"" }
+0158: get_thread_info( handle=00a0, access=00000000 )
+0158: get_thread_info() = 0 { pid=0134, tid=0158, teb=7ff40000, entry_point=6ffe4dcbf0, affinity=000000ff, exit_code=259, priority=8, base_priority=0, suspend_count=0, flags=00000000, desc_len=0, desc=L"" }
+0158: close_handle( handle=00a0 )
+0158: close_handle() = 0
+0158: terminate_thread( handle=fffffffe, exit_code=0 )
+0158: terminate_thread() = 0 { self=1 }
+0158: select( flags=2, cookie=1010fd514, timeout=0, size=0, prev_apc=0000, result={}, data={}, contexts={} )
+0158: select() = TIMEOUT { apc_handle=0000, signaled=1, call={}, contexts={} }
+0158: *killed* exit_code=0
+--- screenshot s1 (t+137s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 313 Dec 15 06:20 /tmp/mt5screen.png
+screenshot s1 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1417-s1.png 03baab63
+uploaded debug-logs/mt5screen-20261215-1417-s1.png
