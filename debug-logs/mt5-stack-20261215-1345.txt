@@ -176,3 +176,109 @@ import-exit:0
 screenshot s0 saved (fresh)
 UPLOADED: debug-logs/mt5screen-20261215-1345-s0.png 5ba42ad0
 uploaded debug-logs/mt5screen-20261215-1345-s0.png
+UPLOADED: debug-logs/mt5-stack-20261215-1345.txt f50abe1c
+uploaded debug-logs/mt5-stack-20261215-1345.txt
+===== STAGE 2: single-supervisor stack (terminal + bridge, one proot session) =====
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+wineserver sockets cleared (both homes)
+wine stack clear
+bridge-copied
+supervisor written
+supervisor session pid: 17503
+wait port t+0s closed
+wait port t+15s closed
+wait port t+30s closed
+wait port t+45s closed
+wait port t+60s closed
+port 18812 OPEN after ~75s
+port wait EXIT:0 (t+187s)
+--- supervisor log (stage2) ---
+0138: ioctl() = PENDING { wait=0000, options=00000000, out_data={} }
+0138: select( flags=3, cookie=1000fec14, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={009c}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0158: ioctl( code=00120360, async={handle=00a8,event=0000,iosb=7c2b25f4b0,user=7bd4000ba0,apc=00000000,apc_context=00000000}, in_data={} )
+0158: ioctl() = 0 { wait=00bc, options=00000000, out_data={02,00,89,2a,7f,00,00,01,00,00,00,00,00,00,00,00} }
+0158: select( flags=2, cookie=1010fd454, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={00bc}}, contexts={} )
+0158: select() = 0 { apc_handle=0000, signaled=1, call={}, contexts={} }
+0158: ioctl( code=0001202f, async={handle=00a8,event=0000,iosb=7c2b25f4b0,user=7bd4000ba0,apc=00000000,apc_context=00000000}, in_data={00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00} )
+0158: ioctl() = 0 { wait=00bc, options=00000000, out_data={02,00,49,7c,7f,00,00,01,00,00,00,00,00,00,00,00} }
+0158: select( flags=2, cookie=1010fd454, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={00bc}}, contexts={} )
+0158: select() = 0 { apc_handle=0000, signaled=1, call={}, contexts={} }
+0024: get_mapping_info( handle=0090, access=00000002 )
+0024: get_mapping_info() = 0 { size=00001000, flags=08000000, shared_file=0000, name_len=0, total=0, image={}, name=L"", exp_name="" }
+0024: map_view( mapping=0090, access=00000002, base=72cfd40000, size=00001000, start=00000000 )
+0024: map_view() = 0
+0024: unmap_view( base=72cfd40000 )
+0024: unmap_view() = 0
+0158: create_semaphore( access=001f0003, initial=00000000, max=000186a0, objattr={rootdir=0000,attributes=00000080,sd={},name=L""} )
+0158: create_semaphore() = 0 { handle=00bc }
+0158: create_semaphore( access=001f0003, initial=00000000, max=000186a0, objattr={rootdir=0000,attributes=00000080,sd={},name=L""} )
+0158: create_semaphore() = 0 { handle=00c4 }
+0158: create_semaphore( access=001f0003, initial=00000000, max=000186a0, objattr={rootdir=0000,attributes=00000080,sd={},name=L""} )
+0158: create_semaphore() = 0 { handle=00c8 }
+0158: create_semaphore( access=001f0003, initial=00000000, max=000186a0, objattr={rootdir=0000,attributes=00000080,sd={},name=L""} )
+0158: create_semaphore() = 0 { handle=00d4 }
+0158: create_event( access=001f0003, manual_reset=1, initial_state=0, objattr={rootdir=0000,attributes=00000080,sd={},name=L""} )
+0158: create_event() = 0 { handle=00d8 }
+0158: ioctl( code=00012024, async={handle=00a8,event=00d8,iosb=7c2b2533a0,user=7bd4000ba0,apc=00000000,apc_context=00000000}, in_data={ff,ff,ff,ff,ff,ff,ff,7f,01,00,00,00,00,00,00,00,a8,00,00,00,00,00,00,00,99,00,00,00,00,00,00,00} )
+socket 0x30010d3a80 select event: 1
+completing poll for socket 0x30010d3a80, wanted 0x99 got 0x48
+sock_reselect(0x30010d3a80): new mask 1
+sock_reselect(0x30010d3a80): new mask 0
+sock_reselect(0x30010d3a80): new mask 0
+0158: ioctl() = 0 { wait=00dc, options=00000000, out_data={ff,ff,ff,ff,ff,ff,ff,7f,01,00,00,00,00,00,00,00,a8,00,00,00,00,00,00,00,08,00,00,00,00,00,00,00} }
+0158: select( flags=2, cookie=1010fd454, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={00dc}}, contexts={} )
+sock_reselect(0x30010d3a80): new mask 0
+0158: select() = 0 { apc_handle=0000, signaled=1, call={}, contexts={} }
+0158: get_handle_fd( handle=00a8 )
+0158: *fd* 00a8 -> 358
+0158: get_handle_fd() = 0 { type=3, cacheable=1, access=0012019f, options=00000000 }
+0158: recv_socket( oob=0, async={handle=00a8,event=00d8,iosb=7c2b25f340,user=7bd4000bd0,apc=00000000,apc_context=00000000}, force_async=0 )
+sock_reselect(0x30010d3a80): new mask 3
+sock_reselect(0x30010d3a80): new mask 0
+0158: recv_socket() = ALERTED { wait=00dc, options=00000000, nonblocking=0 }
+0158: set_async_direct_result( handle=00dc, information=00000000, status=00000000, mark_pending=0 )
+sock_reselect(0x30010d3a80): new mask 0
+0158: set_async_direct_result() = 0 { handle=0000 }
+0158: ioctl( code=00120330, async={handle=00a8,event=0000,iosb=7c2b25f500,user=7bd4000ba0,apc=00000000,apc_context=00000000}, in_data={02,00,00,00} )
+sock_reselect(0x30010d3a80): new mask ffffffff
+0158: ioctl() = 0 { wait=00dc, options=00000000, out_data={} }
+0158: select( flags=2, cookie=1010fd454, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={00dc}}, contexts={} )
+0158: select() = 0 { apc_handle=0000, signaled=1, call={}, contexts={} }
+0158: close_handle( handle=00a8 )
+0158: close_handle() = 0
+0024: get_mapping_info( handle=0090, access=00000002 )
+0024: get_mapping_info() = 0 { size=00001000, flags=08000000, shared_file=0000, name_len=0, total=0, image={}, name=L"", exp_name="" }
+0024: map_view( mapping=0090, access=00000002, base=72cfd40000, size=00001000, start=00000000 )
+0024: map_view() = 0
+0024: unmap_view( base=72cfd40000 )
+0024: unmap_view() = 0
+listen inodes: none
+--- MT5 log 20261215.log (tail) ---
+﻿DM	0	05:23:10.976	Startup	successfully initialized from start config "C:\dx10-start.ini"
+MD	0	05:23:17.021	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JL	0	05:23:17.038	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+GG	0	05:23:17.038	Terminal	C:\Program Files\MetaTrader 5
+RF	0	05:23:17.038	Terminal	launched with C:\dx10-start.ini
+QO	0	05:23:17.131	MCP	started on 127.0.0.1:22346
+JI	0	05:23:20.522	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\EURUSD, last access time 2024.08.21 04:44
+RM	0	05:23:20.631	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\GBPUSD, last access time 2024.08.21 04:44
+HN	0	05:23:20.851	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDCHF, last access time 2024.08.21 04:44
+KQ	0	05:23:21.109	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDJPY, last access time 2024.08.21 04:44
+JF	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+NS	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+NE	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+LL	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+FJ	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+RG	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+FM	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+
+--- screenshot s1 (t+188s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 313 Dec 15 05:48 /tmp/mt5screen.png
+screenshot s1 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1345-s1.png 24ed3ddf
+uploaded debug-logs/mt5screen-20261215-1345-s1.png
