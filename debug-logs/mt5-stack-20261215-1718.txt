@@ -285,3 +285,72 @@ test-mt5 FAILED
 0190: get_update_region() = 0 { child=000103a2, flags=00000000, total_size=16, region={{4,120;264,610}} }
 0190: get_window_tree( handle=000103a6 )
 0190: get_window_tree() = 0 { parent=000103a2, owner=00000000, next_sibling=000103aa, prev_sibling=00000000, first_sibling=000103a6, last_sibling=000103b6, first_child=000103a8, last_child=000103a8 }
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 8b3fc781
+uploaded debug-logs/mt5-stack-20261215-1718.txt
+===== STAGE: test-mt5 on authorized terminal (t+378s) =====
+--- test-mt5 (timeout 300, t+378s) ---
+MT5 bridge OK: 300 M15 bars, 1200 H1 bars; last closed M15 2026-12-15 08:45:00+00:00 UTC close 3699.13
+MT5 account: 510370736 @ FTMO-Server (đăng nhập tự động từ config.json)
+test-mt5 OK
+--- bridge.log (after-test) ---
+2026-12-15T08:49:08.825222+00:00 initialize: still running 204s
+2026-12-15T08:49:28.871980+00:00 initialize: portable attempt 2/3 start
+2026-12-15T08:52:52.627940+00:00 initialize: still running 427s
+2026-12-15T08:52:52.660473+00:00 initialize: portable attempt 2/3 -> False elapsed=427s last_error=(-10005, 'IPC timeout')
+2026-12-15T08:53:12.711489+00:00 initialize: portable attempt 3/3 start
+2026-12-15T08:56:36.758481+00:00 initialize: still running 652s
+2026-12-15T08:56:36.760677+00:00 initialize: portable attempt 3/3 -> False elapsed=652s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:00:45.144039+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:04:03.154551+00:00 initialize: still running 198s
+2026-12-15T09:04:03.162430+00:00 initialize: portable attempt 1/3 -> False elapsed=198s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:04:23.198367+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:04:23.282552+00:00 initialize: portable attempt 2/3 -> False elapsed=218s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:04:33.182054+00:00 initialize: still running 228s
+2026-12-15T09:04:43.394060+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:04:43.647147+00:00 initialize: portable attempt 3/3 -> True elapsed=239s last_error=(1, 'Success')
+2026-12-15T09:15:45.305120+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:15:45.641051+00:00 initialize: portable attempt 1/3 -> True elapsed=0s last_error=(1, 'Success')
+2026-12-15T09:20:11.191192+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:21:55.562207+00:00 initialize: still running 104s
+2026-12-15T09:21:55.566101+00:00 initialize: portable attempt 1/3 -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T09:22:15.615717+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:26:40.197449+00:00 initialize: portable attempt 2/3 -> False elapsed=389s last_error=(-10005, 'IPC timeout')
+2026-12-15T09:26:40.202664+00:00 initialize: still running 389s
+2026-12-15T09:27:00.217579+00:00 initialize: portable attempt 3/3 start
+2026-12-15T09:27:49.406779+00:00 initialize: portable attempt 3/3 -> False elapsed=458s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:27:49.425090+00:00 initialize: still running 458s
+2026-12-15T09:27:49.459660+00:00 initialize: portable attempt 1/3 start
+2026-12-15T09:27:49.515219+00:00 initialize: portable attempt 1/3 -> False elapsed=0s last_error=(-6, 'Terminal: Authorization failed')
+2026-12-15T09:28:09.608838+00:00 initialize: portable attempt 2/3 start
+2026-12-15T09:28:10.187805+00:00 initialize: portable attempt 2/3 -> True elapsed=21s last_error=(1, 'Success')
+--- supervisor log tail (after-test) ---
+01e8: recv_socket() = ALERTED { wait=092c, options=00000000, nonblocking=0 }
+0190: select( flags=2, cookie=1000feac4, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={0064}}, contexts={} )
+0190: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+01e8: set_async_direct_result( handle=092c, information=0000000f, status=00000000, mark_pending=0 )
+01e4: *wakeup* signaled=0
+sock_reselect(0x3001105900): new mask 0
+01e8: set_async_direct_result() = 0 { handle=0000 }
+01e8: remove_completion( handle=0308, alertable=0 )
+01e8: remove_completion() = PENDING { ckey=00000000, cvalue=00000000, information=00000000, status=00000000, wait_handle=031c }
+01e4: get_thread_completion( )
+01e4: get_thread_completion() = 0 { ckey=00000000, cvalue=73540801d8, information=0000000f, status=00000000 }
+01e8: select( flags=2, cookie=1008fd364, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={031c}}, contexts={} )
+01e8: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+01e4: event_op( handle=0098, op=1 )
+02b0: *wakeup* signaled=0
+01e4: event_op() = 0 { state=0 }
+01e4: recv_socket( oob=0, async={handle=03d0,event=0000,iosb=7354080298,user=7008000b80,apc=00000000,apc_context=7354080298}, force_async=1 )
+sock_reselect(0x3001105900): new mask 3
+01e4: recv_socket() = PENDING { wait=0000, options=00000000, nonblocking=0 }
+02b0: event_op( handle=00cc, op=1 )
+02b0: event_op() = 0 { state=1 }
+02c0: *wakeup* signaled=TIMEOUT
+01e4: remove_completion( handle=0308, alertable=0 )
+01e4: remove_completion() = PENDING { ckey=00000000, cvalue=00000000, information=00000000, status=00000000, wait_handle=0314 }
+02b0: event_op( handle=0554, op=1 )
+02bc: *wakeup* signaled=0
+02b0: event_op() = 0 { state=0 }
+02c0: select( flags=2, cookie=102cfd414, timeout=+0.0047785, size=8, prev_apc=0000, result={}, data={WAIT,handles={0608}}, contexts={} )
+02c0: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+02c4: *wakeup* signaled=TIMEOUT
