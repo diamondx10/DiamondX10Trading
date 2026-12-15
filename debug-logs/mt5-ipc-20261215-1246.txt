@@ -111,3 +111,45 @@ proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directo
 screenshot s0 saved
 UPLOADED: debug-logs/mt5screen-20261215-1246-s0.png 10b7cbb6
 uploaded debug-logs/mt5screen-20261215-1246-s0.png
+UPLOADED: debug-logs/mt5-ipc-20261215-1246.txt 4e73873c
+uploaded debug-logs/mt5-ipc-20261215-1246.txt
+===== STAGE 1: test-mt5 850s (running bridge) =====
+--- test-mt5 (timeout 850, t+7s) ---
+
+test-mt5 FAILED
+--- bridge.log (after-stage1) ---
+2026-12-15T03:06:34.801735+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:06:34.826933+00:00 initialize: portable attempt start
+2026-12-15T03:09:47.289272+00:00 initialize: bare attempt start
+2026-12-15T03:10:51.814684+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:10:51.825868+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:10:51.843182+00:00 initialize: bare attempt start
+2026-12-15T03:11:56.215224+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:15:45.101699+00:00 initialize: portable attempt start
+2026-12-15T03:18:57.376849+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:18:57.406011+00:00 initialize: bare attempt start
+2026-12-15T03:20:01.750377+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:20:01.843336+00:00 initialize: portable attempt start
+2026-12-15T03:23:13.823238+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:23:13.843093+00:00 initialize: portable attempt start
+2026-12-15T03:26:26.217451+00:00 initialize: bare attempt start
+2026-12-15T03:27:30.708451+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.743554+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.755245+00:00 initialize: bare attempt start
+2026-12-15T03:28:35.220598+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:28:35.226113+00:00 initialize: portable attempt start
+2026-12-15T03:31:47.471259+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:31:47.495404+00:00 initialize: bare attempt start
+2026-12-15T03:32:51.823674+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:32:51.908846+00:00 initialize: portable attempt start
+2026-12-15T03:36:04.059679+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:36:04.085344+00:00 initialize: bare attempt start
+2026-12-15T03:37:08.520901+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:37:08.629004+00:00 initialize: portable attempt start
+2026-12-15T03:40:20.865051+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:40:20.897661+00:00 initialize: bare attempt start
+--- bridge stdout logs ---
+-rw-------. 1 u0_a297 u0_a297 136 Dec 15 11:53 /data/data/com.termux/files/home/mt5-bridge-20261215-1134.log
+--- tail /data/data/com.termux/files/home/mt5-bridge-20261215-1134.log ---
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 15705).
