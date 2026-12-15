@@ -1,0 +1,4 @@
+== Android live (observe mac dinh) ==
+Python: Python 3.13.13
+MT5 + cau noi: dang chay (cong 18812).
+Khoi dong live engine (watchdog tu khoi dong lai khi crash).
