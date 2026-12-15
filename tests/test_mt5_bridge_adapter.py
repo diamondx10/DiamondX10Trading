@@ -279,6 +279,87 @@ def test_bridge_diag_order_check(adapter, bridge):
     assert report["D_order_send_zero"]["result"]["retcode"] == 10009
     assert fake.sent[-1]["volume"] == 0.0
     assert fake.sent[-1]["price"] == 0.0
+    assert report["ea_alive"] is False
+
+
+class FakeMT5TradeBroken(FakeMT5):
+    """Python trade API returns None (the -2 failure mode)."""
+
+    def order_check(self, req):
+        return None
+
+    def order_send(self, req):
+        return None
+
+    def last_error(self):
+        return (-2, "Unnamed arguments not allowed")
+
+
+def test_ea_fallback_when_python_trade_api_broken(tmp_path):
+    # DX10Exec EA path: bridge writes dx10_cmd.json, a fake EA
+    # thread answers dx10_result.json. order_check/order_send
+    # must return the EA result when the Python API gives None.
+    import json as _json
+    import os as _os
+    ea_dir = tmp_path / "Files"
+    ea_dir.mkdir()
+    (ea_dir / "dx10_alive.txt").write_text("1", encoding="utf-8")
+    seen = []
+
+    def fake_ea():
+        cmd_path = ea_dir / "dx10_cmd.json"
+        deadline = time.time() + 20
+        while time.time() < deadline:
+            if cmd_path.exists():
+                try:
+                    cmd = _json.loads(
+                        cmd_path.read_text(encoding="utf-8"))
+                except ValueError:
+                    time.sleep(0.05)
+                    continue
+                if seen and seen[-1] == cmd["id"]:
+                    time.sleep(0.05)
+                    continue
+                seen.append(cmd["id"])
+                result = {"id": cmd["id"], "retcode": 0,
+                          "deal": 0, "order": 0,
+                          "volume": cmd["volume"],
+                          "price": cmd["price"], "margin": 12.5,
+                          "margin_free": 9987.5,
+                          "balance": 10000.0, "equity": 10000.0,
+                          "comment": "ea ok"}
+                if cmd["kind"] == "send":
+                    result.update(retcode=10009, deal=888,
+                                  order=777)
+                (ea_dir / "dx10_result.json").write_text(
+                    _json.dumps(result), encoding="utf-8")
+            time.sleep(0.05)
+
+    ea_thread = threading.Thread(target=fake_ea, daemon=True)
+    ea_thread.start()
+    fake = FakeMT5TradeBroken()
+    server = bridge_server.make_server(
+        mt5_module=fake, secret=SECRET, port=0,
+        ea_files_dir=str(ea_dir))
+    thread = threading.Thread(target=server.start, daemon=True)
+    thread.start()
+    ad = MT5BridgeAdapter(port=server.port, secret=SECRET)
+    try:
+        assert ad.initialize()
+        request = {"action": 1, "symbol": "EURUSD", "volume": 0.01,
+                   "type": 1, "price": 1.0765, "sl": 0.0, "tp": 0.0,
+                   "deviation": 10, "magic": 20261216,
+                   "comment": "t", "type_time": 0,
+                   "type_filling": 1}
+        check = ad.order_check(request)
+        assert check.retcode == 0
+        assert check.margin == 12.5
+        sent = ad.order_send(request)
+        assert sent.retcode == 10009
+        assert sent.deal == 888
+    finally:
+        ad.shutdown()
+        server.close()
 
 
 def test_adapter_positions_materialize_for_engine(adapter):

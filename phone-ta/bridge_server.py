@@ -164,11 +164,14 @@ def _epoch_to_naive(epoch):
         tzinfo=None)
 
 
-def make_service_class(mt5_module, secret):
+def make_service_class(mt5_module, secret, ea_files_dir=None):
     """Build the whitelisted rpyc service class bound to an MT5 module.
 
     mt5_module: the real MetaTrader5 package (or a fake in tests).
     secret: shared secret every connection must present first.
+    ea_files_dir: MQL5/Files directory of the DX10Exec EA
+    file-command fallback (None = resolve from terminal_info
+    data_path at call time; tests pass a tmp dir).
     """
     if not secret:
         raise ValueError("bridge secret must not be empty")
@@ -191,6 +194,79 @@ def make_service_class(mt5_module, secret):
         _lock = lock
         _init_lock = init_lock
         _init_state = init_state
+        _ea_files_dir = ea_files_dir
+
+        # --- DX10Exec EA file-command fallback -------------------
+        # The Python trade API returns -2 for order_check/
+        # order_send under the FEX emulation stack (2026-12-16,
+        # all pip versions/marshalling ruled out). The EA
+        # executes natively in MQL5: bridge writes dx10_cmd.json
+        # into MQL5/Files, EA answers dx10_result.json.
+        def _ea_dir(self):
+            if self._ea_files_dir:
+                return self._ea_files_dir
+            try:
+                ti = self._call("terminal_info")
+                base = getattr(ti, "data_path", "") or ""
+            except Exception:  # noqa: BLE001
+                base = ""
+            if base:
+                import os as _os
+                return _os.path.join(base, "MQL5", "Files")
+            return r"C:\Program Files\MetaTrader 5\MQL5\Files"
+
+        def _ea_alive(self, ea_dir):
+            import os as _os
+            import time as _time
+            try:
+                mtime = _os.path.getmtime(
+                    _os.path.join(ea_dir, "dx10_alive.txt"))
+            except OSError:
+                return False
+            return (_time.time() - mtime) < 30
+
+        def _ea_call(self, kind, request, timeout_s=25.0):
+            """Run one EA command; return result dict or None."""
+            import os as _os
+            import time as _time
+            import uuid as _uuid
+            ea_dir = self._ea_dir()
+            if not self._ea_alive(ea_dir):
+                return None
+            cmd_id = _uuid.uuid4().hex
+            cmd = {
+                "id": cmd_id, "kind": kind,
+                "symbol": str(request.get("symbol") or ""),
+                "volume": float(request.get("volume") or 0.0),
+                "type": int(request.get("type") or 0),
+                "price": float(request.get("price") or 0.0),
+                "sl": float(request.get("sl") or 0.0),
+                "tp": float(request.get("tp") or 0.0),
+                "deviation": int(request.get("deviation") or 10),
+                "magic": int(request.get("magic") or 0),
+                "comment": str(request.get("comment") or ""),
+                "position": int(request.get("position") or 0),
+            }
+            tmp = _os.path.join(ea_dir, "dx10_cmd.tmp")
+            dst = _os.path.join(ea_dir, "dx10_cmd.json")
+            res_path = _os.path.join(ea_dir, "dx10_result.json")
+            try:
+                with open(tmp, "w", encoding="utf-8") as fh:
+                    fh.write(json.dumps(cmd))
+                _os.replace(tmp, dst)
+            except OSError:
+                return None
+            deadline = _time.time() + timeout_s
+            while _time.time() < deadline:
+                try:
+                    with open(res_path, encoding="utf-8") as fh:
+                        result = json.loads(fh.read())
+                    if result.get("id") == cmd_id:
+                        return result
+                except (OSError, ValueError):
+                    pass
+                _time.sleep(0.2)
+            return None
 
         def on_connect(self, conn):
             self._authed = False
@@ -368,14 +444,25 @@ def make_service_class(mt5_module, secret):
             # for older adapters.
             if isinstance(request, str):
                 request = json.loads(request)
-            return _materialize(self._call(
-                "order_check", _sanitize_request(request)))
+            req = _sanitize_request(request)
+            result = self._call("order_check", req)
+            if result is not None:
+                return _materialize(result)
+            # Python trade API unusable (-2): DX10Exec EA path.
+            ea = self._ea_call("check", req)
+            return None if ea is None else json.dumps(ea)
 
         def exposed_order_send(self, request):
             if isinstance(request, str):
                 request = json.loads(request)
-            return _materialize(self._call(
-                "order_send", _sanitize_request(request)))
+            req = _sanitize_request(request)
+            result = self._call("order_send", req)
+            if result is not None:
+                return _materialize(result)
+            kind = "close" if int(req.get("position") or 0) \
+                else "send"
+            ea = self._ea_call(kind, req)
+            return None if ea is None else json.dumps(ea)
 
         def exposed_diag_order_check(self, symbol="EURUSD"):
             """Diagnostic (Task 036): run order_check variants
@@ -415,6 +502,11 @@ def make_service_class(mt5_module, secret):
                 "type": 1, "price": price})
             run("D_order_send_zero", "order_send",
                 dict(base, volume=0.0, price=0.0, sl=0.0, tp=0.0))
+            ea_dir = self._ea_dir()
+            report["ea_alive"] = self._ea_alive(ea_dir)
+            if report["ea_alive"]:
+                report["ea_check"] = self._ea_call(
+                    "check", dict(base, sl=0.0, tp=0.0))
             ti = self._call("terminal_info")
             report["trade_allowed"] = bool(
                 getattr(ti, "trade_allowed", False))
@@ -526,7 +618,7 @@ def serve(mt5_module=None, secret=None, host=BRIDGE_HOST,
 
 
 def make_server(mt5_module=None, secret=None, host=BRIDGE_HOST,
-                port=BRIDGE_PORT):
+                port=BRIDGE_PORT, ea_files_dir=None):
     if mt5_module is None:
         import MetaTrader5 as mt5_module  # noqa: N813 — bridge-side only
     secret = secret if secret is not None else _load_secret()
@@ -535,7 +627,8 @@ def make_server(mt5_module=None, secret=None, host=BRIDGE_HOST,
             "MT5 bridge: no bridge secret found (env DX10_BRIDGE_SECRET, "
             "bridge_secret.txt, or bridge_secret in config.json). "
             "Refusing to serve an unauthenticated order-capable bridge.")
-    service = make_service_class(mt5_module, secret)
+    service = make_service_class(mt5_module, secret,
+                                 ea_files_dir=ea_files_dir)
     return ThreadedServer(
         service, hostname=host, port=int(port), reuse_addr=True,
         protocol_config={"allow_pickle": False,
