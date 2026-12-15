@@ -1,0 +1,12 @@
+=== Task 035 direct probe lan 3 20261216-0155 2026-12-15T17:55:24Z ===
+probe copied
+--- direct probe initialize(path=...) ---
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 15705).
+--- qua bridge de so sanh ---
+bridge initialize: True
+trade_allowed (AutoTrading): True
+bridge order_check: None
+bridge last_error: (-2, 'Unnamed arguments not allowed')
+engine alive
+DONE=1
