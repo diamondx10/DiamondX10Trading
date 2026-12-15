@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 055 (2026-12-16, v159): EA buoc 16 — expertmode=1
-# o ca Main indicator lan expert block, restart thuong,
-# cho 180s, doc log day du.
+# Task 056 (2026-12-16, v160): EA buoc 17 — gan ExpertMACD
+# mau cung dinh dang de phan biet loi dinh dang hay loi
+# file EA; chup Navigator chuan bi duong GUI.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task055_ea_step16.sh
+bash phone-ta/task056_ea_step17.sh
