@@ -1,0 +1,62 @@
+===== DX10 AGENT RUN 20261216-0048 =====
+0bcf292 ta sync forex 20261215-1647: HOLD HELD
+1d9e850 node heartbeat android-localhost active
+f6659da v130: muc 110(e) - tran lo ngay probe 10 USD + cong trong-ngay 05:45 SGT, lot giu 0.01 (Task 029 restart)
+=== Task 029 restart live 20261216-0048 2026-12-15T16:48:07Z ===
+--- dung engine cu ---
+engine cu da dung
+--- phong lai armed ---
+engine pid 8846
+uploader relaunched
+--- verify ---
+live_android alive: 1
+51:    daily_loss_cap_usd: 10
+52:    intraday_flat_sgt: 05:45
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 16:48:12] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 16:48:13] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+[live-android 16:48:14] bridge health OK: login 510370736 @ FTMO-Server, balance 10000.00, trade_mode 2 (accepted via allow_non_demo)
+[live-android 16:48:14] kill switch: off
+[live-android 16:48:16] node guard: node android-localhost is active — heartbeat claimed
+[live-android 16:48:17] components: live-xauusd, live-forex, listener, verdict-watch
+[live-android 16:48:17] live engine starting — Ctrl+C stops everything and releases the TA writer lock.
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started live-forex
+[live-forex] DiamondX10 LIVE [forex] — M15, symbols EURUSD, AUDUSD
+[live-forex] DEMO ACCOUNTS ONLY. Never places real orders.
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 699s until the next M15 bar boundary...
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-15 17:00 UTC
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 757s until the next M15 bar boundary...
+[listener] WARNING listener: AutoTrading is OFF in the MT5 terminal — [Place order] will be refused (retcode 10027) until Algo Trading is turned on (Tools → Options → Expert Advisors → Allow automated trading).
+[live-forex] Latest price AUDUSD: 0.64414
+[live-forex] Signal: HOLD — MR: RSI (43.8), deviation -0.28 ATR — no extreme to fade | patterns: 46 mau hinh tang, 82 mau hinh giam, 15 muc ho tro, 17 muc khang cu (score -0.28)
+[live-forex] HOLD signal — no order placed.
+[live-forex] Cycle forex M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 1 blocked, 0 errors.
+[live-forex] Waiting 835s until the next M15 bar boundary...
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started live-forex
+[live-forex] DiamondX10 LIVE [forex] — M15, symbols EURUSD, AUDUSD
+[live-forex] DEMO ACCOUNTS ONLY. Never places real orders.
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 699s until the next M15 bar boundary...
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-15 17:00 UTC
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 757s until the next M15 bar boundary...
+[listener] WARNING listener: AutoTrading is OFF in the MT5 terminal — [Place order] will be refused (retcode 10027) until Algo Trading is turned on (Tools → Options → Expert Advisors → Allow automated trading).
+armed marker: 1
+DONE=1
+UPLOADED: debug-logs/live-restart-20261216-0048.txt 831a3aaa
+autorun EXIT:0
