@@ -1,0 +1,42 @@
+{
+  "desk": "forex",
+  "symbol": "EURUSD",
+  "updated_utc": "2026-12-15T16:46:07.232208+00:00",
+  "cycle_time_utc": "2026-12-15T16:46:06.173206+00:00",
+  "stamp": "20261215-1646",
+  "indicators": {
+    "sma10": 1.0750600000000001,
+    "sma30": 1.0741580000000002,
+    "rsi": 79.94505494505215,
+    "adx": 22.810013224975876,
+    "atr_pct": 0.000642202322288609,
+    "h1_trend": null,
+    "d1_trend": null,
+    "d1_adx": null
+  },
+  "ta_signal": "SELL",
+  "ta_reason": "MR SELL: RSI (79.9) >= 70, deviation +2.00 ATR above SMA20 (1.07416)",
+  "fa": {
+    "direction": null,
+    "confidence": null,
+    "factor": 1.0,
+    "blocked": false,
+    "status": "probe-bypass"
+  },
+  "ai": null,
+  "gates": {
+    "kill_switch": false,
+    "session": true,
+    "market_closed": false,
+    "margin": false,
+    "trade_allowed": null
+  },
+  "decision": "BLOCKED-MARGIN",
+  "reason": "Insufficient margin to place demo order EURUSD SELL 0.01 lot @ 1.07568: could not check margin (order_check returned None)",
+  "price": 1.07568,
+  "sl": 1.0767160714285715,
+  "tp": 1.0741580000000002,
+  "volume": 0.01,
+  "risk_usd": null,
+  "pending_order_id": null
+}
