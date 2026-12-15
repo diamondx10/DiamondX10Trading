@@ -1,0 +1,8 @@
+=== live status 20261215-2348 2026-12-15T15:48:26Z ===
+--- processes ---
+31880 bash /data/data/com.termux/files/usr/bin/bash run-live.sh
+--- decisions log tail ---
+date,desk,symbol,action,reason,manager
+2026-12-15,LIVE,NODE-GUARD,NODE-GUARD-RELEASED,Node android-localhost released the active role (graceful shutdown) — the next node may claim immediately.,
+--- android-live log tail ---
+(no android-live log)
