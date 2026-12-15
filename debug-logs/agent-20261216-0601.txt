@@ -1,0 +1,47 @@
+===== DX10 AGENT RUN 20261216-0601 =====
+24a53c8 node heartbeat android-localhost active
+4ff7ec1 ta sync forex 20261215-2201: HOLD HELD
+139e318 node heartbeat android-localhost active
+=== Task 050 EA step11 20261216-0601 2026-12-15T22:01:14Z ===
+--- dung bridge + terminal ---
+--- sua expertmode=1 trong moi .chr co expert block ---
+expertmode=1: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr
+expertmode=1: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart01.chr
+expertmode=1: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart02.chr
+expertmode=1: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart03.chr
+expertmode=1: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart04.chr
+expertmode=1: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart03.chr
+--- viet StartUp config ---
+[StartUp]
+Expert=DX10Exec
+Symbol=EURUSD
+Period=16385
+ExpertParameters=
+ShutdownTerminal=0
+--- khoi dong terminal voi StartUp config + bridge ---
+error: expected absolute path: "--shm-helper"
+terminal-up
+Bridge up.
+--- dx10_alive ---
+no dx10 files yet
+no alive file
+--- diag ---
+initialize: True
+--- diag EURUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_alive": false, "trade_allowed": true}
+--- diag XAUUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_alive": false, "trade_allowed": true}
+trade_allowed (AutoTrading): True
+--- ea_probe ---
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+probe exit: 0
+--- log Experts MT5 ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+0	2026.12.15 19:34:17.876	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 20458 ms elapsed, cpu='X64 Regular'
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step11-20261216-0601.txt 194ec8cf
+autorun EXIT:0
