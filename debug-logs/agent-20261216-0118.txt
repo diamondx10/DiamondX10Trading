@@ -1,0 +1,45 @@
+===== DX10 AGENT RUN 20261216-0118 =====
+370d839 live status 20261216-0118
+e1494fc node heartbeat android-localhost active
+7b0a86d v134: autotrading_on.sh - tim cua so MT5 nhieu cach (ten/FTMO/pid), windowfocus cho Xvfb khong WM, in danh sach cua so khi that bai
+=== Task 031 numpy pin lan 2 20261216-0118 2026-12-15T17:18:38Z ===
+--- dung bridge truoc ---
+--- numpy hien tai ---
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+numpy 2.4.6
+--- pip install numpy<2 ---
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] WowBox64 arm64 v0.4.1 (Hangover 11.4) with Dynarec built on Mar 15 2026 14:35:29
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+    Uninstalling numpy-2.4.6:
+      Successfully uninstalled numpy-2.4.6
+Successfully installed numpy-1.26.4
+numpy sau pip: 1.26.4
+numpy da <2
+--- mo lai bridge ---
+Bridge up.
+--- chan doan order_check ---
+=== Task 028 order-path diag 20261216-0126 2026-12-15T17:26:55Z ===
+initialize: True last_error: (1, 'Success')
+terminal_info: namespace(community_account=False, community_connection=False, connected=True, dlls_allowed=False, trade_allowed=False, tradeapi_disabled=False, email_enabled=False, ftp_enabled=False, notifications_enabled=False, mqid=True, build=6411, maxbars=100000, codepage=0, ping_last=174732, community_balance=0.0, retransmission=0.0, company='MetaQuotes Ltd.', name='MetaTrader 5', language='English', path='C:\\Program Files\\MetaTrader 5', data_path='C:\\Program Files\\MetaTrader 5', commondata_path='C:\\users\\root\\AppData\\Roaming\\MetaQuotes\\Terminal\\Common')
+trade_allowed (AutoTrading): False
+account: login 510370736 balance 10000.0 margin_free 10000.0 trade_allowed True
+--- EURUSD info trade_mode: 4 tick: namespace(time=1797355986, bid=1.07654, ask=1.0765500000000001, last=0.0, volume=0, time_msc=1797355986024, flags=1028, volume_real=0.0)
+  order_check EURUSD type=1 price=1.07654: None
+  last_error: (-2, 'Unnamed arguments not allowed')
+--- AUDUSD info trade_mode: 4 tick: namespace(time=1797355990, bid=0.64398, ask=0.644, last=0.0, volume=0, time_msc=1797355990055, flags=1026, volume_real=0.0)
+  order_check AUDUSD type=0 price=0.644: None
+  last_error: (-2, 'Unnamed arguments not allowed')
+--- history_deals_get epoch args ---
+deals: 0
+last_error: (1, 'Success')
+DONE=1
+diag exit: 0
+UPLOAD FAILED: HTTP Error 409: Conflict
+upload failed: orderpath-diag-20261216-0126.txt
+--- engine ---
+engine alive
+DONE=1
+UPLOADED: debug-logs/numpy-fix2-20261216-0118.txt ad949d3b
+autorun EXIT:0
