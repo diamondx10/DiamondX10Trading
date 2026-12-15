@@ -1,0 +1,49 @@
+===== DX10 AGENT RUN 20261216-0509 =====
+8073ba2 node heartbeat android-localhost active
+546bb13 node heartbeat android-localhost active
+c7b9097 v151: Task 047 - EA buoc 8: chen <expert> DX10Exec vao chart EURUSD (.chr UTF-16LE), restart terminal+bridge, kiem chung EA (alive/diag/ea_probe)
+=== Task 047 EA step8 20261216-0509 2026-12-15T21:09:40Z ===
+--- dung bridge + terminal, chen expert block ---
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart01.chr: symbol=GBPUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart02.chr: symbol=GBPUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart03.chr: symbol=GBPUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart04.chr: symbol=GBPUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr: symbol=EURUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart02.chr: symbol=USDCHF
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart03.chr: symbol=GBPUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart04.chr: symbol=USDJPY
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart01.chr: symbol=EURUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart02.chr: symbol=EURUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart03.chr: symbol=EURUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart04.chr: symbol=EURUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart01.chr: symbol=USDJPY
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart02.chr: symbol=GBPUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart03.chr: symbol=EURUSD
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart04.chr: symbol=USDCHF
+backup: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr.bak-dx10
+expert block inserted: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr
+attach exit: 0
+--- khoi dong terminal + bridge ---
+error: expected absolute path: "--shm-helper"
+terminal-up
+Bridge up.
+--- dx10_alive ---
+no dx10 files yet
+no alive file
+--- diag ---
+initialize: True
+--- diag EURUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_alive": false, "trade_allowed": true}
+--- diag XAUUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_alive": false, "trade_allowed": true}
+trade_allowed (AutoTrading): True
+--- ea_probe ---
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+probe exit: 0
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step8-20261216-0509.txt 9959122c
+autorun EXIT:0
