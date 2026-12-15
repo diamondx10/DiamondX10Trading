@@ -1,0 +1,18 @@
+===== DX10 AGENT RUN 20261216-0155 =====
+4f8cfac node heartbeat android-localhost active
+dd64adf v138: Task 035 - probe order_check lan 3 voi initialize(path=terminal) nhu bridge (Task 034 IPC timeout do khac phien wineserver)
+be4d674 node heartbeat android-localhost active
+=== Task 035 direct probe lan 3 20261216-0155 2026-12-15T17:55:24Z ===
+probe copied
+--- direct probe initialize(path=...) ---
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 15705).
+--- qua bridge de so sanh ---
+bridge initialize: True
+trade_allowed (AutoTrading): True
+bridge order_check: None
+bridge last_error: (-2, 'Unnamed arguments not allowed')
+engine alive
+DONE=1
+UPLOADED: debug-logs/ordercheck-probe3-20261216-0155.txt 4f2bf3bf
+autorun EXIT:0
