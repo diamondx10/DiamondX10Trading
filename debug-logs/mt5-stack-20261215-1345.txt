@@ -282,3 +282,93 @@ import-exit:0
 screenshot s1 saved (fresh)
 UPLOADED: debug-logs/mt5screen-20261215-1345-s1.png 24ed3ddf
 uploaded debug-logs/mt5screen-20261215-1345-s1.png
+UPLOADED: debug-logs/mt5-stack-20261215-1345.txt bfc68f26
+uploaded debug-logs/mt5-stack-20261215-1345.txt
+===== STAGE 3: test-mt5 (initialize + login via bridge) =====
+--- test-mt5 (timeout 500, t+193s) ---
+
+test-mt5 FAILED
+--- bridge.log (after-test) ---
+2026-12-15T03:15:45.101699+00:00 initialize: portable attempt start
+2026-12-15T03:18:57.376849+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:18:57.406011+00:00 initialize: bare attempt start
+2026-12-15T03:20:01.750377+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:20:01.843336+00:00 initialize: portable attempt start
+2026-12-15T03:23:13.823238+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:23:13.843093+00:00 initialize: portable attempt start
+2026-12-15T03:26:26.217451+00:00 initialize: bare attempt start
+2026-12-15T03:27:30.708451+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.743554+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:27:30.755245+00:00 initialize: bare attempt start
+2026-12-15T03:28:35.220598+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:28:35.226113+00:00 initialize: portable attempt start
+2026-12-15T03:31:47.471259+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:31:47.495404+00:00 initialize: bare attempt start
+2026-12-15T03:32:51.823674+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:32:51.908846+00:00 initialize: portable attempt start
+2026-12-15T03:36:04.059679+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:36:04.085344+00:00 initialize: bare attempt start
+2026-12-15T03:37:08.520901+00:00 initialize: bare -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:37:08.629004+00:00 initialize: portable attempt start
+2026-12-15T03:40:20.865051+00:00 initialize: portable -> False last_error=(-10005, 'IPC timeout')
+2026-12-15T03:40:20.897661+00:00 initialize: bare attempt start
+2026-12-15T05:48:59.859997+00:00 initialize: portable attempt start
+2026-12-15T05:50:44.074623+00:00 initialize: still running 104s
+2026-12-15T05:50:44.078897+00:00 initialize: portable -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T05:50:44.089843+00:00 initialize: bare attempt start
+2026-12-15T05:55:24.293909+00:00 initialize: still running 384s
+d=384s last_error=(-10005, 'IPC timeout')
+2026-12-15T05:55:39.384817+00:00 initialize: portable attempt start
+--- bridge stdout logs ---
+-rw-------. 1 u0_a297 u0_a297 192 Dec 15 13:30 /data/data/com.termux/files/home/mt5-bridge-20261215-1321.log
+-rw-------. 1 u0_a297 u0_a297 192 Dec 15 13:01 /data/data/com.termux/files/home/mt5-bridge-20261215-1246.log
+-rw-------. 1 u0_a297 u0_a297 136 Dec 15 11:53 /data/data/com.termux/files/home/mt5-bridge-20261215-1134.log
+--- tail /data/data/com.termux/files/home/mt5-bridge-20261215-1321.log ---
+=== bridge start 20261215-1321 2026-12-15T05:30:06Z ===
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 15131).
+--- tail /data/data/com.termux/files/home/mt5-bridge-20261215-1246.log ---
+=== bridge start 20261215-1246 2026-12-15T05:01:32Z ===
+wine: a wine server seems to be running, but I cannot connect to it.
+   You probably need to kill that process (it might be pid 15705).
+--- supervisor log tail (after-test) ---
+0188: select() = 0 { apc_handle=0000, signaled=1, call={}, contexts={} }
+0188: get_thread_completion( )
+0188: get_thread_completion() = 0 { ckey=00000002, cvalue=7d51b35f00, information=00000010, status=00000000 }
+0188: read( async={handle=03d8,event=0000,iosb=7d51b35f00,user=3000116bb0,apc=00000000,apc_context=7d51b35f00}, pos=00000000 )
+0188: read() = PENDING { wait=0000, options=00000000, data={} }
+0188: remove_completion( handle=03c4, alertable=0 )
+0188: remove_completion() = PENDING { ckey=00000000, cvalue=00000000, information=00000000, status=00000000, wait_handle=03d4 }
+0188: select( flags=2, cookie=100afd364, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={03d4}}, contexts={} )
+0188: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0168: *wakeup* signaled=0
+0168: get_message( flags=1cff0001, get_win=00000000, get_first=00000000, get_last=ffffffff, hw_id=00000000, wake_mask=00000040, changed_mask=00001cff, internal=00000000 )
+0168: get_message() = 0 { win=0001032e, msg=00000113, wparam=075bccfe, lparam=00000000, type=6, x=800, y=450, time=0877e3be, total=0, data={} }
+0138: *wakeup* signaled=TIMEOUT
+0168: event_op( handle=0068, op=1 )
+0168: event_op() = 0 { state=1 }
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0048856, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0168: set_queue_mask( wake_mask=00000000, changed_mask=00000000, poll_events=0 )
+0168: set_queue_mask() = 0 { wake_bits=00000000, changed_bits=00000000 }
+021c: *wakeup* signaled=TIMEOUT
+0168: get_message( flags=1cff0001, get_win=00000000, get_first=00000000, get_last=ffffffff, hw_id=00000000, wake_mask=00000040, changed_mask=00001cff, internal=00000000 )
+0168: get_message() = PENDING { win=00000000, msg=00000000, wparam=00000000, lparam=00000000, type=0, x=0, y=0, time=00000000, total=0, data={} }
+021c: select( flags=2, cookie=1010fd414, timeout=+0.0048843, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0168: event_op( handle=0068, op=1 )
+0168: event_op() = 0 { state=1 }
+0168: select( flags=2, cookie=1000feac4, timeout=infinite, size=8, prev_apc=0000, result={}, data={WAIT,handles={0064}}, contexts={} )
+0168: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0138: *wakeup* signaled=TIMEOUT
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0048896, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+021c: *wakeup* signaled=TIMEOUT
+021c: select( flags=2, cookie=1010fd414, timeout=+0.0048907, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+0138: *wakeup* signaled=TIMEOUT
+021c: *wakeup* signaled=TIMEOUT
+0138: select( flags=2, cookie=1000fec14, timeout=+0.0047020, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+0138: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
+021c: select( flags=2, cookie=1010fd414, timeout=+0.0047871, size=8, prev_apc=0000, result={}, data={WAIT,handles={0050}}, contexts={} )
+021c: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
