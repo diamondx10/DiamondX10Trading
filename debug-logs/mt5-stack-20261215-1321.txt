@@ -376,3 +376,13 @@ wine: a wine server seems to be running, but I cannot connect to it.
 === bridge start 20261215-1246 2026-12-15T05:01:32Z ===
 wine: a wine server seems to be running, but I cannot connect to it.
    You probably need to kill that process (it might be pid 15705).
+UPLOADED: debug-logs/mt5-stack-20261215-1321.txt 5738ba09
+uploaded debug-logs/mt5-stack-20261215-1321.txt
+--- screenshot s2 (t+835s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 126633 Dec 15 05:35 /tmp/mt5screen.png
+screenshot s2 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1321-s2.png 6d19a843
+uploaded debug-logs/mt5screen-20261215-1321-s2.png
