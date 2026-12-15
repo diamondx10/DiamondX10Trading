@@ -256,3 +256,71 @@ RR	2	08:06:48.254	WebView2	couldn't find WebView2 Runtime
 
 --- Network/authorized/failed lines ---
 (none)
+UPLOADED: debug-logs/mt5-stack-20261215-1648.txt 080aed6f
+uploaded debug-logs/mt5-stack-20261215-1648.txt
+===== STAGE 4: GUI login, verified dialog only (t+77s) =====
+password tmp file written, len 15
+attempt A: expand Accounts, double-click account row
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+click Accounts expander (16,348)
+double-click account row (90,366)
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting - EURUSD,H1 geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+--- screenshot g1 (t+87s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 86615 Dec 15 08:49 /tmp/mt5screen.png
+screenshot g1 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1648-g1.png 5ebf25fe
+uploaded debug-logs/mt5screen-20261215-1648-g1.png
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+DIALOG NOT VERIFIED: password NOT typed (blind typing forbidden)
+attempt B: Accounts menu, Login to Trade Account
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+right-click Accounts (58,348), click 2nd menu item (150,380) = Login to Trade Account
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting - EURUSD,H1 geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+--- screenshot g2 (t+100s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 86645 Dec 15 08:49 /tmp/mt5screen.png
+screenshot g2 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1648-g2.png 66d26a8d
+uploaded debug-logs/mt5screen-20261215-1648-g2.png
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+DIALOG NOT VERIFIED: password NOT typed (blind typing forbidden)
+attempt C: File menu, Login to Trade Account
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+File menu (24,41), Down x3 Return = Login to Trade Account
+--- visible windows ---
+win 12582915 name=510370736 - FTMO-Server - Netting - EURUSD,H1 geo=Window 12582915   Position: 4,30 (screen: 0)   Geometry: 1592x866 
+--- screenshot g3 (t+114s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 86627 Dec 15 08:50 /tmp/mt5screen.png
+screenshot g3 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1648-g3.png 4a1ebf0e
+uploaded debug-logs/mt5screen-20261215-1648-g3.png
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+DIALOG NOT VERIFIED: password NOT typed (blind typing forbidden)
+gui EXIT:3 (t+118s)
+password tmp file deleted
+preok screenshot missing
+--- screenshot s3 (t+118s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 86625 Dec 15 08:50 /tmp/mt5screen.png
+screenshot s3 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1648-s3.png 1545068d
+uploaded debug-logs/mt5screen-20261215-1648-s3.png
+gui dialog not verified: auth poll skipped, screenshots carry the evidence
