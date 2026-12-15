@@ -2,140 +2,116 @@
   "desk": "xauusd",
   "analyst": "Yuling Pan",
   "direction": "sell",
-  "confidence": 0.55,
+  "confidence": 0.5,
   "drivers": [
-    "Hawkish regime intact: Fed raised 25bp last week, dots at 4.50-4.75% by end-2027, Musalem (Mon) wants a few more hikes through spring (Reuters 2026-12-15; FXStreet 2026-12-15)",
-    "Bounce capped: spot $3,697.55 at dump, Tuesday high $3,711.7 still about $38 below the broken $3,750 floor; FXStreet frames the rebound as bearish consolidation with a stronger dollar keeping upside in check (FXStreet 2026-12-15)",
-    "Monday's driver stack still standing: possible renewed US-Iran attacks lifted oil, inflation worries and the dollar (Nasdaq 2026-12-14); $3,650-$3,660 support has held but not been reclaimed from above",
-    "Official-sector headline: RBA sold almost half its gold reserves, first divestment in nearly 30 years (FT 2026-12-15), mechanical in nature but a bearish market signal"
+    "Hawkish Fed regime intact: 25bp hike last week, dots imply about two more hikes by end-2027, Musalem hikes-through-spring, over 80% January hike pricing (Reuters and FXStreet, 2026-12-15)",
+    "Spot $3,708.98 still about $41 below the broken $3,750 floor; bounce capped at $3,711.7 with no follow-through buying (FXStreet, 2026-12-15)",
+    "Global tightening stack this week: ECB, Bank of England and Bank of Japan all expected to raise rates, dollar near a 21-month high (Reuters, 2026-12-15)",
+    "Bearish-consolidation framing: rebound into a stronger dollar and hawkish Fed keeping upside in check ahead of PPI (FXStreet, 2026-12-15)"
   ],
   "risks": [
-    "Yield easing is real support: 2-year Treasury yield on a fifth straight decline powered the near-1% rebound (Reuters 2026-12-15); a soft core PPI tonight would extend it toward $3,750 and beyond",
-    "PPI fork is binary and close: 21:30 SGT print, core and PCE-feeding components decide January hike pricing; Exness map in Reuters coverage puts a soft print toward $3,800, a strong one toward $3,550",
-    "2027 institutional backdrop stays bullish (Goldman medium-to-long-term constructive, end-2027 bank targets $4,600-$5,250), so downside is a pullback inside a longer bid, not a trend collapse",
-    "Williams speech (02:15 SGT) and G20/Trump-Xi dinner headlines tonight can move the dollar either way"
+    "US yields easing for a fifth session (2-year toward 4.73%) powered the 1% bounce and could extend it on a soft core PPI (Reuters, 2026-12-15)",
+    "$3,650-$3,660 support has held repeatedly; downside momentum is exhausting above it (Reuters, 2026-12-15)",
+    "PPI at 21:30 SGT is a binary fork thirty minutes after this round: soft core toward $3,800, strong print toward $3,550 (Reuters, 2026-12-15)",
+    "UBS holds a $5,000 end-2027 target, calls gold oversold with support near $3,500; crowded long-dollar positioning leaves upside-surprise room (UBS via Investing.com, 2026-12-01)"
   ],
-  "note": "Kathy (macro): No macro_policy-beat items reached this round's intake, so my read is carried by the macro content inside the gold items and it has not changed: the Fed raised 25bp last week, the dots sit at 4.50-4.75% by end-2027, Musalem said on Monday the Fed needs a few more increases through the spring, and markets bet on back-to-back hikes starting January (Reuters and FXStreet, 2026-12-15). The one genuine macro counterweight is the yield slide, the 2-year on a fifth straight decline, which is what powered today's bounce. Tonight's PPI at 21:30 SGT is the fork: core and the PCE-feeding components decide whether January hike pricing survives. Mini-conclusion: bearish regime, strength moderate, most important item the Musalem hikes-through-spring restatement inside both fresh wires. Yumi (gold market): The market bounced nearly 1% to $3,700.72 by 0852 GMT after Monday's near-2% fall to $3,653.89 (Reuters, 2026-12-15), with Nasdaq confirming yields fell across the curve, but the bounce stalled at a $3,711.7 high and spot had slipped back to $3,697.55 by this dump, still about $52 below the broken $3,750 floor. FXStreet's European-session read is the honest one: bid tone above $3,700, no follow-through, bearish backdrop. The $3,650-$3,660 support has now held repeatedly, and Monday's Iran-oil-inflation driver stack (Nasdaq, 2026-12-14) is partly unwinding as oil eases, which caps how bearish the near term can be before PPI. The FT's RBA reserve-sale story is standing context, mechanical rather than a price view. Screened out: USA Today price recap, StoneX correlation piece and the Investing.com dollar headline as duplicates of drivers already carried. Mini-conclusion: mildly bullish bounce inside a bearish structure, strength weak-to-moderate, most important item Reuters on yields easing ahead of PPI. Rich (recommendations): The freshest institutional framing is FXStreet's: rebound into bearish consolidation, stronger dollar and hawkish Fed keeping upside in check, lean -1. FOREX.com's two-trades piece arrived headline-only and is scored 0 rather than guessed. The standing map is unchanged: Kitco's pullback framework (resistance $3,801.55-$3,831.89, paths $3,685-$3,690 and $3,650-$3,660) still holds, Goldman stays bullish medium-to-long term, and my search found no fresh institutional call today; the end-2027 bank targets remain JPMorgan $4,600, Goldman $4,650, UBS and BofA $5,000, Morgan Stanley $5,250, all cut in November as hike expectations rose, which is expectations backdrop, not a near-term driver. CNBC's 2027 framing still leads with dollar and rates weighing on metals. Livemint and Times of India prediction pieces are content-farm noise, flagged and scored 0; OceanaGold's rare-earth story is corporate noise, screened. Mini-conclusion: bearish near term, bullish 2027 backdrop, strength moderate, most important item FXStreet's bearish-consolidation framing. Synthesis: SELL held, confidence 0.55 (55%), down one step from 0.60. Điểm hướng FA: 0.507 (50.7%); the FA-SCORE-1 formula gives direction neutral with Độ tin cậy 0.79 (79%), against the team's SELL at 0.55 (55%). The divergence is mechanical and named: this round's intake carried no macro_policy items, so Kathy's beat dropped out and the formula redistributed weight to Yumi's bounce-positive beat (0.560) over Rich's 0.415; the hawkish macro evidence (Musalem, dots, January hike pricing) sits inside the Reuters and FXStreet items and is only partly captured by their leans. Items that moved the score most: Reuters +1 and Nasdaq's yield rebound +1 lifting Yumi, FXStreet's bearish-consolidation -1 and CNBC -1 weighing Rich down, Nasdaq's standing -2 on the Iran-oil stack anchoring the bearish side. The team holds SELL because nothing structural changed: the bounce capped at $3,711.7, spot is back under $3,700 at $3,697.55, and the $3,750 floor remains broken; confidence is trimmed because the yield easing is real, $3,650 has held repeatedly, and tonight's PPI is a binary fork 90 minutes away. Dịch (Mai Hoa): quẻ Thiên Lôi Vô Vọng (số 25), hào động 6, quẻ biến Trạch Lôi Tùy (số 17) — Vô Vọng warns against forcing matters with ulterior intent, and its top line, acting when the time is exhausted, counsels restraint rather than pressing a move at the extreme; Tùy, following, says adapt to the time and rest when night comes. Yuling's Dịch lean: balanced-waiting with bearish caution — do not chase the bounce or press the short into the print; let PPI disclose, then follow. What would change the call: a soft core PPI lifting gold through a sustained $3,750 reclaim flips the desk neutral, and a close above $3,756-$3,771 challenges toward $3,800; a strong print with acceptance below $3,650 extends toward $3,639 then $3,620, with $3,550 the strong-print marker. Spot $3,697.55.",
-  "created_utc": "2026-12-15T12:02:26+00:00",
+  "note": "Kathy (macro): No macro_policy-beat items reached this round's intake again, so my read is carried by the macro content inside the gold items, and the regime has not changed: the Fed raised 25bp last week to 4.00-4.25%, the end-2027 dots imply about two more hikes, Musalem said on Monday the Fed needs a few more increases through the spring, and futures price over an 80% chance of another hike in January (Reuters and FXStreet, 2026-12-15). The dollar sits near a 21-month high and the ECB, Bank of England and Bank of Japan are all expected to raise rates this week, a global tightening stack that keeps gold's opportunity cost high. The genuine counterweight is the yield slide: the 2-year yield is on a fifth straight decline toward 4.73% and the 2s10s curve has flattened to its flattest since December 2024, which is what powered today's bounce and signals tightening is largely priced. Tonight's PPI at 21:30 SGT, thirty minutes from this round, is the fork: headline is expected soft on energy, so core and the PCE-feeding components decide whether January hike pricing survives. Mini-conclusion: bearish regime, strength moderate but softening at the margin, most important item the Musalem hikes-through-spring restatement carried inside both fresh wires. Yumi (gold market): The bounce held into the US open: Reuters' updated wire has gold gaining 1% as US yields ease ahead of the inflation data, spot $3,708.98 in this dump, above $3,700 for the whole European afternoon and about $55 above Monday's $3,653.89 low, with Nasdaq confirming yields fell across the curve (Reuters and Nasdaq, 2026-12-15). The structure has not repaired: FXStreet's European-session read still stands, bid tone above $3,700 with no follow-through buying amid a bearish fundamental backdrop, and spot remains about $41 below the broken $3,750 floor. The $3,650-$3,660 support has now held repeatedly, and oil easing keeps unwinding part of Monday's Iran-oil-inflation driver stack, which caps near-term downside momentum before PPI. The FT's RBA reserve-sale story remains standing context, mechanical rebalancing rather than a price view. Screened out: USA Today price recaps, the StoneX correlation piece and duplicate dollar headlines as repeats of drivers already carried. Mini-conclusion: bounce-positive near term inside a bearish structure, strength weak-to-moderate, most important item Reuters on yields easing into PPI. Rich (recommendations): The freshest institutional item is UBS's 2027 precious-metals outlook, thin in the intake and deepened by search: end-2027 target held at $5,000, but the 2027 average trimmed from $4,800 to $4,600 and end-2026 cut from $4,500 to $4,250, gold rated Attractive and called technically oversold with meaningful support near $3,500 and a sideways-first path (UBS via Investing.com and Kitco, 2026-12-01). That is a bullish 2027 floor with near-term cuts, lean +1 as expectations backdrop, not a near-term driver. FXStreet's framing remains the honest near-term map: rebound into bearish consolidation, stronger dollar and hawkish Fed keeping upside in check, lean -1. The standing map is unchanged: Kitco's pullback-before-recovery framework, Goldman bullish medium-to-long term, CNBC's 2027 outlook still led by dollar and rates weighing on metals. FOREX.com's two-trades piece is headline-only and scored 0 rather than guessed. My targeted search found no fresh institutional call today beyond the UBS outlook already in the intake; as an unverified-external note, Bank of America's December fund-manager survey reports a record net 33% calling gold undervalued with long US dollar the most crowded trade, which marks positioning as stretched and leaves room for an upside surprise on a soft PPI. Livemint and Times of India prediction pieces are content-farm noise, flagged and scored 0; OceanaGold's rare-earth story is corporate noise, screened. Mini-conclusion: bearish near term, bullish 2027 backdrop, strength moderate, most important item FXStreet's bearish-consolidation framing against UBS's trimmed-but-held $5,000. Synthesis: SELL held, confidence 0.50 (50%), down one step from 0.55. Điểm hướng FA: 0.471 (47.1%); the FA-SCORE-1 formula gives direction neutral with Độ tin cậy 0.76 (76%), against the team's SELL at 0.50 (50%). The divergence is mechanical and named: this round's intake again carried no macro_policy items, so Kathy's beat dropped out and the formula redistributed weight between Yumi's 0.474 and Rich's 0.464; the bearish macro regime (Musalem, the dots, January hike pricing, three more central-bank hikes this week) sits inside the Reuters, FXStreet and Investing.com items and is only partly captured by their leans. Items that moved the score most: Reuters +1 and Nasdaq's yield rebound +1 lifting Yumi, the fresh Investing.com firmer-dollar item -1 and FXStreet's uncommitted-bulls -1 pulling her back, UBS +1 against FXStreet's bearish-consolidation -1 and Kitco -1 in Rich's beat. The team holds SELL because nothing structural changed since 20:00: spot at $3,708.98 is still about $41 below the broken $3,750 floor, the $3,750 reclaim flip condition is unmet, and the tightening regime is intact; confidence is trimmed to the weakest sell grade because the bounce has now held above $3,700 for hours, yields have eased five sessions, $3,650 support keeps holding, positioning is crowded long-dollar, and PPI lands thirty minutes after this round as a binary fork. Dịch (Mai Hoa): quẻ Thiên Phong Cấu (số 44), hào động 1, quẻ biến Thuần Càn (số 1) — Cấu is a sudden, powerful encounter: a single yin line intrudes at the base of a strong heaven structure, and its first line counsels tying the intruder to a brake early rather than grasping what arrives unbidden; the change to Thuần Càn says the underlying structure remains strong and perseverance in what is right is favoured. Yuling's Dịch lean: balanced-waiting with bearish caution — do not grasp at the bounce that arrived unbidden, hold the established stance, and let the PPI encounter disclose whether the intruding line gains ground or is checked at the root. What would change the call: a soft core PPI lifting gold through a sustained $3,750 reclaim flips the desk neutral, and a close above $3,756-$3,771 challenges toward $3,800; a strong print with acceptance below $3,650 extends toward $3,639 then $3,620, with $3,550 the strong-print marker. Spot $3,708.98.",
+  "created_utc": "2026-12-15T12:59:50+00:00",
   "news_impacts": [
     {
       "news_id": "6ae5dc41594e3d3308aa8b684b639f0b",
       "impact": "positive",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Yumi] [Reuters, 2026-12-15] Spot gold rose nearly 1% to $3,700.72 by 0852 GMT after Monday's near-2% fall, as softer US Treasury yields supported bullion ahead of PPI at 1330 GMT; the 2-year yield headed for a fifth straight decline, the 10-year was flat. Why it matters: yield easing lowers the opportunity cost of holding gold and powered today's bounce, but Pepperstone's Dilin Wu warns a headline PPI drop driven by energy with sticky core would keep Fed tightening bets intact, and Musalem's hikes-through-spring line is repeated inside the same piece. The read: a real but conditional bounce, capped until PPI discloses core inflation; lean +1.",
+      "confidence": 0.5,
+      "summary": "[Yumi] [Reuters, 2026-12-15] Updated wire: gold gains 1% as US yields ease ahead of the inflation data, spot $3,708.98 in this dump after Monday's $3,653.89 low, PPI due 1330 GMT. Why it matters: the fifth straight decline in the 2-year yield lowers gold's opportunity cost and powered the bounce, but the same wire carries Musalem's hikes-through-spring line and Exness's fork, soft print toward $3,800, strong toward $3,550. The read: a real but conditional bounce, capped below $3,750 until core PPI discloses; lean +1.",
       "affected_symbol": null
     },
     {
       "news_id": "f14bf75ec098b248d5286c3ecddde7f4",
       "impact": "positive",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Yumi] [Nasdaq, 2026-12-15] Gold prices edged higher on Tuesday after falling sharply in the previous session, as yields fell across the curve. Why it matters: confirms the yield-led character of the rebound rather than fresh safe-haven or physical buying. The read: supportive near-term colour, same driver as Reuters, not an independent bullish catalyst; lean +1.",
+      "confidence": 0.5,
+      "summary": "[Yumi] [Nasdaq, 2026-12-15] Gold rebounds as yields fall across the curve, edging higher on Tuesday after Monday's sharp fall. Why it matters: confirms the yield-easing driver behind the bounce is curve-wide, not a single tenor. The read: near-term support for the bounce, no structural repair while spot stays below $3,750; lean +1.",
       "affected_symbol": null
     },
     {
       "news_id": "df734a7a6ba5b19b3e89af8ca156d9be",
-      "impact": "neutral",
+      "impact": "negative",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Yumi] [FXStreet, 2026-12-15] Gold held a bid tone above $3,700 through the first half of the European session but lacked follow-through buying amid a bearish fundamental backdrop; sliding yields cap the dollar rally, while the dot plot at 4.50-4.75% by end-2027 (nine members seeing two hikes, eight seeing three) keeps hawkish headwinds in place. Why it matters: the session's own price action shows buyers uncommitted at $3,700. The read: yield support and hawkish regime cancel out; lean 0.",
+      "confidence": 0.5,
+      "summary": "[Yumi] [FXStreet, 2026-12-15] Gold bulls seem uncommitted near $3,700 amid Fed hike bets and a stronger USD: bid tone above $3,700 through the European session but no follow-through buying amid a bearish fundamental backdrop, dots at 4.50-4.75% by end-2027. Why it matters: names the cap on the bounce, hawkish expectations favour USD bulls and keep creating headwinds. The read: bounce-positive price action, bearish structure; lean -1.",
       "affected_symbol": null
     },
     {
-      "news_id": "57705a0e3c4126e68a4546eb05192e7d",
-      "impact": "positive",
+      "news_id": "619a18486b0f5dd10ea108707e9b5e79",
+      "impact": "negative",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Yumi] [Investing.com, 2026-12-15] Headline-only item: gold rises as oil eases ahead of the US inflation gauge. Why it matters: cheaper oil feeds a softer headline PPI expectation, part of today's bounce logic. The read: thin item, directionally supportive but carries no core-inflation information; lean +1.",
+      "confidence": 0.5,
+      "summary": "[Yumi] [Investing.com, 2026-12-15] Gold falls amid a firmer dollar as eyes turn to global central banks after the hawkish Fed (thin intake item, deepened by search against the same-day Bloomberg wire: dollar at its highest since April 2025, ECB, Bank of England and Bank of Japan expected to raise rates this week). Why it matters: a synchronised global tightening week keeps real-rate pressure on a non-yielding asset. The read: regime headwind intact into the US session; lean -1.",
       "affected_symbol": null
     },
     {
       "news_id": "36752ea8d4f375d81daa91a1fdee7a32",
       "impact": "negative",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Yumi] [FT, 2026-12-15] Australia's central bank sold almost half its gold reserves, its first divestment in nearly 30 years, as a weak currency prompted redistribution of forex holdings. Why it matters: a large official-sector sale is a bearish headline for the gold market, though the desk's earlier deep read established it was a mechanical reserve rebalance to a 10% benchmark, explicitly not a price view. The read: standing bearish context, fading weight; lean -1.",
+      "confidence": 0.5,
+      "summary": "[Yumi] [FT, 2026-12-15] Australia's central bank sold about 36 tonnes of gold, nearly half its reserves, its first divestment in nearly 30 years, to rebalance forex holdings toward a 10% benchmark. Why it matters: a rare official-sector sale reads hawkish at the margin, though the bank states it is mechanical rebalancing, explicitly not a price view, and regular buying or selling will follow to hold the benchmark. The read: standing mild headwind, not a driver; lean -1.",
       "affected_symbol": null
     },
     {
-      "news_id": "9850c82ffc4f7d96790c50e4a34a9812",
-      "impact": "negative",
+      "news_id": "57705a0e3c4126e68a4546eb05192e7d",
+      "impact": "positive",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Yumi] [Nasdaq, 2026-12-14] Gold tumbled on Monday as fresh concerns over a possible restart of US attacks on Iran lifted crude oil, renewed oil-linked inflation worries and raised the dollar's value against gold. Why it matters: this was the trigger stack behind Monday's near-2% fall to $3,653.89; today's oil easing partially unwinds it, which is why the bounce exists. The read: standing bearish driver, still the reason the $3,750 floor broke; lean -2.",
+      "confidence": 0.5,
+      "summary": "[Yumi] [Investing.com, 2026-12-15] Gold rises as oil eases ahead of the US inflation gauge (thin headline item). Why it matters: softer oil trims the energy-led inflation impulse that helped sink gold on Monday and supports the soft-headline PPI expectation. The read: a small offset to the bearish stack, already partly in the bounce; lean +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "2e62123a8e698b244c9bb033f7326640",
+      "impact": "positive",
+      "direction": "sell",
+      "confidence": 0.5,
+      "summary": "[Rich] [Investing.com, 2026-12-01] UBS 2027 precious-metals outlook (thin intake item, deepened by search): end-2027 gold target held at $5,000, 2027 average trimmed $4,800 to $4,600, end-2026 cut $4,500 to $4,250, gold rated Attractive, called technically oversold with meaningful support near $3,500 and a sideways-first path. Why it matters: the most constructive major-bank frame now pairs a bullish 2027 floor with near-term cuts, describing expectations backdrop rather than a near-term driver. The read: long-horizon floor, near-term patience; lean +1.",
       "affected_symbol": null
     },
     {
       "news_id": "4a62a6a63bdb627373cdbc051d2bd7e3",
       "impact": "negative",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [FXStreet, 2026-12-15] Gold rebounds toward $3,700 ahead of US PPI, recovering most of Monday's losses, but remains in a bearish consolidation phase with a stronger dollar and hawkish Fed outlook keeping the upside in check; markets bet on back-to-back hikes starting January, and Musalem said the Fed needs a few more increases through the spring with the economy strong enough to support them. Why it matters: the freshest institutional-framing piece names the bounce a consolidation inside a bearish structure, not a reversal. The read: the round's most important recommendations item; lean -1.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "e0e1ba52dbec2b6a791fcd4bd1197779",
-      "impact": "neutral",
-      "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [FOREX.com, 2026-12-15] Headline-only item: GBP/USD and gold forecast, two trades to watch. Why it matters: a trade-setup piece published into the PPI window; no directional levels are visible in the intake excerpt. The read: unscoreable from the headline alone, recorded honestly as neutral rather than guessed; lean 0.",
+      "confidence": 0.5,
+      "summary": "[Rich] [FXStreet, 2026-12-15] Gold rebounds toward $3,700 ahead of US PPI data, recovering most of Monday's losses, but remains in a bearish consolidation phase with a stronger USD and hawkish Fed outlook keeping upside in check; markets bet on back-to-back hikes from January. Why it matters: the cleanest institutional framing of the near-term map, bounce inside bearish consolidation. The read: cap on upside until PPI or a $3,750 reclaim says otherwise; lean -1.",
       "affected_symbol": null
     },
     {
       "news_id": "ba62a54b5673769b475b302fc53a474d",
       "impact": "negative",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [Kitco, 2026-12-14] Gold price outlook asking whether another pullback comes before the recovery. Why it matters: the desk's standing pullback map from this piece puts resistance at $3,801.55-$3,831.89 with downside paths through $3,685-$3,690 and $3,650-$3,660; today's $3,711.7 high stayed well below that resistance band. The read: standing bearish-near-term framework, still unbroken; lean -1.",
+      "confidence": 0.5,
+      "summary": "[Rich] [Kitco, 2026-12-14] Gold price outlook: will another pullback come before the recovery? Why it matters: the standing pullback-before-recovery framework (resistance $3,801.55-$3,831.89, paths through $3,685-$3,690 and $3,650-$3,660) still maps price action, with spot mid-range. The read: expectations backdrop remains pullback-first; lean -1.",
       "affected_symbol": null
     },
     {
       "news_id": "93d62b2c3e9f4693e5fe5933b5695368",
       "impact": "positive",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [Moomoo, 2026-12-14] Goldman Sachs bullish on the medium- to long-term gold outlook, highlighting Chinese mining stocks. Why it matters: institutional positioning backdrop stays constructive for 2027 even after Goldman's November target cuts; it is a floor under sentiment, not a near-term driver. The read: standing bullish backdrop; lean +1.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "6e09b84f8505aea7c150ca7c0f665626",
-      "impact": "negative",
-      "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [FOREX.com, 2026-12-14] Gold outlook: XAU/USD struggles to find support as the dollar extends its rally. Why it matters: Monday's institutional framing of dollar-led pressure; today's yield easing has softened but not reversed the dollar bid. The read: standing bearish context; lean -1.",
+      "confidence": 0.5,
+      "summary": "[Rich] [Moomoo, 2026-12-14] Goldman Sachs bullish on the medium- to long-term gold outlook, end-2027 target $4,650 on structural central-bank buying. Why it matters: a second major-house floor under 2027 expectations, lagging and contrarian-flavoured against the near-term tightening regime. The read: backdrop support, not a near-term driver; lean +1.",
       "affected_symbol": null
     },
     {
       "news_id": "d1f8f270a312bd43a3b85d5a8d6ce816",
       "impact": "negative",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [CNBC, 2026-12-14] Invest in gold? The price outlook for 2027 as the market, the US dollar and rates weigh on metals. Why it matters: mainstream 2027 framing still leads with dollar and rates as the weight on metals, matching the desk's regime read. The read: mildly bearish near-term framing inside a longer-horizon piece; lean -1.",
+      "confidence": 0.5,
+      "summary": "[Rich] [CNBC, 2026-12-14] Invest in gold? The 2027 price outlook as the market, US dollar and rates weigh on metals. Why it matters: mainstream 2027 framing still leads with dollar and rates as the weighing forces, matching the regime read. The read: expectations backdrop cautious; lean -1.",
       "affected_symbol": null
     },
     {
-      "news_id": "9171a58b0a34485c052a06f423715857",
+      "news_id": "34e3391e9728de460564f584ce1bd40e",
       "impact": "neutral",
       "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [Livemint, 2026-12-15] Gold price prediction 2027: down 14% in 2026 year-to-date, can gold recover from its worst year since 2013, should you still buy? Why it matters: content-farm prediction framing, useful only as a sentiment marker of how washed-out retail narratives are. The read: noise as a driver, flagged as such; lean 0.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "1d21335233113f68ecdf08930ba80144",
-      "impact": "neutral",
-      "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [Times of India, 2026-12-15] Gold price prediction today: where is gold headed, December 15 outlook. Why it matters: daily content-farm prediction piece with no institutional sourcing. The read: noise, cited once as the representative of several screened duplicates; lean 0.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "07cc6a061675f4b608f26b87e3f4e953",
-      "impact": "positive",
-      "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [Mining.com.au, 2026-12-14] Interest rates and geopolitics drive the 2027 gold outlook. Why it matters: sector-press summary of the same 2027 institutional backdrop, geopolitics as the offset to rate headwinds. The read: standing mildly bullish backdrop; lean +1.",
+      "confidence": 0.5,
+      "summary": "[Rich] [FOREX.com, 2026-12-15] GBP/USD, Gold Forecast: two trades to watch (headline only in the intake). Why it matters: a fresh trade-framing headline without a readable body cannot carry weight in either direction. The read: noted, not guessed; lean 0.",
       "affected_symbol": null
     }
   ],
