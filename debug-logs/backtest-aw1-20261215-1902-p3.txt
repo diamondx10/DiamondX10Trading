@@ -383,3 +383,4 @@ Symbols: XAUUSD
 BACKTEST SUMMARY: months_ok=1 months_failed=0 failed_months=none
 XONG - cac thang da chay xong. Xem ket qua trong backtest-month-tmp.log
 CHUNK PROGRESS: ok=12 failed=0 deferred=none (t+1231s)
+BACKTEST CHUNK SUMMARY: chunk=3 months_ok=12 months_failed=0 failed_months=none deferred_months=none
