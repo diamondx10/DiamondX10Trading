@@ -356,3 +356,25 @@ sock_reselect(0x3001105900): new mask 3
 02c4: *wakeup* signaled=TIMEOUT
 UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 1864ba46
 uploaded debug-logs/mt5-stack-20261215-1718.txt
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 835f9514
+uploaded debug-logs/mt5-stack-20261215-1718.txt
+===== SUCCESS: backfill FTMO history (t+564s) =====
+Backfill XAUUSD M15,H1,D1 2024-01-01 -> 2026-12-15 vao /data/data/com.termux/files/home/DiamondX10Trading/data/history.db
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 220, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 208, in main
+    summary = run_backfill(adapter, store, symbol=symbol,
+                           timeframes=timeframes,
+                           start_epoch=start_epoch,
+                           end_epoch=end_epoch)
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 128, in run_backfill
+    bars = fetch_chunk_bars(adapter, symbol, timeframe,
+                            c_start, c_end)
+  File "/data/data/com.termux/files/home/DiamondX10Trading/phone-ta/backfill_ftmo.py", line 84, in fetch_chunk_bars
+    raise ConnectionError(
+    ...<2 lines>...
+        f"{adapter.last_error()}")
+ConnectionError: MT5 bridge copy_rates_range returned None for XAUUSD M15 [1704067200, 1719619200): (-1, 'Terminal: Call failed')
+backfill EXIT:1 (t+590s)
