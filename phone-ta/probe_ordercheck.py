@@ -12,7 +12,9 @@ try:
 except Exception as exc:  # noqa: BLE001
     print("numpy import failed:", exc)
 
-print("initialize:", mt5.initialize(), mt5.last_error())
+print("initialize(path):", mt5.initialize(
+    path="C:\\Program Files\\MetaTrader 5\\terminal64.exe"),
+    mt5.last_error())
 ti = mt5.terminal_info()
 print("trade_allowed:", getattr(ti, "trade_allowed", None),
       "build:", getattr(ti, "build", None))
