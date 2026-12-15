@@ -1,0 +1,60 @@
+=== live status 20261216-0133 2026-12-15T17:33:19Z ===
+--- processes ---
+8846 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+8928 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 -m diamondx10 telegram-listen
+31880 bash /data/data/com.termux/files/usr/bin/bash run-live.sh
+--- decisions log tail ---
+date,desk,symbol,action,reason,manager
+2026-12-15,LIVE,NODE-GUARD,NODE-GUARD-RELEASED,Node android-localhost released the active role (graceful shutdown) — the next node may claim immediately.,
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,EURUSD,BLOCKED-MARGIN,Insufficient margin to place demo order EURUSD SELL 0.01 lot @ 1.07523: could not check margin (order_check returned None),Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,EURUSD,BLOCKED-MARGIN,Insufficient margin to place demo order EURUSD SELL 0.01 lot @ 1.07545: could not check margin (order_check returned None),Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,EURUSD,BLOCKED-MARGIN,Insufficient margin to place demo order EURUSD SELL 0.01 lot @ 1.07568: could not check margin (order_check returned None),Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,LIVE,NODE-GUARD,NODE-GUARD-RELEASED,Node android-localhost released the active role (graceful shutdown) — the next node may claim immediately.,
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,EURUSD,BLOCKED-MARGIN,Insufficient margin to place demo order EURUSD SELL 0.01 lot @ 1.07623: could not check margin (order_check returned None),Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+--- android-live log tail ---
+[live-forex] 
+[live-forex] The above exception was the direct cause of the following exception:
+[live-forex] 
+[live-forex] Traceback (most recent call last):
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 324, in _dispatch_request
+[live-forex]     res = self._HANDLERS[handler](self, *args)
+[live-forex]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 592, in _handle_call
+[live-forex]     return obj(*args, **dict(kwargs))
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 398, in exposed_history_deals_get
+[live-forex]     deals = self._call(
+[live-forex]             ^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 207, in _call
+[live-forex]     return getattr(self._mt5, name)(*args, **kwargs)
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex] SystemError: <built-in function history_deals_get> returned a result with an exception set
+[live-forex] ) — reconciling positions from bars.
+[live-forex] Latest price EURUSD: 1.07654
+[live-forex] Signal: HOLD — MR SELL: RSI (81.1) >= 70, deviation +2.57 ATR above SMA20 (1.07467) [soft rule 'eurusd-awake-window-sgt': require — condition hour_window not met, no SELL order] | patterns: 54 mau hinh tang, 71 mau hinh giam, 17 muc ho tro, 16 muc khang cu (score -0.14)
+[live-forex] HOLD signal — no order placed.
+[live-xauusd] Latest price XAUUSD: 3704.78
+[live-xauusd] Signal: HOLD — ADX(14) (16.1) < adx_min 35 — not enough trend, no new orders | patterns: 56 mau hinh tang, 76 mau hinh giam, 17 muc ho tro, 18 muc khang cu (score -0.14)
+[live-xauusd] HOLD signal — no order placed.
+[live-forex] --- AUDUSD (risk 1%/order) ---
+[live-forex] ERROR (AUDUSD): Dang nhap MT5 demo that bai (sai login / mat khau / server 'FTMO-Server'). Loi MT5: (-6, 'Terminal: Authorization failed')
+[live-forex] Cycle forex M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 0 blocked, 1 errors.
+[live-forex] Waiting 766s until the next M15 bar boundary...
+[live-xauusd] Cycle xauusd M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 0 blocked, 0 errors.
+[live-xauusd] Waiting 705s until the next M15 bar boundary...
