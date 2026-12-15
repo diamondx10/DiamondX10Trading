@@ -354,3 +354,5 @@ sock_reselect(0x3001105900): new mask 3
 02c0: select( flags=2, cookie=102cfd414, timeout=+0.0047785, size=8, prev_apc=0000, result={}, data={WAIT,handles={0608}}, contexts={} )
 02c0: select() = PENDING { apc_handle=0000, signaled=0, call={}, contexts={} }
 02c4: *wakeup* signaled=TIMEOUT
+UPLOADED: debug-logs/mt5-stack-20261215-1718.txt 1864ba46
+uploaded debug-logs/mt5-stack-20261215-1718.txt
