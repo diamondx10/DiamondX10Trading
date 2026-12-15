@@ -117,3 +117,7 @@ import-exit:0
 screenshot s0 saved (fresh)
 UPLOADED: debug-logs/mt5screen-20261215-1417-s0.png acfa7ee1
 uploaded debug-logs/mt5screen-20261215-1417-s0.png
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt 598e7715
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+===== STAGE 1: revive Xvfb :55 =====
+Xvfb already running
