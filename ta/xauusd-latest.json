@@ -1,21 +1,21 @@
 {
   "desk": "xauusd",
   "symbol": "XAUUSD",
-  "updated_utc": "2026-12-15T09:01:12.787656+00:00",
-  "cycle_time_utc": "2026-12-15T08:45:00+00:00",
-  "stamp": "20261215-0845",
+  "updated_utc": "2026-12-15T09:15:49.113764+00:00",
+  "cycle_time_utc": "2026-12-15T09:15:00+00:00",
+  "stamp": "20261215-0915",
   "indicators": {
-    "sma10": 3701.68923,
-    "sma30": 3692.9184626470587,
-    "rsi": 46.93312221205434,
-    "adx": 35.833176956250426,
-    "atr_pct": 0.0016635544909020465,
-    "h1_trend": "down",
+    "sma10": 3701.7233333333334,
+    "sma30": 3693.5988235294117,
+    "rsi": 57.1704801804709,
+    "adx": 21.593066256179537,
+    "atr_pct": 0.0017224472147045907,
+    "h1_trend": "up",
     "d1_trend": "down",
-    "d1_adx": 11.833737295416185
+    "d1_adx": 22.778771274950756
   },
   "ta_signal": "HOLD",
-  "ta_reason": "SMA12 (3701.69) > SMA34 (3692.92) but RSI (46.9) outside buy band 50-70",
+  "ta_reason": "ADX(14) (21.6) < adx_min 35 — not enough trend, no new orders",
   "fa": null,
   "ai": null,
   "gates": {
@@ -26,13 +26,13 @@
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "SMA12 (3701.69) > SMA34 (3692.92) but RSI (46.9) outside buy band 50-70",
-  "price": 3701.99819,
+  "reason": "ADX(14) (21.6) < adx_min 35 — not enough trend, no new orders",
+  "price": 3700.3,
   "sl": null,
   "tp": null,
   "volume": null,
   "risk_usd": null,
   "pending_order_id": null,
   "source": "phone",
-  "data_source": "twelvedata"
+  "data_source": "mt5"
 }
