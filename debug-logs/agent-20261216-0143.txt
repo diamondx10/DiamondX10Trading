@@ -1,0 +1,45 @@
+===== DX10 AGENT RUN 20261216-0143 =====
+4345744 v137: Task 034 - probe order_check truc tiep lan 2 (dung bridge truoc, rootfs containers path); AutoTrading da ON o Task 032
+bd680d1 node heartbeat android-localhost active
+37c861a node heartbeat android-localhost active
+=== Task 034 direct probe lan 2 20261216-0143 2026-12-15T17:43:55Z ===
+--- dung bridge ---
+--- copy probe ---
+probe copied
+--- direct probe (bypass bridge) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+MetaTrader5 version: 5.0.6231
+numpy version: 1.26.4
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+error: expected absolute path: "--shm-helper"
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+[BOX64] WowBox64 arm64 v0.4.1 (Hangover 11.4) with Dynarec built on Mar 15 2026 14:35:29
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] WowBox64 arm64 v0.4.1 (Hangover 11.4) with Dynarec built on Mar 15 2026 14:35:29
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+error: expected absolute path: "--shm-helper"
+initialize: False (-10005, 'IPC timeout')
+trade_allowed: None build: None
+EURUSD bid: 0.0
+--- A engine-shaped (sl/tp 0.0) ---
+result: None
+last_error: (-10004, 'No IPC connection')
+--- B minimal ---
+result: None
+last_error: (-10004, 'No IPC connection')
+--- C keyword request= ---
+result: None
+last_error: (-10004, 'No IPC connection')
+--- D order_send volume=0 price=0 (reject expected) ---
+result: None
+last_error: (-10004, 'No IPC connection')
+PROBE DONE
+--- mo lai bridge ---
+Bridge up.
+--- qua bridge + AutoTrading + engine ---
+engine alive
+DONE=1
+UPLOADED: debug-logs/ordercheck-probe2-20261216-0143.txt 5050fee8
+autorun EXIT:0
