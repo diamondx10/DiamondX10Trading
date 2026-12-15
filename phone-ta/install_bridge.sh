@@ -59,7 +59,7 @@ set -e
 export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55
 export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so
 wine python -m pip install --upgrade pip
-wine python -m pip install MetaTrader5 rpyc==5.0.1
+wine python -m pip install MetaTrader5 rpyc==5.0.1 "numpy<2"
 wine python -c "import MetaTrader5, rpyc; print(\"MetaTrader5 + rpyc OK\")"
 '
 
