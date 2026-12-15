@@ -1,0 +1,43 @@
+===== DX10 AGENT RUN 20261215-2007 =====
+edeac7f v122 task021: check-only gate then 5-day shadow start (observe) + 30-min status uploader
+d88a677 prune old verdict verdicts/xauusd-20261208-1200.json
+35aeadc prune old verdict verdicts/xauusd-20261208-1130.json
+=== Task 021 shadow start 20261215-2007 2026-12-15T12:07:21Z ===
+--- battery ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 34.0,
+  "voltage": 4265,
+  "current": -728000,
+  "current_average": -450000,
+  "percentage": 91,
+  "level": 91,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+===== STAGE 1: stack ensure =====
+port 18812 OPEN at S0 (warm stack kept)
+===== STAGE 2: test-mt5 gate =====
+MT5 bridge OK: 300 M15 bars, 1200 H1 bars; last closed M15 2026-12-15 11:45:00+00:00 UTC close 3696.9
+MT5 account: 510370736 @ FTMO-Server (đăng nhập tự động từ config.json)
+BRIDGE_OK=1
+===== STAGE 3: check-only gate =====
+== Android live (observe mac dinh) ==
+Python: Python 3.13.13
+MT5 + cau noi: dang chay (cong 18812).
+Khoi dong live engine (watchdog tu khoi dong lai khi crash).
+UPLOADED: debug-logs/check-only-20261215-2007.txt b0453005
+CHECK_OK=0
+===== STAGE 4: start shadow (observe) =====
+SHADOW_STARTED=0
+===== STAGE 5: shadow uploader loop =====
+===== FINAL =====
+BRIDGE_OK=1 CHECK_OK=0 SHADOW_STARTED=0 (t+609s)
+DONE=0
+UPLOADED: debug-logs/shadow-start-20261215-2007.txt becb1de0
+autorun EXIT:0
