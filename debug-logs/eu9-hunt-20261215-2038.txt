@@ -1,0 +1,83 @@
+=== Task 023 EU9 hunt retry 20261215-2038 2026-12-15T12:38:31Z ===
+--- battery ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 30.0,
+  "voltage": 4332,
+  "current": 69000,
+  "current_average": 241000,
+  "percentage": 90,
+  "level": 90,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+===== STAGE 1: confirm TA-only (shadow stopped) =====
+no shadow engine running
+no shadow uploader
+phone_ta already running
+===== STAGE 2: stack ensure + test-mt5 =====
+port 18812 OPEN (warm)
+BRIDGE_OK=1
+===== STAGE 3: backfill EURUSD (fixed --symbol) =====
+backfill exit code: 0
+EURUSD M15 chunk 32/36 2026-07-19..2026-08-18: 2028 bar
+EURUSD M15 chunk 33/36 2026-08-18..2026-09-17: 2112 bar
+EURUSD M15 chunk 34/36 2026-09-17..2026-10-17: 2099 bar
+EURUSD M15 chunk 35/36 2026-10-17..2026-11-16: 1928 bar
+EURUSD M15 chunk 36/36 2026-11-16..2026-12-15: 2066 bar
+EURUSD M15: tong 73592 bar (2024-01-01..2026-12-15), empty=0, failed=0
+EURUSD H1 chunk 1/12 2024-01-01..2024-03-31: 1536 bar
+EURUSD H1 chunk 2/12 2024-03-31..2024-06-29: 1560 bar
+EURUSD H1 chunk 3/12 2024-06-29..2024-09-27: 1539 bar
+EURUSD H1 chunk 4/12 2024-09-27..2024-12-26: 1511 bar
+EURUSD H1 chunk 5/12 2024-12-26..2025-03-26: 1512 bar
+EURUSD H1 chunk 6/12 2025-03-26..2025-06-24: 1537 bar
+EURUSD H1 chunk 7/12 2025-06-24..2025-09-22: 1536 bar
+EURUSD H1 chunk 8/12 2025-09-22..2025-12-21: 1557 bar
+EURUSD H1 chunk 9/12 2025-12-21..2026-03-21: 1512 bar
+EURUSD H1 chunk 10/12 2026-03-21..2026-06-19: 1539 bar
+EURUSD H1 chunk 11/12 2026-06-19..2026-09-17: 1536 bar
+EURUSD H1 chunk 12/12 2026-09-17..2026-12-15: 1524 bar
+EURUSD H1: tong 18399 bar (2024-01-01..2026-12-15), empty=0, failed=0
+EURUSD D1 chunk 1/3 2024-01-01..2024-12-31: 260 bar
+EURUSD D1 chunk 2/3 2024-12-31..2025-12-31: 259 bar
+EURUSD D1 chunk 3/3 2025-12-31..2026-12-15: 248 bar
+EURUSD D1: tong 767 bar (2024-01-01..2026-12-14), empty=0, failed=0
+BACKFILL SUMMARY: total_bars=92758 failed_chunks=0
+XONG. Tong 92758 bar trong /data/data/com.termux/files/home/DiamondX10Trading/data/history.db. Buoc tiep theo: bash phone-ta/backtest-aw1.sh
+Symbol resolved: EURUSD (cli='EURUSD', config='XAUUSD')
+--- EURUSD coverage in data/history.db ---
+EURUSD M15: 73592 bar (need >=5000)
+EURUSD H1: 18399 bar (need >=1)
+EURUSD D1: 767 bar (need >=1)
+COV_OK=1
+UPLOADED: debug-logs/eu9-backfill-20261215-2038.txt 461aa1c0
+BACKFILL_OK=1
+===== STAGE 4: EU9 hunt + winner backtest =====
+hunt exit code: 0
+candidates evaluated: 864 over 926 days
+EU9 hunt: 864 candidates, 0 passing, 926 days, M15 bars 73592
+SMA10/30 RSI[50, 70] ADX>=18 H1=0 D1=1 SL1.5x TP1.25x hold16: n=1458 tpd=1.575 WR=46.2% exp=-0.091R total=-132.3R maxDD=164.4R worstDay=-4.5R activeDays=68%
+SMA10/30 RSI[50, 70] ADX>=18 H1=0 D1=1 SL1.5x TP1.25x hold24: n=1457 tpd=1.573 WR=46.1% exp=-0.091R total=-133.2R maxDD=166.4R worstDay=-4.5R activeDays=68%
+SMA10/30 RSI[48, 68] ADX>=18 H1=0 D1=1 SL1.5x TP1.25x hold16: n=1470 tpd=1.587 WR=46.1% exp=-0.092R total=-135.8R maxDD=162.0R worstDay=-4.6R activeDays=68%
+SMA10/30 RSI[48, 68] ADX>=18 H1=0 D1=1 SL1.5x TP1.25x hold24: n=1468 tpd=1.585 WR=45.9% exp=-0.096R total=-140.4R maxDD=167.0R worstDay=-4.6R activeDays=68%
+SMA10/30 RSI[50, 70] ADX>=15 H1=0 D1=1 SL1.5x TP1.25x hold24: n=1670 tpd=1.803 WR=45.9% exp=-0.096R total=-161.0R maxDD=200.2R worstDay=-4.5R activeDays=72%
+SMA10/30 RSI[50, 70] ADX>=15 H1=0 D1=1 SL1.5x TP1.25x hold16: n=1673 tpd=1.807 WR=45.8% exp=-0.097R total=-162.3R maxDD=198.6R worstDay=-4.5R activeDays=72%
+SMA12/34 RSI[48, 68] ADX>=15 H1=1 D1=1 SL1.5x TP1.25x hold16: n=1397 tpd=1.509 WR=45.7% exp=-0.097R total=-136.2R maxDD=155.3R worstDay=-4.8R activeDays=63%
+SMA10/30 RSI[48, 68] ADX>=18 H1=1 D1=1 SL1.5x TP1.25x hold16: n=1258 tpd=1.359 WR=45.6% exp=-0.103R total=-129.0R maxDD=138.7R worstDay=-4.6R activeDays=61%
+SMA10/30 RSI[48, 68] ADX>=15 H1=0 D1=1 SL1.5x TP1.25x hold24: n=1698 tpd=1.834 WR=45.6% exp=-0.103R total=-175.7R maxDD=205.6R worstDay=-4.6R activeDays=73%
+SMA12/34 RSI[50, 70] ADX>=15 H1=1 D1=1 SL1.5x TP1.25x hold16: n=1393 tpd=1.504 WR=45.3% exp=-0.104R total=-144.5R maxDD=169.6R worstDay=-3.7R activeDays=63%
+WINNER monthly R: {'2024-01': -1.23, '2024-02': -12.42, '2024-03': -10.22, '2024-04': -9.01, '2024-05': -3.22, '2024-06': 5.27, '2024-07': -19.29, '2024-08': -7.51, '2024-09': -12.44, '2024-10': -4.32, '2024-11': 1.11, '2024-12': -8.4, '2025-01': -10.39, '2025-02': -11.53, '2025-03': -0.71, '2025-04': -15.45, '2025-05': 2.29, '2025-06': -5.82, '2025-07': -16.03, '2025-08': 0.76, '2025-09': -3.3, '2025-10': 0.53, '2025-11': 0.65, '2025-12': -3.94, '2026-01': -0.59, '2026-02': -9.93, '2026-03': -1.01, '2026-04': 11.68, '2026-05': -1.63, '2026-06': -5.42, '2026-07': 7.16, '2026-08': -6.63, '2026-09': 1.0, '2026-10': 15.85, '2026-11': 3.11, '2026-12': -1.27}
+WINNER halves exp: H1=-0.175R H2=-0.007R; $ at 0.01 lot total -146.49, worst day -14.79
+UPLOADED: debug-logs/eu9-huntrun-20261215-2038.txt e8c2abde
+UPLOADED: debug-logs/hunt-eu9-20261215-2038.json 8b7a925c
+UPLOADED: debug-logs/hunt-eu9-20261215-2038.txt a6f1caed
+HUNT_OK=1
+===== FINAL =====
+BRIDGE_OK=1 BACKFILL_OK=1 HUNT_OK=1 (t+428s)
+DONE=1
