@@ -247,8 +247,22 @@ shot s0
 upload "$LOG" "debug-logs/mt5-stack-$STAMP.txt" "mt5 stack $STAMP (stage1)"
 
 echo "===== STAGE 2: reset wineserver, start terminal with /config ====="
-timeout -k 5 60 proot-distro login ubuntu -- bash -lc 'export WINEPREFIX=/root/.mt5; wineserver -k' 2>&1
-sleep 5
+# Task 007 S0 (12:46) proved wineserver 15705 is wedged: bridge
+# stdout says "wine: a wine server seems to be running, but I
+# cannot connect to it", and its CPU time grew 72:24 -> 117:41
+# in 46 min (spinning). `wineserver -k` needs a working server
+# connection, so hard-kill by name/pid and clear the socket dir.
+timeout -k 5 30 proot-distro login ubuntu -- bash -lc 'export WINEPREFIX=/root/.mt5; wineserver -k' 2>&1
+pkill -9 -x wineserver; sleep 3
+if ps aux | grep -E 'wineserver' | grep -v grep > /dev/null; then
+  echo "wineserver still alive after pkill -x; killing by pid"
+  ps aux | grep -E 'wineserver' | grep -v grep | awk '{print $2}' | while read p; do kill -9 "$p" 2>/dev/null && echo "killed wineserver pid $p"; done
+  sleep 3
+fi
+pkill -9 -f 'terminal6[4].exe'; pkill -9 -f 'bridge_serve[r].py'; sleep 2
+rm -rf "$ROOTFS/root/.mt5/.wineserver" 2>/dev/null
+rm -rf "$ROOTFS"/tmp/.wine-* 2>/dev/null
+echo "wineserver sockets cleared"
 ps aux | grep -E 'wineserver|terminal64|bridge_server' | grep -v grep || echo "wine stack clear"
 python3 - "$ROOTFS" <<'PY'
 import json, sys
