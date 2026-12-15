@@ -244,3 +244,32 @@ test-mt5 OK
 2026-12-15T11:38:23.353641+00:00 initialize: already initialized, returning True
 --- supervisor log tail (stage1) ---
 no supervisor log yet
+UPLOADED: debug-logs/mt5-stack-20261215-1938.txt c514f598
+uploaded debug-logs/mt5-stack-20261215-1938.txt
+===== STAGE 2: backtest chunk 4 (2026-07..2026-11) (t+12s) =====
+UPLOADED: debug-logs/backtest-aw1-20261215-1938-p4.txt f30f9f1c
+uploaded debug-logs/backtest-aw1-20261215-1938-p4.txt
+--- month 2026-07 start (t+14s) ---
+Dang chay thang 07/2026...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2026-07 EXIT:0 dur=107s (t+121s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOAD FAILED: HTTP Error 500: Internal Server Error
+upload skipped/failed: backtest-aw1-part4-20261215-1938.log
+UPLOAD FAILED: HTTP Error 500: Internal Server Error
+upload skipped/failed: /data/data/com.termux/files/home/mt5-stack-20261215-1938.log
+--- month 2026-08 start (t+133s) ---
+Dang chay thang 08/2026...
+BACKTEST SUMMARY: months_ok=1 months_failed=0
+XONG. Gui file backtest-xauusd-aw1-ftmo.log cho Muse de so sanh.
+month 2026-08 EXIT:0 dur=89s (t+222s)
+PREFLIGHT tzdata: OK
+PREFLIGHT coverage XAUUSD M15: 69972 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD H1: 17505 bar (2024-01-01..2026-12-15)
+PREFLIGHT coverage XAUUSD D1: 764 bar (2024-01-01..2026-12-14)
+UPLOADED: debug-logs/backtest-aw1-20261215-1938-p4.txt 67322d8c
+uploaded debug-logs/backtest-aw1-20261215-1938-p4.txt
