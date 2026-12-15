@@ -1,0 +1,157 @@
+===== DX10 MT5 BRIDGE-FIRST STACK 20261215-1518 =====
+ffc5c4e ta sync xauusd 20261215-0700: HOLD HELD (phone)
+561a5ef v113 task012: bridge-first test-mt5 on warm stack, verified-dialog GUI login via Navigator, 1800s budget gates (Task 011 EXIT:124 fix)
+Tue Dec 15 15:18:04 +08 2026
+  "plugged": "PLUGGED_AC",
+  "status": "FULL",
+  "percentage": 100,
+--- processes (S0) ---
+u0_a297   4468  0.0  0.4 2281596 36096 ?       S     1970   0:25 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 phone_ta.py
+u0_a297  15017  0.5  0.3 2673204 24512 pts/29  S     1970   0:40 /data/data/com.termux/files/usr/bin/proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash -lc 'Xvfb :55 -screen 0 1600x900x24'
+u0_a297  15026  0.8  0.2  29228 18592 pts/29   S     1970   0:56 Xvfb :55 -screen 0 1600x900x24
+port 18812 CLOSED at S0
+--- bridge.log (S0) ---
+2026-12-15T03:40:20.897661+00:00 initialize: bare attempt start
+2026-12-15T05:48:59.859997+00:00 initialize: portable attempt start
+2026-12-15T05:50:44.074623+00:00 initialize: still running 104s
+2026-12-15T05:50:44.078897+00:00 initialize: portable -> False elapsed=104s last_error=(-10003, "IPC initialize failed, Pipe server didn't answer in 60 sec")
+2026-12-15T05:50:44.089843+00:00 initialize: bare attempt start
+2026-12-15T05:55:24.293909+00:00 initialize: still running 384s
+d=384s last_error=(-10005, 'IPC timeout')
+2026-12-15T05:55:39.384817+00:00 initialize: portable attempt start
+2026-12-15T06:06:35.829025+00:00 initialize: portable -> False elapsed=656s last_error=(-10005, 'IPC timeout')
+2026-12-15T06:06:35.831265+00:00 initialize: still running 656s
+2026-12-15T06:06:35.874512+00:00 initialize: bare attempt start
+2026-12-15T06:09:55.480940+00:00 initialize: bare -> False elapsed=856s last_error=(-10005, 'IPC timeout')
+2026-12-15T06:09:55.496196+00:00 initialize: still running 856s
+2026-12-15T06:15:45.101461+00:00 initialize: portable attempt start
+2026-12-15T06:30:45.154918+00:00 initialize: portable attempt 1/3 start
+2026-12-15T06:34:00.701384+00:00 initialize: portable attempt 1/3 -> False elapsed=196s last_error=(-10005, 'IPC timeout')
+2026-12-15T06:34:00.710525+00:00 initialize: still running 196s
+2026-12-15T06:34:20.723593+00:00 initialize: portable attempt 2/3 start
+2026-12-15T06:37:35.706352+00:00 initialize: still running 411s
+2026-12-15T06:37:35.710520+00:00 initialize: portable attempt 2/3 -> False elapsed=411s last_error=(-10005, 'IPC timeout')
+2026-12-15T06:37:35.820101+00:00 initialize: portable attempt 1/3 start
+2026-12-15T06:40:52.481988+00:00 initialize: still running 607s
+2026-12-15T06:40:52.487448+00:00 initialize: portable attempt 3/3 start
+2026-12-15T06:44:09.091867+00:00 initialize: portable attempt 1/3 -> False elapsed=197s last_error=(-10005, 'IPC timeout')
+2026-12-15T06:44:09.119920+00:00 initialize: portable attempt 3/3 -> False elapsed=804s last_error=(-10005, 'IPC timeout')
+2026-12-15T06:44:09.122961+00:00 initialize: still running 804s
+2026-12-15T06:44:29.147112+00:00 initialize: portable attempt 2/3 start
+2026-12-15T06:47:44.238322+00:00 initialize: still running 608s
+2026-12-15T06:47:44.246445+00:00 initialize: portable attempt 2/3 -> False elapsed=608s last_error=(-10005, 'IPC timeout')
+2026-12-15T06:47:44.335063+00:00 initialize: portable attempt 1/3 start
+--- supervisor log tail (S0) ---
+no supervisor log yet
+--- MT5 log 20261215.log (FULL, cap 12000 chars) ---
+﻿DM	0	05:23:10.976	Startup	successfully initialized from start config "C:\dx10-start.ini"
+MD	0	05:23:17.021	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+JL	0	05:23:17.038	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+GG	0	05:23:17.038	Terminal	C:\Program Files\MetaTrader 5
+RF	0	05:23:17.038	Terminal	launched with C:\dx10-start.ini
+QO	0	05:23:17.131	MCP	started on 127.0.0.1:22346
+JI	0	05:23:20.522	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\EURUSD, last access time 2024.08.21 04:44
+RM	0	05:23:20.631	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\GBPUSD, last access time 2024.08.21 04:44
+HN	0	05:23:20.851	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDCHF, last access time 2024.08.21 04:44
+KQ	0	05:23:21.109	HistoryCenter	delete old files from C:\Program Files\MetaTrader 5\bases\Default\history\USDJPY, last access time 2024.08.21 04:44
+JF	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+NS	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+NE	0	05:26:34.827	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+LL	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+FJ	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+RG	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+FM	0	05:26:34.828	Tester	MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+JJ	2	05:50:45.173	Terminal	terminal process already started
+EO	0	05:50:45.193	Terminal	exit with code 0
+HD	0	05:50:47.642	Terminal	stopped with 0
+QP	0	05:50:53.371	Terminal	shutdown with 0
+MR	2	05:54:08.131	Terminal	terminal process already started
+MG	0	05:54:08.149	Terminal	exit with code 0
+MM	0	05:54:08.781	Terminal	stopped with 0
+FH	0	05:54:09.760	Terminal	shutdown with 0
+DR	0	05:51:12.255	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+IQ	0	05:51:12.276	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+IL	0	05:51:12.276	Terminal	C:\Program Files\MetaTrader 5
+IJ	0	05:51:12.382	MCP	started on 127.0.0.1:22346
+GE	0	06:21:01.037	Startup	successfully initialized from start config "C:\dx10-start.ini"
+FL	0	06:21:10.260	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+OG	0	06:21:10.278	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 73 / 107 Gb disk, GMT+0
+ON	0	06:21:10.278	Terminal	C:\Program Files\MetaTrader 5
+JI	0	06:21:10.278	Terminal	launched with C:\dx10-start.ini
+LG	0	06:21:10.381	MCP	started on 127.0.0.1:22346
+
+--- Network/authorized/failed lines ---
+(none)
+--- ini diagnostics (keys only, password values redacted to length) ---
+--- common.ini ---
+[Charts]
+(no login/server keys shown)
+--- terminal.ini ---
+[Toolbars]
+[ReBarState-Band0]
+[ReBarState-Band1]
+[ReBarState-Band2]
+[ReBarState-Band3]
+[ReBarState-Band4]
+[BarState_32841]
+[BarState_32843]
+[BarState-Summary]
+[Settings]
+LastScanServer=
+[ChartsBarState]
+[Options]
+[PopupPrices]
+[Navigator]
+[TickChart]
+[LiveUpdate]
+[Common]
+[HistoryDealsList]
+[CalendarList]
+[BarState_59648]
+[BarState_59649]
+[BarState-Bar13]
+[BarState-Bar14]
+[BarState-Bar15]
+[BookBarInfo]
+[OptionsBarInfo]
+[BarState-Bar0]
+[BarState-Bar1]
+[BarState-Bar2]
+[BarState-Bar3]
+[BarState-Bar4]
+[BarState-Bar5]
+[BarState-Bar6]
+[BarState-Bar7]
+[BarState-Bar8]
+[BarState-Bar9]
+[BarState-Bar10]
+[BarState-Bar11]
+[MarketWatch]
+[AgentsList]
+[TesterDealsList]
+[ExposureList]
+[PaneState-Summary]
+[Pane-59393]
+[Pane-32841]
+[Pane-32846]
+[Pane-32843]
+[Pane-32845]
+[Pane-32844]
+[Pane-32900]
+[Pane-32931]
+[Pane-32901]
+[Docking]
+[CodeBasesList]
+--- settings.ini ---
+(no login/server keys shown)
+servers.dat: 37652 bytes
+servers.dat contains: (none of FTMO-Server/FTMO/MetaQuotes-Demo)
+accounts.dat: 4635 bytes
+--- screenshot s0 (t+2s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 313 Dec 15 07:18 /tmp/mt5screen.png
+screenshot s0 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1518-s0.png cb40207f
+uploaded debug-logs/mt5screen-20261215-1518-s0.png
