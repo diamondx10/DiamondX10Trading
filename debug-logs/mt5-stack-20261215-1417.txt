@@ -176,3 +176,37 @@ import-exit:0
 screenshot s1 saved (fresh)
 UPLOADED: debug-logs/mt5screen-20261215-1417-s1.png 03baab63
 uploaded debug-logs/mt5screen-20261215-1417-s1.png
+UPLOADED: debug-logs/mt5-stack-20261215-1417.txt 9d6edec4
+uploaded debug-logs/mt5-stack-20261215-1417.txt
+===== STAGE 3: wait for /config authorization (420s) =====
+auth wait t+0s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+20s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+40s log=20261215.log seg_chars=315 network_lines=0 authorized=False
+auth wait t+60s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+80s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+100s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+120s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+140s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+160s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+180s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+200s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+220s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+240s log=20261215.log seg_chars=325 network_lines=0 authorized=False
+auth wait t+260s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+280s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+300s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+320s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+340s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+360s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+380s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait t+400s log=20261215.log seg_chars=375 network_lines=0 authorized=False
+auth wait timed out after 420s
+wait_auth result AUTH=0 (t+565s)
+--- screenshot s2 (t+565s) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+import-exit:0
+-rw-r--r--+ 1 root root 87846 Dec 15 06:27 /tmp/mt5screen.png
+screenshot s2 saved (fresh)
+UPLOADED: debug-logs/mt5screen-20261215-1417-s2.png 60733170
+uploaded debug-logs/mt5screen-20261215-1417-s2.png
