@@ -58,6 +58,9 @@ class FakeMT5:
     def initialize(self, path=None, **kwargs):
         return True
 
+    def terminal_info(self):
+        return SimpleNamespace(connected=True, trade_allowed=True)
+
     def login(self, login, password=None, server=None):
         return int(login) == 123
 
@@ -315,6 +318,52 @@ def test_initialize_retries_portable_until_terminal_ready(bridge,
                for _path, kwargs in calls)
     assert all(path and path.endswith("terminal64.exe")
                for path, _kwargs in calls)
+
+
+def test_concurrent_initialize_serializes_and_runs_once(bridge,
+                                                          monkeypatch):
+    # Task 013 (2026-12-15): bridge.log showed two initialize
+    # retry loops interleaved (phone_ta TA loop + test-mt5).
+    # Concurrent initialize() calls must serialize on the init
+    # lock and the second caller must reuse the first success
+    # instead of re-running MT5 attempts.
+    fake, _port = bridge
+    calls = []
+    active = {"now": 0, "max": 0}
+    guard = threading.Lock()
+
+    def slow_initialize(path=None, **kwargs):
+        with guard:
+            calls.append((path, kwargs))
+            active["now"] += 1
+            active["max"] = max(active["max"], active["now"])
+        time.sleep(0.2)
+        with guard:
+            active["now"] -= 1
+        return True
+
+    monkeypatch.setattr(fake, "initialize", slow_initialize)
+    import rpyc
+    results = []
+
+    def call_initialize():
+        conn = rpyc.connect("127.0.0.1", _port,
+                            config={"allow_pickle": False})
+        try:
+            assert conn.root.authenticate(SECRET) is True
+            results.append(conn.root.initialize())
+        finally:
+            conn.close()
+
+    threads = [threading.Thread(target=call_initialize)
+               for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=10)
+    assert results == [True, True]
+    assert active["max"] == 1
+    assert len(calls) == 1
 
 
 def test_adapter_shutdown_keeps_terminal(adapter, bridge):

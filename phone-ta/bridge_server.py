@@ -173,11 +173,24 @@ def make_service_class(mt5_module, secret):
     if not secret:
         raise ValueError("bridge secret must not be empty")
     lock = threading.Lock()
+    # 2026-12-15 Task 013: bridge.log showed two initialize
+    # retry loops interleaved (attempt 1/3, 2/3 ... from two
+    # callers at once -- the phone_ta TA loop and test-mt5).
+    # _call serializes single MT5 calls, but the retry loop
+    # released the lock between attempts, so two callers
+    # alternated attempts against the same IPC pipe. A
+    # dedicated init lock holds the whole retry loop, and a
+    # shared initialized flag lets later callers return at
+    # once instead of re-running attempts.
+    init_lock = threading.Lock()
+    init_state = {"initialized": False}
 
     class MT5BridgeService(rpyc.Service):
         _mt5 = mt5_module
         _secret = str(secret)
         _lock = lock
+        _init_lock = init_lock
+        _init_state = init_state
 
         def on_connect(self, conn):
             self._authed = False
@@ -245,42 +258,54 @@ def make_service_class(mt5_module, secret):
             # apart) so a later attempt lands after the
             # terminal is up and authorized. No bare attempt:
             # it cannot address a /portable terminal.
-            stop = threading.Event()
-            started = time.monotonic()
-
-            def _heartbeat():
-                while not stop.wait(30):
-                    _blog("initialize: still running "
-                          f"{time.monotonic() - started:.0f}s")
-
-            threading.Thread(target=_heartbeat,
-                             daemon=True).start()
-            try:
-                for attempt in (1, 2, 3):
-                    _blog(f"initialize: portable attempt "
-                          f"{attempt}/3 start")
-                    ok = self._call(
-                        "initialize",
-                        r"C:\Program Files\MetaTrader 5"
-                        r"\terminal64.exe",
-                        timeout=180000, portable=True)
-                    _blog(f"initialize: portable attempt "
-                          f"{attempt}/3 -> {ok} "
-                          f"elapsed="
-                          f"{time.monotonic() - started:.0f}s "
-                          f"last_error={self._mt5.last_error()}")
-                    if ok:
+            with self._init_lock:
+                if self._init_state["initialized"]:
+                    try:
+                        info = self._call("terminal_info")
+                    except Exception:  # noqa: BLE001
+                        info = None
+                    if info is not None:
+                        _blog("initialize: already initialized, "
+                              "returning True")
                         return True
-                    if attempt < 3:
-                        time.sleep(20)
-                return False
-            except Exception as exc:  # noqa: BLE001 — log + reraise
-                _blog(f"initialize: raised {type(exc).__name__}: "
-                      f"{exc} elapsed="
-                      f"{time.monotonic() - started:.0f}s")
-                raise
-            finally:
-                stop.set()
+                    self._init_state["initialized"] = False
+                stop = threading.Event()
+                started = time.monotonic()
+
+                def _heartbeat():
+                    while not stop.wait(30):
+                        _blog("initialize: still running "
+                              f"{time.monotonic() - started:.0f}s")
+
+                threading.Thread(target=_heartbeat,
+                                 daemon=True).start()
+                try:
+                    for attempt in (1, 2, 3):
+                        _blog(f"initialize: portable attempt "
+                              f"{attempt}/3 start")
+                        ok = self._call(
+                            "initialize",
+                            r"C:\Program Files\MetaTrader 5"
+                            r"\terminal64.exe",
+                            timeout=180000, portable=True)
+                        _blog(f"initialize: portable attempt "
+                              f"{attempt}/3 -> {ok} "
+                              f"elapsed="
+                              f"{time.monotonic() - started:.0f}s "
+                              f"last_error={self._mt5.last_error()}")
+                        if ok:
+                            self._init_state["initialized"] = True
+                            return True
+                        if attempt < 3:
+                            time.sleep(20)
+                    return False
+                except Exception as exc:  # noqa: BLE001 — log + reraise
+                    _blog(f"initialize: raised {type(exc).__name__}: "
+                          f"{exc} elapsed="
+                          f"{time.monotonic() - started:.0f}s")
+                    raise
+                finally:
+                    stop.set()
 
         def exposed_login(self, login, password="", server=""):
             ok = bool(self._call(
@@ -292,6 +317,7 @@ def make_service_class(mt5_module, secret):
 
         def exposed_shutdown(self):
             self._call("shutdown")
+            self._init_state["initialized"] = False
             return None
 
         def exposed_last_error(self):
