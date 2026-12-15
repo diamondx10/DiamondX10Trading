@@ -1,0 +1,41 @@
+===== DX10 AGENT RUN 20261215-2207 =====
+556460e v126 task025: live FTMO spread sampling for probe symbols
+eb1e34c ta sync xauusd 20261215-1400: HOLD HELD (phone)
+bcca305 ta sync xauusd 20261215-1345: HOLD HELD (phone)
+=== Task 025 spread sample 20261215-2207 2026-12-15T14:07:40Z ===
+{
+ "EURUSD": {
+  "n": 21,
+  "min_pips": 0.0,
+  "avg_pips": 0.07,
+  "max_pips": 0.1
+ },
+ "AUDUSD": {
+  "n": 21,
+  "min_pips": 0.2,
+  "avg_pips": 0.27,
+  "max_pips": 0.3
+ },
+ "USDJPY": {
+  "n": 21,
+  "min_pips": 0.2,
+  "avg_pips": 0.29,
+  "max_pips": 0.3
+ },
+ "EURGBP": {
+  "n": 21,
+  "min_pips": 0.4,
+  "avg_pips": 0.52,
+  "max_pips": 0.6
+ },
+ "XAUUSD": {
+  "n": 21,
+  "min_pips": 43.0,
+  "avg_pips": 46.0,
+  "max_pips": 47.0
+ }
+}
+UPLOADED: debug-logs/spread-sample-20261215-2207.json 80b74b46
+DONE=1
+UPLOADED: debug-logs/spread-20261215-2207.txt 0a09a205
+autorun EXIT:0
