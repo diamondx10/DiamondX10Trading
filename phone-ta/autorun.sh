@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 051 (2026-12-16, v155): EA buoc 12 — StartUp config
-# UTF-16LE + doc Journal log MT5.
+# Task 052 (2026-12-16, v156): EA buoc 13 — restart StartUp,
+# cho 120s, doc Journal day du + data_path + expert block.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task051_ea_step12.sh
+bash phone-ta/task052_ea_step13.sh
