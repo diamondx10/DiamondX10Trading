@@ -266,6 +266,21 @@ def test_adapter_order_send_rejects_non_primitive(adapter):
         adapter.order_send({"action": 1, "nested": {"a": 1}})
 
 
+def test_bridge_diag_order_check(adapter, bridge):
+    import json as _json
+    # Task 036 diagnostic: variants run with dicts built
+    # locally inside the bridge process; order_send variant
+    # uses volume=0/price=0 (never fills on a real terminal).
+    fake, _port = bridge
+    raw = adapter._call("diag_order_check", "EURUSD")
+    report = _json.loads(raw)
+    assert report["A_engine_shaped"]["result"]["retcode"] == 0
+    assert report["B_minimal"]["result"]["retcode"] == 0
+    assert report["D_order_send_zero"]["result"]["retcode"] == 10009
+    assert fake.sent[-1]["volume"] == 0.0
+    assert fake.sent[-1]["price"] == 0.0
+
+
 def test_adapter_positions_materialize_for_engine(adapter):
     positions = adapter.positions_get(symbol="XAUUSD")
     assert len(positions) == 1

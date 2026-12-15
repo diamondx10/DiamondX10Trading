@@ -361,12 +361,64 @@ def make_service_class(mt5_module, secret):
             return _materialize_rates(rates)
 
         def exposed_order_check(self, request):
+            # Request may arrive as a JSON string (adapter sends
+            # JSON since v139): json.loads builds a plain local
+            # dict inside this process, so no rpyc-marshalled
+            # object ever reaches MT5. Dict input stays accepted
+            # for older adapters.
+            if isinstance(request, str):
+                request = json.loads(request)
             return _materialize(self._call(
                 "order_check", _sanitize_request(request)))
 
         def exposed_order_send(self, request):
+            if isinstance(request, str):
+                request = json.loads(request)
             return _materialize(self._call(
                 "order_send", _sanitize_request(request)))
+
+        def exposed_diag_order_check(self, symbol="EURUSD"):
+            """Diagnostic (Task 036): run order_check variants
+            with dicts built locally in this process — same
+            wineserver session as the working bridge — and
+            return a JSON report. order_send is only called
+            with volume=0/price=0 (guaranteed reject)."""
+            symbol = str(symbol)
+            report = {}
+            try:
+                import numpy as _np
+                report["numpy"] = _np.__version__
+            except Exception as exc:  # noqa: BLE001
+                report["numpy"] = f"import failed: {exc}"
+            report["mt5_version"] = str(
+                getattr(self._mt5, "__version__", "?"))
+            tick = self._call("symbol_info_tick", symbol)
+            price = float(getattr(tick, "bid", 0.0) or 0.0)
+            base = {
+                "action": 1, "symbol": symbol, "volume": 0.01,
+                "type": 1, "price": price, "deviation": 10,
+                "magic": 20261216, "comment": "dx10 diag",
+                "type_time": 0, "type_filling": 1,
+            }
+
+            def run(label, fn, req):
+                result = self._call(fn, _sanitize_request(req))
+                report[label] = {
+                    "result": _materialize_dict(result),
+                    "last_error": str(self._call("last_error")),
+                }
+
+            run("A_engine_shaped", "order_check",
+                dict(base, sl=0.0, tp=0.0))
+            run("B_minimal", "order_check", {
+                "action": 1, "symbol": symbol, "volume": 0.01,
+                "type": 1, "price": price})
+            run("D_order_send_zero", "order_send",
+                dict(base, volume=0.0, price=0.0, sl=0.0, tp=0.0))
+            ti = self._call("terminal_info")
+            report["trade_allowed"] = bool(
+                getattr(ti, "trade_allowed", False))
+            return json.dumps(report)
 
         def exposed_positions_get(self, symbol=None, group=None,
                                   ticket=None):

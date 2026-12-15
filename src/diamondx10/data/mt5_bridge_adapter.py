@@ -348,14 +348,21 @@ class MT5BridgeAdapter:
         return request
 
     def order_check(self, request):
+        # Send the request as a JSON string (v139): the bridge
+        # json.loads it into a plain local dict, so no
+        # rpyc-marshalled dict object reaches MT5 (suspected
+        # cause of last_error -2 'Unnamed arguments not
+        # allowed' on order_check/order_send).
         return _ns(self._call(
             "order_check",
-            _sanitize_request(self._convert_request(request))))
+            json.dumps(_sanitize_request(
+                self._convert_request(request)))))
 
     def order_send(self, request):
         return _ns(self._call(
             "order_send",
-            _sanitize_request(self._convert_request(request))))
+            json.dumps(_sanitize_request(
+                self._convert_request(request)))))
 
     def positions_get(self, symbol=None, group=None, ticket=None):
         positions = _ns_list(self._call(

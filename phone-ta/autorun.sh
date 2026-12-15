@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 035 (2026-12-16, v138): probe order_check truc tiep
-# lan 3 voi initialize(path=terminal64.exe).
+# Task 036 (2026-12-16, v139): bridge JSON transport cho
+# order_check/order_send + diag trong tien trinh bridge.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task035_probe3.sh
+bash phone-ta/task036_bridge_json.sh
