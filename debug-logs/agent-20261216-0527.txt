@@ -1,0 +1,124 @@
+===== DX10 AGENT RUN 20261216-0527 =====
+ed170c0 node heartbeat android-localhost active
+23666d8 v152: Task 048 - EA buoc 9: do profile active + expert block sau restart + log MT5 (EA chua song)
+5eb40c2 node heartbeat android-localhost active
+=== Task 048 EA step9 20261216-0527 2026-12-15T21:27:52Z ===
+--- config files ---
+--- terminal.ini (profile/expert keys) ---
+--- symbols tung profile + expert block ---
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart01.chr: symbol=GBPUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart02.chr: symbol=GBPUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart03.chr: symbol=GBPUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart04.chr: symbol=GBPUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr: symbol=EURUSD expert=YES
+<expert>
+name=DX10Exec
+path=Experts\DX10Exec.ex5
+expertmode=0
+<inputs>
+</inputs>
+</expert>
+
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart02.chr: symbol=USDCHF expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart03.chr: symbol=GBPUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart04.chr: symbol=USDJPY expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart01.chr: symbol=EURUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart02.chr: symbol=EURUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart03.chr: symbol=EURUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/chart04.chr: symbol=EURUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart01.chr: symbol=USDJPY expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart02.chr: symbol=GBPUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart03.chr: symbol=EURUSD expert=no
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/chart04.chr: symbol=USDCHF expert=no
+--- MT5 logs hom nay (Experts/Journal) ---
+drwxr-xr-x.  2 u0_a297 u0_a297  3488 Dec 15 13:23 .
+drwxr-xr-x. 11 u0_a297 u0_a297  3488 Dec 16 03:33 ..
+-rw-r--r--.  1 u0_a297 u0_a297 10094 Dec 15 02:53 20261214.log
+-rw-r--r--.  1 u0_a297 u0_a297 47966 Dec 16 05:18 20261215.log
+-rw-r--r--.  1 u0_a297 u0_a297 12648 Dec 16 03:34 metaeditor.log
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261215.log
+MK	0	19:09:32.616	Network	'510370736': balance management has been enabled
+QS	0	19:09:33.731	Network	'510370736': scanning network for access points
+EG	0	19:09:51.562	Network	'510370736': scanning network finished
+EQ	0	19:37:04.779	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+KP	0	19:37:04.789	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 1 / 7 Gb memory, 61 / 107 Gb disk, GMT+0
+NS	0	19:37:04.789	Terminal	C:\Program Files\MetaTrader 5
+OK	0	19:37:04.830	MCP	started on 127.0.0.1:22346
+HL	1	19:39:34.931	Network	'510370736': connection to FTMO-Server lost
+GJ	0	19:40:44.973	Network	'510370736': authorized on FTMO-Server through Access Server 2c (ping: 176.69 ms, build 6230)
+PD	0	19:40:44.977	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 21:09:28
+FH	2	19:40:48.919	FTMO-Server	'510370736': error sending synchronization command
+FS	0	19:41:03.579	Network	'510370736': authorized on FTMO-Server through Access Server 2e (ping: 182.47 ms, build 6230)
+GO	0	19:41:03.579	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 21:38:34
+IP	0	19:41:09.612	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+PN	0	19:41:09.613	Network	'510370736': trading has been enabled - hedging mode
+OE	0	19:41:09.614	Network	'510370736': balance management has been enabled
+GQ	0	19:41:11.003	Network	'510370736': scanning network for access points
+OQ	0	19:41:37.210	Network	'510370736': scanning network finished
+QG	0	21:12:41.855	Terminal	MetaTrader 5 x64 build 6411 started for MetaQuotes Ltd.
+QR	0	21:12:41.924	Terminal	Windows 10 build 19045 on Wine 11.4 Linux 6.17.0-PRoot-Distro, 8 x , 8 x , AVX2, 2 / 7 Gb memory, 60 / 107 Gb disk, GMT+0
+RQ	0	21:12:41.924	Terminal	C:\Program Files\MetaTrader 5
+PE	0	21:12:42.040	MCP	started on 127.0.0.1:22346
+PN	1	21:15:26.353	Network	'510370736': connection to FTMO-Server lost
+QD	0	21:16:48.116	Network	'510370736': authorized on FTMO-Server through Access Server 1b (ping: 184.50 ms, build 6230)
+GF	0	21:16:48.151	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 21:40:53
+DJ	2	21:16:51.636	FTMO-Server	'510370736': error sending synchronization command
+FM	0	21:17:00.797	Network	'510370736': authorized on FTMO-Server through Access Server 1c (ping: 306.45 ms, build 6230)
+DQ	0	21:17:00.797	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 23:15:35
+RN	0	21:17:04.485	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+IP	0	21:17:04.486	Network	'510370736': trading has been enabled - hedging mode
+CG	0	21:17:04.486	Network	'510370736': balance management has been enabled
+OG	0	21:17:04.777	Network	'510370736': scanning network for access points
+NS	0	21:17:36.085	Network	'510370736': scanning network finished
+QK	0	21:17:36.090	Network	'510370736': auto connecting to a better access point with 69 % quality (previous: 67 %)
+CD	1	21:17:36.575	Network	'510370736': connection to FTMO-Server lost
+KR	0	21:17:49.245	Network	'510370736': authorized on FTMO-Server through Access Server 2e (ping: 185.69 ms, build 6230)
+NL	0	21:17:49.245	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.15 23:16:57
+PS	0	21:17:52.288	Network	'510370736': terminal synchronized with FTMO Global Markets Ltd: 0 positions, 0 orders, 167 symbols, 0 spreads
+JO	0	21:17:52.288	Network	'510370736': trading has been enabled - hedging mode
+DD	0	21:17:52.288	Network	'510370736': balance management has been enabled
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+0	2026.12.14 17:23:38.437	Compiler	compiled ArrayDoubleSample.mq5
+0	2026.12.14 17:23:53.525	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Canvas\CanvasSample.mq5 - 0 errors, 0 warnings, 8723 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:23:56.010	Compiler	compiled CanvasSample.mq5
+0	2026.12.14 17:24:09.774	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Canvas\Charts\HistogramChartSample.mq5 - 0 errors, 0 warnings, 8527 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:24:14.178	Compiler	compiled HistogramChartSample.mq5
+0	2026.12.14 17:24:27.950	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Canvas\Charts\LineChartSample.mq5 - 0 errors, 0 warnings, 9314 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:24:30.109	Compiler	compiled LineChartSample.mq5
+0	2026.12.14 17:24:44.018	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Canvas\Charts\PieChartSample.mq5 - 0 errors, 0 warnings, 9765 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:24:46.885	Compiler	compiled PieChartSample.mq5
+0	2026.12.14 17:25:02.551	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\ObjectChart\ObjChartSample.mq5 - 0 errors, 0 warnings, 7898 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:25:05.919	Compiler	compiled ObjChartSample.mq5
+0	2026.12.14 17:25:18.452	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\ObjectSphere\SphereSample.mq5 - 0 errors, 0 warnings, 7487 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:25:21.910	Compiler	compiled SphereSample.mq5
+0	2026.12.14 17:25:36.062	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Double\BitonicSort.mq5 - 0 errors, 0 warnings, 7003 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:25:37.743	Compiler	compiled BitonicSort.mq5
+0	2026.12.14 17:25:52.246	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Double\FFT.mq5 - 0 errors, 0 warnings, 7539 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:25:56.574	Compiler	compiled FFT.mq5
+0	2026.12.14 17:26:09.275	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Double\MatrixMult.mq5 - 0 errors, 0 warnings, 6926 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:26:11.847	Compiler	compiled MatrixMult.mq5
+0	2026.12.14 17:26:27.204	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Double\Wavelet.mq5 - 0 errors, 0 warnings, 11013 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:26:31.750	Compiler	compiled Wavelet.mq5
+0	2026.12.14 17:26:48.252	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Float\BitonicSort.mq5 - 0 errors, 0 warnings, 9030 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:26:52.837	Compiler	compiled BitonicSort.mq5
+0	2026.12.14 17:27:05.570	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Float\FFT.mq5 - 0 errors, 0 warnings, 6852 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:27:09.092	Compiler	compiled FFT.mq5
+0	2026.12.14 17:27:19.972	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Float\MatrixMult.mq5 - 0 errors, 0 warnings, 6252 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:27:23.704	Compiler	compiled MatrixMult.mq5
+0	2026.12.14 17:27:43.464	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Float\Wavelet.mq5 - 0 errors, 0 warnings, 14104 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:27:46.363	Compiler	compiled Wavelet.mq5
+0	2026.12.14 17:28:01.155	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OpenCL\Seascape\Seascape.mqproj - 0 errors, 0 warnings, 9537 ms elapsed, cpu='X64 Regular'
+0	2026.12.14 17:28:04.546	Compiler	compiled Seascape.mqproj
+0	2026.12.14 17:28:13.502	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\OrderInfo\OrderInfoSample.mq5 - 0 errors, 0 warnings, 5394 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:28:16.671	Compiler	compiled OrderInfoSample.mq5
+0	2026.12.14 17:28:35.774	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\PositionInfo\PositionInfoSample.mq5 - 0 errors, 0 warnings, 6567 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:28:41.312	Compiler	compiled PositionInfoSample.mq5
+0	2026.12.14 17:29:07.319	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\Remnant 3D\Remnant 3D.mqproj - 0 errors, 0 warnings, 13564 ms elapsed, cpu='X64 Regular'
+0	2026.12.14 17:29:13.263	Compiler	compiled Remnant 3D.mqproj
+0	2026.12.14 17:29:36.883	Compile	C:\Program Files\MetaTrader 5\MQL5\Scripts\Examples\SymbolInfo\SymbolInfoSample.mq5 - 0 errors, 0 warnings, 11053 ms elapsed without optimizations, cpu='X64 Regular'
+0	2026.12.14 17:29:39.100	Compiler	compiled SymbolInfoSample.mq5
+0	2026.12.15 19:34:17.876	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 20458 ms elapsed, cpu='X64 Regular'
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step9-20261216-0527.txt 4932d3d9
+autorun EXIT:0
