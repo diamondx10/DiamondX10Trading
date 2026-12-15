@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 038 (2026-12-16, v141): quet phien ban MetaTrader5
-# pip (5.0.5735 roi moi nhat), diag EURUSD+XAUUSD moi ban.
+# Task 039 (2026-12-16, v143): diag 5.0.5735 bang
+# diag_bridge.py (file rieng, khong heredoc).
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task038_mt5ver.sh
+bash phone-ta/task039_diag5735.sh
