@@ -35,6 +35,12 @@ backfill (it is logged, counted, and reported at the end).
 Usage (Termux, repo root):
     python3 phone-ta/backfill_ftmo.py            # 2024-01-01 -> now
     python3 phone-ta/backfill_ftmo.py --from 2024-01-01 --timeframes M15,H1,D1
+    python3 phone-ta/backfill_ftmo.py --symbol EURUSD
+
+Symbol precedence (Task 023 fix, 2026-12-15): an explicit
+--symbol wins over config.json mt5_symbol. Before this fix the
+config value silently overrode --symbol EURUSD, so Task 022
+backfilled XAUUSD again and the EU9 hunt never ran.
 """
 import argparse
 import json
@@ -331,9 +337,12 @@ def _load_phone_config():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Backfill FTMO XAUUSD bars into data/history.db "
-                    "via the on-phone MT5 bridge")
-    parser.add_argument("--symbol", default="XAUUSD")
+        description="Backfill FTMO bars (default XAUUSD) into "
+                    "data/history.db via the on-phone MT5 bridge")
+    parser.add_argument("--symbol", default=None,
+                        help="symbol to backfill; explicit value wins "
+                             "over config mt5_symbol (default: config "
+                             "mt5_symbol, else XAUUSD)")
     parser.add_argument("--timeframes", default="M15,H1,D1")
     parser.add_argument("--from", dest="date_from", default="2024-01-01")
     parser.add_argument("--to", dest="date_to", default=None,
@@ -361,7 +370,11 @@ def main(argv=None):
                                str(cfg.get("mt5_server", "FTMO-Server")))
             if not ok:
                 sys.exit(f"MT5 login failed: {adapter.last_error()}")
-    symbol = str(cfg.get("mt5_symbol") or args.symbol)
+    # Task 023: explicit --symbol must win over config mt5_symbol;
+    # the old order silently backfilled XAUUSD for --symbol EURUSD.
+    symbol = str(args.symbol or cfg.get("mt5_symbol") or "XAUUSD")
+    print(f"Symbol resolved: {symbol} "
+          f"(cli={args.symbol!r}, config={cfg.get('mt5_symbol')!r})")
     if adapter.symbol_info(symbol) is None:
         sys.exit(f"Symbol {symbol} khong co tren MT5: "
                  f"{adapter.last_error()}")
