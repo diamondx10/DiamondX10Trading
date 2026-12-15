@@ -1,0 +1,25 @@
+=== live status 20261216-0003 2026-12-15T16:03:29Z ===
+--- processes ---
+4693 timeout /data/data/com.termux/files/usr/bin/timeout -s TERM 120 python3 -u phone-ta/live_android.py
+4694 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+4817 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 -m diamondx10 telegram-listen
+31880 bash /data/data/com.termux/files/usr/bin/bash run-live.sh
+--- decisions log tail ---
+date,desk,symbol,action,reason,manager
+2026-12-15,LIVE,NODE-GUARD,NODE-GUARD-RELEASED,Node android-localhost released the active role (graceful shutdown) — the next node may claim immediately.,
+--- android-live log tail ---
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started live-forex
+[live-forex] DiamondX10 LIVE [forex] — M15, symbols EURUSD, AUDUSD
+[live-forex] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-15 16:30 UTC
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 731s until the next M15 bar boundary...
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 789s until the next M15 bar boundary...
+[listener] WARNING listener: AutoTrading is OFF in the MT5 terminal — [Place order] will be refused (retcode 10027) until Algo Trading is turned on (Tools → Options → Expert Advisors → Allow automated trading).
