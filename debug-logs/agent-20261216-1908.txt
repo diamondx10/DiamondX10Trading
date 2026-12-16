@@ -1,0 +1,20 @@
+===== DX10 AGENT RUN 20261216-1908 =====
+57f3757 node heartbeat android-localhost active
+6c249a2 v207: Task 091 - nap keo verdict theo nhu cau
+e87e3ba live status 20261216-1906
+=== Task 091 pull-on-demand 20261216-1908 2026-12-16T11:08:33Z ===
+2767:            # Keo theo nhu cau: khi co symbol bi FA chan, engine tu
+old engine pid=12903
+new engine pid=16736
+listener alive
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-16T10:42:17.210151+00:00",
+  "last_seen_utc": "2026-12-16T11:07:21.129557+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+DONE=1
+UPLOADED: debug-logs/task091-20261216-1908.txt 19f7ae80
+autorun EXIT:0
