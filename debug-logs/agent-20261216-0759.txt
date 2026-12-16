@@ -1,0 +1,61 @@
+===== DX10 AGENT RUN 20261216-0759 =====
+7aa8e84 node heartbeat android-localhost active
+979fa74 node heartbeat android-localhost active
+49c6fe7 node heartbeat android-localhost active
+=== Task 056 EA step17 20261216-0759 2026-12-15T23:59:51Z ===
+--- EA mau co san trong Experts ---
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Advisors/ExpertMACD.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Advisors/ExpertMAMA.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Advisors/ExpertMAPSAR.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Advisors/ExpertMAPSARSizeOptimized.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Examples/ChartInChart/ChartInChart.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Examples/Controls/Controls.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Examples/Correlation Matrix 3D/Correlation Matrix 3D.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Examples/MACD/MACD Sample.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Examples/Math 3D/Math 3D.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Examples/Math 3D Morpher/Math 3D Morpher.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Examples/Moving Average/Moving Average.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Free Robots/BlackCrows WhiteSoldiers CCI.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Free Robots/BlackCrows WhiteSoldiers MFI.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Free Robots/BlackCrows WhiteSoldiers RSI.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Free Robots/BlackCrows WhiteSoldiers Stoch.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Free Robots/BullishBearish Engulfing CCI.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Free Robots/BullishBearish Engulfing MFI.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Free Robots/BullishBearish Engulfing RSI.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Free Robots/BullishBearish Engulfing Stoch.ex5
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Free Robots/BullishBearish Harami CCI.ex5
+--- dung bridge + terminal ---
+--- gan ExpertMACD vao chart USDCHF (Default/chart02) ---
+MACD candidates: ['/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Advisors/ExpertMACD.ex5', '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Examples/MACD/MACD Sample.ex5']
+rel path: Experts\Advisors\ExpertMACD.ex5 name: ExpertMACD
+attached MACD: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart02.chr
+--- khoi dong terminal + bridge ---
+error: expected absolute path: "--shm-helper"
+terminal-up
+Bridge up.
+--- chup man hinh: truoc + Navigator (mau Task 041) ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+terminal W= pid=20171
+shot0-ok
+shot1-ok
+-rw-r--r--. 1 u0_a297 u0_a297 313 Dec 16 08:02 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/mt5-gui0-20261216-0759.png
+-rw-r--r--. 1 u0_a297 u0_a297 313 Dec 16 08:02 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/mt5-gui1-20261216-0759.png
+--- dx10_alive + log Expert/MACD ---
+no alive file anywhere
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261215.log
+OI	0	17:38:32.004	Experts	automated trading is enabled
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+0	2026.12.15 19:34:17.876	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 20458 ms elapsed, cpu='X64 Regular'
+--- ea_probe ---
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+probe exit: 0
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step17-20261216-0759.txt 492a7f70
+UPLOADED: debug-logs/mt5-gui0-20261216-0759.png 8972286a
+UPLOADED: debug-logs/mt5-gui1-20261216-0759.png 28a236fc
+autorun EXIT:0
