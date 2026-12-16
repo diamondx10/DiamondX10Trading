@@ -1,0 +1,67 @@
+=== live status 20261216-0804 2026-12-16T00:04:25Z ===
+--- processes ---
+8846 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+8928 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 -m diamondx10 telegram-listen
+31880 bash /data/data/com.termux/files/usr/bin/bash run-live.sh
+--- decisions log tail ---
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,forex,AUDUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+2026-12-15,xauusd,XAUUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yumi
+2026-12-15,forex,EURUSD,NON-DEMO-ACCEPTED,WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo,Yuling Pan
+--- android-live log tail ---
+[live-forex]     return getattr(self._mt5, name)(*args, **kwargs)
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex] SystemError: <built-in function history_deals_get> returned a result with an exception set
+[live-forex] ) — reconciling positions from bars.
+[live-forex] Latest price EURUSD: 1.07596
+[live-forex] Signal: HOLD — MR: RSI (33.4), deviation -1.97 ATR — no extreme to fade | patterns: 51 mau hinh tang, 72 mau hinh giam, 16 muc ho tro, 16 muc khang cu (score -0.17)
+[live-forex] HOLD signal — no order placed.
+[live-xauusd] Latest price XAUUSD: 3695.86
+[live-xauusd] Signal: HOLD — ADX(14) (16.3) < adx_min 35 — not enough trend, no new orders | patterns: 55 mau hinh tang, 77 mau hinh giam, 16 muc ho tro, 19 muc khang cu (score -0.16)
+[live-xauusd] HOLD signal — no order placed.
+[live-forex] WARNING (EURUSD): could not push the TA result to GitHub (HTTP 409: is at faa98407c4d69d54e7e8aa4f13e2df3511e9a101 but expected 735445662a41c374d774832715acf4c0c1bdd81a) — live keeps running, retry next cycle.
+[live-forex] --- AUDUSD (risk 1%/order) ---
+[live-forex] ERROR (AUDUSD): Dang nhap MT5 demo that bai (sai login / mat khau / server 'FTMO-Server'). Loi MT5: (-6, 'Terminal: Authorization failed')
+[live-forex] Cycle forex M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 0 blocked, 1 errors.
+[live-forex] Waiting 673s until the next M15 bar boundary...
+[live-xauusd] Cycle xauusd M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 0 blocked, 0 errors.
+[live-xauusd] Waiting 612s until the next M15 bar boundary...
+[live-xauusd] === Live cycle 29 — desk xauusd ===
+[verdict-watch] No verdict found for desk eurusd in /data/data/com.termux/files/home/DiamondX10Trading/verdicts
+[verdict-watch] No verdict found for desk audusd in /data/data/com.termux/files/home/DiamondX10Trading/verdicts
+[verdict-watch] Verdict pulled: desk XAUUSD — direction sell (confidence 0.5) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/xauusd-latest.json
+[verdict-watch] Verdict-watch: next pull at 2026-12-16 00:30 UTC
+[live-xauusd] --- XAUUSD (risk 1.5%/order) ---
+[live-xauusd] ERROR (XAUUSD): [Errno 111] Connection refused
+[live-xauusd] Cycle xauusd M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 0 blocked, 1 errors.
+[live-xauusd] Waiting 895s until the next M15 bar boundary...
+[live-forex] === Live cycle 29 — desk forex ===
+[live-forex] --- EURUSD (risk 3%/order) ---
+[live-forex] ERROR (EURUSD): [Errno 111] Connection refused
+[live-forex] --- AUDUSD (risk 1%/order) ---
