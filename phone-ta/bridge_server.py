@@ -503,7 +503,16 @@ def make_service_class(mt5_module, secret, ea_files_dir=None):
             run("D_order_send_zero", "order_send",
                 dict(base, volume=0.0, price=0.0, sl=0.0, tp=0.0))
             ea_dir = self._ea_dir()
+            report["ea_dir"] = ea_dir
             report["ea_alive"] = self._ea_alive(ea_dir)
+            try:
+                import os as _os
+                import time as _time
+                report["ea_alive_age_s"] = round(
+                    _time.time() - _os.path.getmtime(
+                        _os.path.join(ea_dir, "dx10_alive.txt")), 1)
+            except OSError as exc:
+                report["ea_alive_age_s"] = f"err: {exc}"
             if report["ea_alive"]:
                 report["ea_check"] = self._ea_call(
                     "check", dict(base, sl=0.0, tp=0.0))
