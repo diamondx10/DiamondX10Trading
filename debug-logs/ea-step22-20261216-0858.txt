@@ -1,0 +1,10 @@
+=== Task 061 EA step22 20261216-0858 2026-12-16T00:58:56Z ===
+--- kich hoat chart EURUSD + nhap doi DX10Exec ---
+  Major opcode of failed request:  42 (X_SetInputFocus)
+  Serial number of failed request:  18
+  Current serial number in output stream:  19
+shot-ok
+-rw-r--r--+ 1 root root 125643 Dec 16 00:59 /root/mt5-dbl-20261216-0858.png
+-rw-r--r--. 1 u0_a297 u0_a297 125643 Dec 16 08:59 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/mt5-dbl-20261216-0858.png
+engine alive
+DONE=1
