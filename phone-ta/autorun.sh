@@ -1,7 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 056 (2026-12-16, v160): EA buoc 17 — gan ExpertMACD
-# mau cung dinh dang de phan biet loi dinh dang hay loi
-# file EA; chup Navigator chuan bi duong GUI.
+# Task 057 (2026-12-16, v161): EA buoc 18 — chan doan cua
+# so X11, chup lai root + cua so, doc settings/terminal.ini.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task056_ea_step17.sh
+bash phone-ta/task057_ea_step18.sh
