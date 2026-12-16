@@ -1,0 +1,26 @@
+===== DX10 AGENT RUN 20261216-1338 =====
+190e163 node heartbeat android-localhost active
+4fac3e5 v179: Task 074 - EA buoc 35: doc Experts log tho tim ly do EA nap nhung khong ghi file
+d320026 node heartbeat android-localhost active
+=== Task 074 EA step35 20261216-1338 2026-12-16T05:38:52Z ===
+--- MQL5/Logs danh sach + Experts log tho ---
+MQL5/Logs MISSING
+== Journal quanh 05:27 ==
+PI	0	00:06:59.464	Network	'510370736': previous successful authorization performed from 116.88.18.244 on 2026.12.16 02:05:25
+NQ	0	05:27:54.905	Experts	expert DX10Exec (EURUSD,H1) loaded successfully
+--- alive + debug + state ---
+dx10_alive.txt age_s=3541.8 content: 1797403191
+dx10_debug.txt MISSING
+dx10_state.txt MISSING
+dx10_result.json MISSING
+dx10_cmd.json age_s=3879.0 content: {"id": "ebafe1e91274474298dfb7e34f6fa74d", "kind": "send", "symbol": "EURUSD", "volume": 0.0, "type": 1, "price": 0.0, "sl": 0.0, "tp": 0.0, "deviation": 10, "magic": 20261216, "comment": "dx10 ea probe", "position": 0}
+--- chup chart hien tai ---
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+terminal W=10485766 pid=27982
+shot-ok
+-rw-r--r--+ 1 root root 126263 Dec 16 05:38 /root/mt5-now2-20261216-1338.png
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step35-20261216-1338.txt d8a54828
+UPLOADED: debug-logs/mt5-now2-20261216-1338.png bad5fc1c
+autorun EXIT:0
