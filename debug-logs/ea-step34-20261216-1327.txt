@@ -1,0 +1,37 @@
+=== Task 073 EA step34 20261216-1327 2026-12-16T05:27:42Z ===
+--- GUI: chuot phai, Attach, OK ---
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+terminal W=10485765 pid=27982
+shot-dlg-ok
+shot-att-ok
+-rw-r--r--+ 1 root root 124548 Dec 16 05:27 /root/mt5-att-20261216-1327.png
+-rw-r--r--+ 1 root root 125175 Dec 16 05:27 /root/mt5-dlg-20261216-1327.png
+--- alive + debug + result ---
+dx10_alive.txt age_s=2914.7 content: 1797403191
+dx10_debug.txt MISSING
+dx10_result.json MISSING
+dx10_cmd.json age_s=3252.0 content: {"id": "ebafe1e91274474298dfb7e34f6fa74d", "kind": "send", "symbol": "EURUSD", "volume": 0.0, "type": 1, "price": 0.0, "sl": 0.0, "tp": 0.0, "deviation": 10, "magic": 20261216, "comment": "dx10 ea probe", "position": 0}
+--- Experts log + Journal dong Expert ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261216.log
+HQ	0	00:48:48.960	Experts	expert DX10Exec (EURUSD,H1) loaded successfully
+IG	0	04:10:53.306	Experts	expert DX10Exec (EURUSD,H1) loaded successfully
+NQ	0	05:27:54.905	Experts	expert DX10Exec (EURUSD,H1) loaded successfully
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+0	2026.12.15 19:34:17.876	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 20458 ms elapsed, cpu='X64 Regular'
+0	2026.12.16 02:10:40.669	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 16074 ms elapsed, cpu='X64 Regular'
+2	2026.12.16 04:41:26.652	Compile	C:\DX10Exec.mq5 - 1 errors, 0 warnings
+0	2026.12.16 05:01:49.625	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 16366 ms elapsed, cpu='X64 Regular'
+--- diag + ea_probe ---
+initialize: True
+--- diag EURUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_dir": "C:\\Program Files\\MetaTrader 5\\MQL5\\Files", "ea_alive": false, "ea_alive_age_s": 2917.7, "trade_allowed": true}
+--- diag XAUUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_dir": "C:\\Program Files\\MetaTrader 5\\MQL5\\Files", "ea_alive": false, "ea_alive_age_s": 2920.1, "trade_allowed": true}
+trade_allowed (AutoTrading): True
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+probe exit: 0
+engine alive
+DONE=1
