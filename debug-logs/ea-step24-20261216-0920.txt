@@ -1,0 +1,32 @@
+=== Task 063 EA step24 20261216-0920 2026-12-16T01:20:28Z ===
+--- chep EA moi + bien dich ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+proot info: vpid 1: terminated with signal 15
+-rw-------. 1 u0_a297 u0_a297 18008 Dec 16 03:34 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/DX10Exec.ex5
+--- restart terminal + bridge ---
+error: expected absolute path: "--shm-helper"
+terminal-up
+Bridge up.
+--- dx10_alive + debug ---
+FOUND: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_alive.txt
+1797391824
+--- Experts log + Journal dong Expert ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261216.log
+HQ	0	00:48:48.960	Experts	expert DX10Exec (EURUSD,H1) loaded successfully
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+0	2026.12.15 19:34:17.876	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 20458 ms elapsed, cpu='X64 Regular'
+--- diag + ea_probe ---
+initialize: True
+--- diag EURUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_alive": false, "trade_allowed": true}
+--- diag XAUUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_alive": false, "trade_allowed": true}
+trade_allowed (AutoTrading): True
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+probe exit: 0
+engine alive
+DONE=1
