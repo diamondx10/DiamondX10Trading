@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 061 (2026-12-16, v165): EA buoc 22 — kich hoat chart
-# EURUSD, nhap doi DX10Exec mo hop thoai gan EA, chup.
+# Task 062 (2026-12-16, v166): EA buoc 23 — bam OK hop
+# thoai DX10Exec, kiem chung alive/diag/ea_probe + .chr.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task061_ea_step22.sh
+bash phone-ta/task062_ea_step23.sh
