@@ -31,6 +31,17 @@ def telegram_enabled(cfg):
     return bool(((cfg or {}).get("telegram") or {}).get("enabled", False))
 
 
+def zenith_signal_only(cfg):
+    """Zenith chi gui tin hieu hanh dong duoc (chi thi ong chu
+    2026-12-16): khuyen nghi lenh, xac nhan khop, de xuat dong
+    som, thong bao tat toan rule 104. Tin thong tin thuan TA
+    (BLOCKED-*, WATCH danh muc) khong gui Zenith — giam sat TA
+    qua Aura. Mac dinh True; tat bang telegram.zenith_signal_only:
+    false."""
+    tg = ((cfg or {}).get("telegram") or {})
+    return bool(tg.get("zenith_signal_only", True))
+
+
 def setup_status(cfg):
     """Trang thai cau hinh Telegram: cai gi da co, thieu cai gi.
 

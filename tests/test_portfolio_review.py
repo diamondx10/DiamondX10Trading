@@ -35,6 +35,7 @@ def _cfg(**portfolio_overrides):
                          "close_on_fa_strong_opposite": True,
                          "watch_loss_r": 0.5, "watch_age_frac": 0.75,
                          "telegram_ttl_min": 15}}
+    cfg["telegram"] = {"zenith_signal_only": False}
     cfg["portfolio"].update(portfolio_overrides)
     return cfg
 
@@ -506,3 +507,31 @@ def test_run_review_logs_every_position(tmp_path):
     by_ticket = {r["ticket"]: r["action"] for r in reviews}
     # Muc 100: chu ky dau mau thuan TA lat chi o muc watch.
     assert by_ticket == {555001: "watch", 555002: "hold"}
+
+
+def test_run_review_watch_suppressed_when_zenith_signal_only(tmp_path):
+    # Chi thi 2026-12-16: Zenith chi gui tin hieu hanh dong duoc;
+    # WATCH thong tin khong gui (giam sat TA qua Aura).
+    send = _Send()
+    mt5 = _FakeMT5Positions([_raw_pos()])
+    cfg = _cfg()
+    cfg["telegram"] = {"zenith_signal_only": True}
+    reviews, store, _state, logs = _run_review(
+        tmp_path, mt5, ta="SELL", cfg=cfg, send=send)
+    assert reviews[0]["action"] == "watch"
+    assert send.calls == []
+    assert any("ZENITH-SIGNAL-ONLY-SUPPRESSED" in str(a) for a, _k in logs)
+
+
+def test_run_review_close_still_sends_when_zenith_signal_only(tmp_path):
+    # Dong som la tin hieu hanh dong duoc: van gui kem nut.
+    send = _Send()
+    mt5 = _FakeMT5Positions([_raw_pos()])
+    cfg = _cfg()
+    cfg["telegram"] = {"zenith_signal_only": True}
+    _run_review(tmp_path, mt5, ta="SELL", cfg=cfg, send=send)
+    reviews, store, _state, logs = _run_review(
+        tmp_path, mt5, ta="SELL", cfg=cfg, send=send)
+    assert reviews[0]["action"] == "close"
+    assert len(send.calls) == 1
+    assert send.calls[0][1] is not None  # co ban phim dong som

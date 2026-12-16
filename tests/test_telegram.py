@@ -256,3 +256,11 @@ def test_risk_reward():
     assert _risk_reward(103.0, None, 106.0) is None
     assert _risk_reward(103.0, 103.0, 106.0) is None
     assert _risk_reward(103.0, 101.5, 133.0) == "1:20"
+
+
+def test_zenith_signal_only_default_true_and_opt_out():
+    from diamondx10 import telegram as tg
+    assert tg.zenith_signal_only({}) is True
+    assert tg.zenith_signal_only({"telegram": {}}) is True
+    assert tg.zenith_signal_only(
+        {"telegram": {"zenith_signal_only": False}}) is False

@@ -808,6 +808,10 @@ telegram:
   # max_entry_deviation_pct: gia thi truong lech khoi gia khuyen nghi qua
   #   so % nay thi listener tu choi dat lenh (mac dinh 1.0).
   pending_order_ttl_min: 15
+  # Zenith chi gui tin hieu hanh dong duoc (chi thi 2026-12-16):
+  # khuyen nghi lenh / khop lenh / dong som / rule 104. BLOCKED-*
+  # va WATCH danh muc khong gui Zenith — giam sat TA qua Aura.
+  zenith_signal_only: true
   max_entry_deviation_pct: 1.0
 # Tin TA tho M15 len Telegram (muc 105, v74 — xem
 # docs/trading-principles.md muc 105): may Windows gui thang moi chu

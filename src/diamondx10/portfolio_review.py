@@ -840,9 +840,16 @@ def run_portfolio_review(cfg, desk, symbol, *, mt5=None, feed=None,
                        and not entry_state.get("watching"))
                       or bool(new_contra))
             if notify and send is not None:
-                text = telegram_mod.format_portfolio_watch_alert(
-                    pos, final, ta_signal, fa_verdict, symbol=symbol)
-                _send(send, text)
+                if telegram_mod.zenith_signal_only(cfg):
+                    log(symbol, "ZENITH-SIGNAL-ONLY-SUPPRESSED",
+                        f"ticket #{ticket} WATCH info not sent to "
+                        "Zenith (signal-only routing; TA supervision "
+                        "via Aura)",
+                        desk=desk, manager=manager)
+                else:
+                    text = telegram_mod.format_portfolio_watch_alert(
+                        pos, final, ta_signal, fa_verdict, symbol=symbol)
+                    _send(send, text)
             entry_state["watching"] = bool(hard_watch_reasons)
             entry_state["watch_reasons"] = reasons
             entry_state["contra_watch_kinds"] = sorted(

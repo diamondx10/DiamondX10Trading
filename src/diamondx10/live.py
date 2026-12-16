@@ -1688,6 +1688,14 @@ def _maybe_send_alert(cfg, desk, result, telegram, node_guard=None):
         text = telegram_mod.format_signal_alert(result, desk,
                                                 manager=manager, lang=lang)
     elif status.startswith("BLOCKED-"):
+        if telegram_mod.zenith_signal_only(cfg):
+            log_decision(
+                result.get("symbol") or "?",
+                "ZENITH-SIGNAL-ONLY-SUPPRESSED",
+                f"Blocked alert {status} not sent to Zenith "
+                "(signal-only routing; TA supervision via Aura)",
+                desk=desk, manager=manager or "")
+            return False
         text = telegram_mod.format_blocked_alert(result, desk,
                                                  manager=manager, lang=lang)
     else:
