@@ -1,6 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 062 (2026-12-16, v166): EA buoc 23 — bam OK hop
-# thoai DX10Exec, kiem chung alive/diag/ea_probe + .chr.
+# Task 063 (2026-12-16, v167): EA buoc 24 — EA moi ghi
+# alive ngay OnInit + OnTick du phong, bien dich, restart,
+# kiem chung alive/diag/ea_probe.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task062_ea_step23.sh
+bash phone-ta/task063_ea_step24.sh

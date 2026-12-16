@@ -76,7 +76,12 @@ string ReadWholeFile(const string name)
 void WriteWholeFile(const string name, const string &content)
   {
    int h = FileOpen(name, FILE_WRITE | FILE_TXT | FILE_ANSI);
-   if(h == INVALID_HANDLE) return;
+   if(h == INVALID_HANDLE)
+     {
+      Print("DX10Exec FileOpen write failed: ", name,
+            " err=", GetLastError());
+      return;
+     }
    FileWriteString(h, content);
    FileClose(h);
   }
@@ -103,8 +108,16 @@ int OnInit()
    g_last_id = ReadWholeFile(STATE_FILE);
    StringTrimLeft(g_last_id);
    StringTrimRight(g_last_id);
-   EventSetMillisecondTimer(200);
-   Print("DX10Exec ready, last_id=", g_last_id);
+   bool timer_ok = EventSetMillisecondTimer(200);
+   WriteWholeFile(ALIVE_FILE,
+                  IntegerToString((long)TimeCurrent()));
+   WriteWholeFile("dx10_debug.txt",
+                  StringFormat("init timer_ok=%d err=%d "
+                               "last_id=%s symbol=%s",
+                               timer_ok, GetLastError(),
+                               g_last_id, _Symbol));
+   Print("DX10Exec ready, timer_ok=", timer_ok,
+         " err=", GetLastError(), " last_id=", g_last_id);
    return INIT_SUCCEEDED;
   }
 
@@ -196,15 +209,26 @@ void Execute(const string &cmd)
                ok ? res.comment : "OrderSend failed");
   }
 
-void OnTimer()
+void Poll()
   {
    g_tick++;
-   if(g_tick % 25 == 0)
+   if(g_tick % 5 == 0)
       WriteWholeFile(ALIVE_FILE,
                      IntegerToString((long)TimeCurrent()));
    if(!FileIsExist(CMD_FILE)) return;
    string cmd = ReadWholeFile(CMD_FILE);
    if(StringLen(cmd) < 10) return;
    Execute(cmd);
+  }
+
+void OnTimer()
+  {
+   Poll();
+  }
+
+void OnTick()
+  {
+   // Fallback path if timer events do not fire under emulation.
+   Poll();
   }
 //+------------------------------------------------------------------+
