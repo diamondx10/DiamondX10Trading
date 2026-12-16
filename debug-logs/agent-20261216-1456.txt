@@ -1,0 +1,13 @@
+===== DX10 AGENT RUN 20261216-1456 =====
+26c2550 node heartbeat android-localhost active
+586125c v191: Task 080 - don tien trinh run-live.sh thua, giu engine truc tiep
+04d7ca0 node heartbeat android-localhost active
+=== Task 080 don run-live 20261216-1456 2026-12-16T06:56:48Z ===
+--- truoc ---
+kill run-live pid 31880
+--- sau ---
+engine alive
+listener alive
+DONE=1
+UPLOADED: debug-logs/task080-20261216-1456.txt 5a60f378
+autorun EXIT:0
