@@ -1,0 +1,93 @@
+===== DX10 AGENT RUN 20261216-1624 =====
+37218ee node heartbeat android-localhost active
+6197637 v198: Task 086 - kiem toan pin dien thoai
+06f6f1f node heartbeat android-localhost active
+=== Task 086 battery audit 20261216-1644 2026-12-16T08:44:48Z ===
+--- termux-battery-status ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 35.0,
+  "voltage": 4436,
+  "current": -178000,
+  "current_average": 36000,
+  "percentage": 100,
+  "level": 100,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+--- top CPU processes ---
+27982 41.4 C:\Program Files\MetaTrader 5\terminal64.exe
+27851 36.3 /data/data/com.termux/files/usr/bin/proot
+27863 14.9 /usr/lib/wine/../../bin/wineserver
+29904  3.0 ps
+15026  2.9 Xvfb
+15017  2.1 /data/data/com.termux/files/usr/bin/proot
+29906  2.0 head
+29905  1.0 sort
+29865  0.5 bash
+27940  0.4 C:\users\root\AppData\Local\Programs\Python\Python311\python.ex
+29884  0.3 tee
+ 8425  0.3 /data/data/com.termux/files/usr/bin/python3
+ 8413  0.1 /data/data/com.termux/files/usr/bin/python3
+ 8390  0.1 /data/data/com.termux/files/usr/bin/python3
+32327  0.0 C:\windows\system32\winedevice.exe
+--- DX10 stack processes ---
+ 8152  0.0 /data/data/com.termux/files/usr/bin/bash
+ 8365  0.0 python3
+ 8390  0.1 /data/data/com.termux/files/usr/bin/python3
+ 8413  0.1 /data/data/com.termux/files/usr/bin/python3
+ 8425  0.3 /data/data/com.termux/files/usr/bin/python3
+ 8427  0.0 /data/data/com.termux/files/usr/bin/python3
+ 9239  0.0 C:\windows\system32\winedevice.exe
+ 9260  0.0 C:\windows\system32\winedevice.exe
+11708  0.0 /data/data/com.termux/files/usr/bin/bash
+13360  0.0 C:\windows\system32\winedevice.exe
+13381  0.0 C:\windows\system32\winedevice.exe
+15017  2.1 /data/data/com.termux/files/usr/bin/proot
+15714  0.0 C:\windows\system32\winedevice.exe
+15736  0.0 C:\windows\system32\winedevice.exe
+22141  0.0 C:\windows\system32\winedevice.exe
+22214  0.0 C:\windows\system32\winedevice.exe
+23179  0.0 C:\windows\system32\winedevice.exe
+23200  0.0 C:\windows\system32\winedevice.exe
+27851 36.3 /data/data/com.termux/files/usr/bin/proot
+27863 14.9 /usr/lib/wine/../../bin/wineserver
+--- screen + radios settings ---
+screen_off_timeout=cmd: Failure calling service settings: Failed transaction (2147483646)
+cmd: Failure calling service settings: Failed transaction (2147483646)
+screen_brightness=cmd: Failure calling service settings: Failed transaction (2147483646)
+cmd: Failure calling service settings: Failed transaction (2147483646)
+wifi_on=cmd: Failure calling service settings: Failed transaction (2147483646)
+cmd: Failure calling service settings: Failed transaction (2147483646)
+bluetooth_on=cmd: Failure calling service settings: Failed transaction (2147483646)
+cmd: Failure calling service settings: Failed transaction (2147483646)
+mobile_data=cmd: Failure calling service settings: Failed transaction (2147483646)
+cmd: Failure calling service settings: Failed transaction (2147483646)
+--- battery protection / charging settings keys ---
+--- MIUI/HyperOS props ---
+[init.svc.batterysecret]: [running]
+[init.svc.batterywarning]: [running]
+[init.svc.charge_logger]: [running]
+[init.svc.micharge-hal-1-0]: [running]
+[init.svc.miuibooster]: [running]
+[miui.usb.dialog]: [1]
+[persist.com.miui.rsa_region]: [vn]
+[persist.miui.dexopt.first_use]: [false]
+[persist.miui.dexopt.secondary]: [false]
+[persist.sys.miui.adj_update_foreground_state.enable.delayMs]: [3000]
+[persist.sys.miui.camera.lmkd.level.update]: [2]
+[persist.sys.miui.camera.protect_prev_ext]: [true]
+[persist.sys.miui.power.version]: [1]
+[persist.sys.miui_animator_sched.bigcores]: [6-7]
+[persist.sys.miui_scout_enable]: [false]
+--- thermal zones ---
+--- uptime + load ---
+ 16:44:51 up 2 days, 18:15,  load average: 18.28, 18.39, 18.08
+DONE=1
+UPLOADED: debug-logs/task086-20261216-1644.txt e4240b3d
+autorun EXIT:0
