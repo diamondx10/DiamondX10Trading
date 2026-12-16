@@ -1,0 +1,18 @@
+=== Task 090 battery sample 20261216-1843 2026-12-16T10:43:20Z ===
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "FULL",
+  "temperature": 31.0,
+  "voltage": 4390,
+  "current": -265000,
+  "current_average": -265000,
+  "percentage": 100,
+  "level": 100,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+DONE=1
