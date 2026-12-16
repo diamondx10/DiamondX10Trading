@@ -1,0 +1,17 @@
+===== DX10 AGENT RUN 20261216-0838 =====
+20dc457 node heartbeat android-localhost active
+ec46d56 v163: Task 059 - EA buoc 20: mo rong cay Expert Advisors lay toa do DX10Exec
+9cdc799 node heartbeat android-localhost active
+=== Task 059 EA step20 20261216-0838 2026-12-16T00:38:18Z ===
+--- mo rong Expert Advisors + chup root ---
+  Major opcode of failed request:  42 (X_SetInputFocus)
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+shot-ok
+-rw-r--r--+ 1 root root 123516 Dec 16 00:38 /root/mt5-nav2-20261216-0838.png
+-rw-r--r--. 1 u0_a297 u0_a297 123516 Dec 16 08:38 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/mt5-nav2-20261216-0838.png
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step20-20261216-0838.txt 1350d459
+UPLOADED: debug-logs/mt5-nav2-20261216-0838.png 2e4b81b5
+autorun EXIT:0
