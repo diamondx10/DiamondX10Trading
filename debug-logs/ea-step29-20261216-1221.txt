@@ -1,0 +1,10 @@
+=== Task 068 EA step29 20261216-1221 2026-12-16T04:21:54Z ===
+--- chuot phai DX10Exec mo menu ngu canh ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+terminal W=10485763 pid=8734
+shot-ok
+-rw-r--r--+ 1 root root 127889 Dec 16 04:22 /root/mt5-menu-20261216-1221.png
+-rw-r--r--. 1 u0_a297 u0_a297 127889 Dec 16 12:22 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/mt5-menu-20261216-1221.png
+engine alive
+DONE=1
