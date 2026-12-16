@@ -350,11 +350,39 @@ def test_cli_verdict_watch_help(capsys):
 # --- Canh timing theo lich FA (chi thi 2026-12-16) ---
 
 def test_next_pull_slot_aligns_after_m15_boundaries():
-    """Moc keo :02/:17/:32/:47 — 2 phut sau moi moc chu ky M15."""
-    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 5)) == _utc(2026, 12, 16, 16, 17)
-    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 17)) == _utc(2026, 12, 16, 16, 32)
-    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 47)) == _utc(2026, 12, 16, 17, 2)
-    assert va._next_pull_slot(_utc(2026, 12, 16, 23, 50)) == _utc(2026, 12, 17, 0, 2)
+    """Moc keo +6/+8 phut sau moi moc chu ky M15 (lich FA nhanh)."""
+    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 1)) == _utc(2026, 12, 16, 16, 6)
+    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 6)) == _utc(2026, 12, 16, 16, 8)
+    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 8)) == _utc(2026, 12, 16, 16, 21)
+    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 53)) == _utc(2026, 12, 16, 17, 6)
+    assert va._next_pull_slot(_utc(2026, 12, 16, 23, 55)) == _utc(2026, 12, 17, 0, 6)
+
+
+def test_mini_cycle_eligible_only_when_fa_blocked():
+    from diamondx10.live import _mini_cycle_eligible
+    assert _mini_cycle_eligible(
+        {"AUDUSD": {"status": "BLOCKED-PROBE-FA-PENDING"}}, "AUDUSD")
+    assert _mini_cycle_eligible(
+        {"XAUUSD": {"status": "BLOCKED-FA-CONFLICT"}}, "XAUUSD")
+    assert not _mini_cycle_eligible(
+        {"XAUUSD": {"status": "RECOMMENDED"}}, "XAUUSD")
+    assert not _mini_cycle_eligible(
+        {"XAUUSD": {"status": "HELD"}}, "XAUUSD")
+    assert not _mini_cycle_eligible({}, "XAUUSD")
+
+
+def test_has_active_pending_dedup(tmp_path):
+    from diamondx10.live import _has_active_pending
+    from diamondx10.pending import PendingOrderStore
+    store = PendingOrderStore(tmp_path / "pending.json")
+    assert not _has_active_pending(store, "EURUSD", 123)
+    store.create({"desk": "forex", "manager": "Yuling Pan",
+                  "symbol": "EURUSD", "action": "BUY", "entry": 1.07,
+                  "sl": 1.06, "tp": 1.08, "volume": 0.01,
+                  "risk_usd": 10, "signal_bar_time": 123})
+    assert _has_active_pending(store, "EURUSD", 123)
+    assert not _has_active_pending(store, "EURUSD", 456)
+    assert not _has_active_pending(store, "AUDUSD", 123)
 
 
 def test_cycle_start_pull_flag_default_on():

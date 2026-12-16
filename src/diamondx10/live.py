@@ -901,6 +901,58 @@ def _verdict_pull_at_cycle_start(cfg):
     return bool(verdict_cfg.get("pull_at_cycle_start", True))
 
 
+def _verdict_versions(cfg, desk, symbols, verdict_store=None):
+    """Phien ban verdict hien tai theo symbol (created_utc).
+
+    Dung de phat hien verdict moi toi giua hai chu ky: phien ban
+    khac lan truoc nghia la FA vua len verdict moi cho symbol do.
+    """
+    versions = {}
+    for symbol in symbols or []:
+        try:
+            verdict = load_verdict_for_symbol(verdict_store, symbol, desk)
+        except Exception:  # noqa: BLE001 — doc loi thi coi nhu chua co
+            verdict = None
+        versions[symbol] = (verdict or {}).get("created_utc")
+    return versions
+
+
+def _mini_cycle_eligible(last_results, symbol):
+    """Symbol du dieu kien chay mini-cycle khi verdict moi toi?
+
+    Chi khi chu ky gan nhat co tin hieu nhung bi FA chan (BLOCKED-
+    FA-* / BLOCKED-PROBE-FA-*) — verdict moi co the mo cong. Da
+    khuyen nghi hoac HOLD thi khong chay lai, tranh trung tin.
+    """
+    result = (last_results or {}).get(symbol) or {}
+    status = str(result.get("status") or "")
+    return status.startswith("BLOCKED-FA") or \
+        status.startswith("BLOCKED-PROBE-FA")
+
+
+def _has_active_pending(store, symbol, signal_bar_time):
+    """Da co lenh cho dang song cho symbol + nen tin hieu nay chua?
+
+    Chong trung khuyen nghi khi mini-cycle chay lai cung mot nen
+    tin hieu ma chu ky chinh da phat khuyen nghi.
+    """
+    try:
+        store.reload()
+        orders = store._orders
+    except Exception:  # noqa: BLE001 — khong doc duoc thi khong chan
+        return False
+    for record in (orders or {}).values():
+        if record.get("symbol") != symbol:
+            continue
+        if record.get("status") != "pending":
+            continue
+        if signal_bar_time is not None and \
+                record.get("signal_bar_time") != signal_bar_time:
+            continue
+        return True
+    return False
+
+
 def _verdict_fields(verdict):
     """Truong verdict gan vao ket qua khuyen nghi (Rule 112 sua
     2026-12-16): Zenith nhan verdict trong tin khuyen nghi khi
@@ -1552,6 +1604,16 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
             _ta["gates"]["margin"] = True
             return _ta_result(result)
         store = _pending_store(pending_store)
+        # Chong trung: mini-cycle (verdict moi toi giua chu ky) co
+        # the chay lai cung nen tin hieu — da co lenh cho dang song
+        # cho nen nay thi khong phat khuyen nghi thu hai.
+        _bar_time = bars[-1]["time"] if bars else None
+        if _has_active_pending(store, symbol, _bar_time):
+            return _ta_result({"symbol": symbol, "action": sig["action"],
+                    "status": "RECOMMENDED", "reason": sig["reason"],
+                    "price": entry, "sl": sl, "tp": tp,
+                    "volume": vol, "risk_usd": risk_usd,
+                    "fa_note": "duplicate suppressed: pending exists"})
         # Phase D: pending mang signal_bar_time + atr de listener
         # ghi ban ghi vi the dung (time_exit dem nen tu nen tin
         # hieu; atr cho trailing/adoption) khi lenh khop.
@@ -2675,6 +2737,50 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
     summaries = []
     cycle_no = 0
     aligned = bool(offset_seconds) or bool(symbol_offsets)
+    # Mini-cycle khi verdict moi toi (ong chu 2026-12-16): giua hai
+    # chu ky M15, neu verdict moi len cho symbol dang bi FA chan,
+    # chay ngay mot chu ky nho cho symbol do de khuyen nghi len
+    # Zenith trong vai phut thay vi cho chu ky sau.
+    _last_results = {}
+    _last_versions = {}
+    _desk_symbols_cache = None
+
+    def _wait_with_verdict_watch(target_epoch):
+        nonlocal _last_results, _last_versions, _desk_symbols_cache
+        while True:
+            now_s = (now_fn or time.time)()
+            remaining = target_epoch - now_s
+            if remaining <= 0:
+                return
+            sleep(min(20.0, remaining))
+            if not _verdict_pull_at_cycle_start(cfg):
+                continue
+            if _desk_symbols_cache is None:
+                _desk_symbols_cache = _desk_symbols(cfg, desk) \
+                    if symbols is None else list(symbols)
+            versions = _verdict_versions(cfg, desk, _desk_symbols_cache)
+            for sym, version in versions.items():
+                if version is None or version == _last_versions.get(sym):
+                    continue
+                _last_versions[sym] = version
+                if not _mini_cycle_eligible(_last_results, sym):
+                    continue
+                print(f"[mini-cycle] new verdict for {sym} "
+                      f"({version}); re-evaluating", flush=True)
+                try:
+                    mini = run_live_cycle(
+                        cfg, desk, symbols=[sym], timeframe=timeframe,
+                        mt5_module=mt5_module, telegram=telegram,
+                        feed_factory=feed_factory, volume=volume,
+                        recommend_only=recommend_only,
+                        pending_store=pending_store,
+                        raw_post_state_path=raw_post_state_path,
+                        node_guard=node_guard, adopt=False)
+                    for res in mini.get("results") or []:
+                        _last_results[res.get("symbol")] = res
+                except Exception as exc:  # noqa: BLE001
+                    print(f"[mini-cycle] {sym} failed: {exc}",
+                          flush=True)
     try:
         while max_cycles is None or cycle_no < int(max_cycles):
             cycle_no += 1
@@ -2690,7 +2796,7 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                     tprint("term.live.wait_next", cfg,
                            wait=f"{cycle_epoch - now_s:.0f}",
                            timeframe=timeframe)
-                    sleep(cycle_epoch - now_s)
+                    _wait_with_verdict_watch(cycle_epoch)
             tprint("term.live.cycle_header", cfg, cycle=cycle_no, desk=desk)
             try:
                 summary = run_live_cycle(
@@ -2717,6 +2823,13 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
             if cycle_no == 1:
                 summary["test_recommendation"] = test_result
             summaries.append(summary)
+            for res in summary.get("results") or []:
+                _last_results[res.get("symbol")] = res
+            if _desk_symbols_cache is None:
+                _desk_symbols_cache = _desk_symbols(cfg, desk) \
+                    if symbols is None else list(symbols)
+            _last_versions = _verdict_versions(
+                cfg, desk, _desk_symbols_cache)
             # Node guard (Phase C): bi nhuong giua chung (node
             # kia claim sau khi ta stale/force) -> cho + kiem tra
             # lai truoc chu ky sau, khong chay tiep khi da nhuong.
@@ -2733,7 +2846,7 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
                 continue
             wait = _seconds_until_next_boundary(interval_min)
             tprint("term.live.wait_next", cfg, wait=f"{wait:.0f}", timeframe=timeframe)
-            sleep(wait)
+            _wait_with_verdict_watch((now_fn or time.time)() + wait)
 
     finally:
         if node_guard is not None:

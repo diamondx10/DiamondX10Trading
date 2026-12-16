@@ -380,18 +380,20 @@ def cmd_verdict_pull_all(cfg, repo=None, no_git=False, run=None,
 
 
 def _next_pull_slot(now):
-    """Moc keo verdict tiep theo: :02/:17/:32/:47 UTC, luon > now.
+    """Moc keo verdict tiep theo: :06/:08/:21/:23/:36/:38/:51/:53
+    UTC, luon > now.
 
-    Canh theo lich FA (ong chu 2026-12-16): vong FA co dinh chay
-    HH:05 va len GitHub sau khoang 10-15 phut; FA kich hoat boi
-    tin hieu TA xong sau tin hieu khoang 15 phut. Keo 2 phut sau
-    moi moc chu ky M15 (:00/:15/:30/:45) de bat verdict vua len.
-    Engine con keo o dau moi chu ky (verdict.pull_at_cycle_start);
-    watch la duong du phong.
+    Canh theo lich FA nhanh (ong chu 2026-12-16): FA bat dau
+    xx:01 (TA xx:00 len GitHub trong phut dau), verdict len
+    GitHub khoang xx:06; keo luc +6 phut sau moi moc chu ky M15
+    de bat verdict vua len, keo lai +8 phut lam du phong khong
+    sot. Engine con keo o dau moi chu ky va chay mini-cycle khi
+    verdict moi toi (verdict.pull_at_cycle_start); watch la
+    duong du phong.
     """
     base = now.replace(second=0, microsecond=0)
     minutes = base.hour * 60 + base.minute
-    slots = [2, 17, 32, 47]
+    slots = [6, 8, 21, 23, 36, 38, 51, 53]
     hour_start = (minutes // 60) * 60
     for slot in slots:
         candidate = hour_start + slot
