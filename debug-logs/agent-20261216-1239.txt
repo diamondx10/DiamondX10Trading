@@ -1,0 +1,94 @@
+===== DX10 AGENT RUN 20261216-1239 =====
+4ba6b00 node heartbeat android-localhost active
+3bf4616 node heartbeat android-localhost active
+d583b83 node heartbeat android-localhost active
+=== Task 070 EA step31 20261216-1239 2026-12-16T04:39:51Z ===
+--- dung terminal + bridge ---
+--- bien dich EA mau Task 041 ---
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+error: expected absolute path: "--shm-helper"
+metaeditor-exit:0
+--- compile log ---
+﻿
+
+C:\DX10Exec.mq5 : information: compiling C:\DX10Exec.mq5
+C:\DX10Exec.mq5(141,47) : error 200: parameter passed as reference, variable expected
+C:\DX10Exec.mq5 : information: info    void WriteWholeFile(const string,const string&)
+Result: 1 errors, 0 warnings
+
+ex5 MISSING
+cp: cannot stat '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/DX10Exec.ex5': No such file or directory
+--- khoi dong terminal + bridge ---
+bridge-copied
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+error: expected absolute path: "--shm-helper"
+terminal-up
+initialize attempt 2: [Errno 111] Connection refused
+initialize attempt 3: [Errno 111] Connection refused
+initialize attempt 4: [Errno 111] Connection refused
+initialize attempt 5: [Errno 111] Connection refused
+initialize attempt 6: [Errno 111] Connection refused
+initialize attempt 7: [Errno 111] Connection refused
+initialize attempt 8: [Errno 111] Connection refused
+initialize attempt 9: [Errno 111] Connection refused
+initialize attempt 10: [Errno 111] Connection refused
+initialize attempt 11: [Errno 111] Connection refused
+initialize attempt 12: [Errno 111] Connection refused
+initialize: False
+--- debug sau restart ---
+dx10_alive.txt age_s=312.4 content: 1797403191
+dx10_debug.txt MISSING
+--- EA chua nap: gan lai qua GUI ---
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+terminal W= pid=
+shot-dlg-ok
+shot-att-ok
+-rw-r--r--+ 1 root root 313 Dec 16 04:45 /root/mt5-att-20261216-1239.png
+-rw-r--r--+ 1 root root 313 Dec 16 04:45 /root/mt5-dlg-20261216-1239.png
+--- alive + debug + result ---
+dx10_alive.txt age_s=354.6 content: 1797403191
+dx10_debug.txt MISSING
+dx10_result.json MISSING
+dx10_cmd.json age_s=691.8 content: {"id": "ebafe1e91274474298dfb7e34f6fa74d", "kind": "send", "symbol": "EURUSD", "volume": 0.0, "type": 1, "price": 0.0, "sl": 0.0, "tp": 0.0, "deviation": 10, "magic": 20261216, "comment": "dx10 ea probe", "position": 0}
+--- Experts log + Journal dong Expert ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261216.log
+HQ	0	00:48:48.960	Experts	expert DX10Exec (EURUSD,H1) loaded successfully
+IG	0	04:10:53.306	Experts	expert DX10Exec (EURUSD,H1) loaded successfully
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+0	2026.12.15 19:34:17.876	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 20458 ms elapsed, cpu='X64 Regular'
+0	2026.12.16 02:10:40.669	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 16074 ms elapsed, cpu='X64 Regular'
+2	2026.12.16 04:41:26.652	Compile	C:\DX10Exec.mq5 - 1 errors, 0 warnings
+--- diag + ea_probe ---
+initialize attempt 1: [Errno 111] Connection refused
+initialize attempt 2: [Errno 111] Connection refused
+initialize attempt 3: [Errno 111] Connection refused
+initialize attempt 4: [Errno 111] Connection refused
+initialize attempt 5: [Errno 111] Connection refused
+initialize attempt 6: [Errno 111] Connection refused
+initialize attempt 7: [Errno 111] Connection refused
+initialize attempt 8: [Errno 111] Connection refused
+initialize attempt 9: [Errno 111] Connection refused
+initialize attempt 10: [Errno 111] Connection refused
+initialize attempt 11: [Errno 111] Connection refused
+initialize attempt 12: [Errno 111] Connection refused
+initialize: False
+initialize attempt 1: [Errno 111] Connection refused
+initialize attempt 2: [Errno 111] Connection refused
+initialize attempt 3: [Errno 111] Connection refused
+initialize attempt 4: [Errno 111] Connection refused
+initialize attempt 5: [Errno 111] Connection refused
+initialize attempt 6: [Errno 111] Connection refused
+initialize attempt 7: [Errno 111] Connection refused
+initialize attempt 8: [Errno 111] Connection refused
+initialize attempt 9: [Errno 111] Connection refused
+initialize attempt 10: [Errno 111] Connection refused
+initialize attempt 11: [Errno 111] Connection refused
+initialize attempt 12: [Errno 111] Connection refused
+initialize: False
+probe exit: 1
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step31-20261216-1239.txt 39a71a4f
+UPLOADED: debug-logs/mt5-dlg-20261216-1239.png 1f2e8055
+UPLOADED: debug-logs/mt5-att-20261216-1239.png eef982a9
+autorun EXIT:0
