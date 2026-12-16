@@ -1,0 +1,22 @@
+=== Task 089 fast timing 20261216-1841 2026-12-16T10:41:59Z ===
+920:def _mini_cycle_eligible(last_results, symbol):
+2748:    def _wait_with_verdict_watch(target_epoch):
+2766:                if not _mini_cycle_eligible(_last_results, sym):
+396:    slots = [6, 8, 21, 23, 36, 38, 51, 53]
+--- restart engine ---
+old engine pid=8823
+new engine pid=12903
+listener alive
+[live-android 10:42:11] components: live-xauusd, live-forex, listener, verdict-watch
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-16 10:51 UTC
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-16T10:05:42.809045+00:00",
+  "last_seen_utc": "2026-12-16T10:41:33.256747+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+DONE=1
