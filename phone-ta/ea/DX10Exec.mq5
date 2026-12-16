@@ -36,10 +36,13 @@ int    g_tick    = 0;
 //--- minimal JSON field extraction (bridge writes flat objects) ---
 string JsonStr(const string &s, const string key)
   {
-   string pat = "\"" + key + "\":\"";
+   string pat = "\"" + key + "\":";
    int p = StringFind(s, pat);
    if(p < 0) return "";
    p += StringLen(pat);
+   while(p < StringLen(s) && StringGetCharacter(s, p) == ' ') p++;
+   if(p >= StringLen(s) || StringGetCharacter(s, p) != '"') return "";
+   p++;
    int q = StringFind(s, "\"", p);
    if(q < 0) return "";
    return StringSubstr(s, p, q - p);
@@ -51,6 +54,7 @@ double JsonNum(const string &s, const string key, double def = 0.0)
    int p = StringFind(s, pat);
    if(p < 0) return def;
    p += StringLen(pat);
+   while(p < StringLen(s) && StringGetCharacter(s, p) == ' ') p++;
    int q = p;
    while(q < StringLen(s))
      {
@@ -131,7 +135,14 @@ void Execute(const string &cmd)
    string id     = JsonStr(cmd, "id");
    string kind   = JsonStr(cmd, "kind");
    string symbol = JsonStr(cmd, "symbol");
-   if(id == "" || id == g_last_id) return;   // dedup
+   if(id == "")
+     {
+      WriteWholeFile("dx10_debug.txt",
+                     "poll parse failed cmd=" +
+                     StringSubstr(cmd, 0, 120));
+      return;
+     }
+   if(id == g_last_id) return;   // dedup
    g_last_id = id;
    WriteWholeFile(STATE_FILE, id);
 
