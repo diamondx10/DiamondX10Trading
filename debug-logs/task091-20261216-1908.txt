@@ -1,0 +1,14 @@
+=== Task 091 pull-on-demand 20261216-1908 2026-12-16T11:08:33Z ===
+2767:            # Keo theo nhu cau: khi co symbol bi FA chan, engine tu
+old engine pid=12903
+new engine pid=16736
+listener alive
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-16T10:42:17.210151+00:00",
+  "last_seen_utc": "2026-12-16T11:07:21.129557+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+DONE=1
