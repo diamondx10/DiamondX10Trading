@@ -2747,17 +2747,34 @@ def run_live_loop(cfg, desk, *, symbols=None, timeframe="M15",
 
     def _wait_with_verdict_watch(target_epoch):
         nonlocal _last_results, _last_versions, _desk_symbols_cache
+        _pull_counter = 0
         while True:
             now_s = (now_fn or time.time)()
             remaining = target_epoch - now_s
             if remaining <= 0:
                 return
-            sleep(min(20.0, remaining))
+            # Lat cat 5 giay khi co symbol dang bi FA chan (verdict
+            # moi co the mo cong bat cu luc nao), 20 giay khi khong.
+            _any_blocked = any(
+                _mini_cycle_eligible(_last_results, s)
+                for s in (_desk_symbols_cache or []))
+            sleep(min(5.0 if _any_blocked else 20.0, remaining))
             if not _verdict_pull_at_cycle_start(cfg):
                 continue
             if _desk_symbols_cache is None:
                 _desk_symbols_cache = _desk_symbols(cfg, desk) \
                     if symbols is None else list(symbols)
+            # Keo theo nhu cau: khi co symbol bi FA chan, engine tu
+            # keo verdict moi 30 giay thay vi cho moc +6/+8 cua
+            # verdict-watch — verdict vua len GitHub duoc bat trong
+            # <=30 giay. Keo loi thi bo qua, watch van la du phong.
+            _pull_counter += 1
+            if _any_blocked and _pull_counter % 6 == 0:
+                try:
+                    from .verdict_auto import cmd_verdict_pull_all
+                    cmd_verdict_pull_all(cfg)
+                except Exception:  # noqa: BLE001
+                    pass
             versions = _verdict_versions(cfg, desk, _desk_symbols_cache)
             for sym, version in versions.items():
                 if version is None or version == _last_versions.get(sym):
