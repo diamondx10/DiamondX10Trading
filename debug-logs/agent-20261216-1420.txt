@@ -1,0 +1,34 @@
+===== DX10 AGENT RUN 20261216-1420 =====
+ea4e67e v190: Task 079 - nap Rule 112 ban cuoi (A+B1+C sua)
+4665256 live status 20261216-1420
+6fbb116 node heartbeat android-localhost active
+=== Task 079 Rule112C 20261216-1420 2026-12-16T06:20:50Z ===
+--- restart engine ---
+engine alive
+--- ma verdict-trong-khuyen-nghi ---
+src/diamondx10/telegram.py:410:    v_dir = result.get("verdict_direction")
+src/diamondx10/telegram.py:608:    v_dir = result.get("verdict_direction")
+src/diamondx10/live.py:898:    return {"verdict_direction": verdict.get("direction"),
+--- cho toi 25 phut cho tin tong hop ---
+combined posted
+--- state + mirror ---
+{
+  "last_stamp_by_symbol": {
+    "XAUUSD": "20261216-0600",
+    "COMBINED": "20261216-0615"
+  }
+}XAUUSD 20261216-0615 HOLD
+EURUSD 20261216-0616 HOLD
+AUDUSD 20261216-0617 HOLD
+--- log engine ---
+[verdict-watch] Verdict-watch: next pull at 2026-12-16 06:30 UTC
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 536s until the next M15 bar boundary...
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 594s until the next M15 bar boundary...
+engine alive
+DONE=1
+UPLOADED: debug-logs/rule112c-20261216-1420.txt 046fcac7
+UPLOADED: debug-logs/rule112b-20261216-1420.txt c3bc7602
+UPLOADED: debug-logs/rule112a-20261216-1420.txt 679465b9
+autorun EXIT:0
