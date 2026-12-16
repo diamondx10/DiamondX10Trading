@@ -1,0 +1,119 @@
+{
+  "desk": "xauusd",
+  "analyst": "Yuling Pan",
+  "direction": "sell",
+  "confidence": 0.65,
+  "drivers": [
+    "Fresh 21-month dollar high (DXY near 106.29) with gold down over 1% to about $3,652 this afternoon (FXStreet, 2026-12-16)",
+    "Sticky US inflation: core PPI +0.4% m/m vs +0.2% expected keeps roughly 80-82% January Fed-hike pricing alive after the move to 4.00-4.25% (Reuters/FXStreet, 2026-12-16)",
+    "Price pressing Monday's $3,653.89 low again, about $93 below the broken $3,750 floor",
+    "Bank forecast travel still down: BMO cut its 2027 gold average to $3,875 (Mining.com, 2026-12-15)"
+  ],
+  "risks": [
+    "$3,650-$3,660 has held repeatedly; Tuesday's dip demand reached about $3,727 when yields and oil eased (Nasdaq, 2026-12-15)",
+    "US retail sales tonight 21:30 SGT and BoE/ECB decisions tomorrow can reverse the dollar leg quickly",
+    "Published 2027 bank targets still sit well above spot, so the structural bid limits downside follow-through",
+    "Crowded long-dollar positioning at a 21-month high raises squeeze risk on any soft US print"
+  ],
+  "note": "Kathy (macro): No macro_policy-beat items reached this round's XAUUSD intake again, so the macro regime is read inside the gold items, and it hardened further this afternoon. Sticky US inflation keeps the Fed hiking path live: core PPI rose +0.4% m/m against +0.2% expected (+4.9% y/y) with a services rebound, the Fed raised to 4.00-4.25% last week with a dot plot pointing to two more hikes in 2027, and FedWatch still prices roughly 80-82% for another hike in January (Reuters and FXStreet, 2026-12-16). Williams' guidance that borrowing costs will likely need to rise next year, with 2% inflation not reached until 2029, remains the policy anchor. Mini-conclusion: bearish lean for gold, moderate-to-strong; the single most important item is the sticky-inflation/Fed-hike combination keeping the dollar bid into tonight's 21:30 SGT US retail sales. Yumi (gold market): Price confirmed the macro read again this afternoon. Spot $3,657.28 at the dump is down from $3,675.40 at the 16:00 round, pressing Monday's $3,653.89 low after FXStreet reported gold slipping over 1% to around $3,652 as the dollar index hit a fresh 21-month high near 106.29 (FXStreet, 2026-12-16, lean -2). Reuters likewise frames gold falling on a firm dollar as sticky inflation keeps rate-hike expectations in focus (Reuters via Google News, 2026-12-16, lean -2). Tuesday's counterweights - yields easing and oil easing on oversupply lifting gold toward $3,727 (Nasdaq, 2026-12-15, leans +1) - explain why $3,650-$3,660 keeps holding, and the RBA's sale of almost half its gold reserves (FT, 2026-12-15, lean -1) remains an official-sector headwind. Mini-conclusion: bearish lean, moderate-to-strong; the most important item is the fresh 21-month dollar high driving gold back to the $3,650 test. Rich (recommendations): Institutional colour stays split by horizon. BMO cut its 2027 gold average to $3,875 (Mining.com, 2026-12-15, lean -1) - the revision is bearish even though the level sits above spot - while a broker-favourites study ranks Kinross Gold a top metals pick (Nasdaq, 2026-12-15, lean +1), a mild sector-sentiment positive rather than a spot driver. Search check (unverified-external, not a cited impact): published 2027 bank targets still cluster well above spot (Goldman Sachs end-2027 $4,650 after two November cuts, Morgan Stanley $5,250), and Goldman Sachs has reportedly moved its final-hike call to January after Williams' remarks - the structural bid survives, but every near-term revision this month has pointed down. Mini-conclusion: near-term bearish, structurally supported; the most important item is BMO's cut confirming the direction of forecast travel. Synthesis: SELL held, confidence raised one step to 0.65 from 0.60 on fresh price confirmation - a new 21-month dollar high and gold pressing the $3,650 area again - while the repeated $3,650-$3,660 holds, tonight's retail sales and tomorrow's BoE/ECB decisions cap conviction. FA-SCORE-1 (shadow): Điểm hướng FA 0.295 (29.5%), formula direction SELL, formula Độ tin cậy 0.64 (64%); the items that moved the score most are the two FXStreet -2s and the Reuters -2, partly offset by Tuesday's Nasdaq rebound items. Dịch (Mai Hoa): quẻ Trạch Phong Đại Quá (số 28), hào động 1, quẻ biến Trạch Thiên Quải (số 43) - the ridgepole sags under excess weight and the bottom line counsels caution at the foundation before a breakthrough: a bearish-cautious lean, pressure is real but pressing at support risks a violent resolution either way; advisory only, it does not set direction or size. What would change the call: acceptance below $3,650 extends toward $3,639 then $3,620; a soft retail-sales print tonight or a sustained reclaim of $3,750 flips the call to neutral, and a close above $3,756-$3,771 challenges toward $3,800. Spot $3,657.28.",
+  "created_utc": "2026-12-16T12:05:05+00:00",
+  "news_impacts": [
+    {
+      "news_id": "f297613ba9c5f02b9b5ea982857b44f3",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [Reuters via Google News, 2026-12-16] Gold falls on a firm dollar as sticky inflation keeps interest rates in focus; spot slipped about 0.5% in Asia with traders pricing roughly 82% for a January Fed hike - the dollar/rate channel is the active driver pressing gold toward $3,650 - bearish read, lean -2.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "a49d971a36711f7ca850c6fa4ac1eaa4",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [FXStreet, 2026-12-16] Gold extends its intraday descent through Wednesday's European session, vulnerable below the $3,750 pivot as 2027 Fed-hike prospects lift the dollar to a fresh 21-month high despite the mixed PPI headline - confirms recoveries are still sold - bearish read, lean -2.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "630f7c481494c7617bc4abf6c0c39199",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [Nasdaq/RTTNews, 2026-12-16] Gold tumbled on Wednesday amid worries about elevated inflation and a higher-for-longer rate regime - corroborates the afternoon leg down - bearish read, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "cdf8aeea09e06bd1000faf76e1240fbf",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [Investing.com, 2026-12-16] Gold prices slip amid a firmer dollar and Fed rate-hike expectations - thin item, same driver as the FXStreet/Reuters pieces - bearish read, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "ce92c892ab61b3dce45c4ef1d8c08041",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.65,
+      "summary": "[Yumi] [Nasdaq/RTTNews, 2026-12-15] Gold surged Tuesday as oil prices eased on oversupply concerns, reducing inflation worries - the dip-demand counterweight explaining the $3,650-$3,660 holds - bullish counterweight, lean +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "f14bf75ec098b248d5286c3ecddde7f4",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.65,
+      "summary": "[Yumi] [Nasdaq/RTTNews, 2026-12-15] Gold rebounded Tuesday as yields fell across the curve after Monday's sharp fall - shows the bid that returns when yields ease - bullish counterweight, lean +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "36752ea8d4f375d81daa91a1fdee7a32",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [FT, 2026-12-15] Australia's central bank sold almost half its gold reserves, its first divestment in nearly 30 years, redistributing forex holdings as the currency weakened - an official-sector selling headline capping the structural-bid narrative - bearish read, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "9850c82ffc4f7d96790c50e4a34a9812",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [Nasdaq/RTTNews, 2026-12-14] Gold slumped Monday as possible renewed US-Iran attacks lifted crude and oil-linked inflation worries, raising the dollar - the Iran/oil inflation channel still frames downside risk - bearish read, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "d5ddd764d3ef390977d61cb340cb1763",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Rich] [FXStreet, 2026-12-16] Gold slips over 1% to around $3,652 as the dollar index hits a fresh 21-month high near 106.29; a hawkish Fed outlook limits buying interest with January hike odds near 80% - the round's freshest institutional-market read - bearish read, lean -2.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "eac9c93a769806539b1064fb3955225e",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Rich] [Mining.com, 2026-12-15] BMO slashed its 2027 gold forecast to a $3,875 average - the direction of bank revisions is down even though the level remains above spot - bearish read, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "8eb0349d4bb6cc0d0527f96d04659504",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.65,
+      "summary": "[Rich] [Nasdaq, 2026-12-15] Kinross Gold ranks as a top-10 broker analyst pick among global mining titans - mild positive sector sentiment, not a spot driver - bullish counterweight, lean +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "ba62a54b5673769b475b302fc53a474d",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.65,
+      "summary": "[Rich] [Kitco via Google News, 2026-12-14] Gold price outlook asks whether another pullback comes before the recovery - pullback-then-recovery framing matches the team's near-term bearish, structurally supported stance - balanced read, lean 0.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "XAUUSD"
+}
