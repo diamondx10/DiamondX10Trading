@@ -1,0 +1,36 @@
+{
+  "desk": "forex",
+  "symbol": "EURUSD",
+  "updated_utc": "2026-12-16T06:16:07.579600+00:00",
+  "cycle_time_utc": "2026-12-16T06:16:07.152824+00:00",
+  "stamp": "20261216-0616",
+  "indicators": {
+    "sma10": 1.073986,
+    "sma30": 1.0744655,
+    "rsi": 44.247787610621465,
+    "adx": 43.54706113205853,
+    "atr_pct": 0.000279321806653459,
+    "h1_trend": null,
+    "d1_trend": null,
+    "d1_adx": null
+  },
+  "ta_signal": "HOLD",
+  "ta_reason": "ADX(14) (43.5) > mr_adx_max 30 — trending market, mean reversion stands aside",
+  "fa": null,
+  "ai": null,
+  "gates": {
+    "kill_switch": false,
+    "session": true,
+    "market_closed": false,
+    "margin": null,
+    "trade_allowed": null
+  },
+  "decision": "HELD",
+  "reason": "ADX(14) (43.5) > mr_adx_max 30 — trending market, mean reversion stands aside",
+  "price": null,
+  "sl": null,
+  "tp": null,
+  "volume": null,
+  "risk_usd": null,
+  "pending_order_id": null
+}
