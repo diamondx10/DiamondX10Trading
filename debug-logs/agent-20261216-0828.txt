@@ -1,0 +1,17 @@
+===== DX10 AGENT RUN 20261216-0828 =====
+afc3370 v162: Task 058 - EA buoc 19: mo Navigator chup root lay toa do DX10Exec cho keo-tha GUI
+24ab14b node heartbeat android-localhost active
+54087f6 node heartbeat android-localhost active
+=== Task 058 EA step19 20261216-0828 2026-12-16T00:28:02Z ===
+--- mo Navigator + chup root ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+terminal W=10485763 pid=20171
+shot-ok
+-rw-r--r--+ 1 root root 121707 Dec 16 00:28 /root/mt5-nav-20261216-0828.png
+-rw-r--r--. 1 u0_a297 u0_a297 121707 Dec 16 08:28 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/mt5-nav-20261216-0828.png
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step19-20261216-0828.txt 1a41920c
+UPLOADED: debug-logs/mt5-nav-20261216-0828.png 4acf6fee
+autorun EXIT:0
