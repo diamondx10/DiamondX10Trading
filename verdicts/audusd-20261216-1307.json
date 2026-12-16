@@ -1,0 +1,70 @@
+{
+  "desk": "forex",
+  "analyst": "Yuling Pan",
+  "direction": "sell",
+  "confidence": 0.55,
+  "drivers": [
+    "Fed-RBA policy gap: Fed at 4.00-4.25% and priced for more hikes vs RBA held at 4.85% with 2027 easing priced (ABC News, 2026-12-14)",
+    "AUDUSD pinned at 13-16-month lows around 0.6400-0.6420 with December PMIs slumping (services 42.4, manufacturing 45.7)",
+    "Energy-inflation impulse from record Japan crude import prices reinforces Fed higher-for-longer (OilPrice.com, 2026-12-16)"
+  ],
+  "risks": [
+    "Australia Labour Force tomorrow 08:30 SGT: consensus +25,000 jobs with unemployment at 4.9%; a strong rebound flips the call",
+    "Deeply oversold daily stretch (RSI near 22) at multi-month lows - squeeze risk on any soft US print",
+    "US bond-rally positioning for 10-year yields below 4.7% would soften the dollar (Bloomberg, 2026-12-15)",
+    "Stale bank consensus near 0.705 is contrarian fuel if data turns"
+  ],
+  "note": "Kathy (macro): The regime is unchanged and still AUD-bearish: a Fed that raised rates for the first time since 2023, to 4.00-4.25% (ABC News, 2026-12-14, lean -1), with sticky core PPI keeping a January hike priced near 82%, against an RBA held at 4.85% since December 8-9 with over 50bp of 2027 easing priced. Japan's record crude import prices, up 82% in yen terms (OilPrice.com, 2026-12-16, lean -1), add an energy-inflation impulse behind Fed higher-for-longer and the risk-off dollar bid. The counterweight capping conviction is unchanged: traders are ramping year-end bond-rally bets for US 10-year yields below 4.7% (Bloomberg, 2026-12-15, lean +1); if yields slide, the dollar softens and the Aussie gets relief. The Lisa Cook items (PBS denial of any active investigation and NPR's hearing report, 2026-12-14, leans 0) and Bowman's supervision remarks (Federal Reserve, 2026-12-15, lean 0) carry no policy-path signal. Mini-conclusion: bearish lean for AUDUSD, moderate strength; the single most important item is the Fed-RBA policy gap with no offsetting RBA hawkishness. Yumi (market): No market-beat items reached this round's AUDUSD intake again (the RBA/AUD feeds failed, an intake gap), so this is the standing read refreshed by search: AUDUSD is pinned at 13-16-month lows around 0.6400-0.6420, December flash PMIs slumped (services 42.4, manufacturing 45.7, the fastest job cuts since 2020), and weak Chinese data keeps the China-sentiment channel negative. The 21:00 TA cycle shows SMA10 0.640118 essentially converged with SMA30 0.6402085, M15 RSI recovered to 53.0 and ADX 39.5: the fall has stalled at the lows without reversing. Mini-conclusion: bearish standing lean, moderate; the most important fact is the absence of any fresh AUD-positive catalyst into tomorrow's Labour Force release. Rich (recommendations): No recommendations-beat items in this intake. Search check (unverified-external, not cited impacts): Rabobank has cut its three-month AUD/USD forecast to 0.63 on RBA easing bets and expects unemployment to rise to 5.0% in tomorrow's print, against a consensus of +25,000 jobs and 4.9% unemployment (Commonwealth Bank and Westpac both at +35,000); UOB flags a break below 0.6420 opening 0.6380, with 0.6530-0.6540 capping bounces. Published bank consensus near 0.705 still lags spot badly, so consensus is contrarian fuel, not support. Mini-conclusion: bearish near-term; the most important item is Rabobank's cut to 0.63 confirming institutional downside alignment. Synthesis: SELL held from the 20:00 round, confidence trimmed one step to 0.55 (55%) from 0.60 - the fall has stalled at 0.6400 (M15 RSI 53.0, moving averages converged), the daily oversold stretch persists, and tomorrow's 08:30 SGT Labour Force release is a live binary against a consensus already carrying bad news. Diem huong FA (FA score) this round: 0.469 (46.9%); the FA-SCORE-1 formula direction is NEUTRAL with formula Do tin cay 0.76 (76%) - a formula/team divergence recorded honestly: this round's six scored macro items net only mildly bearish (the Fed-hike and energy-inflation items against the bond-rally counterweight), while the team holds sell on standing evidence the thin intake cannot score (multi-month lows, PMI slump, Rabobank's cut to 0.63, hedge-fund shorts). What would change the call: a Labour Force print clearly above +25,000 with unemployment at or below 4.9% flips the verdict to neutral toward 0.6500-0.6550; unemployment at 5.0% or another negative jobs print raises sell confidence toward 0.70 and opens 0.6380. A sustained reclaim of 0.6500-0.6550 flips to neutral. Spot: about 0.6400-0.6420 (21:00 TA cycle SMA10 0.640118; TA record carries no spot price this round).",
+  "created_utc": "2026-12-16T13:07:23+00:00",
+  "news_impacts": [
+    {
+      "news_id": "13eddf9d5844f08829acff8dc2333d81",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [ABC News, 2026-12-14] The Federal Reserve raises interest rates for the first time since 2023, to 4.00-4.25% - against an RBA held at 4.85% with 2027 easing priced, the policy gap is the core AUDUSD headwind - read: mildly bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c802d1ffa11dd6554a44daf3f991d38e",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Kathy] [Bloomberg, 2026-12-15] Bond traders ramp up year-end rally bets that could take US 10-year yields below 4.7% - a yield slide softens the dollar and is the one clear relief channel for the Aussie - read: mildly bullish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "ac4aa9b67e617014e9de2273c7d56dc1",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [OilPrice.com, 2026-12-16] Japan's crude oil import prices soar 82% to a record high in yen terms - an energy-inflation impulse reinforcing Fed higher-for-longer and the risk-off dollar bid pressing AUDUSD - read: mildly bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "79f179a8aa0f28f2ee414703333806ab",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Kathy] [PBS, 2026-12-14] The White House says there is no active criminal investigation of Federal Reserve governor Lisa Cook - removes a Fed-independence tail risk for the dollar - read: neutral.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "45d215a03a29e66f2a41744196da750d",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Kathy] [NPR, 2026-12-14] The White House holds an unusual hearing on charges against Federal Reserve Governor Lisa Cook - Fed-independence noise, offset by the denial of any active investigation - read: neutral.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "79f6fff93334353a1b2b223d12b6fc4b",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Kathy] [Federal Reserve, 2026-12-15] Vice Chair for Supervision Bowman's introductory remarks at a Financial Stability Board outreach event on regulatory modernisation - supervision content with no monetary-policy signal for AUDUSD - read: neutral.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "AUDUSD"
+}
