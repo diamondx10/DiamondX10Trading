@@ -36,6 +36,12 @@
   "impact": "medium"
  },
  {
+  "event": "US retail sales (November)",
+  "epoch_utc": 1797427800,
+  "currency": "USD",
+  "impact": "medium"
+ },
+ {
   "event": "Fed Bowman speech on monetary policy and supervision (Yale CEO Summit)",
   "epoch_utc": 1797429600,
   "currency": "USD",
@@ -48,6 +54,12 @@
   "impact": "low"
  },
  {
+  "event": "Australia Labour Force (November)",
+  "epoch_utc": 1797467400,
+  "currency": "AUD",
+  "impact": "medium"
+ },
+ {
   "event": "Bank of England rate decision + minutes",
   "epoch_utc": 1797508800,
   "currency": "GBP",
@@ -58,6 +70,12 @@
   "epoch_utc": 1797513300,
   "currency": "EUR",
   "impact": "medium"
+ },
+ {
+  "event": "ECB monetary policy decision + staff projections",
+  "epoch_utc": 1797513300,
+  "currency": "EUR",
+  "impact": "high"
  },
  {
   "event": "US weekly jobless claims (week ending Dec 12)",
@@ -78,6 +96,12 @@
   "impact": "low"
  },
  {
+  "event": "RBA December meeting minutes",
+  "epoch_utc": 1797899400,
+  "currency": "AUD",
+  "impact": "low"
+ },
+ {
   "event": "US consumer confidence (December, Conference Board)",
   "epoch_utc": 1797951600,
   "currency": "USD",
@@ -90,9 +114,27 @@
   "impact": "medium"
  },
  {
+  "event": "US PCE price index (November)",
+  "epoch_utc": 1798032600,
+  "currency": "USD",
+  "impact": "high"
+ },
+ {
   "event": "Christmas Eve \u2014 early market close (US)",
   "epoch_utc": 1798135200,
   "currency": "USD",
   "impact": "low"
+ },
+ {
+  "event": "New Year's Eve \u2014 early market close (US)",
+  "epoch_utc": 1798740000,
+  "currency": "USD",
+  "impact": "low"
+ },
+ {
+  "event": "Australia CPI (November)",
+  "epoch_utc": 1799195400,
+  "currency": "AUD",
+  "impact": "high"
  }
 ]
