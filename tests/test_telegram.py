@@ -264,3 +264,23 @@ def test_zenith_signal_only_default_true_and_opt_out():
     assert tg.zenith_signal_only({"telegram": {}}) is True
     assert tg.zenith_signal_only(
         {"telegram": {"zenith_signal_only": False}}) is False
+
+
+def test_signal_alert_carries_verdict_when_qualified():
+    from diamondx10.telegram import format_signal_alert
+    result = {"symbol": "AUDUSD", "action": "SELL", "price": 0.6418,
+              "sl": 0.6450, "tp": 0.6380, "volume": 0.01,
+              "reason": "MR SELL", "verdict_direction": "sell",
+              "verdict_confidence": 0.65,
+              "verdict_drivers": ["Hedge funds ramp shorts"]}
+    text = format_signal_alert(result, "forex", recommended=True,
+                               pending_id="x1", lang="en")
+    assert "Verdict (Yuling Pan): SELL" in text
+    assert "0.65 (65%)" in text
+    assert "Hedge funds ramp shorts" in text
+    # Khong co verdict -> khong co dong verdict
+    result2 = dict(result)
+    result2.pop("verdict_direction")
+    text2 = format_signal_alert(result2, "forex", recommended=True,
+                                pending_id="x1", lang="en")
+    assert "Verdict (Yuling Pan)" not in text2

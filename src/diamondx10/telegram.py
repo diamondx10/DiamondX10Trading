@@ -404,6 +404,22 @@ def format_signal_alert(result, desk, manager=None, recommended=False,
         lines.append(t("tg.time_utc", lang, value=result['time']))
     if result.get("reason"):
         lines.append(t("tg.reason", lang, value=result['reason']))
+    # Rule 112 (sua 2026-12-16): Zenith chi nhan verdict khi du
+    # dieu kien khuyen nghi — verdict nam TRONG tin khuyen nghi
+    # nay (verdict + khuyen nghi + nut vao lenh).
+    v_dir = result.get("verdict_direction")
+    if v_dir:
+        conf = result.get("verdict_confidence")
+        conf_txt = _fmt_number(conf)
+        pct = (f"{float(conf) * 100:.0f}"
+               if isinstance(conf, (int, float)) else "?")
+        lines.append(t("tg.verdict_line", lang,
+                       direction=str(v_dir).upper(),
+                       confidence=conf_txt, pct=pct))
+        drivers = result.get("verdict_drivers") or []
+        if drivers:
+            lines.append(t("tg.verdict_drivers", lang,
+                           value="; ".join(str(d) for d in drivers)))
     return "\n".join(lines)
 
 
@@ -586,4 +602,20 @@ def format_blocked_alert(result, desk, manager=None, lang=None,
                        value=_fmt_number(result.get('volume'))))
     if result.get("reason"):
         lines.append(t("tg.reason", lang, value=result['reason']))
+    # Rule 112 (sua 2026-12-16): Zenith chi nhan verdict khi du
+    # dieu kien khuyen nghi — verdict nam TRONG tin khuyen nghi
+    # nay (verdict + khuyen nghi + nut vao lenh).
+    v_dir = result.get("verdict_direction")
+    if v_dir:
+        conf = result.get("verdict_confidence")
+        conf_txt = _fmt_number(conf)
+        pct = (f"{float(conf) * 100:.0f}"
+               if isinstance(conf, (int, float)) else "?")
+        lines.append(t("tg.verdict_line", lang,
+                       direction=str(v_dir).upper(),
+                       confidence=conf_txt, pct=pct))
+        drivers = result.get("verdict_drivers") or []
+        if drivers:
+            lines.append(t("tg.verdict_drivers", lang,
+                           value="; ".join(str(d) for d in drivers)))
     return "\n".join(lines)

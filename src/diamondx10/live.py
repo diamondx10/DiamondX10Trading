@@ -888,6 +888,19 @@ def reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
         tprint("term.live.position_closed", cfg, symbol=item['position']['symbol'], cause=item['cause'], pnl=f"{item['pnl']:.2f}")
 
 
+def _verdict_fields(verdict):
+    """Truong verdict gan vao ket qua khuyen nghi (Rule 112 sua
+    2026-12-16): Zenith nhan verdict trong tin khuyen nghi khi
+    du dieu kien. Drivers lay toi da 2 dong, cat ngan."""
+    if not isinstance(verdict, dict):
+        return {}
+    drivers = [str(d)[:160] for d in (verdict.get("drivers") or [])][:2]
+    return {"verdict_direction": verdict.get("direction"),
+            "verdict_confidence": verdict.get("confidence"),
+            "verdict_drivers": drivers,
+            "verdict_created_utc": verdict.get("created_utc")}
+
+
 def _apply_fa_gate(cfg, desk, ta_action, verdict_store=None, symbol=None):
     """Doc nhan dinh PTCB cho symbol (muc 90: verdict rieng cua
     symbol truoc, roi ve verdict cap desk) va tong hop voi PTKT.
@@ -1550,6 +1563,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                   "size_scale": size_scale,
                   "pending_id": pending_id}
         result.update(_ai_fields(sig))
+        result.update(_verdict_fields(verdict))
         _log_outcome(result, sig, cfg, desk, symbol, outcome_store)
         _ta["gates"]["margin"] = True
         return _ta_result(result)
@@ -1607,6 +1621,7 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
                "time": when.isoformat(), "fa_note": fa_note,
                "size_scale": size_scale}
     outcome.update(_ai_fields(sig))
+    outcome.update(_verdict_fields(verdict))
     _log_outcome(outcome, sig, cfg, desk, symbol, outcome_store)
     _ta["gates"]["margin"] = True
     return _ta_result(outcome)

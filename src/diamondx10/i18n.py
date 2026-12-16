@@ -41,6 +41,8 @@ STRINGS = {
         "tg.ticket": " Ticket: {ticket}.",
         "tg.time_utc": "Thời gian (UTC): {value}",
         "tg.reason": "Lý do: {value}",
+        "tg.verdict_line": "Verdict (Yuling Pan): {direction} — độ tin cậy {confidence} ({pct}%)",
+        "tg.verdict_drivers": "Yếu tố chính: {value}",
         "tg.test_order": "🧪 TEST ORDER — Lệnh thử (không qua tiêu chuẩn tín hiệu — bấm Đặt lệnh để đặt thử 0,01 lot)",
         # --- Telegram: lenh bi chan / tin thu / nut bam ---
         "tg.blocked_header": "DiamondX10 [{desk}] {symbol}: "
@@ -700,6 +702,8 @@ STRINGS = {
         "tg.ticket": " Ticket: {ticket}.",
         "tg.time_utc": "Time (UTC): {value}",
         "tg.reason": "Reason: {value}",
+        "tg.verdict_line": "Verdict (Yuling Pan): {direction} — confidence {confidence} ({pct}%)",
+        "tg.verdict_drivers": "Key drivers: {value}",
         "tg.test_order": "🧪 TEST ORDER — Test order (bypasses signal gates — tap Place order to place a 0.01 lot test order)",
         # --- Telegram: blocked / test message / buttons ---
         "tg.blocked_header": "DiamondX10 [{desk}] {symbol}: "
