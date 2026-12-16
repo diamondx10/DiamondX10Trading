@@ -1,0 +1,86 @@
+{
+  "desk": "forex",
+  "analyst": "Yuling Pan",
+  "direction": "neutral",
+  "confidence": 0.55,
+  "drivers": [
+    "Fed-ECB guidance gap: Fed at 4.00-4.25% after its first hike since 2023 while the ECB is expected to match the hike but not the guidance (WSJ, 2026-12-15)",
+    "Euro FX futures slipped to 1.0735 ahead of the ECB meeting and spot presses the 1.0693 four-year trendline (CME Group, 2026-12-14)",
+    "Energy-inflation impulse from record Japan crude import prices reinforces Fed higher-for-longer (OilPrice.com, 2026-12-16)"
+  ],
+  "risks": [
+    "ECB decision tomorrow 21:15 SGT is a live binary: hawkish 2027 guidance can squeeze EURUSD through 1.0800 fast",
+    "US bond-rally positioning for 10-year yields below 4.7% caps dollar upside (Bloomberg, 2026-12-15)",
+    "Oversold stretch at 21-month lows: M15 RSI recovered to 34.6 from 24.4, squeeze risk high",
+    "US retail sales tonight 21:30 SGT can lift EURUSD on a soft print"
+  ],
+  "note": "Kathy (macro): The Fed-ECB path gap remains the regime driver into tonight's US data. The Fed raised rates for the first time since 2023, to 4.00-4.25% (ABC News, 2026-12-14, lean -1), with sticky core PPI keeping a January follow-up priced near 82%, while the ECB is priced for one more 25bp to 2.75% tomorrow with 2027 follow-through roughly a coin toss. Japan's record crude import prices, up 82% in yen terms (OilPrice.com, 2026-12-16, lean -1), add an energy-inflation impulse behind Fed higher-for-longer. The offset is positioning: traders are ramping year-end bond-rally bets for US 10-year yields below 4.7% (Bloomberg, 2026-12-15, lean +1), which caps dollar upside, and the White House denial of any criminal investigation of Governor Cook (PBS, 2026-12-14, lean 0) removes a dollar-negative tail risk without changing the path. Mini-conclusion: bearish lean for EURUSD, moderate strength; the single most important item is the guidance gap into tomorrow's ECB decision. Yumi (market): The euro trades the ECB decision first and US data second. The WSJ frames the ECB and Bank of England as matching the Fed's hike but not its guidance (WSJ, 2026-12-15, lean -1), euro FX futures slipped to 1.0735 ahead of the meeting (CME Group, 2026-12-14, lean -1), and spot near 1.070-1.072 presses the 1.0693 four-year trendline after this afternoon's soft flash PMI drove a fresh 21-month low at 1.0720. Against the slide, euro-area excess liquidity fell below 2 trillion euros for the first time since 2020 (Bloomberg, 2026-12-16, lean +1), a quiet tightening that mildly supports the euro, and the ECB's banknote-design release (ECB, 2026-12-14, lean 0) is screened as non-policy noise. The 21:00 TA cycle shows SMA10 1.07036 below SMA30 1.071305 with RSI recovering to 34.6 from 24.4 and ADX 53.0: downside momentum is real but the oversold squeeze risk into the binary is high. Mini-conclusion: bearish lean, moderate, capped by event risk; the most important item is the guidance-gap framing ahead of the ECB. Rich (recommendations): No recommendations-beat items reached this round's EURUSD intake, so this is the standing read plus search. Search check (unverified-external, not cited impacts): FXStreet argues a signal that ECB tightening has ended could renew pressure toward 1.0520, while a hawkish surprise lifts the pair without yet breaking the downtrend; FOREX.com judges a dovish hike unlikely because euro weakness itself keeps further tightening alive, with 1.0880-1.0900 the hurdle to clear; all 73 Reuters-polled economists expect the 25bp hike to 2.75%, so guidance and the December projections, not the hike itself, move the euro. Content-farm EUR/USD prediction pieces remain noise. Mini-conclusion: mixed institutional colour, bearish trend with squeeze risk; the most important item is the fully priced hike leaving guidance as the only euro-positive surprise channel. Synthesis: NEUTRAL held from the 20:00 round. Confidence stays at 0.55 (55%), the same as the previous verdict, because the new bearish evidence (the WSJ guidance gap, futures at 1.0735, spot pressing 1.0693) is balanced by equally concrete offsets (bond-rally positioning capping the dollar, excess liquidity below 2 trillion euros tightening conditions, RSI recovering from oversold, and a fully priced ECB hike whose only surprise direction is hawkish) - the balance of forces is unchanged even though the price sits lower. Diem huong FA (FA score) this round: 0.439 (43.9%); the FA-SCORE-1 formula direction is NEUTRAL with formula Do tin cay 0.71 (71%) - formula and team agree on direction, the team less confident because tomorrow's ECB decision and tonight's retail sales are both live binaries. The items that moved the score most are the WSJ guidance-gap read and the Fed-hike item on the bearish side, against the Bloomberg bond-rally and excess-liquidity items on the bullish side. What would change the call: a close below the 1.0693 trendline, or dovish ECB projections tomorrow, flips the verdict to sell toward 1.0680 then 1.0600; hawkish guidance with a reclaim of 1.0800 raises neutral confidence, and a reclaim of 1.0880-1.0900 flips to buy toward 1.1000. Spot: about 1.070-1.072 (21:00 TA cycle SMA10 1.07036; TA record carries no spot price this round).",
+  "created_utc": "2026-12-16T13:06:41+00:00",
+  "news_impacts": [
+    {
+      "news_id": "13eddf9d5844f08829acff8dc2333d81",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [ABC News, 2026-12-14] The Federal Reserve raises interest rates for the first time since 2023, to 4.00-4.25% - the US side of the policy gap keeps widening against a near-done ECB - read: mildly bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c802d1ffa11dd6554a44daf3f991d38e",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Kathy] [Bloomberg, 2026-12-15] Bond traders ramp up year-end rally bets that could take US 10-year yields to summer levels below 4.7% after the inflation-driven run above 5% - a yield slide would soften the dollar and lift EURUSD - read: mildly bullish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "ac4aa9b67e617014e9de2273c7d56dc1",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [OilPrice.com, 2026-12-16] Japan's crude oil import prices soar 82% to a record high in yen terms - an energy-inflation impulse that reinforces Fed higher-for-longer and the dollar bid - read: mildly bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "79f179a8aa0f28f2ee414703333806ab",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Kathy] [PBS, 2026-12-14] The White House says there is no active criminal investigation of Federal Reserve governor Lisa Cook - removes a Fed-independence tail risk that could have weakened the dollar - read: neutral.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c932e0088e24a44bc523a48ed3882818",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [WSJ, 2026-12-15] The ECB and Bank of England are expected to match the Fed's hike but not its guidance - the guidance gap is exactly what keeps EURUSD heavy into tomorrow's decision - read: mildly bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "32f51cdd4fc22e6484114c455be5b04a",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Bloomberg, 2026-12-16] Euro-area excess liquidity falls below 2 trillion euros for the first time since 2020 - quietly tighter financial conditions mildly support the euro - read: mildly bullish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "9fff18e9f7fc5fea809698fa596115a8",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [CME Group, 2026-12-14] Euro FX futures drop to 1.0735 ahead of the ECB meeting - positioning and price both lean short into the binary - read: mildly bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "02a8ef67d72052cc1e041563a0f7ff7f",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Yumi] [European Central Bank, 2026-12-14] The ECB selects the design for new euro banknotes - screened out as non-policy noise with no rate-path content - read: neutral, screened.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "EURUSD"
+}
