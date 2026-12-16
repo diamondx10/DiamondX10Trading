@@ -137,9 +137,9 @@ void Execute(const string &cmd)
    string symbol = JsonStr(cmd, "symbol");
    if(id == "")
      {
-      WriteWholeFile("dx10_debug.txt",
-                     "poll parse failed cmd=" +
-                     StringSubstr(cmd, 0, 120));
+      string dbg = "poll parse failed cmd=" +
+                   StringSubstr(cmd, 0, 120);
+      WriteWholeFile("dx10_debug.txt", dbg);
       return;
      }
    if(id == g_last_id) return;   // dedup
