@@ -1,0 +1,54 @@
+{
+  "desk": "forex",
+  "analyst": "Yuling Pan",
+  "direction": "sell",
+  "confidence": 0.6,
+  "drivers": [
+    "Dollar-strength regime intact: dollar climbing on further-Fed-hike pricing while the RBA sits at 4.85% with 2027 easing priced (Bloomberg, 2026-12-15)",
+    "AUDUSD pinned at 16-month lows around 0.6418-0.6419 with hedge-fund put volume over twice calls",
+    "Energy-inflation impulse from record Japan crude import prices reinforces Fed higher-for-longer (OilPrice.com, 2026-12-16)"
+  ],
+  "risks": [
+    "RSI 20.4 oversold stretch at 16-month lows - squeeze risk on any soft US print",
+    "US bond-rally positioning for 10-year yields below 4.7% would soften the dollar (Bloomberg, 2026-12-15)",
+    "Australia Labour Force tomorrow 08:30 SGT: a strong jobs rebound flips the call",
+    "Stale bank consensus near 0.705 is contrarian fuel if data turns"
+  ],
+  "note": "Kathy (macro): The regime is unchanged and still AUD-bearish: a Fed priced for further hikes against an RBA held at 4.85% with over 50bp of 2027 easing priced. Bloomberg's dollar-rally coverage - the dollar climbing while gold fell about 1.5% toward $3,650 on the Fed outlook (Bloomberg, 2026-12-15, lean -1) - is the direct USD headwind pressing AUDUSD at 16-month lows, and Japan's record crude import prices, up 82% in yen terms (OilPrice.com, 2026-12-16, lean -1), add an energy-inflation impulse that reinforces Fed higher-for-longer and the risk-off dollar bid. The counterweight capping conviction: traders are ramping year-end bond-rally bets for US 10-year yields below 4.7% (Bloomberg, 2026-12-15, lean +1); if yields slide, the dollar softens and the Aussie gets relief. India's fastest private-sector expansion in seven months (Bloomberg, 2026-12-16, lean 0) is Asia-growth context with no direct AUD channel. Mini-conclusion: bearish lean for AUDUSD, moderate strength; the most important item is the Bloomberg dollar-rally piece confirming the USD-strength regime. Yumi (market): No market-beat items reached this round's AUDUSD intake (the RBA/AUD feeds failed, an intake gap), so this is the standing read: AUDUSD is pinned at 16-month lows around 0.6418-0.6419 by the RBA-Fed policy gap and China sentiment, with Wednesday's private-sector contraction the worst since the pandemic and hedge-fund put volume over twice calls. Nothing in this intake lifts it off the lows; the RSI 20.4 oversold stretch from the 16:00 TA cycle is the main squeeze risk. Mini-conclusion: bearish standing lean, moderate; the most important fact is the absence of any fresh AUD-positive catalyst into tomorrow's Labour Force release. Rich (recommendations): No recommendations-beat items in this intake. Standing: hedge funds are actively short while published bank targets lag spot badly, so consensus is contrarian fuel, not support. Search check (unverified-external, not a cited impact): a Dec 15 consensus check puts the 24-firm median December target at 0.705 against spot near 0.644, with Citi the sole bear at 0.6415 and TMGM cut to 0.642 - no fresh bullish institutional call near spot, and the dispersion itself maps the RBA-Fed and China disagreement. Mini-conclusion: bearish near-term, consensus stale; the most important item is the near-total absence of bank support near current levels. Synthesis: SELL held, confidence trimmed one step to 0.60 from 0.65 - this round's intake is thin and mixed (four macro items, no AUD-specific news, one genuine counterweight), the oversold stretch persists, and the Labour Force binary lands tomorrow 08:30 SGT before the next fixed round. FA-SCORE-1 (shadow): Điểm hướng FA 0.458 (45.8%), formula direction NEUTRAL, formula Độ tin cậy 0.74 (74%) - the formula reads neutral because this thin round's scored items net only mildly bearish (the Bloomberg dollar -1 and OilPrice -1 against the bond-rally +1), while the team holds sell on the standing evidence the formula cannot see this round: the 16-month low, the RBA-Fed divergence and active hedge-fund shorts. The divergence is recorded honestly for the shadow validation. What would change the call: a strong Labour Force rebound tomorrow (jobs well above the roughly +25,000 forecast, unemployment back below 4.9%) flips to neutral or buy, while unemployment at 5.0% or higher or negative jobs raises sell conviction toward 0.70; a sustained reclaim of 0.6500-0.6550 flips to neutral, and a break below 0.6400 extends toward 0.6380. Spot context about 0.6418-0.6419, 16-month low.",
+  "created_utc": "2026-12-16T12:07:34+00:00",
+  "news_impacts": [
+    {
+      "news_id": "a291a9710bdeaca0f24cfa07de5988ba",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.6,
+      "summary": "[Kathy] [Bloomberg, 2026-12-15] Gold fell as the dollar kept climbing and investors weighed further Fed hikes - confirms the USD-strength regime pressing AUDUSD at 16-month lows - bearish read, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "ac4aa9b67e617014e9de2273c7d56dc1",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.6,
+      "summary": "[Kathy] [OilPrice.com, 2026-12-16] Japan's crude oil import prices soared 82% to a record in yen terms - an energy-inflation impulse reinforcing Fed higher-for-longer and the risk-off dollar bid, outweighing Australia's energy-exporter offset near term - bearish read, lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c802d1ffa11dd6554a44daf3f991d38e",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.6,
+      "summary": "[Kathy] [Bloomberg, 2026-12-15] Traders are ramping year-end bond-rally bets for 10-year yields below 4.7% - if yields slide the dollar softens and AUD gets relief, capping sell conviction - bullish counterweight, lean +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "bec069608dd6ded6eed05efffdf13de9",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.6,
+      "summary": "[Kathy] [Bloomberg, 2026-12-16] India's private-sector activity expanded at its fastest in seven months, giving the RBI room to hike - Asia growth resilience at the margin with no direct AUD channel - balanced read, lean 0.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "AUDUSD"
+}
