@@ -1,0 +1,37 @@
+=== Task 062 EA step23 20261216-0909 2026-12-16T01:09:14Z ===
+--- bam OK hop thoai EA ---
+  Major opcode of failed request:  42 (X_SetInputFocus)
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+shot-ok
+-rw-r--r--+ 1 root root 121596 Dec 16 01:09 /root/mt5-ok-20261216-0909.png
+--- dx10_alive ---
+no alive file anywhere
+--- Experts log + Journal dong Expert ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261216.log
+HQ	0	00:48:48.960	Experts	expert DX10Exec (EURUSD,H1) loaded successfully
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+0	2026.12.15 19:34:17.876	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 20458 ms elapsed, cpu='X64 Regular'
+--- khoi expert MT5 ghi trong chart01.chr ---
+<expert>
+name=DX10Exec
+path=Experts\DX10Exec.ex5
+expertmode=1
+<inputs>
+</inputs>
+</expert>
+
+--- diag + ea_probe ---
+initialize: True
+--- diag EURUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_alive": false, "trade_allowed": true}
+--- diag XAUUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_alive": false, "trade_allowed": true}
+trade_allowed (AutoTrading): True
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+probe exit: 0
+engine alive
+DONE=1
