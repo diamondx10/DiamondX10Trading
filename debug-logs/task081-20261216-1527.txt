@@ -1,0 +1,20 @@
+=== Task 081 tat phone_ta 20261216-1527 2026-12-16T07:27:09Z ===
+--- truoc ---
+kill phone_ta 32039
+kill phone_ta 32171
+kill run.sh 3799
+--- sau ---
+engine alive
+listener alive
+phone_ta stopped
+--- khoa live ---
+{
+  "mode": "live-armed",
+  "pid": 8365,
+  "started_utc": "2026-12-16T06:20:56.688383+00:00",
+  "heartbeat_utc": "2026-12-16T07:27:02.678590+00:00"
+}--- cho 17 phut kiem chu ky ke tiep ---
+phone_ta still stopped
+engine alive
+COMBINED 20261216-0730
+DONE=1
