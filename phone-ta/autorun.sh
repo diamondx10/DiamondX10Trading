@@ -1,5 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 083 (2026-12-16, v194): thu root + khoa bao ve pin HyperOS.
+# Task 084 (2026-12-16, v195): doc build fingerprint cho root.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task083_root_probe.sh
+for i in $(seq 1 40); do
+  ls "$HOME"/task083-*.log >/dev/null 2>&1 && grep -q "DONE=1" "$HOME"/task083-*.log 2>/dev/null && break
+  sleep 30
+done
+bash phone-ta/task084_buildinfo.sh
