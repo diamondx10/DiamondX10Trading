@@ -2406,20 +2406,10 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
                                   or node_guard.allows("ta_write")))
             except Exception:  # noqa: BLE001 — phong thu lop cuoi
                 pass
-            # Tin TA tho len Telegram (muc 105, v74): may Windows gui
-            # thang moi chu ky M15 len kenh Insights (Format B) — chay
-            # NGAY SAU TA sync (GitHub giu nguyen). NGOAI duong quyet
-            # dinh giao dich — loi gui khong bao gio lam hong chu ky
-            # (post_raw_ta tu bat het loi + chong trung theo stamp).
-            try:
-                # Node guard (Phase C): node nhuong khong dang TA
-                # tho len Aura (node active la nguoi dang duy nhat).
-                if node_guard is None or node_guard.allows("ta_write"):
-                    ta_raw_post.post_raw_ta(
-                        cfg, desk, result, telegram=telegram,
-                        state_path=raw_post_state_path)
-            except Exception:  # noqa: BLE001 — phong thu lop cuoi
-                pass
+            # Tin TA tho len Telegram: ban ghi tung symbol da vao
+            # local mirror qua TA sync o tren; tin tong hop 3
+            # symbol (Rule 112) dang 1 lan sau vong lap symbol cua
+            # desk vang (xem cuoi run_live_cycle).
             # Quan ly danh muc (muc 99): Yuling review vi the dang mo
             # ngay sau khi tong hop TA+FA cua chu ky — de xuat dong
             # som khi tin hieu mau thuan voi vi the. NGOAI duong quyet
@@ -2458,6 +2448,29 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
             errors.append({"symbol": symbol, "error": str(exc)})
         finally:
             _close_feed(feed)
+    # Rule 112: tin TA tong hop Aura moi chu ky M15 — desk vang
+    # dang 1 tin gom XAUUSD (hien mac dinh) + EURUSD/AUDUSD trong
+    # blockquote mo rong, doc ban ghi forex tu local mirror theo
+    # symbol. NGOAI duong quyet dinh giao dich — loi dang khong
+    # bao gio lam hong chu ky.
+    try:
+        if node_guard is None or node_guard.allows("ta_write"):
+            records = {}
+            for r in results:
+                rec = r.get("ta_sync") if isinstance(r, dict) else None
+                if isinstance(rec, dict) and rec.get("symbol"):
+                    records[str(rec["symbol"]).upper()] = rec
+            if "XAUUSD" in records:
+                for sym in ("EURUSD", "AUDUSD"):
+                    if sym not in records:
+                        mirror = ta_sync.read_symbol_mirror(sym)
+                        if isinstance(mirror, dict):
+                            records[sym] = mirror
+                ta_raw_post.post_combined_ta(
+                    cfg, records, telegram=telegram,
+                    state_path=raw_post_state_path)
+    except Exception:  # noqa: BLE001 — phong thu lop cuoi
+        pass
     n_traded = sum(1 for r in results if r["status"] == "TRADED")
     n_recommended = sum(1 for r in results if r["status"] == "RECOMMENDED")
     n_blocked = sum(1 for r in results

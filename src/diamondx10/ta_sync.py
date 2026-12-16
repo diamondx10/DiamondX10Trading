@@ -414,6 +414,13 @@ def write_local_mirror(record, *, event=False, local_dir=None):
     latest = base / f"{record['desk']}-latest.json"
     latest.write_bytes(raw)
     written.append(str(latest))
+    # Rule 112: mirror rieng tung symbol de tin TA tong hop Aura
+    # doc du 3 symbol tu cac desk khac nhau.
+    symbol = str(record.get("symbol") or "").upper()
+    if symbol:
+        per_symbol = base / f"{symbol}-latest.json"
+        per_symbol.write_bytes(raw)
+        written.append(str(per_symbol))
     if event:
         dated = base / f"{record['desk']}-{record['stamp']}.json"
         dated.write_bytes(raw)
@@ -502,3 +509,17 @@ def sync_result(cfg, desk, result, *, token=None, push_fn=None,
                 "note": f"latest push failed: {note_latest}"[:200]}
     return {"ok": True, "pushed_latest": True, "pushed_event": pushed_event,
             "pruned": pruned, "note": "pushed"}
+
+
+def read_symbol_mirror(symbol, *, local_dir=None):
+    """Doc ban ghi TA moi nhat cua 1 symbol tu local mirror.
+
+    Tra dict hoac None. Khong bao gio raise."""
+    try:
+        base = Path(local_dir) if local_dir is not None \
+            else local_mirror_dir()
+        path = base / f"{str(symbol).upper()}-latest.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:  # noqa: BLE001 — mirror loi thi coi nhu vang
+        return None

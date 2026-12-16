@@ -262,12 +262,14 @@ def test_write_local_mirror_latest_always_dated_only_on_event(tmp_path):
     rec = _record_buy()
     written = ta_sync.write_local_mirror(rec, event=False,
                                          local_dir=tmp_path)
-    assert len(written) == 1
+    # Rule 112: them mirror rieng tung symbol (XAUUSD-latest.json)
+    assert len(written) == 2
     assert (tmp_path / "xauusd-latest.json").exists()
+    assert (tmp_path / "XAUUSD-latest.json").exists()
     assert not list(tmp_path.glob("xauusd-2026*.json"))
     written = ta_sync.write_local_mirror(rec, event=True,
                                          local_dir=tmp_path)
-    assert len(written) == 2
+    assert len(written) == 3
     assert (tmp_path / "xauusd-20261204-0715.json").exists()
     stored = json.loads((tmp_path / "xauusd-latest.json").read_text())
     assert stored["ta_signal"] == "BUY"

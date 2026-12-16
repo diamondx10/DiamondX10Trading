@@ -460,3 +460,179 @@ def post_raw_ta(cfg, desk, result, *, telegram=None, state_path=None):
         print(f"CANH BAO ta-raw-post: loi ({exc}).")
         return {"posted": False, "stamp": None,
                 "note": f"error: {exc}"[:200]}
+
+
+# --- Rule 112: tin TA tong hop 3 symbol (chi thi 2026-12-16) ---
+# Dien thoai dang 1 tin TA M15 len Aura moi chu ky: XAUUSD hien
+# mac dinh, EURUSD/AUDUSD trong blockquote mo rong (bam de xem).
+# Bullet RSI/ADX theo luat cua tung symbol: XA-AW1 (vang) dung
+# dai mua 50-70 / ban 30-50, ADX >= 35; PROBE-MR dung RSI cuc
+# tri <=30 / >=70 va tran ADX (AUDUSD 25, EURUSD 30).
+MR_ADX_CAP = {"EURUSD": 30.0, "AUDUSD": 25.0}
+COMBINED_ORDER = ["XAUUSD", "EURUSD", "AUDUSD"]
+COMBINED_VISIBLE = ["XAUUSD"]
+
+
+def _rsi_bullet_mr(indicators):
+    rsi = _to_float(indicators.get("rsi"))
+    if rsi is None:
+        return "\u2022 RSI \u2014"
+    if rsi <= 30:
+        gloss = "quá bán (≤30) — vùng xét mua hồi quy"
+    elif rsi >= 70:
+        gloss = "quá mua (≥70) — vùng xét bán hồi quy"
+    else:
+        gloss = "giữa vùng — chưa có cực trị để hồi quy"
+    return f"\u2022 RSI {_fmt(rsi)} \u2192 {gloss}"
+
+
+def _adx_bullet_mr(indicators, symbol):
+    adx = _to_float(indicators.get("adx"))
+    cap = MR_ADX_CAP.get(symbol, 30.0)
+    if adx is None:
+        return "\u2022 ADX \u2014"
+    if adx <= cap:
+        return (f"\u2022 ADX {_fmt(adx)} \u2192 xu hướng đủ yếu "
+                f"(≤{cap:g}) cho hồi quy")
+    return (f"\u2022 ADX {_fmt(adx)} \u2192 xu hướng quá mạnh "
+            f"(trên {cap:g}), hồi quy bị chặn")
+
+
+def format_symbol_section(record, *, header=True):
+    """Phan TA Format B cua 1 symbol (khong dong disclaimer).
+
+    Thuan, khong I/O, khong bao gio raise."""
+    if not isinstance(record, dict):
+        record = {}
+    indicators = record.get("indicators")
+    if not isinstance(indicators, dict):
+        indicators = {}
+    signal = record.get("ta_signal") or "\u2014"
+    symbol = str(record.get("symbol") or "XAUUSD")
+    lines = []
+    if header:
+        lines.append(
+            f"<b>{_esc(symbol)} \u00b7 TA M15 \u2014 "
+            f"{_cycle_hhmm(record)} SGT</b>")
+    gloss = SIGNAL_GLOSS.get(str(signal))
+    lines.append(f"Tín hiệu: {signal} ({gloss})" if gloss
+                 else f"Tín hiệu: {signal}")
+    lines.append("")
+    lines.append(_sma_bullet(indicators))
+    if symbol in MR_ADX_CAP:
+        lines.append(_rsi_bullet_mr(indicators))
+        lines.append(_adx_bullet_mr(indicators, symbol))
+    else:
+        lines.append(_rsi_bullet(indicators))
+        lines.append(_adx_bullet(indicators))
+    h1 = indicators.get("h1_trend")
+    d1 = indicators.get("d1_trend")
+    if h1 is not None or d1 is not None:
+        lines.append(f"\u2022 H1: {_esc(_trend_vi(h1))} \u00b7 "
+                     f"D1: {_esc(_trend_vi(d1))}")
+    score = _trend_score_value(record)
+    if score is not None:
+        lines.append(f"\u2022 \u0110iểm xu hướng TA: {score:.3f} "
+                     f"({score * 100:.1f}%)")
+    lines.append("")
+    reason = (record.get("reason") or record.get("ta_reason") or "")
+    why = _why_line(str(signal), str(reason), indicators)
+    if why is not None:
+        lines.append(why)
+    price = _to_float(record.get("price"))
+    sl = _to_float(record.get("sl"))
+    tp = _to_float(record.get("tp"))
+    if price is not None and sl is not None and tp is not None:
+        entry = (f"Entry {_fmt(price)} \u00b7 SL {_fmt(sl)} \u00b7 "
+                 f"TP {_fmt(tp)}")
+        risk = _to_float(record.get("risk_usd"))
+        if risk is not None:
+            entry += f" \u00b7 Risk ${risk:,.0f}"
+        volume = _to_float(record.get("volume"))
+        if volume is not None:
+            entry += f" \u00b7 Vol {volume:g}"
+        lines.append(entry)
+    pending = record.get("pending_order_id")
+    if pending:
+        lines.append("Order recommendation sent to owner "
+                     f"(pending {_esc(pending)})")
+    return "\n".join(lines)
+
+
+def format_combined_ta_post(records):
+    """Tin TA tong hop 1 chu ky: XAUUSD hien mac dinh, cac symbol
+    con lai trong blockquote mo rong (Telegram: bam de xem).
+
+    records: dict symbol -> ban ghi ta_sync. Thuan, khong raise."""
+    records = records or {}
+    xau = records.get("XAUUSD") or {}
+    lines = [f"<b>TA M15 \u2014 {_cycle_hhmm(xau)} SGT "
+             "\u00b7 DiamondX10</b>", ""]
+    lines.append(format_symbol_section(xau, header=False)
+                 .replace("Tín hiệu:", "<b>XAUUSD</b> \u00b7 Tín hiệu:",
+                          1))
+    for symbol in COMBINED_ORDER:
+        if symbol in COMBINED_VISIBLE:
+            continue
+        record = records.get(symbol)
+        if not isinstance(record, dict):
+            continue
+        lines.append("")
+        lines.append("<blockquote expandable>")
+        lines.append(format_symbol_section(record))
+        lines.append("</blockquote>")
+    lines.append("")
+    lines.append("Không phải lời khuyên đầu tư. \u2014 TA hệ thống (raw)")
+    return "\n".join(lines)
+
+
+def post_combined_ta(cfg, records, *, telegram=None, state_path=None):
+    """Dang tin TA tong hop 3 symbol len Aura (Rule 112).
+
+    Dedup theo stamp chu ky cua XAUUSD (khoa "COMBINED"). Loi gui
+    khong bao gio raise. Tra {"posted", "stamp", "note"}."""
+    try:
+        records = records or {}
+        xau = records.get("XAUUSD")
+        if not isinstance(xau, dict):
+            return {"posted": False, "stamp": None,
+                    "note": "no xauusd record"}
+        stamp = str(xau.get("stamp") or "")
+        if not stamp:
+            return {"posted": False, "stamp": None, "note": "no stamp"}
+        enabled, chat_id = _raw_post_cfg(cfg)
+        if not enabled:
+            return {"posted": False, "stamp": stamp,
+                    "note": "ta_raw_post disabled"}
+        if not telegram_mod.telegram_enabled(cfg):
+            return {"posted": False, "stamp": stamp,
+                    "note": "telegram disabled"}
+        path = Path(state_path) if state_path is not None \
+            else _default_state_path()
+        marks = _load_state(path)
+        if marks.get("COMBINED") == stamp:
+            return {"posted": False, "stamp": stamp,
+                    "note": "already posted"}
+        text = format_combined_ta_post(records)
+        try:
+            if telegram is not None:
+                sent = bool(telegram(text))
+            else:
+                sent = bool(telegram_mod.send_message(
+                    text, chat_id=chat_id, cfg=cfg, parse_mode="HTML"))
+        except Exception as exc:  # noqa: BLE001
+            print(f"CANH BAO ta-combined-post: gui that bai ({exc}).")
+            return {"posted": False, "stamp": stamp,
+                    "note": f"send failed: {exc}"[:200]}
+        if not sent:
+            print("CANH BAO ta-combined-post: gui that bai "
+                  f"(stamp {stamp}).")
+            return {"posted": False, "stamp": stamp,
+                    "note": "send failed"}
+        marks["COMBINED"] = stamp
+        _save_state(path, marks)
+        return {"posted": True, "stamp": stamp, "note": "posted"}
+    except Exception as exc:  # noqa: BLE001
+        print(f"CANH BAO ta-combined-post: loi ({exc}).")
+        return {"posted": False, "stamp": None,
+                "note": f"error: {exc}"[:200]}
