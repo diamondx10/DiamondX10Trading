@@ -1,0 +1,25 @@
+=== Task 077 Rule112A 20261216-1412 2026-12-16T06:12:36Z ===
+--- restart engine ---
+engine alive
+--- cho toi 20 phut cho tin tong hop ---
+combined posted
+--- state + mirror ---
+{
+  "last_stamp_by_symbol": {
+    "XAUUSD": "20261216-0600",
+    "COMBINED": "20261216-0615"
+  }
+}-rw-------. 1 u0_a297 u0_a297 924 Dec 16 14:15 decisions/ta-sync/XAUUSD-latest.json
+-rw-------. 1 u0_a297 u0_a297 937 Dec 16 14:02 decisions/ta-sync/forex-latest.json
+-rw-------. 1 u0_a297 u0_a297 924 Dec 16 14:15 decisions/ta-sync/xauusd-latest.json
+XAUUSD 20261216-0615 HOLD
+EURUSD MIRROR MISSING
+AUDUSD MIRROR MISSING
+--- log engine ---
+[live-xauusd] Latest price XAUUSD: 3681.44
+[live-xauusd] Signal: HOLD — ADX(14) (9.9) < adx_min 35 — not enough trend, no new orders | patterns: 56 mau hinh tang, 78 mau hinh giam, 16 muc ho tro, 20 muc khang cu (score -0.15)
+[live-xauusd] HOLD signal — no order placed.
+[live-xauusd] Cycle xauusd M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 0 blocked, 0 errors.
+[live-xauusd] Waiting 885s until the next M15 bar boundary...
+engine alive
+DONE=1
