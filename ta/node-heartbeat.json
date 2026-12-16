@@ -2,9 +2,9 @@
   "node_id": "android-localhost",
   "hostname": "localhost",
   "platform": "android",
-  "started_utc": "2026-12-16T06:21:03.314863+00:00",
-  "last_seen_utc": "2026-12-16T10:16:00.401476+00:00",
+  "started_utc": "2026-12-16T10:05:41.267422+00:00",
+  "last_seen_utc": "2026-12-16T10:16:00.001814+00:00",
   "kill_switch_engaged": false,
-  "mode": "released",
+  "mode": "active",
   "engine_version": "0.1.0"
 }
