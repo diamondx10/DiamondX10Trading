@@ -1,0 +1,35 @@
+=== Task 076 Rule111 20261216-1400 2026-12-16T06:00:37Z ===
+--- dung engine cu ---
+engine stopped
+--- khoi dong engine moi ---
+engine alive
+--- config zenith_signal_only ---
+config.yaml:572:  zenith_signal_only: true
+khong thay trong config.yaml (mac dinh code: true)
+--- log engine dau ---
+[live-forex] The above exception was the direct cause of the following exception:
+[live-forex] 
+[live-forex] Traceback (most recent call last):
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 324, in _dispatch_request
+[live-forex]     res = self._HANDLERS[handler](self, *args)
+[live-forex]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 592, in _handle_call
+[live-forex]     return obj(*args, **dict(kwargs))
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 551, in exposed_history_deals_get
+[live-forex]     deals = self._call(
+[live-forex]             ^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 283, in _call
+[live-forex]     return getattr(self._mt5, name)(*args, **kwargs)
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex] SystemError: <built-in function history_deals_get> returned a result with an exception set
+[live-forex] ) — reconciling positions from bars.
+[live-forex] Latest price EURUSD: 1.07395
+[live-forex] Signal: HOLD — ADX(14) (42.9) > mr_adx_max 30 — trending market, mean reversion stands aside | patterns: 45 mau hinh tang, 77 mau hinh giam, 16 muc ho tro, 17 muc khang cu (score -0.27)
+[live-forex] HOLD signal — no order placed.
+--- chu ky TA sau restart ---
+android-node-mode.json
+node-ownership.json
+equity-state.json
+engine alive
+DONE=1
