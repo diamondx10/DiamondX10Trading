@@ -379,11 +379,27 @@ def cmd_verdict_pull_all(cfg, repo=None, no_git=False, run=None,
     return 0 if stored else 1
 
 
-def _next_half_hour(now):
-    """Moc :00/:30 UTC tiep theo, luon > now (ham thuan de test)."""
+def _next_pull_slot(now):
+    """Moc keo verdict tiep theo: :02/:17/:32/:47 UTC, luon > now.
+
+    Canh theo lich FA (ong chu 2026-12-16): vong FA co dinh chay
+    HH:05 va len GitHub sau khoang 10-15 phut; FA kich hoat boi
+    tin hieu TA xong sau tin hieu khoang 15 phut. Keo 2 phut sau
+    moi moc chu ky M15 (:00/:15/:30/:45) de bat verdict vua len.
+    Engine con keo o dau moi chu ky (verdict.pull_at_cycle_start);
+    watch la duong du phong.
+    """
     base = now.replace(second=0, microsecond=0)
     minutes = base.hour * 60 + base.minute
-    boundary = ((minutes // 30) + 1) * 30
+    slots = [2, 17, 32, 47]
+    hour_start = (minutes // 60) * 60
+    for slot in slots:
+        candidate = hour_start + slot
+        if candidate > minutes:
+            boundary = candidate
+            break
+    else:
+        boundary = hour_start + 60 + slots[0]
     day = base.date()
     if boundary >= 24 * 60:
         boundary -= 24 * 60
@@ -419,7 +435,7 @@ def cmd_verdict_watch(cfg, desk=None, repo=None, once=False,
         while True:
             current = now()
             if desk is None:
-                slot = _next_half_hour(current)
+                slot = _next_pull_slot(current)
             else:
                 slot = next_verdict_slot(current)
             wait = (slot - current).total_seconds()

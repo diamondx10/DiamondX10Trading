@@ -815,6 +815,11 @@ telegram:
   # va WATCH danh muc khong gui Zenith — giam sat TA qua Aura.
   zenith_signal_only: true
   max_entry_deviation_pct: 1.0
+verdict:
+  # Keo verdict o dau moi chu ky live (chi thi 2026-12-16): canh
+  # theo lich FA (vong co dinh HH:05 + FA kich hoat boi tin hieu
+  # TA) de verdict toi engine trong vong mot chu ky M15.
+  pull_at_cycle_start: true
 # Tin TA tho M15 len Telegram (muc 105, v74 — xem
 # docs/trading-principles.md muc 105): may Windows gui thang moi chu
 # ky M15 len kenh DiamondX10 Insights (Format B — giai thich tieng

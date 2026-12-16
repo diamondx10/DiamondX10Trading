@@ -888,6 +888,19 @@ def reconcile_symbol_positions(cfg, desk, symbol, bars, strat, guard,
         tprint("term.live.position_closed", cfg, symbol=item['position']['symbol'], cause=item['cause'], pnl=f"{item['pnl']:.2f}")
 
 
+def _verdict_pull_at_cycle_start(cfg):
+    """Keo verdict o dau moi chu ky live (mac dinh bat).
+
+    Canh theo lich FA (ong chu 2026-12-16): vong FA co dinh chay
+    HH:05, FA kich hoat boi tin hieu TA xong sau tin hieu khoang
+    15 phut; keo o dau chu ky M15 ke tiep de verdict toi engine
+    trong vong mot chu ky thay vi cho moc :00/:30. Tat bang
+    verdict.pull_at_cycle_start: false trong config.
+    """
+    verdict_cfg = (cfg or {}).get("verdict") or {}
+    return bool(verdict_cfg.get("pull_at_cycle_start", True))
+
+
 def _verdict_fields(verdict):
     """Truong verdict gan vao ket qua khuyen nghi (Rule 112 sua
     2026-12-16): Zenith nhan verdict trong tin khuyen nghi khi
@@ -2328,6 +2341,18 @@ def run_live_cycle(cfg, desk, *, symbols=None, timeframe="M15",
     except OSError:  # noqa: BLE001 — audit loi khong crash chu ky
         pass
     results, errors = [], []
+    # Keo verdict dau chu ky (ong chu 2026-12-16: canh timing theo
+    # lich FA — vong co dinh HH:05 + FA kich hoat boi tin hieu TA;
+    # keo o dau moi chu ky M15 de verdict vua len GitHub duoc dung
+    # ngay chu ky ke tiep, thay vi cho moc :00/:30 cua verdict-watch).
+    # Loi keo khong crash chu ky: kho cu + cong tuoi verdict xu ly.
+    if _verdict_pull_at_cycle_start(cfg):
+        try:
+            from .verdict_auto import cmd_verdict_pull_all
+            cmd_verdict_pull_all(cfg)
+        except Exception as exc:  # noqa: BLE001 — pull loi thi dung kho cu
+            print(f"[verdict-pull] cycle-start pull failed: {exc}",
+                  flush=True)
     for symbol in symbols:
         # Lech pha theo symbol (muc 90): cho toi moc cua symbol nay
         # trong chu ky (cycle_epoch + offset) neu chua toi — cac

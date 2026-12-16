@@ -345,3 +345,20 @@ def test_cli_verdict_watch_help(capsys):
         main(["verdict-watch", "--help"])
     assert exc.value.code == 0
     assert "verdict-watch" in capsys.readouterr().out
+
+
+# --- Canh timing theo lich FA (chi thi 2026-12-16) ---
+
+def test_next_pull_slot_aligns_after_m15_boundaries():
+    """Moc keo :02/:17/:32/:47 — 2 phut sau moi moc chu ky M15."""
+    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 5)) == _utc(2026, 12, 16, 16, 17)
+    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 17)) == _utc(2026, 12, 16, 16, 32)
+    assert va._next_pull_slot(_utc(2026, 12, 16, 16, 47)) == _utc(2026, 12, 16, 17, 2)
+    assert va._next_pull_slot(_utc(2026, 12, 16, 23, 50)) == _utc(2026, 12, 17, 0, 2)
+
+
+def test_cycle_start_pull_flag_default_on():
+    from diamondx10.live import _verdict_pull_at_cycle_start
+    assert _verdict_pull_at_cycle_start({}) is True
+    assert _verdict_pull_at_cycle_start(
+        {"verdict": {"pull_at_cycle_start": False}}) is False
