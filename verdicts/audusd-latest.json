@@ -4,24 +4,26 @@
   "direction": "sell",
   "confidence": 0.65,
   "drivers": [
-    "Sixteen-month low with speculative shorts building: hedge funds are ramping up bearish AUD bets, put-option volume more than double calls on CME, as diverging central-bank outlooks drive the Aussie to 0.6418 (Bloomberg, 2026-12-16)",
-    "Policy divergence: a hawkish Fed (more 2027 hikes forecast, The Hill 2026-12-15; Dec 9 hike, ABC News 2026-12-14) against an RBA on pause at 4.85% — AUD softens below 0.6450 on the hawkish Fed stance (FXStreet, 2026-12-16)",
-    "China and domestic drag: AUD hovers near 13-month lows amid weak Chinese data (FXStreet, 2026-12-15), job fears at a post-COVID high (CoStar, 2026-12-15), NAB turns sharply dovish on the RBA outlook (2026-12-14)"
+    "Policy divergence widens: Fed hiked Dec 9 with more 2027 hikes forecast while markets price over 50bp of RBA easing in 2027 from a 4.85% hold (The Hill, 2026-12-15; search-deepened)",
+    "Fresh lows: AUDUSD fell to about 0.6418-0.6419 Wednesday, a 16-month low, down about 11% from the September high, on weak China data and a firm dollar (FXStreet, 2026-12-16; search-deepened)",
+    "Positioning presses the move: hedge-fund put volumes more than double calls, the Aussie weakest since June 2025 at 64.12 US cents (Bloomberg, 2026-12-16)",
+    "Domestic bank dovish turn: NAB sharply dovish on the RBA outlook, about 100bp of 2027 easing in search context (mpamag.com, 2026-12-14)"
   ],
   "risks": [
-    "Australia Labour Force data tomorrow (Dec 17): a jobs rebound after October's soft print (unemployment 4.9%, employment -43,500) would firm the Aussie and squeeze crowded shorts",
-    "Stale bullish bank consensus: the 24-firm median year-end target sits near 0.705, far above spot — if data turns, that gap is squeeze fuel (search-found, unverified-external)",
-    "Consumer confidence regained some ground on the RBA pause (Bloomberg, 2026-12-15) — one domestic offset"
+    "Deeply oversold: RSI 20.4 at the 16:00 TA cycle, so a relief bounce can be sharp even inside a downtrend",
+    "Tomorrow's Labour Force is binary: forecast about +25,000 after October's -43,500 with unemployment stuck at 4.9% - a strong rebound would pare RBA-cut pricing and squeeze shorts toward 0.6500 (search-deepened)",
+    "Pimco's Fed-credibility read caps dollar upside (Bloomberg, 2026-12-16)",
+    "Consumer confidence regained some ground on the RBA pause (Bloomberg, 2026-12-15)"
   ],
-  "note": "Kathy (macro): The policy path leans against the Aussie. The New York Fed president forecasts more rate hikes in 2027 (The Hill, 2026-12-15) and the Fed raised rates on Dec 9 (ABC News, 2026-12-14), while the RBA sits on pause at 4.85% — the divergence is the AUD story. Bloomberg's copper piece (2026-12-16) flags risks to Chinese imports, a demand worry for Australia's terms of trade. Bowman's FSB remarks (2026-12-15) carry no signal. Mini-conclusion: bearish lean, firm; most important item is the Fed-RBA policy divergence. Yumi (market): The Aussie printed a 16-month low at 0.6418 on Wednesday (Bloomberg, 2026-12-16), broke through 0.65 to a 13-month low (FXStreet, 2026-12-14), and stays depressed near year-to-date lows on weak Chinese data (FXStreet, 2026-12-15). Job fears hit a post-COVID high (CoStar, 2026-12-15) and Forbes (2026-12-15) cites budget woes and falling metal prices. The one offset: consumer confidence regained some ground on the RBA pause (Bloomberg, 2026-12-15). The RBA's 36-tonne gold sale (Bloomberg, 2026-12-15) is reserve management with no direct AUD signal. Mini-conclusion: bearish pressure across price, data and sentiment; most important item is the 16-month-low break. Rich (recommendations): Bloomberg (2026-12-16) reports hedge funds ramping up bearish bets with AUD put volume more than double calls — positioning is actively short, not just drifting. FXStreet's 'running out of allies' forecast (2026-12-14) and the Fed-RBA divergence slide piece (2026-12-14) agree; NAB has made a sharply dovish turn in its RBA outlook (2026-12-14); FOREX.com (2026-12-15) sees AUD/USD plunging toward major support with bears facing a critical test. Unverified-external note (search, not cited): the 24-firm median year-end target near 0.705 sits far above spot — stale bullish consensus that becomes squeeze fuel if data turns. An FXEmpire gold forecast in the intake was screened as off-symbol noise. Mini-conclusion: recommendations backdrop is bearish near-term; most important item is the hedge-fund put buying. Synthesis: Điểm hướng FA 0.280 (28.0%); the FA-SCORE-1 formula (shadow) reads sell with formula Độ tin cậy 0.650 (65.0%). The items that moved the score most were Bloomberg's hedge-fund short build-up, FXStreet's 'running out of allies' call and NAB's dovish turn, with only the consumer-confidence uptick offsetting. The team calls SELL, Độ tin cậy 0.65 (65%): price, positioning, policy divergence and China data all point the same way, tempered by tomorrow's Labour Force print and crowded shorts. What would change the call: a strong jobs rebound tomorrow with RBA repricing hawkish flips to neutral or buy; a break below 0.6400 extends the slide. Spot 0.6418 (Bloomberg, 2026-12-16 intraday low; the per-symbol phone TA price is not yet published and the shared forex TA record currently shows EURUSD, so this Bloomberg print is the price source).",
-  "created_utc": "2026-12-16T06:17:15+00:00",
+  "note": "Kathy (macro): The divergence regime deepened. The Fed hiked on Dec 9 (ABC News, 2026-12-14, lean -1) with more 2027 hikes forecast (The Hill, 2026-12-15, lean -1), while the RBA sits at 4.85% after its Dec 8-9 hold and swap markets price more than 50bp of RBA easing in 2027 against two more Fed hikes (search-deepened). Pimco's Fed-credibility read (Bloomberg, 2026-12-16, lean +1) is the one macro offset, capping how far the dollar path can run. ING's rates framing and Bowman's supervision remarks carry no AUDUSD edge (leans 0). Mini-conclusion: bearish lean for AUDUSD, moderate strength; the single most important item is the widening Fed-RBA policy divergence. Yumi (market): The pair made fresh lows again. FXStreet tracked it below 0.6450 on the hawkish Fed (2026-12-16, lean -1), depressed near year-to-date lows after China's data (lean -1), and through 0.65 to a 13-month low on Monday (lean -1); search-deepened coverage puts Wednesday's trough at 0.6418-0.6419, a 16-month low, down about 11% from the September high, with Australia's private sector suffering its worst contraction since the pandemic in Wednesday data. The TA frame is stretched: the 16:00 cycle shows SMA10 0.641348 below SMA30 0.642035, RSI 20.4 deeply oversold, ADX 32.9 trending. Domestic counterweights are thin: consumer confidence regained some ground on the RBA pause (Bloomberg, lean +1) while job fears hit a post-COVID high in the same survey (lean 0), and the RBA's 36-tonne gold sale is reserve composition, not an AUD flow (lean 0). Screened out: duplicate RBA-gold items, Robinhood price pages and an UNHCR acronym false match. Mini-conclusion: bearish, moderate-to-strong strength; the single most important item is the fresh 0.6418 low on weak China data plus the dollar bid. Rich (recommendations): Positioning is pressing, not drifting. Bloomberg (2026-12-16, lean -2) reports hedge funds ramping up bearish bets - the Aussie down as much as 0.4% to 64.12 US cents, weakest since June 2025, put volumes more than double calls - and hedge funds turned bearish this month for the first time in a year. NAB's sharply dovish RBA turn (lean -2, search context: about 100bp of 2027 easing) is the domestic-bank version of the same divergence, with FXStreet's 'running out of allies' (lean -1) and FOREX.com's plunge-toward-support test (lean -1) aligned. The stale bullish consensus near 0.705 from earlier search remains squeeze fuel, not support. Mini-conclusion: bearish, strong strength; the single most important item is Bloomberg's hedge-fund put-volume read. Synthesis: SELL held from the inaugural 14:30 round at the same confidence, 0.65 (65%) - explicitly, the fresh 0.6418 low, hedge-fund short pressing and widening policy divergence strengthen the sell, and they are exactly offset by RSI 20.4 oversold stretch and tomorrow's Labour Force binary (08:30 SGT; forecast about +25,000 after October's -43,500, unemployment seen stuck at 4.9%), which is why the grade does not rise. FA-SCORE-1 (shadow): Điểm hướng FA 0.404 (40.4%), formula direction SELL, formula Độ tin cậy 0.56 (56%); Kathy beat 0.540, Yumi beat 0.375, Rich beat 0.148, moved most by Bloomberg's -2 hedge-fund item and NAB's -2 dovish turn in Rich's beat, offset by Pimco's +1 in Kathy's. The team's 0.65 sits above the formula's 0.56 because price, positioning and policy divergence all confirmed after the inaugural round. What would change the call: a Labour Force rebound (employment well above +25,000 with unemployment at or below 4.9%) or a reclaim of 0.6500-0.6550 flips to neutral; another soft print with unemployment at 5.0% or a sustained break below 0.6400 extends the sell toward 0.6380. Spot price: about 0.6418-0.6419 Wednesday, TA SMA10 0.641348 at the 16:00 cycle.",
+  "created_utc": "2026-12-16T08:12:19+00:00",
   "news_impacts": [
     {
       "news_id": "3ea3cb649e0762a7c2a9209b5c6c055c",
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Kathy] [The Hill, 2026-12-15] New York Fed president forecasts more rate hikes in 2027 — a hawkish Fed against a paused RBA widens the policy gap against AUD — bearish read.",
+      "summary": "[Kathy] [The Hill, 2026-12-15] The New York Fed president forecasts more rate hikes in 2027 (already analysed). Why it matters for AUDUSD: Fed tightening into 2027 against an RBA on pause is the policy divergence driving the Aussie lower. The read: bearish for the Aussie; lean -1.",
       "affected_symbol": null
     },
     {
@@ -29,23 +31,31 @@
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Kathy] [ABC News, 2026-12-14] Federal Reserve raises interest rates for the first time since 2023 (Dec 9) — US tightening resumes while the RBA holds at 4.85%, pressuring AUDUSD — bearish read.",
+      "summary": "[Kathy] [ABC News, 2026-12-14] The Federal Reserve raised interest rates for the first time since 2023 (already analysed). Why it matters: the Dec 9 hike opened the US-Australia policy gap that swap markets now price wider in 2027. The read: bearish for the Aussie; lean -1.",
       "affected_symbol": null
     },
     {
-      "news_id": "947615cefe8f3909ac91c1023360fda8",
-      "impact": "negative",
+      "news_id": "dbfef9adbe3db23123ac835166db9657",
+      "impact": "positive",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Kathy] [Bloomberg, 2026-12-16] Copper rebounds from a one-year low on risks to Chinese imports amid Fed tightening concerns — China import risk is a demand headwind for Australia's export economy — bearish read.",
+      "summary": "[Kathy] [Bloomberg, 2026-12-16] Pimco's Christian Stracke says bond curves and breakevens show the market believes the Fed will succeed in pulling inflation down. Why it matters: credible US disinflation caps how far the Fed path can diverge, limiting dollar upside against the Aussie. The read: mildly bullish for the Aussie, the macro offset; lean +1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "edc7a45d11a8478c9f435faa29040d38",
+      "impact": "neutral",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Kathy] [ING Think, 2026-12-16] Rates Spark: inflation first, but growth a close second. Why it matters: a title-only rates framing with no clear AUDUSD edge until growth data, starting with tomorrow's Labour Force, arbitrates. The read: balanced; lean 0.",
       "affected_symbol": null
     },
     {
       "news_id": "79f6fff93334353a1b2b223d12b6fc4b",
       "impact": "neutral",
-      "direction": "neutral",
+      "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Kathy] [Federal Reserve, 2026-12-15] Vice Chair Bowman FSB remarks on regulatory modernisation — no rate signal for AUDUSD — neutral read.",
+      "summary": "[Kathy] [Federal Reserve, 2026-12-15] Vice Chair Bowman's FSB remarks covered regulatory and supervisory modernisation (already analysed). Why it matters: no rate signal for AUDUSD. The read: neutral; lean 0.",
       "affected_symbol": null
     },
     {
@@ -53,15 +63,7 @@
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Yumi] [FXStreet, 2026-12-16] Australian dollar softens below 0.6450 on the hawkish Fed stance — fresh downside today driven by US policy — bearish read.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "0741dde70888261a420fe037445efbb3",
-      "impact": "negative",
-      "direction": "sell",
-      "confidence": 0.65,
-      "summary": "[Yumi] [FXStreet, 2026-12-15] Australian dollar hovers near 13-month lows amid weak Chinese data — the China channel keeps AUD pinned at lows — bearish read.",
+      "summary": "[Yumi] [FXStreet, 2026-12-16] The Australian dollar softens below 0.6450 on the hawkish Fed stance (already analysed). Why it matters: the pair is still making lower ground on the Fed driver, not stabilising. The read: bearish; lean -1.",
       "affected_symbol": null
     },
     {
@@ -69,7 +71,15 @@
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Yumi] [FXStreet, 2026-12-15] AUD remains depressed near year-to-date lows versus a bullish USD after China's macro data — corroborates the China-drag read — bearish read.",
+      "summary": "[Yumi] [FXStreet, 2026-12-15] The Australian dollar remains depressed near its year-to-date low against a bullish US dollar after China's macro data (already analysed). Why it matters: weak China data hits the Aussie through terms of trade at the same time as the dollar bid. The read: bearish; lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "0741dde70888261a420fe037445efbb3",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [FXStreet, 2026-12-15] The Australian dollar hovers near 13-month lows amid weak Chinese data (already analysed). Why it matters: a second China-data read pinning the pair at lows, not a one-headline move. The read: bearish; lean -1.",
       "affected_symbol": null
     },
     {
@@ -77,23 +87,23 @@
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Yumi] [FXStreet, 2026-12-14] Australian dollar goes through 0.65 to a 13-month low — the 0.65 break confirms the downtrend — bearish read.",
+      "summary": "[Yumi] [FXStreet, 2026-12-14] The Australian dollar went through 0.65 to a 13-month low (already analysed). Why it matters: the 0.65 handle break is the technical fact the whole week's slide builds on. The read: bearish; lean -1.",
       "affected_symbol": null
     },
     {
       "news_id": "08f3d247df0ba7a25e3c78e007d32281",
       "impact": "positive",
-      "direction": "buy",
+      "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Yumi] [Bloomberg, 2026-12-15] Australia's consumer confidence regains some ground on the RBA pause — a domestic offset against the bearish run — bullish read.",
+      "summary": "[Yumi] [Bloomberg, 2026-12-15] Australia's consumer confidence regained some ground on the RBA pause (already analysed). Why it matters: households felt relief from the pause, a domestic counterweight to the external drag. The read: bullish counterweight; lean +1.",
       "affected_symbol": null
     },
     {
       "news_id": "14dbaf65b83eb1862f19b05c4b2a0088",
-      "impact": "negative",
+      "impact": "neutral",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Yumi] [CoStar, 2026-12-15] Consumer mood lifts after the RBA pause but job fears hit a post-COVID high — labour-market anxiety ahead of tomorrow's Labour Force print — bearish read.",
+      "summary": "[Yumi] [CoStar, 2026-12-15] Consumer mood lifted after the RBA pause, but job fears hit a post-COVID high (already analysed). Why it matters: the same survey carries both the relief and the labour fear that tomorrow's Labour Force will test. The read: balanced, job fears cap the relief; lean 0.",
       "affected_symbol": null
     },
     {
@@ -101,47 +111,23 @@
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Yumi] [Forbes, 2026-12-15] Budget woes and falling metal prices hit the Australian dollar — fiscal and commodity drags compound the policy story — bearish read.",
+      "summary": "[Yumi] [Forbes, 2026-12-15] Budget woes and falling metal prices hit the Australian dollar (already analysed). Why it matters: fiscal and commodity channels add to the rate channel rather than offsetting it. The read: bearish; lean -1.",
       "affected_symbol": null
     },
     {
       "news_id": "f839d06967e1086fdcf6e9a93bcf64fe",
       "impact": "neutral",
-      "direction": "neutral",
+      "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Yumi] [Bloomberg, 2026-12-15] RBA sold about 36 tons of gold, a bit under half its holdings — reserve management, no direct signal for the AUD exchange rate — neutral read.",
+      "summary": "[Yumi] [Bloomberg, 2026-12-15] The RBA sold about 36 tons of gold, a bit under half its holdings (already analysed). Why it matters: a reserve-composition move whose proceeds were kept in foreign currency, so it is gold-supply news, not an AUDUSD flow. The read: neutral for the pair; lean 0.",
       "affected_symbol": null
     },
     {
-      "news_id": "8753221fb49554d882d3dd9dde4a0050",
+      "news_id": "65a5d00629551cccf64cf3f10572df13",
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Rich] [Bloomberg, 2026-12-16] Hedge funds bet on a deeper slide in the Aussie from a 16-month low: AUD fell to 0.6418, weakest since August 2025, with put-option volume more than double calls (CME) — positioning is actively and increasingly short — strongly bearish read.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "b0e2a1e1c2213385dbd4f28858eaa74f",
-      "impact": "negative",
-      "direction": "sell",
-      "confidence": 0.65,
-      "summary": "[Rich] [FXStreet, 2026-12-14] Australian dollar price forecast: running out of allies — the forecast community sees AUD's supports exhausted — strongly bearish read.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "c20321d417f5cd98bd9189c5fa85c0ea",
-      "impact": "negative",
-      "direction": "sell",
-      "confidence": 0.65,
-      "summary": "[Rich] [FXStreet, 2026-12-14] Australian dollar slides to a 13-month low as Fed and RBA outlooks diverge — the divergence trade is the consensus driver — bearish read.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "2bdc391a746fbb9c2ce55200b4f1a5a0",
-      "impact": "negative",
-      "direction": "sell",
-      "confidence": 0.65,
-      "summary": "[Rich] [mpamag.com, 2026-12-14] NAB makes a sharply dovish turn in its RBA outlook — a major domestic bank now prices easier RBA policy, removing AUD's rate support — strongly bearish read.",
+      "summary": "[Rich] [Bloomberg, 2026-12-16] Hedge funds are ramping up bearish bets on the Australian dollar as diverging central-bank outlooks and a faltering AI trade drive it to a fresh low: the Aussie fell as much as 0.4% to 64.12 US cents Wednesday, its weakest since June 2025, with put-option volumes more than double calls on Monday and Tuesday (CME). Why it matters: positioning is actively pressing the move, not merely drifting. The read: bearish, the round's key item; lean -2.",
       "affected_symbol": null
     },
     {
@@ -149,7 +135,39 @@
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Rich] [FOREX.com, 2026-12-15] AUD/USD plunges toward major support, bears face a critical test — downside momentum into support, with a break opening further losses — bearish read.",
+      "summary": "[Rich] [FOREX.com, 2026-12-15] Australian dollar technical outlook: AUD/USD plunges toward major support, bears face a critical test (already analysed). Why it matters: the technical call agrees on direction while flagging the support test that could pause it. The read: bearish; lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "2bdc391a746fbb9c2ce55200b4f1a5a0",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Rich] [mpamag.com, 2026-12-14] NAB makes a sharply dovish turn in its RBA outlook (already analysed; search context: NAB doubled its 2027 easing call to about 100bp). Why it matters: a major domestic bank pricing cuts while the Fed hikes is the divergence in institutional form. The read: strongly bearish; lean -2.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "b0e2a1e1c2213385dbd4f28858eaa74f",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Rich] [FXStreet, 2026-12-14] Australian dollar price forecast: running out of allies (already analysed). Why it matters: the framing says the pair's usual supports - rates, China, commodities - are absent at once. The read: bearish; lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c20321d417f5cd98bd9189c5fa85c0ea",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Rich] [FXStreet, 2026-12-14] The Australian dollar slides to a 13-month low as Fed and RBA outlooks diverge (already analysed). Why it matters: the divergence call from Monday is exactly what Wednesday's fresh low confirmed. The read: bearish; lean -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "6411be1e3a09e70b8d0c81b6f945593e",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Rich] [Yahoo Finance Australia, 2026-12-15] The Australian dollar hits a 12-month low as the economic slowdown clouds the interest-rate outlook. Why it matters: domestic slowdown coverage keeps the RBA-cut narrative in front of local holders. The read: bearish; lean -1.",
       "affected_symbol": null
     }
   ],
