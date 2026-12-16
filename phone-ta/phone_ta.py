@@ -1144,6 +1144,11 @@ def run_cycle(cfg, dry_run=False, csvs=None):
                                              AURA_CHAT_ID)):
                 state["last_aura_stamp"] = record["stamp"]
 
+    # Rule 111/112 (2026-12-16): khi live engine giu quyen ghi TA,
+    # phone_ta im lang hoan toan — khong tin TA rieng len Zenith.
+    if live_holds_writer:
+        save_state(state)
+        return signal
     if mode in ("full", "both") and state.get("last_posted") != stamp:
         if send_telegram(cfg, post):
             state["last_posted"] = stamp
