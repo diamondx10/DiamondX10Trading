@@ -1,0 +1,63 @@
+===== DX10 AGENT RUN 20261216-1008 =====
+d5c384b node heartbeat android-localhost active
+6225742 node heartbeat android-localhost active
+8ab0b1c v170: Task 065 - EA buoc 26: bien dich dung mau Task 041 (C:\DX10Exec.mq5 + log file) + restart kiem chung
+=== Task 065 EA step26 20261216-1009 2026-12-16T02:09:00Z ===
+--- dung bridge + terminal ---
+--- bien dich mau Task 041 ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+starting FEX (Hangover 11.4) based libarm64ecfex.dll
+error: expected absolute path: "--shm-helper"
+--- compile log ---
+: information: generating code 63%
+: information: generating code 66%
+: information: generating code 69%
+: information: generating code 72%
+: information: generating code 75%
+: information: generating code 78%
+: information: generating code 81%
+: information: generating code 84%
+: information: generating code 87%
+: information: generating code 90%
+: information: generating code 93%
+: information: generating code 95%
+: information: generating code 100%
+: information: code generated
+Result: 0 errors, 0 warnings, 16074 ms elapsed, cpu='X64 Regular'
+-rw-r--r--. 1 u0_a297 u0_a297 18860 Dec 16 10:10 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/DX10Exec.ex5
+ex5-copied
+-rw-------. 1 u0_a297 u0_a297 18860 Dec 16 10:10 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/DX10Exec.ex5
+--- khoi dong terminal + bridge ---
+bridge-copied
+error: expected absolute path: "--shm-helper"
+terminal-up
+Bridge up.
+--- alive + debug + tuoi file ---
+dx10_alive.txt age_s=2588.7 content: 1797391824
+dx10_debug.txt MISSING
+dx10_result.json MISSING
+dx10_cmd.json age_s=3823.0 content: {"id": "2dc527ce10d04c1b8e1c58442b6d1b12", "kind": "send", "symbol": "EURUSD", "volume": 0.0, "type": 1, "price": 0.0, "sl": 0.0, "tp": 0.0, "deviation": 10, "magic": 20261216, "comment": "dx10 ea pro
+--- Experts log + Journal dong Expert ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261216.log
+HQ	0	00:48:48.960	Experts	expert DX10Exec (EURUSD,H1) loaded successfully
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+0	2026.12.15 19:34:17.876	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 20458 ms elapsed, cpu='X64 Regular'
+0	2026.12.16 02:10:40.669	Compile	C:\DX10Exec.mq5 - 0 errors, 0 warnings, 16074 ms elapsed, cpu='X64 Regular'
+--- diag + ea_probe ---
+initialize: True
+--- diag EURUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_dir": "C:\\Program Files\\MetaTrader 5\\MQL5\\Files", "ea_alive": false, "ea_alive_age_s": 2950.3, "trade_allowed": true}
+--- diag XAUUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_dir": "C:\\Program Files\\MetaTrader 5\\MQL5\\Files", "ea_alive": false, "ea_alive_age_s": 2952.1, "trade_allowed": true}
+trade_allowed (AutoTrading): True
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+probe exit: 0
+engine alive
+DONE=1
+UPLOAD FAILED: HTTP Error 409: Conflict
+upload failed: ea-step26-20261216-1009.txt
+autorun EXIT:0
