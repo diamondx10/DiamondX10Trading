@@ -1,0 +1,36 @@
+=== Task 087 MT5 load audit 20261216-1649 2026-12-16T08:49:58Z ===
+--- CPU snapshot before ---
+27982 41.4 C:\Program Files\MetaTrader 5\terminal64.exe
+27851 36.3 /data/data/com.termux/files/usr/bin/proot
+27863 14.8 /usr/lib/wine/../../bin/wineserver
+15026  2.9 Xvfb
+15017  2.1 /data/data/com.termux/files/usr/bin/proot
+30872  0.5 ps
+27940  0.4 C:\users\root\AppData\Local\Programs\Python\Python311\python.ex
+30829  0.3 bash
+--- chart profiles ---
+British Pound
+Default
+Euro
+Market Overview
+profile: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/
+4
+0
+profile: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/
+4
+0
+profile: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Euro/
+4
+0
+profile: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Market Overview/
+4
+0
+--- terminal config (charts/symbols) ---
+--- Xvfb ---
+15026  2.9 Xvfb
+--- battery ---
+  "temperature": 35.0,
+  "current": -75000,
+  "current_average": 28000,
+  "percentage": 100,
+DONE=1
