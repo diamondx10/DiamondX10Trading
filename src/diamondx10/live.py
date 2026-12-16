@@ -1355,12 +1355,56 @@ def process_symbol(cfg, desk, symbol, *, feed, mt5, account, server,
     # blackout su kien o buoc (4b); he so size PTCB khong duoc
     # dong vao lot co dinh.
     if fixed_lot is not None:
-        synth = {"size": 1.0, "blocked": False,
-                 "fa_status": "probe-bypass",
-                 "rationale": "Probe tier: FA verdict gate bypassed "
-                              "(event blackout applies instead)"}
-        fa_note = "FA: probe tier (event blackout only)"
-        verdict = None
+        # Rule 112: tang tham do qua cong verdict cua symbol minh.
+        # Chua co verdict tuoi (<= fa_max_age_hours) thi cho FA
+        # (BLOCKED-PROBE-FA-PENDING — tin hieu kich hoat vong FA
+        # qua hook); verdict tuoi ma nguoc huong manh thi chan
+        # (BLOCKED-PROBE-FA-CONFLICT); con lai cho qua (lot co
+        # dinh, he so size khong ap). Tat cong bang
+        # risk.probe.fa_gate=false (hanh vi cu: chi blackout).
+        probe_cfg = ((cfg.get("risk") or {}).get("probe") or {})
+        if not probe_cfg.get("fa_gate", True):
+            synth = {"size": 1.0, "blocked": False,
+                     "fa_status": "probe-bypass",
+                     "rationale": "Probe tier: FA gate off "
+                                  "(event blackout only)"}
+            fa_note = "FA: probe tier (event blackout only)"
+            verdict = None
+        else:
+            synth, fa_note, verdict = _apply_fa_gate(
+                cfg, desk, sig["action"],
+                verdict_store=verdict_store, symbol=symbol)
+            max_age = float(probe_cfg.get("fa_max_age_hours", 6))
+            age = _verdict_age_hours(verdict) if verdict else None
+            if verdict is None or age is None or age > max_age:
+                reason = (f"Probe FA gate: no fresh {symbol} verdict "
+                          f"(age={age if age is None else round(age, 2)}h, "
+                          f"max {max_age:g}h) — waiting for FA round")
+                log_decision(symbol, "BLOCKED-PROBE-FA-PENDING",
+                             reason, desk=desk, manager=manager)
+                tprint("term.live.blocked_symbol", cfg, reason=reason,
+                       symbol=symbol)
+                return _ta_result(
+                    {"symbol": symbol, "action": "BLOCKED-PROBE-FA-PENDING",
+                     "status": "BLOCKED-PROBE-FA-PENDING",
+                     "reason": reason, "price": entry, "sl": sl,
+                     "tp": tp, "volume": vol, "fa_note": fa_note})
+            if synth.get("blocked"):
+                reason = (synth.get("rationale")
+                          or "FA conflicts with probe TA")
+                log_decision(symbol, "BLOCKED-PROBE-FA-CONFLICT",
+                             reason, desk=desk, manager=manager)
+                tprint("term.live.blocked_symbol", cfg, reason=reason,
+                       symbol=symbol)
+                return _ta_result(
+                    {"symbol": symbol,
+                     "action": "BLOCKED-PROBE-FA-CONFLICT",
+                     "status": "BLOCKED-PROBE-FA-CONFLICT",
+                     "reason": reason, "price": entry, "sl": sl,
+                     "tp": tp, "volume": vol, "fa_note": fa_note})
+            synth = {"size": 1.0, "blocked": False,
+                     "fa_status": synth.get("fa_status"),
+                     "rationale": synth.get("rationale")}
     else:
         synth, fa_note, verdict = _apply_fa_gate(
             cfg, desk, sig["action"], verdict_store=verdict_store,

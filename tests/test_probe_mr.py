@@ -213,7 +213,21 @@ def test_mr_params_validate():
 
 # --- lot co dinh + bo qua cong PTCB ---
 
-def test_probe_fixed_lot_and_fa_bypass(tmp_decisions):
+def _verdict_store(tmp_path, direction, confidence, hours_ago=1):
+    from diamondx10.synthesis import save_verdict
+    created = datetime.now(timezone.utc) - timedelta(hours=hours_ago)
+    store = tmp_path / "verdicts.json"
+    save_verdict({"desk": "forex", "symbol": "AUDUSD",
+                  "analyst": "Yuling Pan", "direction": direction,
+                  "confidence": confidence, "drivers": ["test"],
+                  "risks": [], "note": "test",
+                  "created_utc": created.strftime(
+                      "%Y-%m-%dT%H:%M:%SZ")},
+                 store_path=store)
+    return store
+
+
+def test_probe_fixed_lot_and_fa_gate(tmp_decisions, tmp_path):
     cfg = load_example()
     cfg["mt5"]["broker"] = "ftmo"
     cfg["mt5"]["profiles"] = {"ftmo": {"allow_non_demo": True}}
@@ -222,12 +236,38 @@ def test_probe_fixed_lot_and_fa_bypass(tmp_decisions):
     mt5 = FakeMT5Probe()
     bars = mr_drop_bars()
     feed = FakeFeed(bars, latest=bars[-1]["close"], mt5=mt5)
-    result = _call(cfg, mt5, feed)
+    # Rule 112: verdict tuoi cung huong -> qua cong, lot co dinh
+    store = _verdict_store(tmp_path, "buy", 0.65)
+    result = _call(cfg, mt5, feed, verdict_store=store)
     assert result["status"] == "TRADED", result
     assert result["volume"] == 0.01
-    assert "probe" in result["fa_note"]
     assert len(mt5.sent_orders) == 1
     assert mt5.sent_orders[0]["volume"] == 0.01
+
+
+def test_probe_fa_gate_pending_without_verdict(tmp_decisions):
+    cfg = load_example()
+    cfg["mt5"]["broker"] = "ftmo"
+    cfg["mt5"]["profiles"] = {"ftmo": {"allow_non_demo": True}}
+    mt5 = FakeMT5Probe()
+    bars = mr_drop_bars()
+    feed = FakeFeed(bars, latest=bars[-1]["close"], mt5=mt5)
+    result = _call(cfg, mt5, feed)
+    assert result["status"] == "BLOCKED-PROBE-FA-PENDING", result
+    assert len(mt5.sent_orders) == 0
+
+
+def test_probe_fa_gate_blocks_strong_conflict(tmp_decisions, tmp_path):
+    cfg = load_example()
+    cfg["mt5"]["broker"] = "ftmo"
+    cfg["mt5"]["profiles"] = {"ftmo": {"allow_non_demo": True}}
+    mt5 = FakeMT5Probe()
+    bars = mr_drop_bars()
+    feed = FakeFeed(bars, latest=bars[-1]["close"], mt5=mt5)
+    store = _verdict_store(tmp_path, "sell", 0.85)
+    result = _call(cfg, mt5, feed, verdict_store=store)
+    assert result["status"] == "BLOCKED-PROBE-FA-CONFLICT", result
+    assert len(mt5.sent_orders) == 0
 
 
 # --- cong tham do ---

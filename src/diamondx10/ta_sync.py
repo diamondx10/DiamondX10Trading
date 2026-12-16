@@ -473,6 +473,15 @@ def sync_result(cfg, desk, result, *, token=None, push_fn=None,
         ok_latest, note_latest = push(
             token, _latest_path(record["desk"]),
             f"ta sync {record['desk']} {stamp}: {signal} {decision}", raw)
+        # Rule 112: ban ghi rieng tung symbol de hook kich hoat FA
+        # theo symbol (ta/<SYMBOL>-latest.json).
+        sym = str(record.get("symbol") or "").upper()
+        if sym:
+            try:
+                push(token, f"ta/{sym}-latest.json",
+                     f"ta sync {sym} {stamp}: {signal} {decision}", raw)
+            except Exception:  # noqa: BLE001 — day phu loi thi bo qua
+                pass
     except Exception as exc:  # noqa: BLE001 — day loi khong crash live
         ok_latest, note_latest = False, f"{type(exc).__name__}: {exc}"[:200]
     pushed_event = False

@@ -109,6 +109,8 @@ risk:
     # ngay: chan lenh neu cua so giu toi da vuot moc 05:45 SGT
     # (truoc rollover ngay FTMO ca hai mua).
     daily_loss_cap_usd: 10
+    fa_gate: true  # Rule 112: tang tham do qua cong verdict cua symbol (thieu verdict tuoi -> cho FA; nguoc huong manh -> chan)
+    fa_max_age_hours: 6  # tuoi verdict toi da cho cong FA cua tang tham do
     intraday_flat_sgt: "05:45"
   # Rui ro DANH MUC (xem portfolio_risk.py): VaR toan danh muc la CHI
   # SO BAO CAO + canh bao, KHONG chan lenh (chan lenh van theo
