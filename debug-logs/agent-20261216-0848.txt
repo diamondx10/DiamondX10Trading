@@ -1,0 +1,17 @@
+===== DX10 AGENT RUN 20261216-0848 =====
+660a11b node heartbeat android-localhost active
+842fef1 ta sync forex 20261216-0047: HOLD HELD
+0910787 node heartbeat android-localhost active
+=== Task 060 EA step21 20261216-0848 2026-12-16T00:48:34Z ===
+--- keo DX10Exec len chart EURUSD ---
+  Major opcode of failed request:  42 (X_SetInputFocus)
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+shot-ok
+-rw-r--r--+ 1 root root 123218 Dec 16 00:48 /root/mt5-drag-20261216-0848.png
+-rw-r--r--. 1 u0_a297 u0_a297 123218 Dec 16 08:48 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/mt5-drag-20261216-0848.png
+engine alive
+DONE=1
+UPLOADED: debug-logs/ea-step21-20261216-0848.txt b804df4f
+UPLOADED: debug-logs/mt5-drag-20261216-0848.png 8f063b0a
+autorun EXIT:0
