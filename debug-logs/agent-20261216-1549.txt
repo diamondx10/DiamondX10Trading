@@ -1,0 +1,38 @@
+===== DX10 AGENT RUN 20261216-1549 =====
+4842e68 node heartbeat android-localhost active
+75ac18f node heartbeat android-localhost active
+ae80fa4 ta sync AUDUSD 20261216-0747: HOLD HELD
+=== Task 082 charge limit probe 20261216-1549 2026-12-16T07:49:24Z ===
+--- pin ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "FULL",
+  "temperature": 32.0,
+  "voltage": 4422,
+  "current": -90000,
+  "current_average": -18000,
+  "percentage": 100,
+  "level": 100,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+capacity unreadable
+--- sysfs charge control ---
+charge_control_end_threshold MISSING
+charge_control_start_threshold MISSING
+charging_enabled MISSING
+input_suspend MISSING
+--- settings charg ---
+--- phien ban ---
+OS1.0
+13
+--- root ---
+/data/data/com.termux/files/usr/bin/su
+uid=10297(u0_a297) gid=10297(u0_a297) groups=10297(u0_a297),3003(inet),9997(everybody),20297(u0_a297_cache),50297(all_a297) context=u:r:untrusted_app:s0:c41,c257,c512,c768
+DONE=1
+UPLOADED: debug-logs/task082-20261216-1549.txt d8b76894
+autorun EXIT:0
