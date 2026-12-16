@@ -897,7 +897,9 @@ news:
   desks:
     forex:
       keywords: ["EURUSD", "euro", "ECB", "Federal Reserve", "Fed",
-                 "dollar index", "DXY", "CPI", "inflation", "interest rate"]
+                 "dollar index", "DXY", "CPI", "inflation", "interest rate",
+                 "AUDUSD", "Australian dollar", "Aussie", "RBA",
+                 "Reserve Bank of Australia"]
     xauusd:
       keywords: ["gold", "XAUUSD", "bullion", "COMEX", "central bank gold",
                  "troy ounce", "LBMA"]
@@ -921,6 +923,10 @@ news:
        url: "https://news.google.com/rss/search?q=gold+price+OR+%22gold+futures%22+OR+bullion+OR+%22central+bank+gold%22+when%3A30d&hl=en-US&gl=US&ceid=US:en"}
     - {name: "Google News — Fed/ECB/CPI", tier: 2, desks: ["forex"],
        url: "https://news.google.com/rss/search?q=%22Federal+Reserve%22+OR+ECB+OR+%22interest+rate+decision%22+OR+CPI+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
+    - {name: "Google News — EUR/USD", tier: 2, desks: ["forex"],
+       url: "https://news.google.com/rss/search?q=EURUSD+OR+%22euro+dollar%22+OR+%22ECB+rate%22+OR+eurozone+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
+    - {name: "Google News — RBA/AUD", tier: 2, desks: ["forex"],
+       url: "https://news.google.com/rss/search?q=AUDUSD+OR+%22Australian+dollar%22+OR+RBA+OR+%22Reserve+Bank+of+Australia%22+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
     - {name: "Google News — Bitcoin", tier: 2, desks: ["crypto"],
        url: "https://news.google.com/rss/search?q=Bitcoin+OR+Ethereum+OR+BNB+price+when%3A7d&hl=en-US&gl=US&ceid=US:en"}
     - {name: "Google News — Oil/OPEC", tier: 2, desks: ["oil"],
