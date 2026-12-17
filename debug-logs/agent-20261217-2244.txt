@@ -1,0 +1,62 @@
+===== DX10 AGENT RUN 20261217-2244 =====
+01db3954 task115 task115-20261217-2241.txt
+54345072 node heartbeat android-localhost active
+4fbff61f node heartbeat android-localhost active
+=== Task 115 20261217-2244 2026-12-17T14:44:05Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 31,
+--- va config.yaml ---
+  active_desks:
+  probe_desks: []
+--- khoi dong lai engine ---
+engine pid truoc: 24775
+[live-xauusd] WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo (rule 95).
+[live-xauusd] Live capital from MT5 demo balance: 9998 USD — 9998 USD/desk (1 desks).
+[live-xauusd] Note: could not read MT5 history_deals_get (<built-in function history_deals_get> returned a result with an exception set
+[live-xauusd] 
+[live-xauusd] ========= Remote Traceback (1) =========
+[live-xauusd] OSError: [Errno 22] Invalid argument
+[live-xauusd] 
+[live-xauusd] The above exception was the direct cause of the following exception:
+[live-xauusd] 
+[live-xauusd] Traceback (most recent call last):
+[live-xauusd]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 324, in _dispatch_request
+[live-xauusd]     res = self._HANDLERS[handler](self, *args)
+[live-xauusd]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-xauusd]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 592, in _handle_call
+[live-xauusd]     return obj(*args, **dict(kwargs))
+[live-xauusd]            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-xauusd]   File "C:\bridge_server.py", line 551, in exposed_history_deals_get
+[live-xauusd]     deals = self._call(
+[live-xauusd]             ^^^^^^^^^^^
+[live-xauusd]   File "C:\bridge_server.py", line 283, in _call
+[live-xauusd]     return getattr(self._mt5, name)(*args, **kwargs)
+[live-xauusd]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-xauusd] SystemError: <built-in function history_deals_get> returned a result with an exception set
+[live-xauusd] ) — reconciling positions from bars.
+[live-xauusd] Latest price XAUUSD: 3674.03
+[live-xauusd] Signal: HOLD — ADX(14) (20.1) < adx_min 35 — not enough trend, no new orders | patterns: 63 mau hinh tang, 81 mau hinh giam, 18 muc ho tro, 22 muc khang cu (score -0.13)
+[live-xauusd] HOLD signal — no order placed.
+[listener] Telegram listener reconnected after 1 failed poll(s).
+[live-xauusd] Cycle xauusd M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 0 blocked, 0 errors.
+[live-xauusd] Waiting 891s until the next M15 bar boundary...
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T14:41:55.403316+00:00",
+  "last_seen_utc": "2026-12-17T14:44:27.444487+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}--- TA stamps ---
+ta/xauusd-latest.json
+ta/AUDUSD-latest.json
+ta/EURUSD-latest.json
+ta/xauusd-20261204-0906.json
+ta/xauusd-20261204-0907.json
+ta/xauusd-20261204-0915.json
+DONE=1
+UPLOADED: debug-logs/task115-20261217-2244.txt d062b7fa
+autorun EXIT:0
