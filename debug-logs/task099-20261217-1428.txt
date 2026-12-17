@@ -1,0 +1,13 @@
+=== Task 099 20261217-1428 2026-12-17T06:28:24Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 58,
+--- tai APK ---
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100  26000 100  26000   0      0  26860      0                              0100  26000 100  26000   0      0  26846      0                              0100  26000 100  26000   0      0  26835      0                              0
+-rw-------. 1 u0_a297 u0_a297 26000 Dec 17 14:28 /data/data/com.termux/files/home/com.termux.boot_1000.apk
+6f7cf9b94f539d3efd4af3544ff819947b49395275d8cfa7e5f80de14f3d9cf8  /data/data/com.termux/files/home/com.termux.boot_1000.apk
+--- mo trinh cai dat (ong chu bam Cai dat tren man hinh) ---
+TERMUX_BOOT_INSTALLED=0 (cho ong chu bam Cai dat)
+DONE=1
