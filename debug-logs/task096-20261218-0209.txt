@@ -1,0 +1,31 @@
+=== Task 096 20261218-0209 2026-12-17T18:09:18Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 36,
+--- Xvfb in proot ---
+Xvfb alive
+--- supervisor terminal+bridge (detached) ---
+supervisor launched
+--- wait bridge port ---
+port open after 70s
+--- diag (timeout 180) ---
+--- EA ---
+EA alive age 433s
+  Current serial number in output stream:  18
+attach-clicks-done
+EA NOT ALIVE after GUI attach — chụp màn hình để chẩn đoán
+shot-ok
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T15:07:09.021681+00:00",
+  "last_seen_utc": "2026-12-17T18:15:00.004622+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
