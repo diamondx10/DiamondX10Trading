@@ -1,0 +1,12 @@
+=== Task 109 20261217-1835 2026-12-17T10:35:03Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 29,
+package:com.termux
+TERMUX_BOOT_INSTALLED=1
+--- receiver boot ---
+total 11
+drwx------. 2 u0_a297 u0_a297 3488 Dec 17 14:08 .
+drwx------. 3 u0_a297 u0_a297 3488 Dec 17 14:08 ..
+-rwx------. 1 u0_a297 u0_a297  123 Dec 17 14:08 dx10-boot.sh
+DONE=1
