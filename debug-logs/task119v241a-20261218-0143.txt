@@ -1,0 +1,6 @@
+=== Task 119 v241a 20261218-0143 2026-12-17T17:43:35Z ===
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+-rw-r--r--+ 1 root root 101720 Dec 17 17:43 /tmp/v241a-filtered.png
+UPLOADED: debug-logs/task119v241a-filtered-20261218-0143.png 4897f7a3
+DONE=1
