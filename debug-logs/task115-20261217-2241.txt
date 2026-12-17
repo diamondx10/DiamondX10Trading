@@ -51,3 +51,39 @@ ta/xauusd-20261204-0906.json
 ta/xauusd-20261204-0907.json
 ta/xauusd-20261204-0915.json
 DONE=1
+UPLOADED: debug-logs/task115-20261217-2241.txt 01db3954
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 14:41:49] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 14:41:49] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+[live-android 14:41:50] bridge health OK: login 510370736 @ FTMO-Server, balance 9998.41, trade_mode 2 (accepted via allow_non_demo)
+[live-android 14:41:50] kill switch: off
+[live-android 14:41:52] node guard: node android-localhost is active — heartbeat claimed
+[live-android 14:41:52] components: live-xauusd, listener, verdict-watch
+[live-android 14:41:52] live engine starting — Ctrl+C stops everything and releases the TA writer lock.
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-17 14:51 UTC
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 183s until the next M15 bar boundary...
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T14:41:55.403316+00:00",
+  "last_seen_utc": "2026-12-17T14:43:13.671567+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}--- TA stamps ---
+ta/xauusd-latest.json
+ta/AUDUSD-latest.json
+ta/EURUSD-latest.json
+ta/xauusd-20261204-0906.json
+ta/xauusd-20261204-0907.json
+ta/xauusd-20261204-0915.json
+DONE=1
