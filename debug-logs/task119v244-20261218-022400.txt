@@ -1,0 +1,78 @@
+=== Task 119 v244 20261218-022400 2026-12-17T18:24:00Z ===
+LOCK: flock OK
+alive truoc: 0s; debug: init timer_ok=1 err=0 last_id=5a5a31213e27491aa4e07826aafe2054 symbol=XAUUSD
+--- X windows (before) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd]
+TITLE truoc: 
+--- CPU BEFORE ---
+0.12 0.07 0.02 2/165 765
+ 02:24:07 up  7:28,  load average: 15.81, 15.82, 15.80
+-rw-r--r--+ 1 root root 94969 Dec 17 18:24 /tmp/task119v244-shot.png
+UPLOADED: debug-logs/task119v244-before-20261218-022400.png f9969f77
+--- GATE0: bridge pre-check ---
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: None
+EA_CHECK_RETCODE=None
+PENDING= None
+GATE_INPUT positions=0 pending=[None]
+GATE0=PASS
+--- phong to chart XAUUSD (double-click thanh tieu de chart 600,90) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+chart-title-doubleclick-sent
+--- X windows (after-max1) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd]
+TITLE sau maximize1: 
+active sau maximize1: 
+--- du phong: click nut maximize cua chart (578,90) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+chart-maximize-button-clicked
+--- X windows (after-max2) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd]
+TITLE sau maximize2: 
+active sau maximize2: 
+-rw-r--r--+ 1 root root 93108 Dec 17 18:25 /tmp/task119v244-shot.png
+UPLOADED: debug-logs/task119v244-aftermax-20261218-022400.png bd6aebdb
+confirm_xau_ea read=1 symbol=XAUUSD alive=0s
+confirm_xau_ea read=2 symbol=XAUUSD alive=0s
+confirm_xau_ea read=3 symbol=XAUUSD alive=0s
+--- ea_check XAUUSD (post) ---
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: namespace(id='32a313f1e0724f6e98283e6ab45ee0c5', retcode=0, deal=0, order=0, volume=0.01, price=3716.47, margin=74.33, margin_free=9924.08, balance=9998.41, equity=9998.41, comment='Done')
+EA_CHECK_RETCODE=0
+POST_INPUT ea_check=0 positions=0 ea_ok=1
+--- cho 30s do CPU sau ---
+--- CPU AFTER ---
+0.12 0.07 0.02 2/165 765
+ 02:25:58 up  7:30,  load average: 15.56, 15.71, 15.76
+alive cuoi: 0s; debug: init timer_ok=1 err=0 last_id=5a5a31213e27491aa4e07826aafe2054 symbol=XAUUSD
+TITLE cuoi: 
+--- X windows (final) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd]
+--- chr Default FINAL ---
+DEFAULT_DIRS=2
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default CHR_FILES=['chart01.chr']
+CHR chart01.chr codec=utf-16 symbol=['XAUUSD'] period_type=['1'] period_size=['1']
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default CHR_FILES=['chart01.chr']
+CHR chart01.chr codec=utf-16 symbol=['XAUUSD'] period_type=['1'] period_size=['1']
+CHR_OK=1
+CHR_RC=0
+-rw-r--r--+ 1 root root 93212 Dec 17 18:26 /tmp/task119v244-shot.png
+UPLOADED: debug-logs/task119v244-after-20261218-022400.png f811d893
+VERDICT v244 FAIL: ea_ok=1 ea_check=0 positions=0 active= symbol=XAUUSD alive=1s chr_rc=0
+DONE=0
