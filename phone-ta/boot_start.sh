@@ -2,6 +2,8 @@
 # DX10 boot start (Task 098, 2026-12-17): chay khi dien thoai bat (Termux:Boot).
 # Khoi dong agent_loop + toan bo stack MT5/EA/engine. Idempotent: da chay thi bo qua.
 set +e
+echo "$(date -u +%FT%TZ) boot invoked" >> "$HOME/dx10-boot-invoked.log" 2>/dev/null
+for i in 1 2 3 4 5 6; do cd "$HOME/DiamondX10Trading" && break; sleep 10; done
 cd "$HOME/DiamondX10Trading" || exit 1
 termux-wake-lock 2>/dev/null
 STAMP=$(date +%Y%m%d-%H%M)
