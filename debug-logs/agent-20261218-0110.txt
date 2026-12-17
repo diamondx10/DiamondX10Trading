@@ -104,12 +104,12 @@ wait_xau_ea try=8 symbol=EURUSD alive=1s
 wait_xau_ea try=9 symbol=EURUSD alive=0s
 wait_xau_ea try=10 symbol=EURUSD alive=1s
 wait_xau_ea try=11 symbol=EURUSD alive=0s
-ait_xau_ea try=12 symbol=EURUSD alive=0s
+wait_xau_ea try=12 symbol=EURUSD alive=0s
 ABORT: gan EA len XAUUSD hong 2 lan - giu nguyen EURUSD + EA, khong dong chart nao
--rw-r--r--+ 1 root root 173170 Dec 17 17:13 /tmp/task119s2b-shot.png
-UPLOADED: debug-logs/task119s2b-attachfail-20261218-0110.png 7d28a4ac
-ALIVE_AGE_ATTACHFAIL=0s
+-rw-r--r--+ 1 root root 172495 Dec 17 17:14 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-attachfail-20261218-0110.png 34ba9928
+ALIVE_AGE_ATTACHFAIL=1s
 DEBUG_SYMBOL_ATTACHFAIL=EURUSD
 DONE=0
-UPLOADED: debug-logs/task119s2b-20261218-0110.txt d697fbb6
+UPLOADED: debug-logs/task119s2b-20261218-0110.txt 4c8b0e4a
 autorun EXIT:0
