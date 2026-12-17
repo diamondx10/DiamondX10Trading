@@ -1,0 +1,15 @@
+=== Task 103 20261217-1626 2026-12-17T08:26:08Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 46,
+--- Termux cai tu dau, chu ky ---
+--- F-Droid co cai khong, quyen cai app la ---
+package:com.termux
+
+Exception occurred while executing 'get':
+java.lang.SecurityException: Permission Denial: getCurrentUser() from pid=22119, uid=10297 requires android.permission.INTERACT_ACROSS_USERS
+--- Termux:Boot da cai chua ---
+TERMUX_BOOT_INSTALLED=0
+--- APK chu ky ---
+-rw-------. 1 u0_a297 u0_a297 26000 Dec 17 14:28 /data/data/com.termux/files/home/com.termux.boot_1000.apk
+DONE=1
