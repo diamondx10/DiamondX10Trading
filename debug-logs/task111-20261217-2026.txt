@@ -1,0 +1,19 @@
+=== Task 111 20261217-2026 2026-12-17T12:26:15Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 20,
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+initialize: True
+account_info: namespace(login=510370736, trade_mode=2, leverage=100, limit_orders=200, margin_so_mode=0, trade_allowed=True, trade_expert=True, margin_mode=2, currency_digits=2, fifo_close=False, balance=9999.01, credit=0.0, profit=0.0, equity=9999.01, margin=0.0, margin_free=9999.01, margin_level=0.0, margin_so_call=100.0, margin_so_so=50.0, margin_initial=0.0, margin_maintenance=0.0, assets=0.0, liabilities=0.0, commission_blocked=0.0, name='$10k FTMO Challenge 2-Step', server='FTMO-Server', currency='USD', company='FTMO Global Markets Ltd')
+terminal_info: namespace(community_account=False, community_connection=False, connected=True, dlls_allowed=False, trade_allowed=True, tradeapi_disabled=False, email_enabled=False, ftp_enabled=False, notifications_enabled=False, mqid=True, build=6411, maxbars=100000, codepage=0, ping_last=176801, community_balance=0.0, retransmission=0.0, company='MetaQuotes Ltd.', name='MetaTrader 5', language='English', path='C:\\Program Files\\MetaTrader 5', data_path='C:\\Program Files\\MetaTrader 5', commondata_path='C:\\users\\root\\AppData\\Roaming\\MetaQuotes\\Terminal\\Common')
+EURUSD order_check SELL 0.01: None
+AUDUSD order_check SELL 0.01: None
+XAUUSD order_check SELL 0.01: ERROR 'NoneType' object has no attribute 'bid'
+positions: []
+history_deals position=317322691: [namespace(ticket=296574072, order=317322691, time=1797497271, time_msc=1797497271340, type=1, entry=0, magic=20261126, position_id=317322691, reason=3, volume=0.01, price=1.07002, commission=-0.03, swap=0.0, profit=0.0, fee=0.0, symbol='EURUSD', comment='DiamondX10 DEMO', external_id='1075372006'), namespace(ticket=296602940, order=317354374, time=1797503907, time_msc=1797503907763, type=0, entry=1, magic=20261126, position_id=317322691, reason=4, volume=0.01, price=1.07095, commission=-0.03, swap=0.0, profit=-0.93, fee=0.0, symbol='EURUSD', comment='[sl 1.07095]', external_id='1075500677')]
+history_deals ticket=317322691: None
+history_deals last 3d: [namespace(ticket=296574072, order=317322691, time=1797497271, time_msc=1797497271340, type=1, entry=0, magic=20261126, position_id=317322691, reason=3, volume=0.01, price=1.07002, commission=-0.03, swap=0.0, profit=0.0, fee=0.0, symbol='EURUSD', comment='DiamondX10 DEMO', external_id='1075372006'), namespace(ticket=296602940, order=317354374, time=1797503907, time_msc=1797503907763, type=0, entry=1, magic=20261126, position_id=317322691, reason=4, volume=0.01, price=1.07095, commission=-0.03, swap=0.0, profit=-0.93, fee=0.0, symbol='EURUSD', comment='[sl 1.07095]', external_id='1075500677')]
+DONE=1
