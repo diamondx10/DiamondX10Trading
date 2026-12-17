@@ -1,0 +1,54 @@
+=== Task 118 20261218-0039 2026-12-17T16:39:59Z ===
+--- pin hien tai ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 33.0,
+  "voltage": 3854,
+  "current": -11000,
+  "current_average": 211000,
+  "percentage": 30,
+  "level": 30,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+--- top CPU (ps) ---
+--- top CPU trong proot (MT5 stack) ---
+  PID %CPU   RSS COMMAND
+13130 95.2 32384 linker64
+13138 66.6  3220 ps
+ 7746 48.5 116412 main
+ 7499 45.3 15448 linker64
+ 7511 12.8 17020 wineserver
+13134  9.0  3292 bash
+ 7373  5.6  8492 Xvfb
+ 7316  3.7 13508 linker64
+ 7677  0.3 51628 python.exe
+31007  0.3 46212 linker64
+13082  0.3  4640 linker64
+13081  0.3  4744 linker64
+13080  0.3  4716 /data/data/com.
+13078  0.3  4744 /data/data/com.
+--- nhiet do ---
+--- sac sau 5 phut (do toc do sac) ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 32.0,
+  "voltage": 3868,
+  "current": -37000,
+  "current_average": 216000,
+  "percentage": 30,
+  "level": 30,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+DONE=1
