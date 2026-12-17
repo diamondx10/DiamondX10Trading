@@ -1,0 +1,38 @@
+===== DX10 AGENT RUN 20261217-2038 =====
+35237b1f node heartbeat android-localhost active
+39677bf4 node heartbeat android-localhost active
+fb016343 v230: Task 113 - EA check AUDUSD/XAUUSD None sau Task 112
+=== Task 113 20261217-2038 2026-12-17T12:38:42Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 22,
+--- dx10 files truoc ---
+-rw-r--r--. 1 u0_a297 u0_a297  10 Dec 17 20:38 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_alive.txt
+-rw-r--r--. 1 u0_a297 u0_a297 230 Dec 17 20:33 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_cmd.json
+-rw-r--r--. 1 u0_a297 u0_a297  76 Dec 17 20:32 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_debug.txt
+-rw-r--r--. 1 u0_a297 u0_a297 191 Dec 17 20:32 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_result.json
+-rw-r--r--. 1 u0_a297 u0_a297 194 Dec 17 20:33 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_result.tmp
+-rw-r--r--. 1 u0_a297 u0_a297  32 Dec 17 20:33 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_state.txt
+init timer_ok=1 err=0 last_id=536d13dae10a43aeb1a18d35081e0b4a symbol=EURUSD
+{"id":"9373ff5a98b44658a57f6f18ce054cab","retcode":0,"deal":0,"order":0,"volume":0.01,"price":1.07012,"margin":10.70,"margin_free":9988.31,"balance":9999.01,"equity":9999.01,"comment":"Done"}
+initialize: True
+XAUUSD order_check SELL 0.01 (1.4s): namespace(id='92939244547f4a60b92337b6e1b14440', retcode=0, deal=0, order=0, volume=0.01, price=3685.51, margin=73.71, margin_free=9925.3, balance=9999.01, equity=9999.01, comment='Done')
+AUDUSD order_check SELL 0.01 (26.7s): None
+EURUSD order_check SELL 0.01 (1.9s): namespace(id='8d7ed72eff4a4f439b80220cde746216', retcode=0, deal=0, order=0, volume=0.01, price=1.07031, margin=10.7, margin_free=9988.31, balance=9999.01, equity=9999.01, comment='Done')
+XAUUSD order_check SELL 0.01 (1.7s): namespace(id='78ba1f6961bd4c12aff35ca73b077577', retcode=0, deal=0, order=0, volume=0.01, price=3685.85, margin=73.72, margin_free=9925.29, balance=9999.01, equity=9999.01, comment='Done')
+AUDUSD order_check SELL 0.01 (1.3s): namespace(id='010d2978479c41e1b86c59a8dc6bd8a6', retcode=0, deal=0, order=0, volume=0.01, price=0.6427, margin=6.43, margin_free=9992.58, balance=9999.01, equity=9999.01, comment='Done')
+diag_order_check XAUUSD: {"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_dir": "C:\\Program Files\\MetaTrader 5\\MQL5\\Files", "ea_alive": true, "ea_alive_age_s": 0.0, "ea_check": {"id": "90d0ba5b913248b6848b7022652c5340", "retcode": 0, "deal": 0, "order": 0, "volume": 0.01, "price": 3686.41, "margin": 73.73, "margin_free": 9925.28, "balance": 9999.01, "equity": 9999.01, "comment": "Done"}, "trade_allowed": true}
+diag_order_check AUDUSD: {"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_dir": "C:\\Program Files\\MetaTrader 5\\MQL5\\Files", "ea_alive": true, "ea_alive_age_s": 0.4, "ea_check": {"id": "9fc27268ca714b979a155a48535c0a96", "retcode": 0, "deal": 0, "order": 0, "volume": 0.01, "price": 0.64272, "margin": 6.43, "margin_free": 9992.58, "balance": 9999.01, "equity": 9999.01, "comment": "Done"}, "trade_allowed": true}
+positions: []
+--- dx10 files sau ---
+-rw-r--r--. 1 u0_a297 u0_a297  10 Dec 17 20:39 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_alive.txt
+-rw-r--r--. 1 u0_a297 u0_a297 221 Dec 17 20:39 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_cmd.json
+-rw-r--r--. 1 u0_a297 u0_a297  76 Dec 17 20:32 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_debug.txt
+-rw-r--r--. 1 u0_a297 u0_a297 190 Dec 17 20:39 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_result.json
+-rw-r--r--. 1 u0_a297 u0_a297  32 Dec 17 20:39 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_state.txt
+init timer_ok=1 err=0 last_id=536d13dae10a43aeb1a18d35081e0b4a symbol=EURUSD
+{"id":"9fc27268ca714b979a155a48535c0a96","retcode":0,"deal":0,"order":0,"volume":0.01,"price":0.64272,"margin":6.43,"margin_free":9992.58,"balance":9999.01,"equity":9999.01,"comment":"Done"}
+{"id": "9fc27268ca714b979a155a48535c0a96", "kind": "check", "symbol": "AUDUSD", "volume": 0.01, "type": 1, "price": 0.64272, "sl": 0.0, "tp": 0.0, "deviation": 10, "magic": 20261216, "comment": "dx10 diag", "position": 0}
+DONE=1
+UPLOADED: debug-logs/task113-20261217-2038.txt 13b81a5d
+autorun EXIT:0
