@@ -1,0 +1,15 @@
+===== DX10 AGENT RUN 20261217-2254 =====
+956f2570 v233: Task 116 fix - sua dong khoi tao adapter
+c5cefb17 node heartbeat android-localhost active
+28ffdc01 node heartbeat android-localhost active
+=== Task 116 20261217-2254 2026-12-17T14:54:37Z ===
+initialize: True
+account: namespace(login=510370736, trade_mode=2, leverage=100, limit_orders=200, margin_so_mode=0, trade_allowed=True, trade_expert=True, margin_mode=2, currency_digits=2, fifo_close=False, balance=9998.41, credit=0.0, profit=0.0, equity=9998.41, margin=0.0, margin_free=9998.41, margin_level=0.0, margin_so_call=100.0, margin_so_so=50.0, margin_initial=0.0, margin_maintenance=0.0, assets=0.0, liabilities=0.0, commission_blocked=0.0, name='$10k FTMO Challenge 2-Step', server='FTMO-Server', currency='USD', company='FTMO Global Markets Ltd')
+"namespace(ticket=296574072, order=317322691, time=1797497271, time_msc=1797497271340, type=1, entry=0, magic=20261126, position_id=317322691, reason=3, volume=0.01, price=1.07002, commission=-0.03, swap=0.0, profit=0.0, fee=0.0, symbol='EURUSD', comment='DiamondX10 DEMO', external_id='1075372006')"
+"namespace(ticket=296602940, order=317354374, time=1797503907, time_msc=1797503907763, type=0, entry=1, magic=20261126, position_id=317322691, reason=4, volume=0.01, price=1.07095, commission=-0.03, swap=0.0, profit=-0.93, fee=0.0, symbol='EURUSD', comment='[sl 1.07095]', external_id='1075500677')"
+"namespace(ticket=296632679, order=317386768, time=1797511653, time_msc=1797511653346, type=1, entry=0, magic=20261126, position_id=317386768, reason=3, volume=0.01, price=0.64293, commission=-0.03, swap=0.0, profit=0.0, fee=0.0, symbol='AUDUSD', comment='DiamondX10 FTMO', external_id='1075630946')"
+"namespace(ticket=296639091, order=317393802, time=1797512447, time_msc=1797512447537, type=0, entry=1, magic=20261126, position_id=317386768, reason=4, volume=0.01, price=0.64347, commission=-0.03, swap=0.0, profit=-0.54, fee=0.0, symbol='AUDUSD', comment='[sl 0.64347]', external_id='1075659123')"
+positions: []
+DONE=1
+UPLOADED: debug-logs/task116-20261217-2254.txt e05a45cd
+autorun EXIT:0
