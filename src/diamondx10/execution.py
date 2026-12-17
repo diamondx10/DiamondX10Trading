@@ -462,6 +462,11 @@ def check_margin(mt5, symbol, volume, price, account_info=None,
     }
     result = mt5.order_check(request)
     if result is None:
+        # EA vua gan lai: lan goi dau tien cho moi symbol co the
+        # timeout (Task 113, 2026-12-17) — thu lai mot lan truoc
+        # khi chan lenh.
+        result = mt5.order_check(request)
+    if result is None:
         return False, "could not check margin (order_check returned None)"
     retcode = getattr(result, "retcode", None)
     if retcode == 0:
