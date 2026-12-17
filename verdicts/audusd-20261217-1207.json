@@ -1,0 +1,53 @@
+{
+  "desk": "forex",
+  "analyst": "Yuling Pan",
+  "direction": "sell",
+  "confidence": 0.55,
+  "drivers": [
+    "Standing domestic case: November jobs composition weak (full-time -41,800, hours -0.2%) under 4.8% unemployment; RBA pinned at 4.85% with CPI 4.9% blocking cuts",
+    "18:47 TA cycle: mean-reversion SELL trigger, RSI 70.4 at 0.64207 — an overbought bounce into tonight's ECB binary",
+    "US yields up about 3bp with the 30-year above 5.30% (Bloomberg, 2026-12-17) keep the rate differential in the dollar's favour"
+  ],
+  "risks": [
+    "The dollar's rally is stalling into the ECB/BoE decisions (Bloomberg, 2026-12-16); hawkish ECB guidance tonight could squeeze crowded Aussie shorts toward 0.6450",
+    "Risk-on equities and climbing oil (Bloomberg, 2026-12-17) plus US oil-supply restraint (OilPrice, 2026-12-16) support the commodity leg under the Aussie",
+    "This round's intake had no AUD-specific articles (RBA/AUD feeds errored), so the sell rests on the standing case rather than fresh domestic confirmation"
+  ],
+  "note": "Kathy (macro): This round's intake is thin for AUDUSD — the AUD-specific feeds errored and only four macro items arrived, none Australia-specific — so the macro read rests on the dollar and commodity legs. US yields rose about three basis points across the curve with the 30-year above 5.30% as risk appetite recovered and climbing oil revived inflation concerns (Bloomberg, 2026-12-17): risk-on and oil support the Aussie while higher US yields support the dollar. The dollar's rally stalled into the ECB/BoE decisions, with gold gaining as much as 0.8% to top $3,686 on dip-buying (Bloomberg, 2026-12-16), and US oil producers refuse to chase higher prices (OilPrice/Dallas Fed, 2026-12-16), a supply-restraint backdrop for commodities. The standing domestic case is unchanged from today's earlier rounds: November jobs composition was weak (full-time -41,800, hours -0.2%) under a 4.8% unemployment headline, the RBA is pinned at 4.85% with CPI at 4.9% blocking cuts and a weakening labour market blocking hikes. Mini-conclusion: mildly bullish lean from this round's items alone, against a bearish standing domestic case; the single most important item is the stalling dollar into tonight's ECB decision. Yumi (market): No market-beat AUDUSD articles reached this round's intake. The market read therefore stands on the 18:47 TA cycle: a mean-reversion SELL trigger with RSI 70.4 and price +2.33 ATR above SMA20 at 0.64207, SMA10 above SMA30 — an overbought bounce into tonight's ECB binary, not a trend reversal — with crowded hedge-fund shorts as squeeze fuel. Mini-conclusion: bearish lean on the bounce-into-resistance structure; the single most important item is the overbought bounce meeting tonight's ECB binary. Rich (recommendations): No recommendations-beat articles reached this round's intake. Unverified-external note (search, not cited): the 24-firm consensus median target sits at 0.705 against spot near 0.644, with Citi bearish at 0.6415 and the modal cluster at 0.70-0.72 resting on Fed easing that has not materialised; Goldman Sachs brought its first RBA cut forward to August 2027 as business conditions slump, and NAB sees the pair in a 0.65-0.70 range pointing near 0.67 in 2027 — the revision direction is dovish for the RBA leg. Mini-conclusion: bearish lean on revisions; the single most important item is Goldman's earlier RBA-cut call. Synthesis: SELL held from the 18:47 signal verdict, no flip; confidence down one step to 0.55 because this round's intake carries no AUD-specific confirmation (the RBA/AUD feeds errored), the dollar rally is stalling into tonight's ECB decision, and the bounce above 0.6420 raises squeeze risk — while the structural case (weak jobs composition, an RBA pinned at 4.85%, 2027 easing revisions, a dollar near its 21-month high) is unchanged. FA-SCORE-1 (shadow): Diem huong FA 0.611 (61.1%), formula direction NEUTRAL, formula Do tin cay 0.64 (64%) — the formula reads neutral because this round's four macro items score balanced-to-mildly-bullish (the dollar-stall item moved it most); the team keeps SELL on the standing domestic and positioning case the thin intake does not capture. What would change the call: a break below 0.6400 extends toward 0.6380/0.6375; a close above 0.6450 warns, and a reclaim of 0.6500-0.6550 flips neutral. Next tests: ECB 21:15 SGT tonight, BoJ Dec 18, RBA minutes Dec 22, PCE Dec 23. Spot price at synthesis: 0.64207 (dump).",
+  "created_utc": "2026-12-17T12:07:24+00:00",
+  "news_impacts": [
+    {
+      "news_id": "c6146564638677372f90a02bb457c644",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Kathy] [Bloomberg, 2026-12-17] Treasuries drop as haven demand wanes and stocks climb: US yields rose three basis points with the 30-year above 5.30% while climbing oil rekindled inflation concerns — risk-on and oil support the Aussie, higher US yields support the dollar — balanced for AUDUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "d2ade828a0ab8bc480a4e55c1b11520f",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Kathy] [Bloomberg, 2026-12-16] Gold rises as the dollar's rally stalls with focus on the Fed rate path; bullion gained as much as 0.8% to top $3,686 — a stalling dollar eases pressure on the Aussie — mildly bullish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "fbfa4df3616b45312f4c61b3625889df",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Kathy] [Bloomberg, 2026-12-17] Dubai inflation held broadly steady in November at 5.47% year on year — no transmission channel to AUDUSD — neutral, screened as a non-driver.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "565a9bc328a243e39d0998be59d5ed69",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Kathy] [OilPrice.com, 2026-12-16] Dallas Fed: America's oil patch is no longer chasing higher prices, with nearly three-quarters of executives unwilling to alter plans even at sustained higher crude — supply restraint supports the commodity complex the Aussie trades on — mildly bullish.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "AUDUSD"
+}
