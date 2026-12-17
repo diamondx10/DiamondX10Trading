@@ -1,0 +1,133 @@
+{
+  "desk": "forex",
+  "analyst": "Yuling Pan",
+  "direction": "neutral",
+  "confidence": 0.55,
+  "drivers": [
+    "Euro holding above 1.0650 into the ECB decision (FXStreet, 2026-12-17) with firmer wage growth keeping a March hike priced (investingLive, 2026-12-17)",
+    "ECB hike to 2.75% fully priced, 73/73 (Reuters, 2026-12-17) — the move itself is a non-event, guidance decides",
+    "FOREX.com argues a dovish ECB hike is unlikely (FOREX.com, 2026-12-15), skewing guidance risk hawkish"
+  ],
+  "risks": [
+    "Euro at its lowest since March 2025 on slowing PMIs (CME Group, 2026-12-17); weak PMIs undermine the euro (FOREX.com, 2026-12-16)",
+    "BoE surprise hold at 20:00 SGT (Reuters, 2026-12-17) warns priced hikes can miss — a dovish ECB surprise breaks 1.0650 toward 1.0600",
+    "US yields rising on revived inflation concerns (Bloomberg, 2026-12-17) keep the differential against the euro"
+  ],
+  "note": "Kathy (macro): The ECB decision at 21:15 SGT is minutes away and fully priced — all 73 Reuters-polled analysts expect the deposit rate at 2.75% — so guidance and the first 2029 projection decide, with 38 of 73 expecting a March hike to 3.00% against 34 calling December the last (Reuters, 2026-12-17, search). The BoE's surprise 5-4 hold at 20:00 SGT (Reuters, 2026-12-17, search) is a live warning that priced hikes can miss, though the ECB's hike is telegraphed by its own chief economist in a way the BoE's was not. US yields rising as risk appetite recovered and oil revived inflation concerns (Bloomberg, 2026-12-17) keep the differential channel against the euro. Mini-conclusion: neutral-to-bearish lean into the binary; the single most important item is Lagarde's guidance language on March. Yumi (market): The euro hit its lowest since March 2025 as PMIs slowed (CME Group, 2026-12-17) and dived to fresh 21-month lows on soft flash PMIs (FXStreet, 2026-12-16), with broad weakness even against the Canadian dollar (FXStreet, 2026-12-16) — yet the euro gathers strength above 1.0650 ahead of the decision (FXStreet, 2026-12-17) and firmer wage growth keeps March priced (investingLive, 2026-12-17). Screened as duplicates/noise: three syndicated copies of the same European-shares item, a bank-stock listicle, and a TradingView regime-rule post. Mini-conclusion: bearish structure, holding floor; the single most important item is the 1.0650 floor surviving into the ECB print. Rich (recommendations): Reuters frames the hike as widely expected with markets eyeing 2027 (Reuters, 2026-12-17); FXStreet asks whether December is the last hike (FXStreet, 2026-12-16), FOREX.com says weak PMIs undermine the euro (FOREX.com, 2026-12-16) but also argues a dovish hike is unlikely (FOREX.com, 2026-12-15). Unverified-external note (search, not cited): ING's cheat sheet has a hawkish tone supporting EUR back above 1.080 toward 1.090 by year-end, while the 32-firm median near 1.12 remains stale against spot. Mini-conclusion: balanced institutional framing around a priced binary; the single most important item is the unlikely-dovish-hike read. Synthesis: The team holds NEUTRAL and grades confidence down one step to 0.55 from 0.60 — the ECB guidance binary is now minutes away, the BoE just showed priced hikes can miss, and the formula leans bearish even as the 1.0650 floor holds. FA-SCORE-1 (shadow): Diem huong FA 0.407 (40.7%), formula direction NEUTRAL, formula Do tin cay 0.65 (65%, event-capped from 0.67); Yumi's market beat (0.341) moved the score most, with the PMI-low items outweighing the 1.0650-floor and wage items, while Rich's beat sat exactly balanced at 0.500. Formula and team agree on neutral; the team grades 0.55 against the formula's 0.65 for the imminent guidance binary. What would change the call: hawkish guidance with a close above 1.0801 flips BUY; a dovish last-hike signal with a break below 1.0650 flips SELL toward 1.0600. Spot price about 1.0701 on the latest TA record (the dump's TA price field is empty).",
+  "created_utc": "2026-12-17T13:05:45+00:00",
+  "news_impacts": [
+    {
+      "news_id": "c6146564638677372f90a02bb457c644",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [Bloomberg, 2026-12-17] Treasuries extended losses as risk appetite recovered and climbing oil revived inflation concerns — US yields rising into the ECB decision keeps the rate-differential channel against the euro — bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "86545f2b83d54850dccfd215ce721de4",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Kathy] [Bloomberg, 2026-12-17] Brazil's central bank halved its 2027 growth forecast to 0.7% as rates bite — global tightening is biting growth, but the item carries no direct EURUSD channel — neutral.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "8d2871489d602e01627f2502db75c9bc",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [CME Group, 2026-12-17] The euro hit its lowest level since March 2025 as eurozone PMIs slowed — the growth leg under the euro is still softening — bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "1c7fd4971a448020ffb0286bfb219355",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [WSJ, 2026-12-17] Treasury and European bond yields rose ahead of the BoE and ECB decisions — yields rising on both sides with the Fed still hiking leaves the differential against the euro — bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "51713340cdc3b10feb31e158a497f1e7",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FXStreet, 2026-12-16] The euro dived to fresh 21-month lows following soft eurozone flash PMI data — the standing bearish impulse in this week's range — bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "6bbb202f204764cd36103793b071ce4d",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FXStreet, 2026-12-17] The euro gathers strength above 1.0650 ahead of the ECB decision — the floor above 1.0650 is holding into the binary — mildly bullish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "0e3b27bdcd4673ba4e4a68a0da6df8c9",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Yumi] [investingLive, 2026-12-17] Eurozone inflation eases as wage growth picks up ahead of the ECB decision — firmer wages keep a March hike priced even as headline cools — mildly bullish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "b5998828f774c039fe4c1af41cc150ab",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [TradingView, 2026-12-16] EURUSD hit a 21-month low at 1.0720 with a four-year rising trendline facing a major test — positioning and structure stay fragile — bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "14171f39a13662263fd7b2788f95fb14",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [TradingView, 2026-12-15] Bund yields at their lowest in over four months with the ECB rate peak seen below 3% — the market's peak pricing caps euro upside — bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c81be56bfa4b74937d57beacc7b03397",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FXStreet, 2026-12-16] The euro declined against the Canadian dollar after weaker PMI data from the eurozone and Germany — euro weakness is broad, not just a dollar story — bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "04097ce45b6c8298eda7c283243c655f",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Rich] [Reuters, 2026-12-17] The ECB rate hike is widely expected as markets eye the 2027 outlook — a fully priced hike is a non-event; guidance decides — neutral for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "60f479de4c529ee6b0a2d9e1b0f1278f",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Rich] [FXStreet, 2026-12-16] EUR/USD outlook asks whether the ECB's December hike will be its last — the last-hike question is exactly the priced binary — neutral for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "9dc308c1fbb1381e8b3d81d3134b0e3b",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Rich] [FOREX.com, 2026-12-16] EUR/USD forecast: weak PMIs undermine the euro into the ECB preview — institutional framing still treats euro strength as undermined by growth — bearish for EURUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "99b70113b177c431b390c216e52db460",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Rich] [FOREX.com, 2026-12-15] EUR/USD forecast argues the ECB is unlikely to deliver a dovish hike — guidance skews hawkish, supporting the euro at the margin — mildly bullish for EURUSD.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "EURUSD"
+}
