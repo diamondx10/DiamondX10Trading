@@ -1,0 +1,41 @@
+=== Task 097 20261217-1221 2026-12-17T04:21:56Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 71,
+--- screenshot truoc ---
+shot-ok
+UPLOADED: debug-logs/ea-before-20261217-1221.png e3ea3c3f
+--- journal MT5 ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+tail: cannot open '/root/.mt5/drive_c/Program' for reading: No such file or directory
+tail: cannot open 'Files/MetaTrader' for reading: No such file or directory
+tail: cannot open '5/logs/20261217.log' for reading: No such file or directory
+--- EA files ---
+-rw-------.  1 u0_a297 u0_a297 19618 Dec 16 13:01 DX10Exec.ex5
+-rw-------.  1 u0_a297 u0_a297  8204 Dec 16 10:10 DX10Exec.mq5
+init timer_ok=1 err=5004 last_id= symbol=EURUSD--- thu attach lai ---
+  Current serial number in output stream:  20
+attach-clicks-done
+EA alive (heartbeat fresh)
+init timer_ok=1 err=0 last_id=8927da010bf149fdac22889eac9179a9 symbol=EURUSD--- screenshot sau ---
+shot-ok
+UPLOADED: debug-logs/ea-after-20261217-1221.png c7c2a127
+--- EA probe ---
+initialize: True
+order_check (EA): namespace(id='db95e87977d04d4cad1ef23689fa1a9c', retcode=0, deal=0, order=0, volume=0.01, price=1.06799, margin=10.68, margin_free=9989.32, balance=10000.0, equity=10000.0, comment='Done')
+order_send vol=0 (EA): namespace(id='ef4c48299af8433f82941acf98c63f7a', retcode=10014, deal=0, order=0, volume=0.0, price=0.0, margin=0.0, margin_free=0.0, balance=0.0, equity=0.0, comment='OrderSend failed')
+trade_allowed (AutoTrading): True
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T04:15:42.865263+00:00",
+  "last_seen_utc": "2026-12-17T04:21:47.689520+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}XAUUSD 20261216-1915 HOLD
+EURUSD 20261217-0416 HOLD
+AUDUSD 20261217-0417 HOLD
+DONE=1
