@@ -166,5 +166,11 @@
   "epoch_utc": 1799195400,
   "currency": "AUD",
   "impact": "high"
+ },
+ {
+  "event": "Bank of England rate decision + Monetary Policy Report (February)",
+  "epoch_utc": 1801742400,
+  "currency": "GBP",
+  "impact": "medium"
  }
 ]
