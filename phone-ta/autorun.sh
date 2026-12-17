@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 112 (2026-12-17, v229): EA reattach sau revive (order_check None o Task 111).
+# Task 113 (2026-12-17, v230): EA check AUDUSD/XAUUSD None sau Task 112.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task112_ea_reattach.sh
+bash phone-ta/task113_ea_multisymbol.sh
