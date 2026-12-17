@@ -1,0 +1,38 @@
+===== DX10 AGENT RUN 20261217-2304 =====
+5ae1759a node heartbeat android-localhost active
+5253cb78 v234: Aura bo ban ghi symbol cu hon XAUUSD 20 phut; Task 117 restart engine
+e8f8ebb8 node heartbeat android-localhost active
+=== Task 117 20261217-2304 2026-12-17T15:04:49Z ===
+engine pid truoc: 27071
+[live-android 15:04:56] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 15:04:56] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+[live-android 15:05:00] bridge health OK: login 510370736 @ FTMO-Server, balance 9998.41, trade_mode 2 (accepted via allow_non_demo)
+[live-android 15:05:00] kill switch: off
+[live-android 15:05:02] node guard: node android-localhost is active — heartbeat claimed
+[live-android 15:05:02] components: live-xauusd, listener, verdict-watch
+[live-android 15:05:02] live engine starting — Ctrl+C stops everything and releases the TA writer lock.
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-17 15:06 UTC
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 592s until the next M15 bar boundary...
+[verdict-watch] Verdict pulled: desk EURUSD — direction neutral (confidence 0.55) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/eurusd-latest.json
+[verdict-watch] Verdict pulled: desk AUDUSD — direction sell (confidence 0.55) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/audusd-latest.json
+[verdict-watch] Verdict pulled: desk XAUUSD — direction neutral (confidence 0.55) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/xauusd-latest.json
+[verdict-watch] Verdict-watch: next pull at 2026-12-17 15:08 UTC
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T15:05:07.521720+00:00",
+  "last_seen_utc": "2026-12-17T15:06:23.364086+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}DONE=1
+UPLOADED: debug-logs/task117-20261217-2304.txt d3d89a56
+autorun EXIT:0
