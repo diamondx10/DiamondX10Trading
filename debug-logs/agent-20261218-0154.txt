@@ -1,0 +1,75 @@
+===== DX10 AGENT RUN 20261218-0154 =====
+21b6fe3e node heartbeat android-localhost active
+bfe08c3f node heartbeat android-localhost active
+5a3456f1 node heartbeat android-localhost active
+=== Task 119 v242 20261218-0154 2026-12-17T17:54:32Z ===
+alive truoc: 5s; debug: init timer_ok=1 err=0 last_id=5ef9eb747bed43dc9882cde07278599d symbol=AUDCAD
+--- CPU truoc ---
+ 01:54:32 up  6:58,  load average: 15.07, 15.55, 15.75
+--- dung supervisor + terminal + bridge ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+proot info: vpid 1: terminated with signal 15
+--- sua profile: chi 1 chart XAUUSD ---
+profile root: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts
+British Pound
+Default
+Euro
+Market Overview
+profile dir: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/British Pound
+backup ok
+chart01.chr
+order.wnd
+src chr: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/British Pound/chart01.chr
+chart01.chr
+order.wnd
+--- khoi dong lai stack (task096) ---
+=== Task 096 20261218-0154 2026-12-17T17:54:41Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 35,
+--- Xvfb in proot ---
+Xvfb alive
+--- supervisor terminal+bridge (detached) ---
+supervisor launched
+--- wait bridge port ---
+port open after 60s
+--- diag (timeout 180) ---
+--- EA ---
+EA alive age 427s
+  Current serial number in output st  Current serial number in output stream:  18
+attach-clicks-done
+EA alive (heartbeat fresh)
+init timer_ok=1 err=0 last_id=a42f952771a64e958cf210b56b5b0e87 symbolAutoTrading hien tai: ON
+Da bat san AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T15:07:09.021681+00:00",
+  "last_seen_utc": "2026-12-17T18:00:00.004045+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_versiUPLOADED: debug-logs/task096-20261218-0154.txt 5d758bf9
+--- gan EA GUI ---
+EA already alive
+alive sau: 0s; debug: init timer_ok=1 err=0 last_id=a42f952771a64e958cf210b56b5b0e87 symbol=EURUSD
+--- ea_check XAUUSD ---
+initialize: True
+positions: []
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+TypeError: MT5BridgeAdapter.order_check() got an unexpected keyword argument 'symbol'
+--- CPU sau 60s ---
+ 02:03:41 up  7:07,  load average: 15.33, 15.82, 15.88
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+UPLOAD FAILED: HTTP Error 409: Conflict
+upload failed after
+DONE=1
+UPLOAD FAILED: HTTP Error 409: Conflict
+upload failed: task119v242-20261218-0154.txt
+autorun EXIT:0
+task119v242-20261218-0154.txt 9271e9b2
+autorun EXIT:0
