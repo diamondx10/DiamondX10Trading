@@ -1,0 +1,171 @@
+===== DX10 AGENT RUN 20261218-0118 =====
+ccb07e11 node heartbeat android-localhost active
+eeedafef node heartbeat android-localhost active
+d6fffa7d task119 step2b v239: open XAUUSD chart via Chart Window menu, dialog cleanup, single-run lock
+=== Task 119 step2b 20261218-0118 2026-12-17T17:18:58Z v239 ===
+LOCK: flock OK
+--- battery ---
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 33.0,
+  "percentage": 33,
+--- processes ---
+7677 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py                                                                          
+7746 C:\Program Files\MetaTrader 5\terminal64.exe /portable                                                                          
+17183 C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe --embedded-browser-webview=1 --webview-exe-name=terminal64.exe --webview-exe-version=5.0.0.6411 --user-data-dir=C:\Program Files\MetaTrader 5\temp\EBWebView --noerrdialogs --embedded-browser-webview-dpi-awareness=1 --edge-webview-disable-crash-reporting=1 --force-color-profile=srgb --in-process-gpu --no-sandbox --mojo-named-platform-channel-pipe=384.1320.2182727042843555467                                                                          
+17333 C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --no-sandbox --noerrdialogs --user-data-dir=C:\Program Files\MetaTrader 5\temp\EBWebView --webview-exe-name=terminal64.exe --webview-exe-version=5.0.0.6411 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=1 --always-read-main-dll --metrics-shmem-handle=1188,i,9509007110913232512,2945014320405886011,524288 --field-trial-handle=1180,i,10039205114799556272,13521444727056597097,262144 --variations-seed-version --pseudonymization-salt-handle=1228,i,18423495938603198795,3715254815009324200,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=1208 /prefetch:3                                                                          
+17375 C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe --type=utility --utility-sub-type=storage.mojom.StorageService --lang=en-US --service-sandbox-type=service --no-sandbox --noerrdialogs --user-data-dir=C:\Program Files\MetaTrader 5\temp\EBWebView --webview-exe-name=terminal64.exe --webview-exe-version=5.0.0.6411 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=1 --always-read-main-dll --metrics-shmem-handle=1252,i,3487253294957480446,8004269464879092967,524288 --field-trial-handle=1180,i,10039205114799556272,13521444727056597097,262144 --variations-seed-version --pseudonymization-salt-handle=1228,i,18423495938603198795,3715254815009324200,4 --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=1264 /prefetch:8                                                                          
+17462 C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe --type=renderer --noerrdialogs --user-data-dir=C:\Program Files\MetaTrader 5\temp\EBWebView --webview-exe-name=terminal64.exe --webview-exe-version=5.0.0.6411 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=1 --no-sandbox --force-color-profile=srgb --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=5 --always-read-main-dll --launch-time-ticks=22528580047 --metrics-shmem-handle=1964,i,2966908393991623008,14019843310844875992,1048576 --field-trial-handle=1180,i,10039205114799556272,13521444727056597097,262144 --variations-seed-version --pseudonymization-salt-handle=1228,i,18423495938603198795,3715254815009324200,4 --trace-process-track-uuid=3190708990997080739 --mojo-platform-channel-handle=2016 /prefetch:1                                                                          
+30967 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+--- chr Default profile BEFORE ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart02.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart03.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart04.chr
+CHR_COUNT=5
+--- EA debug (symbol mang EA) ---
+init timer_ok=1 err=0 last_id=536d13dae10a43aeb1a18d35081e0b4a symbol=EURUSDDEBUG_SYMBOL_BEFORE=EURUSD
+ALIVE_AGE_BEFORE=0s
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: namespace(id='b0adf511cfea4774b1cdba1ac191ce63', retcode=0, deal=0, order=0, volume=0.01, price=3692.78, margin=73.86, margin_free=9924.55, balance=9998.41, equity=9998.41, comment='Done')
+EA_CHECK_RETCODE=0
+PENDING= None
+GATE_INPUT alive=0s ea_check=0 positions=0 pending=[None]
+--- CPU BEFORE_B ---
+0.12 0.07 0.02 2/165 765
+-rw-r--r--+ 1 root root 172868 Dec 17 17:19 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-before-20261218-0118.png 831452d0
+GATE0=PASS
+--- don dep hop thoai thua tu v238 (order dialog / Disclaimer / AI Assistant) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+cleanup-escape-sent
+-rw-r--r--+ 1 root root 172759 Dec 17 17:19 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-cleanup1-20261218-0118.png df5ef1b8
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+cleanup-cancel-close-sent
+-rw-r--r--+ 1 root root 137878 Dec 17 17:19 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-cleanup2-20261218-0118.png 2e8ac070
+--- mo chart XAUUSD: chuot phai dong XAUUSD -> Chart Window ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+mw-home-done
+-rw-r--r--+ 1 root root 136723 Dec 17 17:19 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-mw-20261218-0118.png b55aef81
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+xau-rightclick-sent
+-rw-r--r--+ 1 root root 143350 Dec 17 17:19 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-ctxmenu-20261218-0118.png 70d1c3c6
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  19
+chart-window-clicked
+-rw-r--r--+ 1 root root 133355 Dec 17 17:20 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-xauopen-20261218-0118.png 1cbf3241
+--- gan EA vao chart dang active (v239: khong click toggle cay) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  21
+ea-rightclick-sent
+-rw-r--r--+ 1 root root 147348 Dec 17 17:20 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-eamenu-20261218-0118.png aa62cfa5
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  20
+attach-menu-clicked
+-rw-r--r--+ 1 root root 142866 Dec 17 17:20 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-eaattachdlg-20261218-0118.png 531d06f6
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+attach-ok-clicked
+wait_xau_ea try=1 symbol=EURUSD alive=0s
+wait_xau_ea try=2 symbol=EURUSD alive=0s
+wait_xau_ea try=3 symbol=EURUSD alive=0s
+wait_xau_ea try=4 symbol=EURUSD alive=0s
+wait_xau_ea try=5 symbol=EURUSD alive=1s
+wait_xau_ea try=6 symbol=EURUSD alive=1s
+wait_xau_ea try=7 symbol=EURUSD alive=1s
+wait_xau_ea try=8 symbol=EURUSD alive=0s
+wait_xau_ea try=9 symbol=EURUSD alive=0s
+wait_xau_ea try=10 symbol=EURUSD alive=0s
+wait_xau_ea try=11 symbol=EURUSD alive=0s
+wait_xau_ea try=12 symbol=EURUSD alive=0s
+RETRY: EA chua sang XAUUSD - click tab XAUUSD (485,545) roi gan lai
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+xau-tab-clicked
+-rw-r--r--+ 1 root root 140973 Dec 17 17:21 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-xautab-20261218-0118.png 2fc86682
+--- gan EA vao chart dang active (v239: khong click toggle cay) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+ea-rightclick-sent
+-rw-r--r--+ 1 root root 142734 Dec 17 17:22 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-eamenu-20261218-0118.png 6cba0b12
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+attach-menu-clicked
+-rw-r--r--+ 1 root root 142077 Dec 17 17:22 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-eaattachdlg-20261218-0118.png 88c77a8f
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  19
+attach-ok-clicked
+wait_xau_ea try=1 symbol=EURUSD alive=1s
+wait_xau_ea try=2 symbol=EURUSD alive=1s
+wait_xau_ea try=3 symbol=EURUSD alive=1s
+wait_xau_ea try=4 symbol=EURUSD alive=0s
+wait_xau_ea try=5 symbol=EURUSD alive=0s
+wait_xau_ea try=6 symbol=EURUSD alive=0s
+wait_xau_ea try=7 symbol=EURUSD alive=0s
+wait_xau_ea try=8 symbol=EURUSD alive=0s
+wait_xau_ea try=9 symbol=EURUSD alive=1s
+wait_xau_ea try=10 symbol=EURUSD alive=1s
+wait_xau_ea try=11 symbol=EURUSD alive=1s
+wait_xau_ea try=12 symbol=EURUSD alive=1s
+ABORT: gan EA len XAUUSD hong 2 lan - giu nguyen EURUSD + EA, khong dong chart nao
+-rw-r--r--+ 1 root root 144045 Dec 17 17:23 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-attachfail-20261218-0118.png f10c2a36
+ALIVE_AGE_ATTACHFAIL=0s
+DEBUG_SYMBOL_ATTACHFAIL=EURUSD
+DONE=0
+UPLOAD FAILED: HTTP Error 409: Conflict
+upload failed: task119s2b-20261218-0118.txt
+autorun EXIT:0
