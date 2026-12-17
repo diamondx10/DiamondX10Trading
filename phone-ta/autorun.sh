@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 103 (2026-12-17, v219): chan doan cai dat Termux:Boot khong phan hoi.
+# Task 104 (2026-12-17, v220): APK ra Download + mo trinh cai dat.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task103_boot_diag.sh
+bash phone-ta/task104_apk_download.sh
