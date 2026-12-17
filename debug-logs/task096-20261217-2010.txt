@@ -1,0 +1,27 @@
+=== Task 096 20261217-2010 2026-12-17T12:10:56Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 19,
+--- Xvfb in proot ---
+Xvfb alive
+--- supervisor terminal+bridge (detached) ---
+supervisor launched
+--- wait bridge port ---
+port open after 10s
+--- diag (timeout 180) ---
+--- EA ---
+EA alive age 5006s
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T12:18:45.159965+00:00",
+  "last_seen_utc": "2026-12-17T12:19:59.974257+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
