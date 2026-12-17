@@ -1,21 +1,21 @@
 {
   "desk": "forex",
   "symbol": "EURUSD",
-  "updated_utc": "2026-12-17T07:46:08.634923+00:00",
-  "cycle_time_utc": "2026-12-17T07:46:07.790054+00:00",
-  "stamp": "20261217-0746",
+  "updated_utc": "2026-12-17T08:01:07.541206+00:00",
+  "cycle_time_utc": "2026-12-17T08:01:06.816521+00:00",
+  "stamp": "20261217-0801",
   "indicators": {
-    "sma10": 1.067762,
+    "sma10": 1.067728,
     "sma30": 1.0678215,
-    "rsi": 52.25225225225189,
-    "adx": 11.088213521558167,
-    "atr_pct": 0.0003370628715884044,
+    "rsi": 52.488687782806615,
+    "adx": 11.527057943704813,
+    "atr_pct": 0.00036454410582348687,
     "h1_trend": null,
     "d1_trend": null,
     "d1_adx": null
   },
   "ta_signal": "HOLD",
-  "ta_reason": "MR: RSI (52.3), deviation +0.63 ATR — no extreme to fade",
+  "ta_reason": "MR: RSI (52.5), deviation +0.12 ATR — no extreme to fade",
   "fa": null,
   "ai": null,
   "gates": {
@@ -26,7 +26,7 @@
     "trade_allowed": null
   },
   "decision": "HELD",
-  "reason": "MR: RSI (52.3), deviation +0.63 ATR — no extreme to fade",
+  "reason": "MR: RSI (52.5), deviation +0.12 ATR — no extreme to fade",
   "price": null,
   "sl": null,
   "tp": null,
