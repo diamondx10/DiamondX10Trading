@@ -28,7 +28,7 @@ DEFAULT_LANGUAGE = "en"
 STRINGS = {
     "vi": {
         # --- Telegram: khuyen nghi mua/ban ---
-        "tg.signal_header": "💎 DiamondX10 — {action} KHUYẾN NGHỊ (DEMO)",
+        "tg.signal_header": "💎 DiamondX10 — {action} KHUYẾN NGHỊ (FTMO)",
         "tg.not_placed": "Chưa đặt lệnh — bấm nút để đặt lệnh",
         "tg.pending_id": "Mã lệnh chờ: {id}",
         "tg.symbol_order": "Mã: {symbol} | Lệnh: {action}",
@@ -688,7 +688,7 @@ STRINGS = {
     },
     "en": {
         # --- Telegram: buy/sell recommendation ---
-        "tg.signal_header": "💎 DiamondX10 — {action} RECOMMENDATION (DEMO)",
+        "tg.signal_header": "💎 DiamondX10 — {action} RECOMMENDATION (FTMO)",
         "tg.not_placed": "Not placed yet — tap the button to place "
                          "the order",
         "tg.pending_id": "Pending order ID: {id}",
