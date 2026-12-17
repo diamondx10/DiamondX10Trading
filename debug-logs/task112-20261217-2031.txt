@@ -1,0 +1,47 @@
+=== Task 112 20261217-2031 2026-12-17T12:31:35Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 21,
+--- screenshot truoc ---
+shot-ok
+UPLOADED: debug-logs/ea-before-20261217-2031.png 9bd85339
+--- journal MT5 ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+tail: cannot open '/root/.mt5/drive_c/Program' for reading: No such file or directory
+tail: cannot open 'Files/MetaTrader' for reading: No such file or directory
+tail: cannot open '5/logs/20261217.log' for reading: No such file or directory
+--- EA files ---
+-rw-------.  1 u0_a297 u0_a297 19618 Dec 16 13:01 DX10Exec.ex5
+-rw-------.  1 u0_a297 u0_a297  8204 Dec 16 10:10 DX10Exec.mq5
+init timer_ok=1 err=0 last_id=8927da010bf149fdac22889eac9179a9 symbol=EURUSD--- thu attach lai ---
+  Current serial number in output stream:  18
+attach-clicks-done
+EA alive (heartbeat fresh)
+init timer_ok=1 err=0 last_id=536d13dae10a43aeb1a18d35081e0b4a symbol=EURUSD--- screenshot sau ---
+shot-ok
+UPLOADED: debug-logs/ea-after-20261217-2031.png 03f76c1d
+--- EA probe ---
+initialize: True
+order_check (EA): namespace(id='1c4282b6565d41ed85a936ffd1afcee4', retcode=0, deal=0, order=0, volume=0.01, price=1.07011, margin=10.7, margin_free=9988.31, balance=9999.01, equity=9999.01, comment='Done')
+order_send vol=0 (EA): namespace(id='231c575f4ae34aeabff38d45e44cbc3c', retcode=10014, deal=0, order=0, volume=0.0, price=0.0, margin=0.0, margin_free=0.0, balance=0.0, equity=0.0, comment='OrderSend failed')
+trade_allowed (AutoTrading): True
+--- order_check 3 symbol ---
+initialize: True
+EURUSD order_check SELL 0.01: namespace(id='9373ff5a98b44658a57f6f18ce054cab', retcode=0, deal=0, order=0, volume=0.01, price=1.07012, margin=10.7, margin_free=9988.31, balance=9999.01, equity=9999.01, comment='Done')
+AUDUSD order_check SELL 0.01: None
+XAUUSD order_check SELL 0.01: None
+positions: []
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T12:18:45.159965+00:00",
+  "last_seen_utc": "2026-12-17T12:31:09.119694+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}XAUUSD 20261217-1230 HOLD HELD
+EURUSD 20261217-1231 HOLD HELD
+AUDUSD 20261217-1047 SELL BLOCKED-MARGIN
+DONE=1
