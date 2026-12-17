@@ -41,14 +41,17 @@ fund:
 # bao gio am tham roi ve von mo phong.
 capital:
   use_demo_balance: true
-  active_desks: [xauusd, forex]
+  active_desks: [xauusd]
   # Tang tham do (muc 110, v127 — Phu duyet 2026-12-15): desk
   # forex chay live o vai tham do (EURUSD + AUDUSD, lot co dinh
   # 0.01) nhung KHONG chia von — desk xauusd giu toan bo so du
   # lam co so risk (XA-AW1 van $150/lenh). probe_desk_capital_usd
   # la von danh nghia chi de canh bao drawdown desk (5% = $50,
   # dung nguong chiu lo tham do Phu dat).
-  probe_desks: [forex]
+  # Ong chu tat tang tham do 2026-12-17 (duong lenh da kiem chung
+  # xong): probe_desks rong, desk forex khong chay live, TA/FA
+  # chi XAUUSD (muc 114).
+  probe_desks: []
   probe_desk_capital_usd: 1000
 risk:
   max_risk_per_trade_pct: 1.0
