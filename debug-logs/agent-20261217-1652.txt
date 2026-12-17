@@ -1,0 +1,72 @@
+===== DX10 AGENT RUN 20261217-1652 =====
+6bdce4a7 node heartbeat android-localhost active
+2f10b82e node heartbeat android-localhost active
+cee1ccfc v221b: nhan tin khuyen nghi DEMO -> FTMO
+=== Task 105 20261217-1652 2026-12-17T08:52:30Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 40,
+--- engine log tail ---
+[live-forex] ) — reconciling positions from bars.
+[live-forex] Latest price EURUSD: 1.07013
+[live-forex] Signal: SELL — MR SELL: RSI (77.8) >= 70, deviation +3.55 ATR above SMA20 (1.06801) | patterns: 56 mau hinh tang, 87 mau hinh giam, 17 muc ho tro, 15 muc khang cu (score -0.22)
+[live-forex] Levels: entry=1.0699 SL=1.0708 TP=1.0680 ATR=0.0005
+[live-forex] RECOMMENDED: SELL EURUSD 0.01 lot @ 1.07013 (SL 1.0709464285714285, TP 1.0680095) — awaiting confirmation (pending 2565917a).
+[live-forex] --- AUDUSD (risk 1%/order) ---
+[live-forex] WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo (rule 95).
+[live-forex] Note: could not read MT5 history_deals_get (<built-in function history_deals_get> returned a result with an exception set
+[live-forex] 
+[live-forex] ========= Remote Traceback (1) =========
+[live-forex] OSError: [Errno 22] Invalid argument
+[live-forex] 
+[live-forex] The above exception was the direct cause of the following exception:
+[live-forex] 
+[live-forex] Traceback (most recent call last):
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 324, in _dispatch_request
+[live-forex]     res = self._HANDLERS[handler](self, *args)
+[live-forex]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 592, in _handle_call
+[live-forex]     return obj(*args, **dict(kwargs))
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 551, in exposed_history_deals_get
+[live-forex]     deals = self._call(
+[live-forex]             ^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 283, in _call
+[live-forex]     return getattr(self._mt5, name)(*args, **kwargs)
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex] SystemError: <built-in function history_deals_get> returned a result with an exception set
+[live-forex] ) — reconciling positions from bars.
+[live-forex] Latest price AUDUSD: 0.64101
+[live-forex] Signal: HOLD — MR: RSI (62.9), deviation +1.25 ATR — no extreme to fade | patterns: 49 mau hinh tang, 80 mau hinh giam, 15 muc ho tro, 19 muc khang cu (score -0.25)
+[live-forex] HOLD signal — no order placed.
+[live-forex] Cycle forex M15: 0 DEMO orders, 1 recommendations awaiting confirmation, 0 blocked, 0 errors.
+[live-forex] Waiting 832s until the next M15 bar boundary...
+[listener] WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo
+[listener] WARNING: non-demo (funded/real) account accepted via profile flag allow_non_demo — broker: ftmo
+[verdict-watch] Verdict pulled: desk EURUSD — direction neutral (confidence 0.6) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/eurusd-latest.json
+[verdict-watch] Verdict pulled: desk AUDUSD — direction sell (confidence 0.6) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/audusd-latest.json
+[verdict-watch] Verdict pulled: desk XAUUSD — direction sell (confidence 0.55) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/xauusd-latest.json
+[verdict-watch] Verdict-watch: next pull at 2026-12-17 08:53 UTC
+--- vi the MT5 qua bridge ---
+initialize: True
+--- diag EURUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_dir": "C:\\Program Files\\MetaTrader 5\\MQL5\\Files", "ea_alive": true, "ea_alive_age_s": 0.3, "ea_check": {"id": "85487dbda82e407d97eae69a9f0f608f", "retcode": 0, "deal": 0, "order": 0, "volume": 0.01, "price": 1.06986, "margin": 21.4, "margin_free": 9978.57, "balance": 9999.97, "equity": 10000.13, "comment": "Done"}, "trade_allowed": true}
+--- diag XAUUSD ---
+{"numpy": "1.26.4", "mt5_version": "5.0.5735", "A_engine_shaped": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "B_minimal": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "D_order_send_zero": {"result": null, "last_error": "(-2, 'Unnamed arguments not allowed')"}, "ea_dir": "C:\\Program Files\\MetaTrader 5\\MQL5\\Files", "ea_alive": true, "ea_alive_age_s": 0.7, "ea_check": {"id": "eefcf83b1c0d4f5bb4d11a54ea5067d6", "retcode": 0, "deal": 0, "order": 0, "volume": 0.01, "price": 3681.75, "margin": 84.33, "margin_free": 9915.64, "balance": 9999.97, "equity": 10000.11, "comment": "Done"}, "trade_allowed": true}
+trade_allowed (AutoTrading): True
+auth: True
+initialize: True
+positions: [{"ticket": 317322691, "time": 1797504471, "time_msc": 1797504471340, "time_update": 1797504471, "time_update_msc": 1797504471340, "type": 1, "magic": 20261126, "identifier": 317322691, "reason": 3, "volume": 0.01, "price_open": 1.07002, "sl": 1.07095, "tp": 1.06801, "price_current": 1.06987, "swap": 0.0, "profit": 0.15, "symbol": "EURUSD", "comment": "DiamondX10 DEMO", "external_id": ""}]
+account: {"login": 510370736, "trade_mode": 2, "leverage": 100, "limit_orders": 200, "margin_so_mode": 0, "trade_allowed": true, "trade_expert": true, "margin_mode": 2, "currency_digits": 2, "fifo_close": false, "balance": 9999.97, "credit": 0.0, "profit": 0.15, "equity": 10000.12, "margin": 10.7, "margin_free": 9989.27, "margin_level": 93459.06542056076, "margin_so_call": 100.0, "margin_so_so": 50.0, "margin_initial": 0.0, "margin_maintenance": 0.0, "assets": 0.0, "liabilities": 0.0, "commission_blocked": 0.0, "name": "$10k FTMO Challenge 2-Step", "server": "FTMO-Server", "currency": "USD", "company": "FTMO Global Markets Ltd"}
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T04:15:42.865263+00:00",
+  "last_seen_utc": "2026-12-17T08:52:14.714593+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}DONE=1
+UPLOADED: debug-logs/task105-20261217-1652.txt d64025cb
+autorun EXIT:0
