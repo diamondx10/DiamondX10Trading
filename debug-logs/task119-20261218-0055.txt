@@ -1,0 +1,253 @@
+=== Task 119 step1 20261218-0055 2026-12-17T16:55:11Z ===
+--- cac file .chr trong profile ---
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/British Pound/chart01.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/British Pound/chart02.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/British Pound/chart03.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/British Pound/chart04.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart01.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart02.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart03.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart04.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Euro/chart01.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Euro/chart02.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Euro/chart03.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Euro/chart04.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Market Overview/chart01.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Market Overview/chart02.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Market Overview/chart03.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Market Overview/chart04.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart01.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart02.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart03.chr
+/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/British Pound/chart04.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/British
+grep: 5/Profiles/Charts/British: No such file or directory
+== Pound/chart01.chr
+grep: Pound/chart01.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/British
+grep: 5/Profiles/Charts/British: No such file or directory
+== Pound/chart02.chr
+grep: Pound/chart02.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/British
+grep: 5/Profiles/Charts/British: No such file or directory
+== Pound/chart03.chr
+grep: Pound/chart03.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/British
+grep: 5/Profiles/Charts/British: No such file or directory
+== Pound/chart04.chr
+grep: Pound/chart04.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Default/chart01.chr
+grep: 5/Profiles/Charts/Default/chart01.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Default/chart02.chr
+grep: 5/Profiles/Charts/Default/chart02.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Default/chart03.chr
+grep: 5/Profiles/Charts/Default/chart03.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Default/chart04.chr
+grep: 5/Profiles/Charts/Default/chart04.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Euro/chart01.chr
+grep: 5/Profiles/Charts/Euro/chart01.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Euro/chart02.chr
+grep: 5/Profiles/Charts/Euro/chart02.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Euro/chart03.chr
+grep: 5/Profiles/Charts/Euro/chart03.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Euro/chart04.chr
+grep: 5/Profiles/Charts/Euro/chart04.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Market
+grep: 5/Profiles/Charts/Market: No such file or directory
+== Overview/chart01.chr
+grep: Overview/chart01.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Market
+grep: 5/Profiles/Charts/Market: No such file or directory
+== Overview/chart02.chr
+grep: Overview/chart02.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Market
+grep: 5/Profiles/Charts/Market: No such file or directory
+== Overview/chart03.chr
+grep: Overview/chart03.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/Profiles/Charts/Market
+grep: 5/Profiles/Charts/Market: No such file or directory
+== Overview/chart04.chr
+grep: Overview/chart04.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/British
+grep: 5/MQL5/Profiles/Charts/British: No such file or directory
+== Pound/chart01.chr
+grep: Pound/chart01.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/British
+grep: 5/MQL5/Profiles/Charts/British: No such file or directory
+== Pound/chart02.chr
+grep: Pound/chart02.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/British
+grep: 5/MQL5/Profiles/Charts/British: No such file or directory
+== Pound/chart03.chr
+grep: Pound/chart03.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/British
+grep: 5/MQL5/Profiles/Charts/British: No such file or directory
+== Pound/chart04.chr
+grep: Pound/chart04.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Default/chart01.chr
+grep: 5/MQL5/Profiles/Charts/Default/chart01.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Default/chart02.chr
+grep: 5/MQL5/Profiles/Charts/Default/chart02.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Default/chart03.chr
+grep: 5/MQL5/Profiles/Charts/Default/chart03.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Default/chart04.chr
+grep: 5/MQL5/Profiles/Charts/Default/chart04.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Euro/chart01.chr
+grep: 5/MQL5/Profiles/Charts/Euro/chart01.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Euro/chart02.chr
+grep: 5/MQL5/Profiles/Charts/Euro/chart02.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Euro/chart03.chr
+grep: 5/MQL5/Profiles/Charts/Euro/chart03.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Euro/chart04.chr
+grep: 5/MQL5/Profiles/Charts/Euro/chart04.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Market
+grep: 5/MQL5/Profiles/Charts/Market: No such file or directory
+== Overview/chart01.chr
+grep: Overview/chart01.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Market
+grep: 5/MQL5/Profiles/Charts/Market: No such file or directory
+== Overview/chart02.chr
+grep: Overview/chart02.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Market
+grep: 5/MQL5/Profiles/Charts/Market: No such file or directory
+== Overview/chart03.chr
+grep: Overview/chart03.chr: No such file or directory
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program: No such file or directory
+== Files/MetaTrader
+grep: Files/MetaTrader: No such file or directory
+== 5/MQL5/Profiles/Charts/Market
+grep: 5/MQL5/Profiles/Charts/Market: No such file or directory
+== Overview/chart04.chr
+grep: Overview/chart04.chr: No such file or directory
+--- chup man hinh ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+window: 
+-rw-r--r--+ 1 root root 122543 Dec 17 16:55 /tmp/mt5-charts.png
+UPLOADED: debug-logs/mt5-charts-20261218-0055.png 809275ec
+DONE=1
