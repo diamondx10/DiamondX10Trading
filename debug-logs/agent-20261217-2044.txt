@@ -1,0 +1,53 @@
+===== DX10 AGENT RUN 20261217-2044 =====
+aae19e26 node heartbeat android-localhost active
+2c6b2d86 v228: Task 114 - chan doan tu khoi dong; retry order_check mot lan khi None
+06ade93a node heartbeat android-localhost active
+=== Task 114 20261217-2044 2026-12-17T12:44:48Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 22,
+--- uptime / boot time ---
+ 20:44:49 up  1:48,  load average: 15.71, 15.97, 14.99
+cat: /proc/uptime: Permission denied
+--- boot script + log ---
+total 11
+drwx------. 2 u0_a297 u0_a297 3488 Dec 17 14:08 .
+drwx------. 3 u0_a297 u0_a297 3488 Dec 17 14:08 ..
+-rwx------. 1 u0_a297 u0_a297  123 Dec 17 14:08 dx10-boot.sh
+-rw-------. 1 u0_a297 u0_a297 2459 Dec 17 20:19 /data/data/com.termux/files/home/boot-start-20261217-2008.log
+-rw-------. 1 u0_a297 u0_a297  892 Dec 17 20:22 /data/data/com.termux/files/home/boot-start-20261217-2010.log
+--- logcat boot ---
+--- khoi dong lai engine nap retry ---
+engine pid truoc: 8887
+[live-forex] The above exception was the direct cause of the following exception:
+[live-forex] 
+[live-forex] Traceback (most recent call last):
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 324, in _dispatch_request
+[live-forex]     res = self._HANDLERS[handler](self, *args)
+[live-forex]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 592, in _handle_call
+[live-forex]     return obj(*args, **dict(kwargs))
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 551, in exposed_history_deals_get
+[live-forex]     deals = self._call(
+[live-forex]             ^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 283, in _call
+[live-forex]     return getattr(self._mt5, name)(*args, **kwargs)
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex] SystemError: <built-in function history_deals_get> returned a result with an exception set
+[live-forex] ) — reconciling positions from bars.
+[live-forex] Latest price EURUSD: 1.07077
+[live-forex] Signal: HOLD — MR: RSI (57.5), deviation +0.98 ATR — no extreme to fade | patterns: 59 mau hinh tang, 86 mau hinh giam, 17 muc ho tro, 15 muc khang cu (score -0.19)
+[live-forex] HOLD signal — no order placed.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T12:45:04.326431+00:00",
+  "last_seen_utc": "2026-12-17T12:45:04.326431+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}DONE=1
+UPLOADED: debug-logs/task114-20261217-2044.txt 2e4539b0
+autorun EXIT:0
