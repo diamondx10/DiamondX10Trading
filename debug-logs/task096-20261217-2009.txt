@@ -1,0 +1,51 @@
+=== Task 096 20261217-2009 2026-12-17T12:09:03Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 20,
+--- Xvfb in proot ---
+Xvfb started
+--- supervisor terminal+bridge (detached) ---
+supervisor launched
+--- wait bridge port ---
+port open after 60s
+--- diag (timeout 180) ---
+--- EA ---
+EA alive age 4952s
+  Current serial number in output stream:  18
+attach-clicks-done
+EA NOT ALIVE after GUI attach — chụp màn hình để chẩn đoán
+shot-ok
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+[live-android 12:18:36] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+[live-android 12:18:38] bridge health OK: login 510370736 @ FTMO-Server, balance 9999.01, trade_mode 2 (accepted via allow_non_demo)
+[live-android 12:18:38] kill switch: off
+[live-android 12:18:40] node guard: node android-localhost is active — heartbeat claimed
+[live-android 12:18:40] components: live-xauusd, live-forex, listener, verdict-watch
+[live-android 12:18:40] live engine starting — Ctrl+C stops everything and releases the TA writer lock.
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started live-forex
+[live-forex] DiamondX10 LIVE [forex] — M15, symbols EURUSD, AUDUSD
+[live-forex] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started listener
+[watchdog] started verdict-watch
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 675s until the next M15 bar boundary...
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-17 12:21 UTC
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 733s until the next M15 bar boundary...
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T08:58:02.004093+00:00",
+  "last_seen_utc": "2026-12-17T10:53:07.709980+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
