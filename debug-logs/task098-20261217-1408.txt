@@ -1,0 +1,30 @@
+=== Task 098 20261217-1408 2026-12-17T06:08:10Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 62,
+--- Termux:Boot co cai khong ---
+TERMUX_BOOT_INSTALLED=0
+package:com.termux
+--- cai boot script ---
+total 11
+drwx------. 2 u0_a297 u0_a297 3488 Dec 17 14:08 .
+drwx------. 3 u0_a297 u0_a297 3488 Dec 17 14:08 ..
+-rwx------. 1 u0_a297 u0_a297  123 Dec 17 14:08 dx10-boot.sh
+#!/data/data/com.termux/files/usr/bin/bash
+termux-wake-lock
+sleep 15
+bash "$HOME/DiamondX10Trading/phone-ta/boot_start.sh"
+--- kiem tra idempotent (stack dang chay thi bo qua) ---
+agent_loop alive
+engine alive
+bridge port open
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T04:15:42.865263+00:00",
+  "last_seen_utc": "2026-12-17T06:07:30.254298+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}DONE=1
