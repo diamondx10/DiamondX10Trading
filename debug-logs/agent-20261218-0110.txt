@@ -1,0 +1,115 @@
+===== DX10 AGENT RUN 20261218-0110 =====
+72c9b954 node heartbeat android-localhost active
+954469d8 task119 step2b v238: open XAUUSD chart, move DX10Exec EA, close EURUSD
+9577db69 node heartbeat android-localhost active
+=== Task 119 step2b 20261218-0110 2026-12-17T17:10:31Z ===
+--- battery ---
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 32.0,
+  "percentage": 33,
+--- processes ---
+7677 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py                                                                          
+7746 C:\Program Files\MetaTrader 5\terminal64.exe /portable                                                                          
+30967 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+--- chr Default profile BEFORE ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart02.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart03.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart04.chr
+CHR_COUNT=5
+--- EA debug (symbol mang EA) ---
+init timer_ok=1 err=0 last_id=536d13dae10a43aeb1a18d35081e0b4a symbol=EURUSDDEBUG_SYMBOL_BEFORE=EURUSD
+ALIVE_AGE_BEFORE=0s
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: namespace(id='09e5590e04514fa09232b15be34c0cca', retcode=0, deal=0, order=0, volume=0.01, price=3686.72, margin=73.73, margin_free=9924.68, balance=9998.41, equity=9998.41, comment='Done')
+EA_CHECK_RETCODE=0
+PENDING= None
+GATE_INPUT alive=0s ea_check=0 positions=0 pending=[None]
+--- CPU BEFORE_B ---
+grep: write error: Broken pipe
+0.12 0.07 0.02 2/165 765
+-rw-r--r--+ 1 root root 93993 Dec 17 17:10 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-before-20261218-0110.png b8d70383
+GATE0=PASS
+--- mo chart XAUUSD tu Market Watch ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+mw-pagedown-done
+-rw-r--r--+ 1 root root 135666 Dec 17 17:10 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-mw-20261218-0110.png 71364ca5
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+xau-dblclick-sent
+-rw-r--r--+ 1 root root 128487 Dec 17 17:11 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-xauopen-20261218-0110.png fa862e74
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+escape-sent
+--- gan EA vao chart dang active (day click da kiem chung) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+attach-clicks-done
+wait_xau_ea try=1 symbol=EURUSD alive=0s
+wait_xau_ea try=2 symbol=EURUSD alive=1s
+wait_xau_ea try=3 symbol=EURUSD alive=0s
+wait_xau_ea try=4 symbol=EURUSD alive=1s
+wait_xau_ea try=5 symbol=EURUSD alive=0s
+wait_xau_ea try=6 symbol=EURUSD alive=0s
+wait_xau_ea try=7 symbol=EURUSD alive=0s
+wait_xau_ea try=8 symbol=EURUSD alive=0s
+wait_xau_ea try=9 symbol=EURUSD alive=1s
+wait_xau_ea try=10 symbol=EURUSD alive=0s
+wait_xau_ea try=11 symbol=EURUSD alive=1s
+wait_xau_ea try=12 symbol=EURUSD alive=0s
+RETRY: EA chua sang XAUUSD - click tab XAUUSD (485,545) roi gan lai
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+xau-tab-clicked
+-rw-r--r--+ 1 root root 172839 Dec 17 17:12 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-xautab-20261218-0110.png c87c0fa5
+--- gan EA vao chart dang active (day click da kiem chung) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+attach-clicks-done
+wait_xau_ea try=1 symbol=EURUSD alive=0s
+wait_xau_ea try=2 symbol=EURUSD alive=0s
+wait_xau_ea try=3 symbol=EURUSD alive=0s
+wait_xau_ea try=4 symbol=EURUSD alive=1s
+wait_xau_ea try=5 symbol=EURUSD alive=0s
+wait_xau_ea try=6 symbol=EURUSD alive=1s
+wait_xau_ea try=7 symbol=EURUSD alive=1s
+wait_xau_ea try=8 symbol=EURUSD alive=1s
+wait_xau_ea try=9 symbol=EURUSD alive=0s
+wait_xau_ea try=10 symbol=EURUSD alive=1s
+wait_xau_ea try=11 symbol=EURUSD alive=0s
+ait_xau_ea try=12 symbol=EURUSD alive=0s
+ABORT: gan EA len XAUUSD hong 2 lan - giu nguyen EURUSD + EA, khong dong chart nao
+-rw-r--r--+ 1 root root 173170 Dec 17 17:13 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-attachfail-20261218-0110.png 7d28a4ac
+ALIVE_AGE_ATTACHFAIL=0s
+DEBUG_SYMBOL_ATTACHFAIL=EURUSD
+DONE=0
+UPLOADED: debug-logs/task119s2b-20261218-0110.txt d697fbb6
+autorun EXIT:0
