@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 095 (2026-12-17, v211): sua Xvfb, kiem tra bridge/EA, khoi dong engine.
+# Task 096 (2026-12-17, v212): Xvfb trong proot + supervisor tach phien + engine.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task095_xvfb_bridge.sh
+bash phone-ta/task096_stack2.sh
