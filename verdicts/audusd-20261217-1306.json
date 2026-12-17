@@ -1,0 +1,69 @@
+{
+  "desk": "forex",
+  "analyst": "Yuling Pan",
+  "direction": "sell",
+  "confidence": 0.55,
+  "drivers": [
+    "Fed path extending into 2027 (Williams, The Hill, 2026-12-15) against an RBA pinned at 4.85% with 2027 easing priced — differential against the Aussie",
+    "Australia December flash composite PMI plunged to 42.4, weakest since May 2020 (DailyForex, 2026-12-17, search)",
+    "AUD/USD downtrend intact, down about 1.8% since last Friday on dollar strength and risk aversion (ActionForex, 2026-12-17, search)"
+  ],
+  "risks": [
+    "Spot 0.64293 hovers on the 0.6420 line into the ECB decision at 21:15 SGT — a hawkish ECB softening the dollar squeezes crowded shorts toward 0.6450",
+    "BoE surprise hold (Reuters, 2026-12-17) shows the synchronized-tightening wall can blink; a broader blink would lift risk currencies",
+    "Intake carried no AUD-specific items this round (RBA/AUD feeds errored) — the read leans on macro items and search deep-reads"
+  ],
+  "note": "Kathy (macro): The differential story hardened again. Europe's major central banks are poised to follow the Fed with year-end hikes (CNBC, 2026-12-17), New York Fed President Williams forecasts more hikes in 2027 (The Hill, 2026-12-15), and US yields rose as oil revived inflation concerns (Bloomberg, 2026-12-17) — while the RBA sits pinned at 4.85% with easing priced into 2027 (about 16bp by May, 26.5bp by June, ActionForex via search, 2026-12-17). The BoE's surprise hold at 20:00 SGT (Reuters, 2026-12-17, search) is the one blink in the synchronized-tightening wall, but it firms the dollar through sterling rather than helping the Aussie. Mini-conclusion: bearish lean; the single most important item is the Fed's extending 2027 path against a pinned RBA. Yumi (market): The intake carried no AUD-specific market items this round (the RBA/AUD feeds errored again), so the market read rests on search deep-reads: ActionForex has the AUD/USD downtrend intact, down about 1.8% since last Friday on dollar strength and risk aversion rather than domestic data, with sustained trading below 0.6420 opening the way back toward 0.5913 and a break of 0.6379 paving the way to 0.6166 (ActionForex, 2026-12-17, search); Australia's December flash composite PMI plunged to 42.4 from 46.3, the weakest since May 2020 (DailyForex, 2026-12-17, search). Spot is 0.64293, hovering on the 0.6420 line. Mini-conclusion: bearish lean; the single most important item is the PMI collapse under a pinned RBA. Rich (recommendations): The intake carried no recommendations items for AUDUSD this round. Unverified-external note (search, not cited): DailyForex's 17/12 signal treats fundamentals as firmly supporting lower prices, shorting rallies toward 0.6430-0.6434 resistance with 0.6375 support under retest, and IC Markets' Asia forecast runs medium-bearish on the Aussie with the modest post-jobs recovery hard to sustain (both 2026-12-17, search); the 24-firm median near 0.705 remains stale against spot. Mini-conclusion: bearish-leaning institutional framing; the single most important item is the fade-rallies consensus under 0.6434. Synthesis: The team holds SELL at 0.55, confidence unchanged from the 20:00 round — the new bearish evidence (PMI at 42.4, downtrend-intact framing, the Fed's extending 2027 path) is balanced by spot hovering on the 0.6420 line into tonight's ECB binary, where a hawkish ECB could soften the dollar and squeeze crowded Aussie shorts. FA-SCORE-1 (shadow): Diem huong FA 0.353 (35.3%), formula direction SELL, formula Do tin cay 0.60 (60%); Kathy's macro beat (0.353) is the only scored beat and moved the score most, with the CNBC synchronized-tightening and Williams 2027 items the heaviest weights. Formula and team agree on sell; the team grades 0.55 against the formula's 0.60 for the ECB squeeze risk and the empty AUD-specific intake. What would change the call: a sustained break below 0.6379 extends toward 0.6166; a close above 0.6450 warns, and a reclaim of 0.6500-0.6550 flips NEUTRAL. Spot price 0.64293.",
+  "created_utc": "2026-12-17T13:06:24+00:00",
+  "news_impacts": [
+    {
+      "news_id": "393c4eb17a4cefa0f506bdf9e3ca169f",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [CNBC, 2026-12-17] Europe's major central banks are poised to follow the Fed with year-end rate hikes — synchronized tightening elsewhere while the RBA sits pinned widens the differential against the Aussie — bearish for AUDUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "3ea3cb649e0762a7c2a9209b5c6c055c",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [The Hill, 2026-12-15] New York Fed President Williams forecasts more rate hikes in 2027 — the Fed path keeps extending away from the RBA's easing bias — bearish for AUDUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "13eddf9d5844f08829acff8dc2333d81",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [ABC News, 2026-12-16] The Federal Reserve raised interest rates for the first time since 2023 — the December hike itself is the differential shock the Aussie is trading against — bearish for AUDUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c6146564638677372f90a02bb457c644",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [Bloomberg, 2026-12-17] Treasuries extended losses as risk appetite recovered and climbing oil revived inflation concerns — US yields rising keeps the dollar bid against a pinned RBA — bearish for AUDUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "86545f2b83d54850dccfd215ce721de4",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Kathy] [Bloomberg, 2026-12-17] Brazil's central bank halved its 2027 growth forecast as rates bite — global tightening biting growth is context, with no direct AUD channel in the item — neutral for AUDUSD.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "d01b1fa6d2a51647449e7b0af765009e",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Kathy] [Kansas City Fed, 2026-12-16] Steady growth in farm debt at agricultural banks — a US sectoral item with no AUDUSD channel, screened as a non-driver — neutral for AUDUSD.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "AUDUSD"
+}
