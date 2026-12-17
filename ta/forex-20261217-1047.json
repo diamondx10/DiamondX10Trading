@@ -1,0 +1,42 @@
+{
+  "desk": "forex",
+  "symbol": "AUDUSD",
+  "updated_utc": "2026-12-17T10:47:28.870865+00:00",
+  "cycle_time_utc": "2026-12-17T10:47:02.185670+00:00",
+  "stamp": "20261217-1047",
+  "indicators": {
+    "sma10": 0.641852,
+    "sma30": 0.640868,
+    "rsi": 70.44854881266434,
+    "adx": 23.29445533594273,
+    "atr_pct": 0.0008309657668801715,
+    "h1_trend": null,
+    "d1_trend": null,
+    "d1_adx": null
+  },
+  "ta_signal": "SELL",
+  "ta_reason": "MR SELL: RSI (70.4) >= 70, deviation +2.33 ATR above SMA20 (0.64087)",
+  "fa": {
+    "direction": "sell",
+    "confidence": 0.6,
+    "factor": 1.0,
+    "blocked": false,
+    "status": "ok"
+  },
+  "ai": null,
+  "gates": {
+    "kill_switch": false,
+    "session": true,
+    "market_closed": false,
+    "margin": false,
+    "trade_allowed": null
+  },
+  "decision": "BLOCKED-MARGIN",
+  "reason": "Insufficient margin to place demo order AUDUSD SELL 0.01 lot @ 0.64207: could not check margin (order_check returned None)",
+  "price": 0.64207,
+  "sl": 0.6426035714285715,
+  "tp": 0.640868,
+  "volume": 0.01,
+  "risk_usd": null,
+  "pending_order_id": null
+}
