@@ -60,7 +60,19 @@
   "impact": "medium"
  },
  {
+  "event": "Eurozone final CPI (November)",
+  "epoch_utc": 1797501600,
+  "currency": "USD",
+  "impact": "medium"
+ },
+ {
   "event": "Bank of England rate decision + minutes",
+  "epoch_utc": 1797508800,
+  "currency": "GBP",
+  "impact": "medium"
+ },
+ {
+  "event": "Bank of England rate decision",
   "epoch_utc": 1797508800,
   "currency": "GBP",
   "impact": "medium"
@@ -78,6 +90,12 @@
   "impact": "high"
  },
  {
+  "event": "ECB rate decision + Lagarde press conference",
+  "epoch_utc": 1797513300,
+  "currency": "EUR",
+  "impact": "medium"
+ },
+ {
   "event": "US weekly jobless claims (week ending Dec 12)",
   "epoch_utc": 1797514200,
   "currency": "USD",
@@ -85,6 +103,12 @@
  },
  {
   "event": "Bank of Japan rate decision + Governor Ueda press conference",
+  "epoch_utc": 1797562800,
+  "currency": "JPY",
+  "impact": "medium"
+ },
+ {
+  "event": "Bank of Japan rate decision + Ueda press conference",
   "epoch_utc": 1797562800,
   "currency": "JPY",
   "impact": "medium"
@@ -112,6 +136,12 @@
   "epoch_utc": 1798032600,
   "currency": "USD",
   "impact": "medium"
+ },
+ {
+  "event": "US PCE price index (November)",
+  "epoch_utc": 1798032600,
+  "currency": "USD",
+  "impact": "high"
  },
  {
   "event": "US PCE price index (November)",
