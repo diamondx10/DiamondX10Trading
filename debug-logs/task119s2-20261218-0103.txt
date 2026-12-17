@@ -1,0 +1,94 @@
+=== Task 119 step2a 20261218-0103 2026-12-17T17:03:12Z ===
+--- battery ---
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 32.0,
+  "percentage": 32,
+--- processes ---
+7677 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py                                                                          
+7746 C:\Program Files\MetaTrader 5\terminal64.exe /portable                                                                          
+30967 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+--- chr Default profile BEFORE ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart02.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart03.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart04.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart02.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart03.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart04.chr
+CHR_COUNT=8
+--- EA debug (symbol mang EA) ---
+init timer_ok=1 err=0 last_id=536d13dae10a43aeb1a18d35081e0b4a symbol=EURUSDALIVE_AGE_BEFORE=0s
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: namespace(id='453d8e128cf24de1b1ab32d537fd681e', retcode=0, deal=0, order=0, volume=0.01, price=3688.38, margin=73.77, margin_free=9924.64, balance=9998.41, equity=9998.41, comment='Done')
+EA_CHECK_RETCODE=0
+PENDING= None
+--- CPU BEFORE ---
+grep: write error: Broken pipe
+0.12 0.07 0.02 2/165 765
+-rw-r--r--+ 1 root root 123810 Dec 17 17:03 /tmp/task119s2-shot.png
+UPLOADED: debug-logs/task119s2-before-20261218-0103.png 0aff157f
+GATE0=PASS
+--- dong 3 chart khong mang EA ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+close-gbpusd-sent
+close-usdchf-sent
+close-usdjpy-sent
+closes-done
+-rw-r--r--+ 1 root root 92473 Dec 17 17:03 /tmp/task119s2-shot.png
+UPLOADED: debug-logs/task119s2-mid-20261218-0103.png 5ae3203c
+--- chuan bi XAUUSD trong Market Watch ---
+initialize: True
+SYMBOL_SELECT= True
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+mw-key-done
+-rw-r--r--+ 1 root root 94863 Dec 17 17:03 /tmp/task119s2-shot.png
+UPLOADED: debug-logs/task119s2-mwtop-20261218-0103.png 79d8366f
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+mw-key-done
+-rw-r--r--+ 1 root root 93760 Dec 17 17:04 /tmp/task119s2-shot.png
+UPLOADED: debug-logs/task119s2-mvmid-20261218-0103.png 872f6d7e
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+mw-key-done
+-rw-r--r--+ 1 root root 93338 Dec 17 17:04 /tmp/task119s2-shot.png
+UPLOADED: debug-logs/task119s2-mwbottom-20261218-0103.png a8557366
+--- cho 30s cho CPU on dinh ---
+--- CPU AFTER_A ---
+grep: write error: Broken pipe
+0.12 0.07 0.02 2/165 765
+ALIVE_AGE_AFTER=0s
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: namespace(id='c43742ceb8e94870b4bef4f583ae9f1c', retcode=0, deal=0, order=0, volume=0.01, price=3687.23, margin=73.75, margin_free=9924.66, balance=9998.41, equity=9998.41, comment='Done')
+EA_CHECK_RETCODE=0
+--- chr Default profile AFTER ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart02.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart03.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart04.chr
+CHR_COUNT=5
+init timer_ok=1 err=0 last_id=536d13dae10a43aeb1a18d35081e0b4a symbol=EURUSD-rw-r--r--+ 1 root root 95118 Dec 17 17:05 /tmp/task119s2-shot.png
+UPLOADED: debug-logs/task119s2-after-20261218-0103.png 346bdaeb
+VERDICT alive_after=0s ea_check_after=0 closes_sent=3 eur_usd_kept=1
+DONE=1
