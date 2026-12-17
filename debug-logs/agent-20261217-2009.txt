@@ -1,0 +1,31 @@
+===== DX10 AGENT RUN 20261217-2009 =====
+4e2e3b99 auto verdict audusd 20261217-1207: sell 0.55
+d801d913 auto verdict audusd 20261217-1207: sell 0.55
+c88605f2 auto verdict eurusd 20261217-1207: neutral 0.60
+=== Task 110 20261217-2009 2026-12-17T12:09:05Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 19,
+initialize attempt 1: [Errno 111] Connection refused
+initialize attempt 2: [Errno 111] Connection refused
+initialize attempt 3: [Errno 111] Connection refused
+initialize attempt 4: [Errno 111] Connection refused
+initialize attempt 5: [Errno 111] Connection refused
+initialize attempt 6: [Errno 111] Connection refused
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/protocol.py", line 506, in root
+    self._remote_root = self.sync_request(consts.HANDLE_GETROOT)
+                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/protocol.py", line 473, in sync_request
+    return self.async_request(handler, *args, timeout=timeout).value
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/async_.py", line 100, in value
+    self.wait()
+    ~~~~~~~~~^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/async_.py", line 49, in wait
+    raise AsyncResultTimeout("result expired")
+TimeoutError: result expired
+DONE=1
+UPLOADED: debug-logs/task110-20261217-2009.txt 589ce358
+autorun EXIT:0
