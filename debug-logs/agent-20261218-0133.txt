@@ -1,0 +1,185 @@
+===== DX10 AGENT RUN 20261218-0133 =====
+c9e47aab node heartbeat android-localhost active
+255b048d node heartbeat android-localhost active
+a0ff5ca4 node heartbeat android-localhost active
+=== Task 119 step2b 20261218-013359 2026-12-17T17:33:59Z v239 ===
+LOCK: flock OK
+--- battery ---
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 33.0,
+  "percentage": 34,
+--- processes ---
+7677 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py                                                                          
+7746 C:\Program Files\MetaTrader 5\terminal64.exe /portable                                                                          
+30967 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+--- chr Default profile BEFORE ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart02.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart03.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart04.chr
+CHR_COUNT=5
+--- EA debug (symbol mang EA) ---
+init timer_ok=1 err=0 last_id=536d13dae10a43aeb1a18d35081e0b4a symbol=EURUSDDEBUG_SYMBOL_BEFORE=EURUSD
+ALIVE_AGE_BEFORE=0s
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: namespace(id='5ef9eb747bed43dc9882cde07278599d', retcode=0, deal=0, order=0, volume=0.01, price=3699.81, margin=73.99, margin_free=9924.42, balance=9998.41, equity=9998.41, comment='Done')
+EA_CHECK_RETCODE=0
+PENDING= None
+GATE_INPUT alive=0s ea_check=0 positions=0 pending=[None]
+--- CPU BEFORE_B ---
+0.12 0.07 0.02 2/165 765
+-rw-r--r--+ 1 root root 102913 Dec 17 17:34 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-before-20261218-013359.png 23f195b6
+GATE0=PASS
+--- don dep hop thoai thua (v240: No thay EA / X hop thoai lenh / AI Assistant) ---
+--- X windows (cleanup-before) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd - EURUSD,H1]
+WIN 12582964 []
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+cleanup-no-clicked
+cleanup-disclaimer-cancel-clicked
+cleanup-order-x-clicked
+cleanup-ai-close-sent
+-rw-r--r--+ 1 root root 94343 Dec 17 17:34 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-cleanup3-20261218-013359.png 3b16f8f8
+--- X windows (cleanup-after) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd - EURUSD,H1]
+OCR_CLEANUP_BEGIN
+OCR_AVAILABLE=0
+OCR_CLEANUP_END
+CLEANUP_OCR=UNAVAILABLE (khong co tesseract) - tiep tuc, cong xauopen/wait se chan
+--- mo chart XAUUSD: chuot phai dong XAUUSD -> Chart Window (144,158) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+mw-home-done
+-rw-r--r--+ 1 root root 92166 Dec 17 17:34 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-mw-20261218-013359.png 5874d61f
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+xau-rightclick-sent
+-rw-r--r--+ 1 root root 103299 Dec 17 17:34 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-ctxmenu-20261218-013359.png f895adf1
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+chart-window-clicked
+-rw-r--r--+ 1 root root 102476 Dec 17 17:35 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-xauopen-20261218-013359.png 1b9c3785
+--- X windows (xauopen) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd - AUDCAD,H1]
+OCR_XAUOPEN_BEGIN
+OCR_AVAILABLE=0
+OCR_XAUOPEN_END
+XAUOPEN_OCR=UNAVAILABLE - tiep tuc, wait_xau_ea la cong cuoi
+--- gan EA vao chart dang active (v240: OCR phan biet hop thoai) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+ea-rightclick-sent
+-rw-r--r--+ 1 root root 114457 Dec 17 17:35 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-eamenu-20261218-013359.png 61189c86
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  19
+attach-menu-clicked
+-rw-r--r--+ 1 root root 109073 Dec 17 17:35 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-eaattachdlg-20261218-013359.png b6fdd3eb
+OCR_EAATTACHDLG_BEGIN
+OCR_AVAILABLE=0
+OCR_EAATTACHDLG_END
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  20
+attach-ok-clicked
+wait_xau_ea try=1 symbol=AUDCAD alive=0s
+wait_xau_ea try=2 symbol=AUDCAD alive=0s
+wait_xau_ea try=3 symbol=AUDCAD alive=0s
+wait_xau_ea try=4 symbol=AUDCAD alive=0s
+wait_xau_ea try=5 symbol=AUDCAD alive=1s
+wait_xau_ea try=6 symbol=AUDCAD alive=0s
+wait_xau_ea try=7 symbol=AUDCAD alive=0s
+wait_xau_ea try=8 symbol=AUDCAD alive=0s
+wait_xau_ea try=9 symbol=AUDCAD alive=0s
+wait_xau_ea try=10 symbol=AUDCAD alive=1s
+wait_xau_ea try=11 symbol=AUDCAD alive=0s
+wait_xau_ea try=12 symbol=AUDCAD alive=0s
+RETRY: EA chua sang XAUUSD (attach_rc=0) - Ctrl+F6 doi chart active roi gan lai
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+chart-cycle-sent
+-rw-r--r--+ 1 root root 102830 Dec 17 17:36 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-xautab-20261218-013359.png 0ef4d68a
+--- gan EA vao chart dang active (v240: OCR phan biet hop thoai) ---
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+ea-rightclick-sent
+-rw-r--r--+ 1 root root 117871 Dec 17 17:36 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-eamenu-20261218-013359.png cbe1e55a
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+attach-menu-clicked
+-rw-r--r--+ 1 root root 110641 Dec 17 17:37 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-eaattachdlg-20261218-013359.png 968045c2
+OCR_EAATTACHDLG_BEGIN
+OCR_AVAILABLE=0
+OCR_EAATTACHDLG_END
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  19
+attach-ok-clicked
+wait_xau_ea try=1 symbol=AUDCAD alive=0s
+wait_xau_ea try=2 symbol=AUDCAD alive=1s
+wait_xau_ea try=3 symbol=AUDCAD alive=0s
+wait_xau_ea try=4 symbol=AUDCAD alive=0s
+wait_xau_ea try=5 symbol=AUDCAD alive=0s
+wait_xau_ea try=6 symbol=AUDCAD alive=0s
+wait_xau_ea try=7 symbol=AUDCAD alive=0s
+wait_xau_ea try=8 symbol=AUDCAD alive=1s
+wait_xau_ea try=9 symbol=AUDCAD alive=0s
+wait_xau_ea try=10 symbol=AUDCAD alive=1s
+wait_xau_ea try=11 symbol=AUDCAD alive=0s
+wait_xau_ea try=12 symbol=AUDCAD alive=0s
+ABORT: gan EA len XAUUSD hong 2 lan - giu nguyen EURUSD + EA, khong dong chart nao
+-rw-r--r--+ 1 root root 111985 Dec 17 17:38 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-attachfail-20261218-013359.png 56be4054
+ALIVE_AGE_ATTACHFAIL=1s
+DEBUG_SYMBOL_ATTACHFAIL=AUDCAD
+DONE=0
+UPLOADED: debug-logs/task119s2b-20261218-013359.txt 73fe044e
+autorun EXIT:0
