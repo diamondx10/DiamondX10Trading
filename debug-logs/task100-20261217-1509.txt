@@ -1,0 +1,12 @@
+=== Task 100 20261217-1509 2026-12-17T07:09:28Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 55,
+-rw-------. 1 u0_a297 u0_a297 26000 Dec 17 14:28 /data/data/com.termux/files/home/com.termux.boot_1000.apk
+--- mo lai trinh cai dat ---
+TERMUX_BOOT_INSTALLED=0 (cho ong chu bam Cai dat)
+total 11
+drwx------. 2 u0_a297 u0_a297 3488 Dec 17 14:08 .
+drwx------. 3 u0_a297 u0_a297 3488 Dec 17 14:08 ..
+-rwx------. 1 u0_a297 u0_a297  123 Dec 17 14:08 dx10-boot.sh
+DONE=1
