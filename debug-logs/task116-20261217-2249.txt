@@ -1,0 +1,6 @@
+=== Task 116 20261217-2249 2026-12-17T14:49:28Z ===
+  File "<stdin>", line 6
+    mt5 = MT5BridgeAdapter(secret=<redacted>("bridge_secret", ""))
+                                  ^
+SyntaxError: invalid syntax
+DONE=1
