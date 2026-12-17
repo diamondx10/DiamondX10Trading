@@ -1,0 +1,69 @@
+===== DX10 AGENT RUN 20261217-1156 =====
+f0437015 v211: Task 095 - sua Xvfb, bridge port da mo nhung diag treo
+9fd6db52 agent run 20261217-1120
+2a943535 v210: Task 094 - khoi dong lai stack MT5, bridge chet sau khi tat may
+=== Task 095 20261217-1156 2026-12-17T03:56:03Z ===
+--- battery ---
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 77,
+--- processes ---
+--- xvfb log ---
+nohup: failed to run command 'Xvfb': No such file or directory
+--- fix Xvfb ---
+Xvfb still FAILED
+nohup: failed to run command 'Xvfb': No such file or directory
+--- bridge port + diag (timeout) ---
+port closed
+initialize attempt 1: [Errno 111] Connection refused
+initialize attempt 2: [Errno 111] Connection refused
+initialize attempt 3: [Errno 111] Connection refused
+initialize attempt 4: [Errno 111] Connection refused
+initialize attempt 5: [Errno 111] Connection refused
+initialize attempt 6: [Errno 111] Connection refused
+initialize attempt 7: [Errno 111] Connection refused
+initialize attempt 8: [Errno 111] Connection refused
+initialize attempt 9: [Errno 111] Connection refused
+initialize attempt 10: [Errno 111] Connection refused
+initialize attempt 11: [Errno 111] Connection refused
+initialize attempt 12: [Errno 111] Connection refused
+diag exit=0
+--- EA ---
+initialize attempt 1: [Errno 111] Connection refused
+initialize attempt 2: [Errno 111] Connection refused
+initialize attempt 3: [Errno 111] Connection refused
+initialize attempt 4: [Errno 111] Connection refused
+initialize attempt 5: [Errno 111] Connection refused
+initialize attempt 6: [Errno 111] Connection refused
+initialize attempt 7: [Errno 111] Connection refused
+initialize attempt 8: [Errno 111] Connection refused
+initialize attempt 9: [Errno 111] Connection refused
+initialize attempt 10: [Errno 111] Connection refused
+initialize attempt 11: [Errno 111] Connection refused
+initialize attempt 12: [Errno 111] Connection refused
+EA alive age 30619s
+Failed creating new xdo instance
+attach-clicks-done
+EA NOT ALIVE after GUI attach — chụp màn hình để chẩn đoán
+import: unable to open X server `:55' @ error/import.c/ImportImageCommand/348.
+--- autotrading + engine ---
+AutoTrading hien tai: khong doc duoc
+Khong doc duoc trang thai qua bridge — kiem tra MT5/bridge dang chay chua.
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 04:01:26] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 04:01:26] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+live_android: bridge/MT5 health check FAILED — refusing to start live. bridge unreachable/auth failed: [Errno 111] Connection refused
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T03:14:54.170811+00:00",
+  "last_seen_utc": "2026-12-17T03:14:54.656542+00:00",
+  "kill_switch_engaged": false,
+  "mode": "released",
+  "engine_version": "0.1.0"
+}LISTENER DOWN
+DONE=1
+UPLOADED: debug-logs/task095-20261217-1156.txt d398a16f
+autorun EXIT:0
