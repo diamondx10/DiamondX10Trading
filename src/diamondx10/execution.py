@@ -456,7 +456,7 @@ def check_margin(mt5, symbol, volume, price, account_info=None,
         "tp": 0.0,
         "deviation": 20,
         "magic": DX10_MAGIC,
-        "comment": "DiamondX10 DEMO margin check",
+        "comment": "DiamondX10 FTMO margin check",
         "type_time": getattr(mt5, "ORDER_TIME_GTC", 0),
         "type_filling": getattr(mt5, "ORDER_FILLING_IOC", 1),
     }
@@ -471,7 +471,7 @@ def check_margin(mt5, symbol, volume, price, account_info=None,
 
 def place_demo_order(mt5, *, symbol, action, volume, price, sl, tp=None,
                      desk, manager, cfg=None, account_info=None, server=None,
-                     dry_run=False, comment="DiamondX10 DEMO",
+                     dry_run=False, comment="DiamondX10 FTMO",
                      broker_symbol=None, node_guard=None):
     """Dat lenh DEMO qua MT5. Tra ve dict ket qua; dry_run thi khong gui lenh.
 
