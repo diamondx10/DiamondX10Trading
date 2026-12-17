@@ -1,0 +1,45 @@
+===== DX10 AGENT RUN 20261217-1759 =====
+0a98f84c v225: Task 108 - kiem tra Termux:Boot theo user XSpace
+5041f001 node heartbeat android-localhost active
+76874b89 node heartbeat android-localhost active
+=== Task 108 20261217-1759 2026-12-17T09:59:38Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 28,
+--- users ---
+
+Exception occurred while executing 'list':
+java.lang.SecurityException: You either need MANAGE_USERS or CREATE_USERS permission to: query users
+	at com.android.server.pm.UserManagerService.checkCreateUsersPermission(UserManagerService.java:2714)
+	at com.android.server.pm.UserManagerService.getUsers(UserManagerService.java:879)
+	at com.android.server.pm.UserManagerService$Shell.runList(UserManagerService.java:5652)
+	at com.android.server.pm.UserManagerService$Shell.onCommand(UserManagerService.java:5620)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.UserManagerService.onShellCommand(UserManagerService.java:5586)
+	at android.os.Binder.shellCommand(Binder.java:1054)
+	at com.android.server.pm.PackageManagerShellCommand.runList(PackageManagerShellCommand.java:725)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:209)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6334)
+	at android.os.Binder.shellCommand(Binder.java:1054)
+	at android.os.Binder.onTransact(Binder.java:882)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4313)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6318)
+	at android.os.Binder.execTransactInternal(Binder.java:1290)
+	at android.os.Binder.execTransact(Binder.java:1249)
+--- goi theo user ---
+user 0:
+package:com.termux
+user 10:
+user 999:
+--- dumpsys truc tiep ---
+Permission Denial: can't dump PackageManager from from pid=17127, uid=10297 due to missing android.permission.DUMP permission
+--- thu mo app ---
+Starting: Intent { cmp=com.termux.boot/.BootActivity }
+data="android.intent.category.LAUNCHER"
+** Error: Unable to connect to window manager; is the system running?
+DONE=1
+UPLOADED: debug-logs/task108-20261217-1759.txt 8ae3010d
+autorun EXIT:0
