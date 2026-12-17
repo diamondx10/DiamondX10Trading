@@ -1,0 +1,39 @@
+=== Task 106 20261217-1657 2026-12-17T08:57:48Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 39,
+engine pid truoc: 18509
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 08:57:55] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 08:57:56] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+[live-android 08:57:56] bridge health OK: login 510370736 @ FTMO-Server, balance 9999.97, trade_mode 2 (accepted via allow_non_demo)
+[live-android 08:57:56] kill switch: off
+[live-android 08:57:59] node guard: node android-localhost is active — heartbeat claimed
+[live-android 08:57:59] components: live-xauusd, live-forex, listener, verdict-watch
+[live-android 08:57:59] live engine starting — Ctrl+C stops everything and releases the TA writer lock.
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started live-forex
+[live-forex] DiamondX10 LIVE [forex] — M15, symbols EURUSD, AUDUSD
+[live-forex] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-17 09:06 UTC
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 118s until the next M15 bar boundary...
+[live-forex] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-forex] Waiting 176s until the next M15 bar boundary...
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T04:15:42.865263+00:00",
+  "last_seen_utc": "2026-12-17T08:57:09.512435+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
