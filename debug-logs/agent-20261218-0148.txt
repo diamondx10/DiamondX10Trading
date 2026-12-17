@@ -1,0 +1,57 @@
+===== DX10 AGENT RUN 20261218-0148 =====
+e3f74aab task119 step2b v241: title-gated XAUUSD open (Home/End), phase0 close leftover AUDCAD, dialog geometry Yes/OK
+8f0ee6e2 node heartbeat android-localhost active
+13993092 node heartbeat android-localhost active
+=== Task 119 step2b 20261218-014852 2026-12-17T17:48:52Z v241 ===
+LOCK: flock OK
+--- battery ---
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 33.0,
+  "percentage": 34,
+--- processes ---
+7677 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py                                                                          
+7746 C:\Program Files\MetaTrader 5\terminal64.exe /portable                                                                          
+30967 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+--- chr Default profile BEFORE ---
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default/chart02.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart01.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart02.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart03.chr
+== /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default/chart04.chr
+CHR_COUNT=6
+--- EA debug (symbol mang EA) ---
+init timer_ok=1 err=0 last_id=5ef9eb747bed43dc9882cde07278599d symbol=AUDCADDEBUG_SYMBOL_BEFORE=AUDCAD
+ALIVE_AGE_BEFORE=1s
+TITLE_BEFORE=[]
+ACTIVE_SYMBOL_BEFORE=
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: namespace(id='a42f952771a64e958cf210b56b5b0e87', retcode=0, deal=0, order=0, volume=0.01, price=3706.76, margin=74.13, margin_free=9924.28, balance=9998.41, equity=9998.41, comment='Done')
+EA_CHECK_RETCODE=0
+PENDING= None
+GATE_INPUT alive=1s ea_check=0 positions=0 pending=[None]
+--- CPU BEFORE_B ---
+0.12 0.07 0.02 2/165 765
+-rw-r--r--+ 1 root root 100312 Dec 17 17:49 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-before-20261218-014852.png cf08649b
+GATE0=PASS
+--- PHA 0: don trang thai ton (hop thoai treo / chart sai nhu AUDCAD) ---
+--- X windows (phase0-before) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd - AUDCAD,H1]
+DIALOGS_PHASE0_BEGIN
+GEO 543 [] 1600x900+0+0
+GEO 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd - AUDCAD,H1] 1592x866+4+30
+DLG_SMALL=0
+DLG_LARGE=0
+DIALOGS_PHASE0_END
+PHASE0 round=1 active= debug=AUDCAD alive=1s
+PHASE0: khong doc duoc symbol active tu tieu de - ABORT, khong cham chart
+-rw-r--r--+ 1 root root 100293 Dec 17 17:49 /tmp/task119s2b-shot.png
+UPLOADED: debug-logs/task119s2b-phase0fail-20261218-014852.png 18967c1a
+DONE=0
+UPLOADED: debug-logs/task119s2b-20261218-014852.txt cf00678c
+autorun EXIT:0
