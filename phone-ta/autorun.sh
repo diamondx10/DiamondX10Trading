@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 115 (2026-12-17, v230): tat probe, TA chi XAUUSD.
+# Task 116 (2026-12-17, v232): doi chieu so du.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task115_xau_only.sh
+bash phone-ta/task116_balance_check.sh
