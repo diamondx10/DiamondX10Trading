@@ -1,7 +1,33 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 119 buoc 2b (2026-12-18, v239): mo chart XAUUSD, chuyen EA
+# Task 119 buoc 2b (2026-12-18, v240): mo chart XAUUSD, chuyen EA
 # DX10Exec tu EURUSD sang XAUUSD, roi dong chart EURUSD. Ket qua
 # cuoi: MT5 chi con 1 chart XAUUSD mang DX10Exec.
+#
+# v240 sua loi v239 (luot 0118, DONE=0 attachfail; log txt upload
+# 409 nen doc tu agent-20261218-0118.txt + anh cung stamp):
+#   1. Click "Chart Window" (170,134) trung muc "New Order" (muc
+#      dau menu). Anh ctxmenu-0118: New Order y~135, Chart Window
+#      y~158. v240 click (144,158) (do bang visual grounding).
+#   2. Don dep v239 chi dong Disclaimer, KHONG dong hop thoai dat
+#      lenh (Escape khong dong duoc) va cua so AI Assistant con o
+#      lai. Hop thoai dat lenh che vung tab chart; gan EA nham vao
+#      EURUSD, hop thoai xac nhan thay EA (Yes/No) khong duoc tra
+#      loi (click OK (917,648) lech nut Yes (766,482)/No (837,482)).
+#      v240: click No (837,482) -> dong hop thoai dat lenh bang
+#      nut X (1267,266) -> xdotool windowclose "AI Assistant" ->
+#      chup cleanup3 + cong OCR (neu co tesseract): con "Market
+#      Execution"/"Do you really want"/"Disclaimer" thi ABORT
+#      DONE=0, khong cham chart.
+#   3. Cong OCR sau khi mo chart: anh xauopen phai co "XAUUSD,H1"
+#      moi gan EA. Sau click Attach: OCR hop thoai; neu la xac
+#      nhan thay EA tren EURUSD ("instead" + "EURUSD") thi click
+#      No, Ctrl+F6 doi chart active, gan lai; neu la hop thoai
+#      thuoc tinh EA thi click OK (917,648) da kiem chung.
+#   4. Dong EURUSD: click thanh tieu de EURUSD (427,89), OCR
+#      vung tieu de phai thay EURUSD moi click X (960,92); neu
+#      thay XAUUSD thi Ctrl+F6 doi chart (toi da 3 lan).
+#   5. STAMP them giay tranh trung ten file upload (loi 409).
+#      Ghi danh sach cua so X (xdotool) o cac moc de chan doan.
 #
 # v239 sua loi v238 (log task119s2b-20261218-0110, DONE=0 attachfail):
 #   1. Nhap dup dong XAUUSD trong Market Watch MO HOP THOAI DAT LENH
@@ -47,7 +73,7 @@
 set +e
 cd "$HOME/DiamondX10Trading" || exit 1
 termux-wake-lock 2>/dev/null
-STAMP=$(date +%Y%m%d-%H%M)
+STAMP=$(date +%Y%m%d-%H%M%S)
 LOG="$HOME/task119s2b-$STAMP.log"
 exec > >(tee -a "$LOG") 2>&1
 echo "=== Task 119 step2b $STAMP $(date -u +%FT%TZ) v239 ==="
@@ -97,6 +123,44 @@ ls -la /tmp/task119s2b-shot.png
   python3 phone-ta/gh_upload.py "$HOME/task119s2b-$tag-$STAMP.png" "debug-logs/task119s2b-$tag-$STAMP.png" "task119 step2b $tag" || echo "shot upload failed: $tag"
 }
 
+# OCR anh chup gan nhat (neu proot co tesseract). Tra ve text OCR
+# (rong neu khong co tesseract); dat OCR_OK=1 khi OCR dung duoc.
+OCR_OK=0
+ocr_shot() {
+  timeout -k 10 120 proot-distro login ubuntu -- bash -lc '
+if command -v tesseract >/dev/null 2>&1; then
+  echo OCR_AVAILABLE=1
+  tesseract /tmp/task119s2b-shot.png stdout 2>/dev/null
+else
+  echo OCR_AVAILABLE=0
+fi
+' 2>&1 | grep -v "proot warning"
+}
+
+# OCR vung tieu de chart (crop y 70-115, x 340-1010) de biet chart
+# nao dang o truoc truoc khi click nut dong.
+ocr_title_strip() {
+  timeout -k 10 120 proot-distro login ubuntu -- bash -lc '
+if command -v tesseract >/dev/null 2>&1 && command -v convert >/dev/null 2>&1; then
+  echo OCR_AVAILABLE=1
+  convert /tmp/task119s2b-shot.png -crop 670x45+340+70 +repage /tmp/task119s2b-strip.png 2>/dev/null
+  tesseract /tmp/task119s2b-strip.png stdout 2>/dev/null
+else
+  echo OCR_AVAILABLE=0
+fi
+' 2>&1 | grep -v "proot warning"
+}
+
+win_list() {
+  echo "--- X windows ($1) ---"
+  timeout -k 10 120 proot-distro login ubuntu -- bash -lc '
+export DISPLAY=:55
+for W in $(xdotool search --onlyvisible --name ".*" 2>/dev/null); do
+  echo "WIN $W [$(xdotool getwindowname "$W" 2>/dev/null)]"
+done
+' 2>&1 | grep -v "proot warning" | head -25
+}
+
 chr_dump() {
   echo "--- chr Default profile $1 ---"
   local n=0
@@ -124,7 +188,7 @@ sleep 1
 }
 
 attach_ea() {
-  echo "--- gan EA vao chart dang active (v239: khong click toggle cay) ---"
+  echo "--- gan EA vao chart dang active (v240: OCR phan biet hop thoai) ---"
   gui '
 xdotool mousemove 86 473 click 3; sleep 2
 echo ea-rightclick-sent
@@ -135,10 +199,25 @@ xdotool mousemove 155 487 click 1; sleep 3
 echo attach-menu-clicked
 '
   shot eaattachdlg
+  local ocr
+  ocr=$(ocr_shot)
+  echo "OCR_EAATTACHDLG_BEGIN"
+  echo "$ocr" | head -30
+  echo "OCR_EAATTACHDLG_END"
+  if echo "$ocr" | grep -q "OCR_AVAILABLE=1"; then OCR_OK=1; fi
+  if echo "$ocr" | grep -qi "instead"; then
+    echo "WRONG_TARGET: hop thoai xac nhan thay EA tren chart cu - click No (837,482)"
+    gui '
+xdotool mousemove 837 482 click 1; sleep 2
+echo replace-dialog-no-clicked
+'
+    return 2
+  fi
   gui '
 xdotool mousemove 917 648 click 1; sleep 3
 echo attach-ok-clicked
 '
+  return 0
 }
 
 wait_xau_ea() {
@@ -250,23 +329,40 @@ if [ "$AGE0" -ge 30 ] || [ "$EA0" != "0" ] || [ "$POS0" != "0" ] || { [ "$PEND0"
 fi
 echo "GATE0=PASS"
 
-echo "--- don dep hop thoai thua tu v238 (order dialog / Disclaimer / AI Assistant) ---"
+echo "--- don dep hop thoai thua (v240: No thay EA / X hop thoai lenh / AI Assistant) ---"
+win_list cleanup-before
 gui '
-xdotool key Escape; sleep 1
-xdotool key Escape; sleep 1
-echo cleanup-escape-sent
-'
-shot cleanup1
-gui '
+xdotool mousemove 837 482 click 1; sleep 1
+echo cleanup-no-clicked
 xdotool mousemove 872 635 click 1; sleep 1
+echo cleanup-disclaimer-cancel-clicked
+xdotool mousemove 1267 266 click 1; sleep 2
+echo cleanup-order-x-clicked
+for W in $(xdotool search --name "AI Assistant" 2>/dev/null); do xdotool windowclose "$W"; done
+sleep 1
+xdotool mousemove 1558 206 click 1; sleep 1
 xdotool key Escape; sleep 1
-xdotool mousemove 1555 205 click 1; sleep 1
-xdotool key Escape; sleep 1
-echo cleanup-cancel-close-sent
+echo cleanup-ai-close-sent
 '
-shot cleanup2
+shot cleanup3
+win_list cleanup-after
+OCR_CLEAN=$(ocr_shot)
+echo "OCR_CLEANUP_BEGIN"
+echo "$OCR_CLEAN" | head -30
+echo "OCR_CLEANUP_END"
+if echo "$OCR_CLEAN" | grep -q "OCR_AVAILABLE=1"; then
+  OCR_OK=1
+  if echo "$OCR_CLEAN" | grep -qi "Market Execution\|Do you really want\|Disclaimer"; then
+    echo "ABORT: don dep chua sach (hop thoai con mo theo OCR) - khong cham chart nao"
+    shot cleanupfail
+    finish 0
+  fi
+  echo "CLEANUP_OCR=PASS"
+else
+  echo "CLEANUP_OCR=UNAVAILABLE (khong co tesseract) - tiep tuc, cong xauopen/wait se chan"
+fi
 
-echo "--- mo chart XAUUSD: chuot phai dong XAUUSD -> Chart Window ---"
+echo "--- mo chart XAUUSD: chuot phai dong XAUUSD -> Chart Window (144,158) ---"
 gui '
 xdotool mousemove 80 105 click 1; sleep 1
 xdotool key Home; sleep 1
@@ -279,23 +375,49 @@ echo xau-rightclick-sent
 '
 shot ctxmenu
 gui '
-xdotool mousemove 170 134 click 1; sleep 4
-xdotool key Escape; sleep 1
+xdotool mousemove 144 158 click 1; sleep 4
 echo chart-window-clicked
 '
 sleep 3
 shot xauopen
+win_list xauopen
+OCR_OPEN=$(ocr_shot)
+echo "OCR_XAUOPEN_BEGIN"
+echo "$OCR_OPEN" | head -30
+echo "OCR_XAUOPEN_END"
+if echo "$OCR_OPEN" | grep -q "OCR_AVAILABLE=1"; then
+  OCR_OK=1
+  if echo "$OCR_OPEN" | grep -qi "Market Execution"; then
+    echo "ABORT: click Chart Window lai mo hop thoai dat lenh - dong hop thoai, dung, khong gan EA"
+    gui '
+xdotool mousemove 1267 266 click 1; sleep 2
+echo order-x-after-open-clicked
+'
+    shot chartopenfail
+    finish 0
+  fi
+  if ! echo "$OCR_OPEN" | grep -qi "XAUUSD,H1\|XAUUSD, H1"; then
+    echo "ABORT: OCR khong thay chart XAUUSD,H1 sau khi mo - dung, khong gan EA mu"
+    shot chartopenfail
+    finish 0
+  fi
+  echo "XAUOPEN_OCR=PASS"
+else
+  echo "XAUOPEN_OCR=UNAVAILABLE - tiep tuc, wait_xau_ea la cong cuoi"
+fi
 
-attach_ea
-if ! wait_xau_ea; then
-  echo "RETRY: EA chua sang XAUUSD - click tab XAUUSD (485,545) roi gan lai"
+ATTACH_RC=0
+attach_ea || ATTACH_RC=$?
+if [ "$ATTACH_RC" -eq 2 ] || ! wait_xau_ea; then
+  echo "RETRY: EA chua sang XAUUSD (attach_rc=$ATTACH_RC) - Ctrl+F6 doi chart active roi gan lai"
   gui '
-xdotool mousemove 485 545 click 1; sleep 2
-echo xau-tab-clicked
+xdotool mousemove 837 482 click 1; sleep 1
+xdotool key ctrl+F6; sleep 2
+echo chart-cycle-sent
 '
   shot xautab
-  attach_ea
-  if ! wait_xau_ea; then
+  attach_ea || ATTACH_RC=$?
+  if [ "$ATTACH_RC" -eq 2 ] || ! wait_xau_ea; then
     echo "ABORT: gan EA len XAUUSD hong 2 lan - giu nguyen EURUSD + EA, khong dong chart nao"
     shot attachfail
     AGEF=$(alive_age); echo "ALIVE_AGE_ATTACHFAIL=${AGEF}s"
@@ -306,12 +428,36 @@ fi
 echo "XAU_EA_CONFIRMED symbol=$(debug_symbol) alive=$(alive_age)s"
 shot xauattached
 
-echo "--- dong chart EURUSD ---"
-gui '
-xdotool mousemove 386 545 click 1; sleep 2
-echo eur-tab-clicked
+echo "--- dong chart EURUSD (v240: OCR vung tieu de truoc khi click X) ---"
+EUR_FRONT=0
+for TRY in 1 2 3; do
+  gui '
+xdotool mousemove 427 89 click 1; sleep 2
+echo eur-title-clicked
 '
-shot eurfront
+  shot eurfront
+  STRIP=$(ocr_title_strip)
+  echo "OCR_TITLE_STRIP try=$TRY BEGIN"
+  echo "$STRIP" | head -10
+  echo "OCR_TITLE_STRIP try=$TRY END"
+  if echo "$STRIP" | grep -q "OCR_AVAILABLE=1"; then
+    OCR_OK=1
+    if echo "$STRIP" | grep -qi "EURUSD"; then EUR_FRONT=1; break; fi
+    echo "EURUSD chua o truoc (try=$TRY) - Ctrl+F6 doi chart"
+    gui '
+xdotool key ctrl+F6; sleep 2
+echo chart-cycle-for-eur-sent
+'
+  else
+    echo "TITLE_OCR=UNAVAILABLE - click X theo toa do buoc 2a, kiem cuoi se chan"
+    EUR_FRONT=1; break
+  fi
+done
+if [ "$EUR_FRONT" -ne 1 ]; then
+  echo "ABORT: khong dua duoc EURUSD len truoc de dong an toan - EA da o XAUUSD, giu ca hai chart, DONE=0"
+  shot eurclosefail
+  finish 0
+fi
 gui '
 xdotool mousemove 960 92 click 1; sleep 3
 echo close-eurusd-sent
