@@ -14,7 +14,7 @@ sys.path.insert(0, "src")
 from diamondx10.data.mt5_bridge_adapter import MT5BridgeAdapter
 import datetime as dt
 cfg = json.load(open("phone-ta/config.json"))
-mt5 = MT5BridgeAdapter(secret=<redacted>("bridge_secret", ""))
+mt5 = MT5BridgeAdapter(secret=cfg["bridge_secret"] if "bridge_secret" in cfg else "")
 print("initialize:", mt5.initialize())
 print("account:", mt5.account_info())
 frm = dt.datetime(2026, 12, 16, tzinfo=dt.timezone.utc)
