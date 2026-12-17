@@ -1,0 +1,13 @@
+===== DX10 AGENT RUN 20261217-1120 =====
+2a943535 v210: Task 094 - khoi dong lai stack MT5, bridge chet sau khi tat may
+78ad5673 agent run 20261217-1112
+0a85b4fb task093 task093-20261217-1112.txt
+=== Task 094 stack revive 20261217-1121 2026-12-17T03:21:00Z ===
+--- S1 Xvfb ---
+Xvfb FAILED
+--- S2 supervisor (terminal + bridge same proot session) ---
+supervisor launched
+--- S3 wait bridge port 18812 ---
+port open after 60s
+--- S4 bridge diag ---
+autorun EXIT:124
