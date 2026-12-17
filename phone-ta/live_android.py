@@ -448,6 +448,37 @@ class Supervisor:
             self._schedule_restart(name, f"failed to start ({exc})")
             return False
 
+    def _agent_loop_watchdog(self):
+        """agent_loop (kenh GitHub VM<->phone) chet lang le khi
+        HyperOS giet tien trinh Termux nhan roi (2026-12-17: dung
+        sau 20:44, engine van song). Engine kiem tra heartbeat
+        cua agent_loop; qua 12 phut khong tuoi thi khoi dong lai
+        detached (setsid) de autorun restart engine khong giet
+        agent_loop theo."""
+        try:
+            import subprocess as _sp
+            hb = Path.home() / "dx10-agent-state" / "agent-heartbeat"
+            fresh = False
+            if hb.exists():
+                age = time.time() - hb.stat().st_mtime
+                fresh = age < 720
+            if fresh:
+                return
+            alive = _sp.run(["pgrep", "-f", "agent_loop.sh"],
+                            capture_output=True).returncode == 0
+            if alive:
+                return
+            root = Path(__file__).resolve().parent.parent
+            _sp.Popen(
+                ["bash", "-c",
+                 "setsid nohup bash phone-ta/agent_loop.sh "
+                 ">> \"$HOME/agent-loop-watchdog.log\" 2>&1 &"],
+                cwd=str(root))
+            self._write_log("[watchdog] agent_loop heartbeat stale "
+                            "— restarted detached")
+        except Exception:  # noqa: BLE001 — watchdog khong duoc giet engine
+            pass
+
     def run(self, max_runtime_s=None):
         """Supervise until Ctrl+C (return 0) or max_runtime_s."""
         started = self._clock()
@@ -461,6 +492,7 @@ class Supervisor:
                 if now - last_touch >= HEARTBEAT_TOUCH_S:
                     node_mode.touch()
                     last_touch = now
+                    self._agent_loop_watchdog()
                 for name, argv in self.components:
                     state = self._state[name]
                     proc = self._procs.get(name)

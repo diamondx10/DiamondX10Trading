@@ -13,6 +13,7 @@ STATE="$HOME/dx10-agent-state"
 mkdir -p "$STATE"
 echo "DX10 agent loop up $(date). Checking GitHub every 5 min."
 while true; do
+  date +%s > "$STATE/agent-heartbeat"
   git pull --ff-only >/dev/null 2>&1
   HASH=$(md5sum phone-ta/autorun.sh 2>/dev/null | cut -d' ' -f1)
   LAST=$(cat "$STATE/autorun.hash" 2>/dev/null || echo none)
