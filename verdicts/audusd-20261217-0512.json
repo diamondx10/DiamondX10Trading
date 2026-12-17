@@ -1,0 +1,127 @@
+{
+  "desk": "forex",
+  "analyst": "Yuling Pan",
+  "direction": "sell",
+  "confidence": 0.6,
+  "drivers": [
+    "Strategists say the Aussie resumes its slide despite the jobs surprise, against a weakening economy and a resurgent greenback (Bloomberg, 2026-12-17)",
+    "November jobs composition weak: employment +17,900 but full-time -41,800, hours -0.2%, trend +700 (ABS, 2026-12-17)",
+    "Fresh 17-month low at 0.6400 and softness below 0.6450 on the hawkish Fed (FXStreet, 2026-12-16)",
+    "NAB warns of further weakness with AUDUSD still below US64 cents (Yahoo Finance Australia, 2026-12-17)"
+  ],
+  "risks": [
+    "Unemployment fell to 4.8%, beating the 4.9% consensus, and AUDUSD moved away from June 2025 lows (Bloomberg/FXStreet, 2026-12-17)",
+    "Crowded hedge-fund bearish bets at 16-month lows raise squeeze risk on any dollar pullback (Hedgeweek, 2026-12-16)",
+    "Stale 24-firm consensus median of 0.705 sits about 9% above spot if US data turns (search, unverified-external)",
+    "RBA December minutes on 2026-12-22 could lean hawkish on persistent 4.9% CPI"
+  ],
+  "note": "Kathy (macro): Australia's November labour print landed at 08:30 SGT today and it is a soft beat, not a rebound. Unemployment eased to 4.8% from 4.9% with employment up 17,900, but full-time jobs fell 41,800, hours worked fell 0.2%, the trend gain was only 700, and the ABS flagged a lower-unemployment incoming rotation group (ABS via search, 2026-12-17). The RBA held at 4.85% on December 8-9 with October CPI at 4.9% y/y, while the Fed side still prices about 80% for a January hike (Reuters, 2026-12-17) - the policy-divergence wind stays against the Aussie. The Dallas Fed energy survey shows US producers no longer chasing higher prices, keeping crude supported and US inflation sticky at the margin (OilPrice, 2026-12-16). Mini-conclusion: bearish lean for AUDUSD, moderate; the single most important item is the weak composition under the better unemployment headline. Yumi (market): The market read the print the same way. Bloomberg reports unemployment unexpectedly fell despite five RBA hikes this year (2026-12-17), but its strategist follow-up says the Aussie is likely to resume its decline as the surprise is unlikely to drive a sustained rally against a weakening economy and a resurgent greenback (Bloomberg, 2026-12-17). FXStreet has AUDUSD moving away from June 2025 lows after the data but lacking follow-through (2026-12-17), and Yahoo Finance Australia has it edging higher yet still below US64 cents as NAB warns of further weakness (2026-12-17). The standing tape remains heavy: a fresh 17-month low at 0.6400 (FXStreet, 2026-12-16), softness below 0.6450 on the hawkish Fed (FXStreet, 2026-12-16), weak Chinese data (FXStreet, 2026-12-15) and hedge funds adding bearish bets at 16-month lows (Hedgeweek, 2026-12-16). The RBA's 36-tonne gold sale (WSJ/Bloomberg, 2026-12-15) is reserve redistribution, screened as neutral for AUDUSD. Mini-conclusion: bearish lean, moderate-to-strong; the single most important item is Bloomberg's resume-the-slide strategist read. Rich (recommendations): FOREX.com's technical outlook has AUD/USD plunging toward major support with bears facing a critical test, and Proactive ties the 12-month low to a slowdown clouding the rate outlook (2026-12-15). The FXEmpire RBA-gold-sale forecast piece is gold framing, flagged as noise for AUDUSD. Unverified-external note from search: the 24-firm consensus median still sits at 0.705, about 9% above spot, but it is stale - NAB now expects the Aussie weaker and lower for longer (0.67 end-2026, 0.64 low in Q3 2027) and CommBank sees a modest recovery to 0.68 before re-weakening to 0.66 by March 2027. Mini-conclusion: bearish lean, moderate; the single most important item is NAB's weaker-for-longer revision against a stale 0.705 consensus. Synthesis: SELL held, confidence raised to 0.60 (60%) from 0.55. Điểm hướng FA 0.296 (29.6%); the formula direction is sell with formula Độ tin cậy 0.64 (64%), and the team's call agrees. The score moved most on Bloomberg's resume-the-slide item (-2) and the 17-month-low and hawkish-Fed FXStreet items (-1 each), partly offset by the unemployment-fall headline (+1). Confidence rises one step because the Labour Force binary passed without the strong rebound that would have flipped the call - employment rose only 17,900 against about 25,000 expected with full-time jobs down 41,800 - and strategists confirmed the slide resumes, while the oversold stretch and crowded hedge-fund shorts keep the raise to one step. What would change the call: a reclaim of 0.6500-0.6550 with a softer US dollar flips toward neutral; a break below 0.6400 extends toward 0.6380. Spot about 0.6405 (TA SMA zone 0.6405; still below US64 cents on the morning prints).",
+  "created_utc": "2026-12-17T05:12:14+00:00",
+  "news_impacts": [
+    {
+      "news_id": "565a9bc328a243e39d0998be59d5ed69",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [OilPrice.com, 2026-12-16] Dallas Fed: America's oil patch is no longer chasing higher prices - producer restraint keeps crude supported and US inflation sticky at the margin, sustaining Fed-hike pricing against the Aussie - read: bearish, moderate.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c2a712fc9b5baf2fc52bf5ecd2dfc56d",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [Bloomberg, 2026-12-17] Aussie to resume slide despite jobs surprise, strategists say: the surprise drop in unemployment is unlikely to drive a sustained rally against a weakening economy and a resurgent greenback - the decisive post-print read - read: bearish, strong.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "62d90c5c3952cab2ef758e23d3906418",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Bloomberg, 2026-12-17] Australian unemployment unexpectedly falls despite RBA hikes, suggesting labour-market resilience after five increases this year - the bullish headline, tempered by weak composition - read: bullish, mild.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "313bf33e380439935eb057cfd2880bed",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Yumi] [FXStreet, 2026-12-17] Australian dollar moves away from June 2025 lows after jobs data but lacks follow-through - a capped bounce, no trend change - read: neutral.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "dc083b2d41955990606cdd9d6b031a7a",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Yahoo Finance Australia, 2026-12-17] Australian dollar edges higher but remains below US64 cents as NAB warns of further weakness - domestic bank framing stays against the Aussie - read: bearish, moderate.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "da1bf4128f0cb927008a0ab1aadfd88a",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FXStreet, 2026-12-16] 0.6400: AUD/USD makes a fresh 17-month low as the Australian dollar underperforms - the level structure stays broken - read: bearish, moderate.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "43e7f58cc94293a600116c8d05119b69",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FXStreet, 2026-12-16] Australian dollar softens below 0.6450 on hawkish Fed stance - policy divergence is the standing driver - read: bearish, moderate.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "0ea0f0ca052a0b2b9b64a90fa535944c",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Hedgeweek, 2026-12-16] Hedge funds increase bearish Australian dollar bets as the currency hits a 16-month low - positioning confirms the downtrend, with squeeze risk noted - read: bearish, moderate.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "0741dde70888261a420fe037445efbb3",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FXStreet, 2026-12-15] Australian dollar hovers near 13-month lows amid weak Chinese data - the China channel stays a headwind - read: bearish, moderate.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "b8fbc04fe16a683e22aeab289b31010e",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Yumi] [WSJ, 2026-12-15] Reserve Bank of Australia sells nearly half of its gold reserves - reserve redistribution prompted by currency weakness, screened as neutral for AUDUSD - read: neutral.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "435629a2ae04d277d40df9acfa39c3f9",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Rich] [FOREX.com, 2026-12-15] Australian dollar technical outlook: AUD/USD plunges toward major support, bears face a critical test - institutional technical framing stays defensive - read: bearish, moderate.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "64c46a86deb474627000f75e15702d8a",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Rich] [Proactive, 2026-12-15] Australian dollar hits a 12-month low as economic slowdown clouds the interest-rate outlook - slowdown framing undermines the RBA path - read: bearish, moderate.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "5ce697f104c39ec21107098981c119c6",
+      "impact": "neutral",
+      "direction": "neutral",
+      "confidence": 0.5,
+      "summary": "[Rich] [FXEmpire, 2026-12-15] Gold and silver forecast around the RBA 36-tonne gold sale - gold framing, flagged as noise for AUDUSD - read: neutral.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "AUDUSD"
+}
