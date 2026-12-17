@@ -1,0 +1,74 @@
+===== DX10 AGENT RUN 20261217-1610 =====
+cc5d6897 node heartbeat android-localhost active
+3092aeb4 v217: Task 101 - cai Termux:Boot bang lenh pm install
+1c876882 node heartbeat android-localhost active
+=== Task 101 20261217-1610 2026-12-17T08:10:50Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 49,
+uid=10297(u0_a297) gid=10297(u0_a297) groups=10297(u0_a297),3003(inet),9997(everybody),20297(u0_a297_cache),50297(all_a297) context=u:r:untrusted_app:s0:c41,c257,c512,c768
+-rw-------. 1 u0_a297 u0_a297 26000 Dec 17 14:28 /data/data/com.termux/files/home/com.termux.boot_1000.apk
+6f7cf9b94f539d3efd4af3544ff819947b49395275d8cfa7e5f80de14f3d9cf8  /data/data/com.termux/files/home/com.termux.boot_1000.apk
+--- pm install ---
+
+Exception occurred while executing 'install':
+java.lang.SecurityException: You either need MANAGE_USERS or CREATE_USERS permission to: query users
+	at com.android.server.pm.UserManagerService.checkCreateUsersPermission(UserManagerService.java:2714)
+	at com.android.server.pm.UserManagerService.getUsers(UserManagerService.java:879)
+	at com.miui.server.xspace.XSpaceManagerServiceImpl.getDefaultUserId(XSpaceManagerServiceImpl.java:849)
+	at com.android.server.pm.PackageManagerShellCommand$InstallParams.<init>(PackageManagerShellCommand.java:3056)
+	at com.android.server.pm.PackageManagerShellCommand$InstallParams.<init>(PackageManagerShellCommand.java:0)
+	at com.android.server.pm.PackageManagerShellCommand.makeInstallParams(PackageManagerShellCommand.java:3063)
+	at com.android.server.pm.PackageManagerShellCommand.runInstall(PackageManagerShellCommand.java:1427)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:221)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6334)
+	at android.os.Binder.shellCommand(Binder.java:1054)
+	at android.os.Binder.onTransact(Binder.java:882)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4313)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6318)
+	at android.os.Binder.execTransactInternal(Binder.java:1290)
+	at android.os.Binder.execTransact(Binder.java:1249)
+pm exit=255
+--- cmd package install-create (neu pm fail) ---
+session=2714
+
+Exception occurred while executing 'install-write':
+java.lang.SecurityException: Caller has no access to session 2714
+	at com.android.server.pm.PackageInstallerService.openSessionInternal(PackageInstallerService.java:1011)
+	at com.android.server.pm.PackageInstallerService.openSession(PackageInstallerService.java:985)
+	at com.android.server.pm.PackageManagerShellCommand.doWriteSplit(PackageManagerShellCommand.java:3639)
+	at com.android.server.pm.PackageManagerShellCommand.runInstallWrite(PackageManagerShellCommand.java:1603)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:236)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6334)
+	at android.os.Binder.shellCommand(Binder.java:1054)
+	at android.os.Binder.onTransact(Binder.java:882)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4313)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6318)
+	at android.os.Binder.execTransactInternal(Binder.java:1290)
+	at android.os.Binder.execTransact(Binder.java:1249)
+
+Exception occurred while executing 'install-commit':
+java.lang.SecurityException: Caller has no access to session 2714
+	at com.android.server.pm.PackageInstallerService.openSessionInternal(PackageInstallerService.java:1011)
+	at com.android.server.pm.PackageInstallerService.openSession(PackageInstallerService.java:985)
+	at com.android.server.pm.PackageManagerShellCommand.doCommitSession(PackageManagerShellCommand.java:3732)
+	at com.android.server.pm.PackageManagerShellCommand.runInstallCommit(PackageManagerShellCommand.java:1565)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:230)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6334)
+	at android.os.Binder.shellCommand(Binder.java:1054)
+	at android.os.Binder.onTransact(Binder.java:882)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4313)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6318)
+	at android.os.Binder.execTransactInternal(Binder.java:1290)
+	at android.os.Binder.execTransact(Binder.java:1249)
+--- ket qua ---
+TERMUX_BOOT_INSTALLED=0
+DONE=1
+UPLOADED: debug-logs/task101-20261217-1610.txt 34297e87
+autorun EXIT:0
