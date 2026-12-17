@@ -1,0 +1,143 @@
+{
+  "desk": "xauusd",
+  "analyst": "Yuling Pan",
+  "direction": "sell",
+  "confidence": 0.55,
+  "drivers": [
+    "Dollar index about 106.50-106.65, highest since March 2025, with about 80% January Fed-hike pricing (Reuters/FXStreet, 2026-12-17)",
+    "Gold's recovery stalls below $3,700/$3,705 with no follow-through buying into the European session (FXStreet, 2026-12-17)",
+    "Wednesday's 1.94% fall to a two-week low near $3,650-$3,665 on rising dollar and yields (USA Today/Reuters, 2026-12-16)",
+    "US retail sales control group +0.7% sustains the hiking path; no dovish relief (FXStreet, 2026-12-17)"
+  ],
+  "risks": [
+    "Bargain-hunting lifted spot 0.5% to $3,676.06 by 0300 GMT and futures to $3,695.40; the $3,650 shelf held again (Reuters, 2026-12-17)",
+    "ECB tonight: hawkish guidance on more hikes could pull the dollar back from its 21-month high and squeeze gold through $3,750 (Reuters, 2026-12-17)",
+    "BoE hike pricing pared to about 74% from over 80%, shrinking the dollar-supportive surprise (Reuters, 2026-12-17)",
+    "Bank end-2027 targets of $4,500-$5,000 keep a structural bid under dips, though revisions keep being cut (search, unverified-external)"
+  ],
+  "note": "Kathy (macro): The policy regime is unchanged and still hostile to gold. The dollar index hovers near its 21-month high of 106.65 at about 106.50 in European hours, Fed Vice Chair Bowman stressed on Wednesday that returning inflation to the 2% target remains the priority, and CME FedWatch pricing holds near an 80% January hike with a possible March follow-up (FXStreet, 2026-12-17; Reuters, 2026-12-17). US retail sales were unchanged in November after a revised +0.3% in October, with control-group sales up 0.7%, so the print sustains rather than softens the hiking path (FXStreet, 2026-12-17). Today's swing factors are the BoE decision at 20:00 SGT, where market hike pricing has pared back to about 74% from over 80% (Reuters, 2026-12-17), and the ECB at 21:15 SGT, where all 73 polled economists expect a hike to 2.75% and guidance decides the dollar leg. Mini-conclusion: bearish lean for gold, strong; the single most important item is the 80% January-hike pricing holding the dollar at a 21-month high into tonight's ECB binary. Yumi (gold market): Price is grinding, not reversing. Gold clings to fragile recovery gains below $3,700 into the European session, building on the overnight bounce from the two-week low without follow-through buying, with the $3,705 retracement overhead and $3,600 support below (FXStreet, 2026-12-17). Wednesday's 1.94% fall (USA Today, 2026-12-16) and the two-week-low print (Reuters, 2026-12-16) remain the dominant tape facts, and the RBA's sale of almost half its gold reserves (CNBC, 2026-12-15) dents the central-bank bid narrative at the margin. Screened as non-drivers: the undated Investing.com decline item (stale duplicate theme), the India price table, and mining-project items (Ivanhoe, Endeavour, Romania). Mini-conclusion: bearish lean, moderate; the single most important item is the capped bounce stalling below $3,700/$3,705. Rich (recommendations): Institutional framing stays defensive. Reuters frames Thursday's rebound as bargain-hunting inside a hawkish regime, spot +0.5% to $3,676.06 by 0300 GMT with futures at $3,695.40 (Reuters, 2026-12-17), while FOREX.com has a resilient dollar capping upside as Fed hikes loom and FXEmpire distrusts rallies while real yields stay high (2026-12-16/17). BMO's cut 2027 average to $3,875 (Mining.com, 2026-12-15) keeps the revision direction down. Unverified-external note from search: bank end-2027 targets still cluster at $4,500-$5,000 (JPMorgan $4,500 Q4 average Dec 7; Goldman $4,650 Nov 14; UBS $5,000 Dec 1) with every major house cutting since autumn, median about $4,625 — a structural bid under dips, not a near-term driver; the Times of India rupee price-prediction piece is content-farm noise, flagged and not scored. Mini-conclusion: bearish lean, mild-to-moderate; the single most important item is FOREX.com's capped-upside framing aligning with price action. Synthesis: SELL held from the 13:00 SGT verdict, confidence down one step to 0.55. No new bearish catalyst has landed since 13:00, the $3,650-$3,665 shelf has held again, spot has ground up to $3,681.55 and the 16:00 TA cycle shows the H1 trend up with ADX 29.5, so the bounce risk into tonight's BoE/ECB binary is higher than at midday even though the regime (dollar at a 21-month high, 80% January-hike pricing, 10-year yield near 4.91%) is unchanged. FA-SCORE-1 (shadow): Điểm hướng FA 0.287 (28.7%), formula direction SELL, formula Độ tin cậy 0.65 (65%) — formula and team agree on direction; Kathy's macro beat (0.250) and Yumi's gold-market beat (0.222) moved the score most, with Reuters' two-week-low print the single heaviest item. The team's 0.55 sits below the formula's 0.65 because the bounce risk into tonight's binary is a judgement the item scores do not carry. Dịch (Mai Hoa): quẻ Hỏa Lôi Phệ Hạp (số 21), hào động 6, quẻ biến Thuần Chấn (số 51) — biting through the obstruction at the top line, then thunder repeated: the $3,700-$3,705 barrier must be chewed through against dollar and yield resistance before gold can advance, and the doubled thunder warns of a sharp jolt around tonight's decisions while the sacrificial bowl stays unspilled, so the Dịch lean is balanced-waiting with bearish pressure, an advisory voice only. What would change the call: a sustained reclaim of $3,750 flips the verdict to neutral (hawkish ECB guidance tonight is the nearest catalyst), a close above $3,782-$3,790 challenges toward $3,800, while acceptance below $3,650 extends toward $3,639/$3,620 and $3,600. Spot $3,681.55 at the 16:01 SGT dump.",
+  "created_utc": "2026-12-17T08:12:50+00:00",
+  "news_impacts": [
+    {
+      "news_id": "bdcec16276ec7814edcff15cce53f168",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Kathy] [FXStreet, 2026-12-17] Silver gains over 2% to about $43.20 in European hours despite a stronger dollar and Fed-hike expectations; DXY hovers near the 21-month high of 106.65 at about 106.50, and Fed Vice Chair Bowman stressed returning inflation to the 2% target — the macro pressure on non-yielding metals stays intact even as silver bounces — bearish for gold, silver resilience caps the lean at -1.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "d186738a8b734f417503a4eaf92c368e",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [FXStreet, 2026-12-17] Gold clings to fragile recovery gains below $3,700 heading into the European session, lacking follow-through as the dollar pauses after its rally to the highest since March 2025; hawkish Fed expectations and Middle East tensions support the dollar and cap the metal, with $3,705 overhead and $3,600 support — a capped bounce, not a reversal — bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "26f194d4fabef0d713ae23370d0b9f0b",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.65,
+      "summary": "[Yumi] [Reuters, 2026-12-16] Gold dipped to a two-week low as the dollar and yields rose and Fed-hike concerns loomed — the price action that broke the $3,750 floor's defence — strongly bearish standing evidence.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "beaa2d378482858ed02c4cac20ff0c8c",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Kitco, 2026-12-16] Gold saw solid selling pressure following flat US retail sales — the print gave no dovish relief and sellers used it — bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "15acea4355a3640d46a15335430d9008",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Investing.com, 2026-12-17] Gold edges higher but a stronger dollar and Fed-hike bets limit upside — same capped-bounce read as FXStreet — bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "d661df32959a81926e031e5528d500dd",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [USA Today, 2026-12-16] Gold fell 1.94% on December 16 — Wednesday's slide quantified — bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "711409294d7ac3596a165d2a28f1302d",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [Yahoo Finance, 2026-12-15] Gold slides back to early-December prices — the early leg of the current drawdown — bearish standing context.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "4d556a2d4bae3732cb7fae9fde2e61e3",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Yumi] [CNBC, 2026-12-15] Australia's central bank sold almost half its gold reserves as US dollar strength weighs — a central-bank selling headline against the structural bid story — mildly bearish flow news.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "d1a5a1a3069d4145db3a507006b530d3",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Rich] [Reuters, 2026-12-17] Gold rebounds from the two-week low as markets assess the Fed rate outlook: spot rose 0.5% to $3,676.06 by 0300 GMT on bargain-hunting after Wednesday's lowest since December 2, US futures climbed 1.6% to $3,695.40, and traders see an 80% January-hike chance (CME FedWatch) — dip demand is real but framed inside the hawkish regime — mildly bullish near term.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "5c067de8f371c52767fca64d0ef82360",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Rich] [FOREX.com, 2026-12-17] Gold outlook: a resilient dollar caps XAU/USD upside as Fed hikes loom — institutional framing still sells rallies — bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "e30007abaffb1795cf61bd6acf2cfd2d",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Rich] [FOREX.com, 2026-12-16] XAU/USD under pressure as the dollar hits a 2026 high on weak global data — the dollar leg of the bearish case — bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "db79c62520982e967b50cc619676358c",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Rich] [FXEmpire, 2026-12-16] Gold rallies are not trusted while real yields stay high — expectations backdrop still defensive — bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "2eae6ee800890b281f24aa1736ffc011",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Rich] [FXEmpire, 2026-12-15] The dollar caps the rebound into the PPI test — older framing, still the standing expectations read — bearish.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "eac9c93a769806539b1064fb3955225e",
+      "impact": "negative",
+      "direction": "sell",
+      "confidence": 0.55,
+      "summary": "[Rich] [Mining.com, 2026-12-15] BMO slashes its 2027 gold forecast, now expecting an average of $3,875/oz next year — bank revisions keep moving down toward spot — bearish for expectations.",
+      "affected_symbol": null
+    },
+    {
+      "news_id": "c6a13ba9ae13bf5f40b6c6f8284ca59d",
+      "impact": "positive",
+      "direction": "buy",
+      "confidence": 0.55,
+      "summary": "[Rich] [Kitco, 2026-12-15] Gold remains the ultimate diversifier for 2027 but investors need patience (Robert Gottlieb) — long-horizon structural bid, explicitly not a near-term call — mildly bullish backdrop.",
+      "affected_symbol": null
+    }
+  ],
+  "symbol": "XAUUSD"
+}
