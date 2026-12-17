@@ -1,0 +1,36 @@
+{
+  "desk": "forex",
+  "symbol": "EURUSD",
+  "updated_utc": "2026-12-17T09:01:08.388028+00:00",
+  "cycle_time_utc": "2026-12-17T09:01:08.066049+00:00",
+  "stamp": "20261217-0901",
+  "indicators": {
+    "sma10": 1.069018,
+    "sma30": 1.068111,
+    "rsi": 78.07881773399275,
+    "adx": 16.233004795880895,
+    "atr_pct": 0.000526034712950608,
+    "h1_trend": null,
+    "d1_trend": null,
+    "d1_adx": null
+  },
+  "ta_signal": "SELL",
+  "ta_reason": "MR SELL: RSI (78.1) >= 70, deviation +3.36 ATR above SMA20 (1.06811)",
+  "fa": null,
+  "ai": null,
+  "gates": {
+    "kill_switch": false,
+    "session": true,
+    "market_closed": false,
+    "margin": null,
+    "trade_allowed": null
+  },
+  "decision": "BLOCKED-PROBE-OPEN",
+  "reason": "Probe tier: EURUSD already has an open position — one at a time",
+  "price": null,
+  "sl": null,
+  "tp": null,
+  "volume": null,
+  "risk_usd": null,
+  "pending_order_id": null
+}
