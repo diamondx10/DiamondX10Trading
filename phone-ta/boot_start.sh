@@ -1,0 +1,22 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# DX10 boot start (Task 098, 2026-12-17): chay khi dien thoai bat (Termux:Boot).
+# Khoi dong agent_loop + toan bo stack MT5/EA/engine. Idempotent: da chay thi bo qua.
+set +e
+cd "$HOME/DiamondX10Trading" || exit 1
+termux-wake-lock 2>/dev/null
+STAMP=$(date +%Y%m%d-%H%M)
+LOG="$HOME/boot-start-$STAMP.log"
+exec > >(tee -a "$LOG") 2>&1
+echo "=== DX10 boot start $STAMP $(date -u +%FT%TZ) ==="
+sleep 20
+
+echo "--- agent_loop ---"
+if pgrep -f "agent_loop.sh" >/dev/null; then echo "agent_loop alive"; else
+  setsid nohup bash phone-ta/agent_loop.sh > "$HOME/agent-loop-boot-$STAMP.log" 2>&1 &
+  echo "agent_loop started"
+fi
+
+echo "--- stack ---"
+bash phone-ta/task096_stack2.sh
+echo "BOOT DONE"
+true
