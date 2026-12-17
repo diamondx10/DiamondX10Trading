@@ -1,0 +1,55 @@
+=== Task 096 20261217-1207 2026-12-17T04:07:47Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 75,
+--- Xvfb in proot ---
+Xvfb started
+--- supervisor terminal+bridge (detached) ---
+supervisor launched
+--- wait bridge port ---
+port open after 60s
+--- diag (timeout 180) ---
+--- EA ---
+initialize: True
+order_check (EA): None
+order_send vol=0 (EA): None
+trade_allowed (AutoTrading): True
+EA alive age 31466s
+  Current serial number in output stream:  20
+attach-clicks-done
+EA NOT ALIVE after GUI attach — chụp màn hình để chẩn đoán
+shot-ok
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+[live-forex] The above exception was the direct cause of the following exception:
+[live-forex] 
+[live-forex] Traceback (most recent call last):
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 324, in _dispatch_request
+[live-forex]     res = self._HANDLERS[handler](self, *args)
+[live-forex]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\users\root\AppData\Local\Programs\Python\Python311\Lib\site-packages\rpyc\core\protocol.py", line 592, in _handle_call
+[live-forex]     return obj(*args, **dict(kwargs))
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 551, in exposed_history_deals_get
+[live-forex]     deals = self._call(
+[live-forex]             ^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 283, in _call
+[live-forex]     return getattr(self._mt5, name)(*args, **kwargs)
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex] SystemError: <built-in function history_deals_get> returned a result with an exception set
+[live-forex] ) — reconciling positions from bars.
+[live-forex] Latest price EURUSD: 1.06798
+[live-forex] Signal: HOLD — MR: RSI (66.3), deviation +0.78 ATR — no extreme to fade | patterns: 52 mau hinh tang, 87 mau hinh giam, 17 muc ho tro, 17 muc khang cu (score -0.26)
+[live-forex] HOLD signal — no order placed.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T04:15:41.859207+00:00",
+  "last_seen_utc": "2026-12-17T04:15:41.859207+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
