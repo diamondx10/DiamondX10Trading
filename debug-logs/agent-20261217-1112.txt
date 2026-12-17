@@ -1,0 +1,101 @@
+===== DX10 AGENT RUN 20261217-1112 =====
+1c87b6a5 v209: Task 093 - chan doan engine released sau khoi dong lai
+ff158c14 node heartbeat android-localhost released
+ee39d733 v208: Task 092 - khoi dong lai engine, TA chet 03:29 SGT
+=== Task 093 diagnose 20261217-1112 2026-12-17T03:12:51Z ===
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 28.0,
+  "voltage": 4102,
+  "current": -936000,
+  "current_average": -578000,
+  "percentage": 81,
+  "level": 81,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+--- processes ---
+u0_a297   9772  0.1  0.0 2151096 4668 pts/27   S     1970   0:00 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+u0_a297   9824  0.0  0.0 2151352 2264 pts/27   S     1970   0:00 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+--- node mode ---
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T01:26:33.777500+00:00",
+  "last_seen_utc": "2026-12-17T01:26:34.225682+00:00",
+  "kill_switch_engaged": false,
+  "mode": "released",
+  "engine_version": "0.1.0"
+}--- recent engine logs ---
+== /data/data/com.termux/files/home/live-android-revive.log
+nohup: ignoring input
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 01:26:33] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 01:26:33] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+live_android: bridge/MT5 health check FAILED — refusing to start live. bridge unreachable/auth failed: [Errno 111] Connection refused
+== /data/data/com.termux/files/home/live-android-20261216-1908.log
+[live-forex]     return obj(*args, **dict(kwargs))
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 551, in exposed_history_deals_get
+[live-forex]     deals = self._call(
+[live-forex]             ^^^^^^^^^^^
+[live-forex]   File "C:\bridge_server.py", line 283, in _call
+[live-forex]     return getattr(self._mt5, name)(*args, **kwargs)
+[live-forex]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[live-forex] SystemError: <built-in function history_deals_get> returned a result with an exception set
+[live-forex] ) — reconciling positions from bars.
+[live-forex] Latest price AUDUSD: 0.63874
+[live-forex] Signal: HOLD — ADX(14) (37.6) > mr_adx_max 25 — trending market, mean reversion stands aside | patterns: 48 mau hinh tang, 84 mau hinh giam, 16 muc ho tro, 20 muc khang cu (score -0.28)
+[live-forex] HOLD signal — no order placed.
+[live-forex] Cycle forex M15: 0 DEMO orders, 0 recommendations awaiting confirmation, 0 blocked, 0 errors.
+[live-forex] Waiting 833s until the next M15 bar boundary...
+[listener] WARNING listener: could not fetch updates from Telegram — retrying in 5s.
+[listener] Telegram listener reconnected after 1 failed poll(s).
+[verdict-watch] Verdict pulled: desk EURUSD — direction neutral (confidence 0.55) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/eurusd-latest.json
+[verdict-watch] Verdict pulled: desk AUDUSD — direction sell (confidence 0.55) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/audusd-latest.json
+[verdict-watch] Verdict pulled: desk XAUUSD — direction sell (confidence 0.6) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/xauusd-latest.json
+[verdict-watch] Verdict-watch: next pull at 2026-12-16 19:23 UTC
+[verdict-watch] Verdict pulled: desk EURUSD — direction neutral (confidence 0.55) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/eurusd-latest.json
+[verdict-watch] Verdict pulled: desk AUDUSD — direction sell (confidence 0.55) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/audusd-latest.json
+[verdict-watch] Verdict pulled: desk XAUUSD — direction sell (confidence 0.6) — from /data/data/com.termux/files/home/DiamondX10Trading/verdicts/xauusd-latest.json
+[verdict-watch] Verdict-watch: next pull at 2026-12-16 19:36 UTC
+--- bridge check ---
+initialize attempt 1: [Errno 111] Connection refused
+initialize attempt 2: [Errno 111] Connection refused
+initialize attempt 3: [Errno 111] Connection refused
+initialize attempt 4: [Errno 111] Connection refused
+initialize attempt 5: [Errno 111] Connection refused
+initialize attempt 6: [Errno 111] Connection refused
+initialize attempt 7: [Errno 111] Connection refused
+initialize attempt 8: [Errno 111] Connection refused
+initialize attempt 9: [Errno 111] Connection refused
+initialize attempt 10: [Errno 111] Connection refused
+initialize attempt 11: [Errno 111] Connection refused
+initialize attempt 12: [Errno 111] Connection refused
+initialize: False
+engine not running - relaunch
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 03:14:54] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 03:14:54] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+live_android: bridge/MT5 health check FAILED — refusing to start live. bridge unreachable/auth failed: [Errno 111] Connection refused
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T01:26:33.777500+00:00",
+  "last_seen_utc": "2026-12-17T01:26:34.225682+00:00",
+  "kill_switch_engaged": false,
+  "mode": "released",
+  "engine_version": "0.1.0"
+}LISTENER DOWN
+DONE=1
+UPLOADED: debug-logs/task093-20261217-1112.txt 0a85b4fb
+autorun EXIT:0
