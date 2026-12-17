@@ -1,0 +1,26 @@
+===== DX10 AGENT RUN 20261217-1615 =====
+0beccc8a node heartbeat android-localhost active
+4a856d56 ta sync XAUUSD 20261217-0815: HOLD HELD
+c3e95fba ta sync xauusd 20261217-0815: HOLD HELD
+=== Task 102 20261217-1615 2026-12-17T08:15:59Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 48,
+--- su test ---
+No su program found on this device. Termux
+does not supply tools for rooting, see e.g.
+http://www.androidcentral.com/root for
+information about rooting Android.
+su exit=1
+--- su pm install ---
+No su program found on this device. Termux
+does not supply tools for rooting, see e.g.
+http://www.androidcentral.com/root for
+information about rooting Android.
+su pm exit=1
+--- ket qua ---
+TERMUX_BOOT_INSTALLED=0
+DONE=1
+UPLOAD FAILED: HTTP Error 409: Conflict
+upload failed: task102-20261217-1615.txt
+autorun EXIT:0
