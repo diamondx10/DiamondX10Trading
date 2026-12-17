@@ -1,0 +1,195 @@
+=== Task 119 v243 20261218-020853 2026-12-17T18:08:53Z ===
+LOCK: flock OK
+=== Task 119 v243 20261218-020853 2026-12-17T18:08:53Z ===
+LOCK: mot lan chay v243 khac dang hoat dong - thoat ngay
+DONE=0
+alive truoc: 0s; debug: init timer_ok=1 err=0 last_id=a42f952771a64e958cf210b56b5b0e87 symbol=EURUSD
+TITLE truoc: 
+--- CPU BEFORE ---
+0.12 0.07 0.02 2/165 765
+ 02:08:59 up  7:13,  load average: 15.19, 15.49, 15.72
+--- chr Default BEFORE ---
+DEFAULT_DIRS=2
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default
+CHR_FILES=['chart01.chr', 'chart02.chr']
+CHR chart01.chr bytes=3728 codec=utf-16 symbol=['EURUSD'] period=['14'] expertDX10=True head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+CHR chart02.chr bytes=2078 codec=utf-16 symbol=['AUDCAD'] period=[] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d0030000d000a00
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default
+CHR_FILES=['chart01.chr', 'chart02.chr', 'chart03.chr', 'chart04.chr']
+CHR chart01.chr bytes=2766 codec=utf-16 symbol=['EURUSD'] period=['14'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+CHR chart02.chr bytes=2766 codec=utf-16 symbol=['USDCHF'] period=['14'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+CHR chart03.chr bytes=3174 codec=utf-16 symbol=['GBPUSD'] period=['14'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+CHR chart04.chr bytes=3050 codec=utf-16 symbol=['USDJPY'] period=[] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+-rw-r--r--+ 1 root root 113720 Dec 17 18:09 /tmp/task119v243-shot.png
+UPLOADED: debug-logs/task119v243-before-20261218-020853.png 7857ab09
+--- GATE0: bridge pre-check ---
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: namespace(id='5a5a31213e27491aa4e07826aafe2054', retcode=0, deal=0, order=0, volume=0.01, price=3713.28, margin=74.27, margin_free=9924.14, balance=9998.41, equity=9998.41, comment='Done')
+EA_CHECK_RETCODE=0
+PENDING= None
+GATE_INPUT positions=0 pending=[None]
+GATE0=PASS
+--- dung supervisor + terminal + bridge (hop thoai treo chet theo terminal) ---
+proot info: vpid 1: terminated with signal 15
+--- sua profile Default: 1 chart XAUUSD,H1 ---
+British Pound
+Default
+Euro
+Market Overview
+backup ok: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default
+backup ok: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default
+DEFAULT_DIRS=2
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default
+CHR_FILES=['chart01.chr', 'chart02.chr']
+CHR chart01.chr bytes=3728 codec=utf-16 symbol=['EURUSD'] period=['14'] expertDX10=True head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+CHR chart02.chr bytes=2078 codec=utf-16 symbol=['AUDCAD'] period=[] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d0030000d000a00
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default
+CHR_FILES=['chart01.chr', 'chart02.chr', 'chart03.chr', 'chart04.chr']
+CHR chart01.chr bytes=2766 codec=utf-16 symbol=['EURUSD'] period=['14'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+CHR chart02.chr bytes=2766 codec=utf-16 symbol=['USDCHF'] period=['14'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+CHR chart03.chr bytes=3174 codec=utf-16 symbol=['GBPUSD'] period=['14'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+CHR chart04.chr bytes=3050 codec=utf-16 symbol=['USDJPY'] period=[] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+EDIT /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default: src=chart01.chr codec=utf-16 symbol_before=['EURUSD'] period_before=['14'] expertDX10=True
+HEAD600=<chart>  | id=128968168864101562  | symbol=EURUSD  | description=Euro vs United States Dollar  | period_type=1  | period_size=1  | digits=5  | tick_size=0.000000  | position_time=1796864400  | scale_fix=0  | scale_fixed_min=1.065300  | scale_fixed_max=1.091600  | scale_fix11=0  | scale_bar=0  | scale_bar_val=0.000000  | scale=4  | mode=1  | fore=0  | grid=1  | volume=0  | scroll=1  | shift=0  | shift_size=19.713262  | fixed_pos=0.000000  | ticker=1  | ohlc=0  | one_click=1  | one_click_btn=1  | bidline=1  | askline=0  | lastline=0  | days=0  | descriptions=0  | tradelines=1  | tradehistory=1  | window_left=0  | window_top=0  | window_right=621  | window_bottom=230  | wi
+REPLACED symbol=1 period=1 expert_removed=1
+VERIFY_TMP symbol=['XAUUSD'] period=['16385'] expertDX10=False
+REMOVED chart02.chr
+AFTER /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default: files=['chart01.chr'] symbol=['XAUUSD'] period=['16385']
+EDIT /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default: src=chart01.chr codec=utf-16 symbol_before=['EURUSD'] period_before=['14'] expertDX10=False
+HEAD600=<chart>  | id=128968168864101562  | symbol=EURUSD  | period_type=1  | period_size=1  | digits=5  | tick_size=0.000000  | position_time=1249992000  | scale_fix=0  | scale_fixed_min=1.403700  | scale_fixed_max=1.441400  | scale_fix11=0  | scale_bar=0  | scale_bar_val=0.000000  | scale=4  | mode=1  | fore=0  | grid=1  | volume=0  | scroll=1  | shift=0  | shift_size=20.000000  | fixed_pos=0.000000  | ohlc=0  | bidline=1  | askline=0  | lastline=0  | days=0  | descriptions=0  | one_click=1  | window_type=1  | background_color=0  | foreground_color=16777215  | barup_color=65280  | bardown_color=65280  | bullcandle_color=0  | bearcandle_color=16777215  | chartline_color=65
+REPLACED symbol=1 period=1 expert_removed=0
+VERIFY_TMP symbol=['XAUUSD'] period=['16385'] expertDX10=False
+REMOVED chart02.chr
+REMOVED chart03.chr
+REMOVED chart04.chr
+AFTER /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default: files=['chart01.chr'] symbol=['XAUUSD'] period=['16385']
+CHR_EDIT_OK=1
+CHR_EDIT_RC=0
+--- chr Default AFTER EDIT ---
+DEFAULT_DIRS=2
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default
+CHR_FILES=['chart01.chr']
+CHR chart01.chr bytes=3542 codec=utf-16 symbol=['XAUUSD'] period=['16385'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default
+CHR_FILES=['chart01.chr']
+CHR chart01.chr bytes=2772 codec=utf-16 symbol=['XAUUSD'] period=['16385'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+--- khoi dong lai stack (task096) ---
+=== Task 096 20261218-0209 2026-12-17T18:09:18Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 36,
+--- Xvfb in proot ---
+Xvfb alive
+--- supervisor terminal+bridge (detached) ---
+supervisor launched
+--- wait bridge port ---
+port open after 70s
+--- diag (timeout 180) ---
+--- EA ---
+EA alive age 433s
+  Current serial number in output stream:  18
+attach-clicks-done
+EA NOT ALIVE after GUI attach — chụp màn hình để chẩn đoán
+shot-ok
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T15:07:09.021681+00:00",
+  "last_seen_utc": "2026-12-17T18:15:00.004622+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
+UPLOADED: debug-logs/task096-20261218-0209.txt 242c60b6
+--- X windows (after-restart) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd]
+WIN 12582941 [DX10Exec 1.00 (XAUUSD,H1)]
+TITLE sau restart: 
+active sau restart: 
+WARN: active khong phai XAUUSD sau restart - thu Ctrl+F6 xoay chart
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+ctrl-f6-sent
+cycle try=1 active=
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+ctrl-f6-sent
+cycle try=2 active=
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+ctrl-f6-sent
+cycle try=3 active=
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  8 (X_MapWindow)
+  Resource id in failed request:  0x0
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+ctrl-f6-sent
+cycle try=4 active=
+-rw-r--r--+ 1 root root 98411 Dec 17 18:18 /tmp/task119v243-shot.png
+UPLOADED: debug-logs/task119v243-afterrestart-20261218-020853.png 91629ddc
+confirm_xau_ea read=1 symbol=EURUSD alive=547s
+--- gan EA GUI len XAUUSD (attach_ea cong tieu de) ---
+attach_ea active=
+attach_ea: active khong phai XAUUSD - khong gan
+attach_rc=2
+confirm_xau_ea read=1 symbol=EURUSD alive=548s
+RETRY gan EA lan 2: symbol=EURUSD alive=548s active=
+attach_ea active=
+attach_ea: active khong phai XAUUSD - khong gan
+attach_rc2=2
+confirm_xau_ea read=1 symbol=EURUSD alive=550s
+EA chua xac nhan XAUUSD: symbol=EURUSD alive=550s active=
+--- EA khong alive: khoi phuc bang ea_attach_gui.sh ---
+  Current serial number in output stream:  18
+attach-clicks-done
+EA alive (heartbeat fresh)
+init timer_ok=1 err=0 last_id=5a5a31213e27491aa4e07826aafe2054 symbol=XAUUSDalive sau khoi phuc: 1s; debug: init timer_ok=1 err=0 last_id=5a5a31213e27491aa4e07826aafe2054 symbol=XAUUSD
+confirm_xau_ea read=1 symbol=XAUUSD alive=0s
+confirm_xau_ea read=2 symbol=XAUUSD alive=1s
+confirm_xau_ea read=3 symbol=XAUUSD alive=0s
+--- ea_check XAUUSD (post) ---
+initialize: True
+POSITIONS_COUNT=0
+positions: []
+order_check XAUUSD: namespace(id='19348cd1e8824dfb929a7b01796788f7', retcode=0, deal=0, order=0, volume=0.01, price=3713.77, margin=74.28, margin_free=9924.13, balance=9998.41, equity=9998.41, comment='Done')
+EA_CHECK_RETCODE=0
+POST_INPUT ea_check=0 positions=0 ea_ok=1
+--- cho 60s do CPU sau ---
+--- CPU AFTER ---
+0.12 0.07 0.02 2/165 765
+ 02:20:26 up  7:24,  load average: 16.29, 15.97, 15.83
+alive cuoi: 1s; debug: init timer_ok=1 err=0 last_id=5a5a31213e27491aa4e07826aafe2054 symbol=XAUUSD
+TITLE cuoi: 
+--- X windows (final) ---
+WIN 543 []
+WIN 12582915 [510370736 - FTMO-Server - Hedge - FTMO Global Markets Ltd]
+--- chr Default FINAL ---
+DEFAULT_DIRS=2
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Profiles/Charts/Default
+CHR_FILES=['chart01.chr']
+CHR chart01.chr bytes=3542 codec=utf-16 symbol=['XAUUSD'] period=['16385'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+DIR /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/Profiles/Charts/Default
+CHR_FILES=['chart01.chr']
+CHR chart01.chr bytes=2772 codec=utf-16 symbol=['XAUUSD'] period=['16385'] expertDX10=False head32=fffe3c00630068006100720074003e000d000a00690064003d00310032003800
+-rw-r--r--+ 1 root root 92600 Dec 17 18:20 /tmp/task119v243-shot.png
+UPLOADED: debug-logs/task119v243-after-20261218-020853.png 178a070e
+VERDICT v243 FAIL: ea_ok=1 ea_check=0 positions=0 active= symbol=XAUUSD alive=0s
+DONE=0
