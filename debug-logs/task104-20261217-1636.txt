@@ -1,0 +1,10 @@
+=== Task 104 20261217-1636 2026-12-17T08:36:18Z ===
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "percentage": 44,
+-rw-rw----. 1 root everybody 26000 Dec 17 16:36 /sdcard/Download/com.termux.boot_1000.apk
+6f7cf9b94f539d3efd4af3544ff819947b49395275d8cfa7e5f80de14f3d9cf8  /sdcard/Download/com.termux.boot_1000.apk
+--- mo trinh cai dat ---
+Starting: Intent { act=android.intent.action.VIEW dat=file:///... typ=application/vnd.android.package-archive flg=0x1 }
+TERMUX_BOOT_INSTALLED=0 (cho ong chu bam Cai dat; APK nam o Download)
+DONE=1
