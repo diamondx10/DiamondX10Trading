@@ -1,25 +1,41 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 119 buoc 2b (2026-12-18, v238): mo chart XAUUSD, chuyen EA
+# Task 119 buoc 2b (2026-12-18, v239): mo chart XAUUSD, chuyen EA
 # DX10Exec tu EURUSD sang XAUUSD, roi dong chart EURUSD. Ket qua
 # cuoi: MT5 chi con 1 chart XAUUSD mang DX10Exec.
 #
-# Buoc 2a (task119s2-20261218-0103, DONE=1) da dong GBPUSD/USDCHF/
-# USDJPY, giu EURUSD + EA, va chup Market Watch 3 trang. Toa do do
-# tu anh buoc 2a (1600x900, DISPLAY :55, do pixel truc tiep):
-#   Dong XAUUSD trong Market Watch: trang Page_Down (anh mvmid),
-#     hang dau y=111..129, cot Symbol x=0..137 -> tam (80,120).
-#     Script lap lai dung chuoi phim cua buoc 2a: click Market
-#     Watch (80,105) -> Home -> Page_Down -> nhap dup (80,120).
-#   Tab chart (anh before buoc 2a): EURUSD 365..444 -> (386,545);
-#     tab thu hai 444..526 -> XAUUSD (485,545) khi chi co 2 chart.
-#   Nut dong [X] cua cua so chart EURUSD: (960,92).
-#   Day click gan EA da kiem chung (ea_attach_gui.sh): mo cay
-#     Navigator (13,401) -> chuot phai DX10Exec (86,473) ->
-#     Attach to Chart (155,487) -> OK (917,648). KHONG goi
-#     ea_attach_gui.sh o day: script do thoat som khi EA con song
-#     ("EA already alive") nen se khong gan EA len chart XAUUSD
-#     trong luc EA EURUSD van song. Chi dung ea_attach_gui.sh de
-#     khoi phuc khi alive da cu sau khi dong EURUSD.
+# v239 sua loi v238 (log task119s2b-20261218-0110, DONE=0 attachfail):
+#   1. Nhap dup dong XAUUSD trong Market Watch MO HOP THOAI DAT LENH
+#      (anh xauopen/mw), khong mo chart. v239 mo chart bang chuot
+#      phai dong XAUUSD -> "Chart Window" (muc dau menu, click
+#      (170,134); anh ctxmenu chup lai de kiem chung).
+#   2. Home -> Page_Down cuon XAUUSD khoi hang dau (anh mw: hang dau
+#      thanh AUDCAD). Anh before-0110: XAUUSD la hang dau o vi tri
+#      Home. v239: click Market Watch (80,105) -> Home (KHONG
+#      Page_Down) -> chuot phai (80,120).
+#   3. Hai lan chay chong nhau (2 header 17:10:13Z va 17:10:31Z
+#      trong cung log, click xen ke). v239 them khoa chay don
+#      (flock, fallback mkdir lockdir): lan chay thu hai thoat ngay.
+#   4. Click gan EA khi hop thoai dat lenh con mo da trung menu
+#      "One Click Trading" (trang Disclaimer, anh xautab/attachfail)
+#      va mo cua so "AI Assistant: MQL5\Experts". v239 don dep truoc
+#      khi mo chart: Escape x2 -> Cancel Disclaimer (872,635) ->
+#      Escape -> dong AI Assistant (1555,205), chup cleanup1/2.
+#      TUYET DOI khong click (917,648) khi hop thoai dat lenh con mo
+#      (gan nut "I Accept these Terms and Conditions").
+#   5. Click mo cay Navigator (13,401) la nut toggle: cay da mo san
+#      (anh before/xautab: DX10Exec hien o hang y~470) nen click nua
+#      se dong cay, lech hang. v239 bo click toggle, chuot phai thang
+#      DX10Exec (86,473), chup eamenu, click Attach to Chart
+#      (155,487), chup eaattachdlg, OK (917,648).
+#   6. cpu_sample: "top | grep | tail" bi broken pipe, mat dong top.
+#      v239 ghi top ra file roi grep.
+#
+# Toa do giu nguyen tu v238/buoc 2a (1600x900, DISPLAY :55):
+#   Tab chart: EURUSD (386,545); tab thu hai XAUUSD (485,545).
+#   Nut dong [X] cua so chart EURUSD: (960,92).
+#   KHONG goi ea_attach_gui.sh de gan EA len XAUUSD: script do thoat
+#   som khi EA con song ("EA already alive"). Chi dung de khoi phuc
+#   khi alive da cu sau khi dong EURUSD.
 #
 # An toan: cong dau vao alive<30s + ea_check XAUUSD retcode 0 +
 # POSITIONS_COUNT=0 + PENDING (ta/XAUUSD-latest.json
@@ -34,7 +50,24 @@ termux-wake-lock 2>/dev/null
 STAMP=$(date +%Y%m%d-%H%M)
 LOG="$HOME/task119s2b-$STAMP.log"
 exec > >(tee -a "$LOG") 2>&1
-echo "=== Task 119 step2b $STAMP $(date -u +%FT%TZ) ==="
+echo "=== Task 119 step2b $STAMP $(date -u +%FT%TZ) v239 ==="
+# Khoa chay don: agent_loop 5 phut/lan co the chay autorun lan thu
+# hai khi lan truoc chua xong (loi v238: 2 lan chay xen ke).
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$HOME/task119s2b.lock"
+  if ! flock -n 9; then
+    echo "LOCK: mot lan chay step2b khac dang hoat dong - thoat ngay, khong cham GUI"
+    exit 0
+  fi
+  echo "LOCK: flock OK"
+else
+  if ! mkdir "$HOME/task119s2b.lockdir" 2>/dev/null; then
+    echo "LOCK: lockdir ton tai - mot lan chay khac dang hoat dong, thoat ngay"
+    exit 0
+  fi
+  trap 'rmdir "$HOME/task119s2b.lockdir" 2>/dev/null' EXIT
+  echo "LOCK: mkdir lockdir OK"
+fi
 UP() { python3 phone-ta/gh_upload.py "$1" "debug-logs/$2" "task119 $2" || echo "upload failed: $2"; }
 ROOTFS="$PREFIX/var/lib/proot-distro/containers/ubuntu/rootfs"
 FILES="$ROOTFS/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files"
@@ -77,7 +110,7 @@ chr_dump() {
 
 cpu_sample() {
   echo "--- CPU $1 ---"
-  timeout -k 10 120 proot-distro login ubuntu -- bash -lc 'top -b -n 2 -d 4 -w 200 2>/dev/null | grep -E "terminal64.exe|wineserver|Xvfb" | tail -3; cat /proc/loadavg' 2>&1 | grep -v "proot warning"
+  timeout -k 10 120 proot-distro login ubuntu -- bash -lc 'top -b -n 2 -d 4 -w 200 > /tmp/task119s2b-top.txt 2>/dev/null; grep -E "terminal64.exe|wineserver|Xvfb" /tmp/task119s2b-top.txt | tail -3; cat /proc/loadavg' 2>&1 | grep -v "proot warning"
 }
 
 gui() {
@@ -91,13 +124,20 @@ sleep 1
 }
 
 attach_ea() {
-  echo "--- gan EA vao chart dang active (day click da kiem chung) ---"
+  echo "--- gan EA vao chart dang active (v239: khong click toggle cay) ---"
   gui '
-xdotool mousemove 13 401 click 1; sleep 2
 xdotool mousemove 86 473 click 3; sleep 2
+echo ea-rightclick-sent
+'
+  shot eamenu
+  gui '
 xdotool mousemove 155 487 click 1; sleep 3
+echo attach-menu-clicked
+'
+  shot eaattachdlg
+  gui '
 xdotool mousemove 917 648 click 1; sleep 3
-echo attach-clicks-done
+echo attach-ok-clicked
 '
 }
 
@@ -210,24 +250,41 @@ if [ "$AGE0" -ge 30 ] || [ "$EA0" != "0" ] || [ "$POS0" != "0" ] || { [ "$PEND0"
 fi
 echo "GATE0=PASS"
 
-echo "--- mo chart XAUUSD tu Market Watch ---"
+echo "--- don dep hop thoai thua tu v238 (order dialog / Disclaimer / AI Assistant) ---"
+gui '
+xdotool key Escape; sleep 1
+xdotool key Escape; sleep 1
+echo cleanup-escape-sent
+'
+shot cleanup1
+gui '
+xdotool mousemove 872 635 click 1; sleep 1
+xdotool key Escape; sleep 1
+xdotool mousemove 1555 205 click 1; sleep 1
+xdotool key Escape; sleep 1
+echo cleanup-cancel-close-sent
+'
+shot cleanup2
+
+echo "--- mo chart XAUUSD: chuot phai dong XAUUSD -> Chart Window ---"
 gui '
 xdotool mousemove 80 105 click 1; sleep 1
 xdotool key Home; sleep 1
-xdotool key Page_Down; sleep 1
-echo mw-pagedown-done
+echo mw-home-done
 '
 shot mw
 gui '
-xdotool mousemove 80 120 click --repeat 2 --delay 150 1; sleep 5
-echo xau-dblclick-sent
+xdotool mousemove 80 120 click 3; sleep 2
+echo xau-rightclick-sent
 '
-sleep 5
-shot xauopen
+shot ctxmenu
 gui '
+xdotool mousemove 170 134 click 1; sleep 4
 xdotool key Escape; sleep 1
-echo escape-sent
+echo chart-window-clicked
 '
+sleep 3
+shot xauopen
 
 attach_ea
 if ! wait_xau_ea; then
