@@ -559,6 +559,18 @@ def format_symbol_section(record, *, header=True):
     return "\n".join(lines)
 
 
+def _stamp_minutes(record):
+    """Stamp chu ky (YYYYMMDD-HHMM UTC) -> phut tuyet doi, hoac
+    None neu khong doc duoc."""
+    try:
+        stamp = str((record or {}).get("stamp") or "")
+        day, hhmm = stamp.split("-")
+        return (int(day) * 1440 + int(hhmm[:2]) * 60
+                + int(hhmm[2:4]))
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def format_combined_ta_post(records):
     """Tin TA tong hop 1 chu ky: XAUUSD hien mac dinh, cac symbol
     con lai trong blockquote mo rong (Telegram: bam de xem).
@@ -571,11 +583,19 @@ def format_combined_ta_post(records):
     lines.append(format_symbol_section(xau, header=False)
                  .replace("Tín hiệu:", "<b>XAUUSD</b> \u00b7 Tín hiệu:",
                           1))
+    xau_min = _stamp_minutes(xau)
     for symbol in COMBINED_ORDER:
         if symbol in COMBINED_VISIBLE:
             continue
         record = records.get(symbol)
         if not isinstance(record, dict):
+            continue
+        # Chi dua symbol cung chu ky tuoi: ban ghi cu hon XAUUSD
+        # qua 20 phut la du lieu chet (vd desk da tat) — bo qua
+        # (ong chu 2026-12-17: Aura chi XAUUSD).
+        rec_min = _stamp_minutes(record)
+        if (xau_min is not None and rec_min is not None
+                and xau_min - rec_min > 20):
             continue
         lines.append("")
         lines.append("<blockquote expandable>")
