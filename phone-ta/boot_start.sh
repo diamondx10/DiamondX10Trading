@@ -6,6 +6,8 @@ echo "$(date -u +%FT%TZ) boot invoked" >> "$HOME/dx10-boot-invoked.log" 2>/dev/n
 for i in 1 2 3 4 5 6; do cd "$HOME/DiamondX10Trading" && break; sleep 10; done
 cd "$HOME/DiamondX10Trading" || exit 1
 termux-wake-lock 2>/dev/null
+# SSH server cho mang noi bo Tailscale (2026-12-19)
+pgrep -x sshd >/dev/null 2>&1 || sshd 2>/dev/null || true
 STAMP=$(date +%Y%m%d-%H%M)
 LOG="$HOME/boot-start-$STAMP.log"
 exec > >(tee -a "$LOG") 2>&1
