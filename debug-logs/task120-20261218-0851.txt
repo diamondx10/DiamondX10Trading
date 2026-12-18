@@ -1,0 +1,59 @@
+=== Task 120 20261218-0851 ===
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 30.0,
+  "voltage": 3846,
+  "current": 232000,
+  "current_average": 386000,
+  "percentage": 23,
+  "level": 23,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+=== Task 120 20261218-0851 ===
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 30.0,
+  "voltage": 3846,
+  "current": 88000,
+  "current_average": 372000,
+  "percentage": 23,
+  "level": 23,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+--- sau 60s ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 30.0,
+  "voltage": 3840,
+  "current": 77000,
+  "current_average": 353000,
+  "percentage": 23,
+  "level": 23,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+alive age: 0s
+init timer_ok=1 err=0 last_id=5a5a31213e27491aa4e07826aafe2054 symbol=XAUUSDinitialize: True
+positions: []
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+TypeError: MT5BridgeAdapter.order_check() got an unexpected keyword argument 'symbol'
+ 08:52:25 up 13:56,  load average: 14.97, 15.06, 15.23
+DONE=1
