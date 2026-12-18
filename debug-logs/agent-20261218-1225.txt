@@ -1,0 +1,127 @@
+===== DX10 AGENT RUN 20261218-1225 =====
+c2140996 Task 122fix2: bridge symbols_get + adapter method, recovery round2 hide symbols + ea_check
+0620a70b node heartbeat android-localhost active
+639baf15 node heartbeat android-localhost active
+=== Task 122fix2 20261218-1225 ===
+--- pin + CPU TRUOC ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 35.0,
+  "voltage": 3945,
+  "current": 115000,
+  "current_average": 313000,
+  "percentage": 45,
+  "level": 45,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 32 total,   2 running,  28 sleeping,   2 stopped,   0 zombie
+  Mem:  7908708K total,  7613532K used,   295176K free,     3232K buffers
+ Swap:  6291452K total,  2143684K used,  4147768K free,  3078716K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 15425 u0_a297      20   0 2.6G  33M  26M R 36.0   0.4   8:45.85 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 15576 u0_a297      18  -2  38G 636M  38M t 32.0   8.2   6:43.84 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+ 15436 u0_a297      20   0  21M  19M 2.1M S  8.0   0.2   1:35.23 wineserver
+ 12324 u0_a297      20   0  29M  19M 6.2M t  4.0   0.2   0:53.42 Xvfb :55 -screen 0 1600x900x24
+ 16756 u0_a297      20   0 2.2G 4.6M 3.4M S  0.0   0.0   0:00.00 head /data/data/com.termux/files/usr/bin/head -14
+ 16755 u0_a297      20   0 2.1G 3.9M 3.2M R  0.0   0.0   0:00.02 top -b -n 1
+ 16727 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.00 tee /data/data/com.termux/files/usr/bin/tee -a /data/data/com.termux/files/home/task122fix2-20261218-1225.log
+ 16712 u0_a297      20   0 2.1G 4.6M 3.8M S  0.0   0.0   0:00.02 bash /data/data/com.termux/files/usr/bin/bash phone-ta/task122fix2.sh
+ 16711 u0_a297      20   0 2.0G 4.5M 3.7M S  0.0   0.0   0:00.01 bash /data/data/com.termux/files/usr/bin/bash phone-ta/autorun.sh
+ 12:25:45 up 17:29,  load average: 15.08, 15.16, 15.52
+--- dung stack de nap bridge moi ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+proot info: vpid 1: terminated with signal 15
+--- khoi dong lai stack + gan EA ---
+=== Task 096 20261218-1225 2026-12-18T04:25:54Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 45,
+--- Xvfb in proot ---
+Xvfb alive
+--- supervisor terminal+bridge (detached) ---
+supervisor launched
+--- wait bridge port ---
+port open after 70s
+--- diag (timeout 180) ---
+--- EA ---
+EA alive age 432s
+  Current serial number in output stream:  18
+attach-clicks-done
+EA NOT ALIVE after GUI attach — chụp màn hình để chẩn đoán
+shot-ok
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-18T03:56:21.903636+00:00",
+  "last_seen_utc": "2026-12-18T04:30:00.004351+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
+UPLOADED: debug-logs/task096-20261218-1225.txt 59fe2007
+  Current serial number in output stream:  18
+attach-clicks-done
+EA alive (heartbeat fresh)
+init timer_ok=1 err=0 last_id=655d94bfa15f4f7196320235ce97ae40 symbol=XAUUSDea_attach_gui exit: 0
+--- MaxBars sau restart ---
+--- kiem chung tung muc ---
+initialize: True
+XAUUSD tick: namespace(time=1797568576, bid=3672.29, ask=3672.81, last=0.0, volume=0, time_msc=1797568576807, flags=1030, volume_real=0.0)
+XAUUSD M15 rates: 5
+last M15 bar: 1797568200 3672.3
+positions: []
+symbols total: 167
+visible before: 11 ['EURUSD', 'GBPUSD', 'USDCHF', 'USDJPY', 'USDCAD', 'AUDUSD', 'AUDNZD', 'AUDCAD', 'AUDCHF', 'AUDJPY', 'XAUUSD']
+XAUUSD select: True
+hidden: 10
+visible after: 1 ['XAUUSD']
+order_check XAUUSD: None
+order_check retcode: None
+--- cho 180s do SAU ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 35.0,
+  "voltage": 3954,
+  "current": 103000,
+  "current_average": 340000,
+  "percentage": 47,
+  "level": 47,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 32 total,   1 running,  31 sleeping,   0 stopped,   0 zombie
+  Mem:  7908708K total,  7546596K used,   362112K free,     2052K buffers
+ Swap:  6291452K total,  2161524K used,  4129928K free,  2852364K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 16816 u0_a297      20   0 2.8G  33M  26M S 24.0   0.4   6:41.81 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 16970 u0_a297      18  -2  37G 653M  38M S 16.0   8.4   4:59.39 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+ 16829 u0_a297      20   0  23M  20M 2.1M S  8.0   0.2   1:05.34 wineserver
+ 17997 u0_a297      20   0 2.0G 3.9M 3.2M R  4.0   0.0   0:00.03 top -b -n 1
+ 12324 u0_a297      20   0  31M  21M 6.2M S  4.0   0.2   1:04.70 Xvfb :55 -screen 0 1600x900x24
+ 17998 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.02 head /data/data/com.termux/files/usr/bin/head -14
+ 16998 u0_a297      18  -2 1.9G  75M  13M S  0.0   0.9   0:01.33 C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe /c
+ 16935 u0_a297      18  -2  20G 162M  22M S  0.0   2.1   0:20.93 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py
+ 16930 u0_a297      18  -2 105M  24M  12M S  0.0   0.3   0:00.43 start.exe /exec python -u
+ 12:39:21 up 17:43,  load average: 15.04, 15.65, 15.72
+DONE=1
+UPLOADED: debug-logs/task122fix2-20261218-1225.txt 103e78c4
+autorun EXIT:0
