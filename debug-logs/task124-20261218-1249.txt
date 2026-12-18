@@ -1,0 +1,70 @@
+=== Task 124 20261218-1249 ===
+--- ea_attach_gui (khoi phuc EA neu can) ---
+EA already alive
+ea_attach_gui exit: 0
+--- kiem chung tung muc ---
+initialize: True
+XAUUSD tick: namespace(time=1797569397, bid=3670.76, ask=3671.18, last=0.0, volume=0, time_msc=1797569397158, flags=1030, volume_real=0.0)
+XAUUSD M15 rates: 5
+last M15 bar: 1797569100 3670.75
+positions: []
+symbols total: 167
+visible now: 1 ['XAUUSD']
+order_check SELL: namespace(id='26654ed6c5d441b5b05150ccc7d64e2f', retcode=0, deal=0, order=0, volume=0.01, price=3670.76, margin=73.41, margin_free=9925.0, balance=9998.41, equity=9998.41, comment='Done')
+RETCODE_SELL= 0
+last_error SELL: (1, 'Success')
+order_check BUY: namespace(id='df3b6d32bb134cad9954110f8a63e39c', retcode=0, deal=0, order=0, volume=0.01, price=3671.18, margin=73.43, margin_free=9924.98, balance=9998.41, equity=9998.41, comment='Done')
+RETCODE_BUY= 0
+last_error BUY: (1, 'Success')
+order_check SELL2: namespace(id='1d4923d71a204f76b69d42aada885225', retcode=0, deal=0, order=0, volume=0.01, price=3670.76, margin=73.41, margin_free=9925.0, balance=9998.41, equity=9998.41, comment='Done')
+RETCODE_SELL2= 0
+last_error SELL2: (1, 'Success')
+--- file EA ---
+-rw-r--r--. 1 u0_a297 u0_a297  10 Dec 18 12:50 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_alive.txt
+-rw-r--r--. 1 u0_a297 u0_a297 233 Dec 18 12:50 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_cmd.json
+-rw-r--r--. 1 u0_a297 u0_a297  76 Dec 18 12:36 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_debug.txt
+-rw-r--r--. 1 u0_a297 u0_a297 194 Dec 18 12:50 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_result.json
+-rw-r--r--. 1 u0_a297 u0_a297  32 Dec 18 12:50 /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Files/dx10_state.txt
+alive age: 0s
+--- dx10_result.json ---
+{"id":"1d4923d71a204f76b69d42aada885225","retcode":0,"deal":0,"order":0,"volume":0.01,"price":3670.76000,"margin":73.41,"margin_free":9925.00,"balance":9998.41,"equity":9998.41,"comment":"Done"}
+--- dx10_cmd.json (400 ky tu dau) ---
+{"id": "1d4923d71a204f76b69d42aada885225", "kind": "check", "symbol": "XAUUSD", "volume": 0.01, "type": 1, "price": 3670.76, "sl": 0.0, "tp": 0.0, "deviation": 10, "magic": 20261216, "comment": "dx10 task124 ea check", "position": 0}
+--- dx10_debug.txt ---
+init timer_ok=1 err=0 last_id=655d94bfa15f4f7196320235ce97ae40 symbol=XAUUSD
+--- MaxBars (decode UTF-16) ---
+encoding: utf-16-le
+MaxBars line: [Charts] MaxBars=5000
+--- pin + load SAU ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 35.0,
+  "voltage": 3935,
+  "current": 77000,
+  "current_average": 291000,
+  "percentage": 48,
+  "level": 48,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+ 12:50:18 up 17:54,  load average: 15.00, 14.94, 15.30
+Tasks: 32 total,   1 running,  31 sleeping,   0 stopped,   0 zombie
+  Mem:  7908708K total,  7766164K used,   142544K free,     1696K buffers
+ Swap:  6291452K total,  2052316K used,  4239136K free,  2909740K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 16816 u0_a297      20   0 2.8G  33M  26M S 15.3   0.4   9:48.82 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 16829 u0_a297      20   0  23M  20M 2.1M S  7.6   0.2   2:17.35 wineserver
+ 19479 u0_a297      20   0 2.0G 3.9M 3.1M R  3.8   0.0   0:00.03 top -b -n 1
+ 16970 u0_a297      18  -2  37G 645M  29M S  3.8   8.3   7:08.09 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+ 19480 u0_a297      20   0 2.1G 4.5M 3.3M S  0.0   0.0   0:00.02 head /data/data/com.termux/files/usr/bin/head -14
+ 19400 u0_a297      20   0 2.3G 4.6M 3.4M S  0.0   0.0   0:00.02 tee /data/data/com.termux/files/usr/bin/tee -a /data/data/com.termux/files/home/task124-20261218-1249.log
+ 19374 u0_a297      20   0 2.1G 4.6M 3.7M S  0.0   0.0   0:00.04 bash /data/data/com.termux/files/usr/bin/bash phone-ta/task124_eacheck2.sh
+ 19372 u0_a297      20   0 2.1G 4.6M 3.8M S  0.0   0.0   0:00.01 bash /data/data/com.termux/files/usr/bin/bash phone-ta/autorun.sh
+ 19371 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.01 timeout /data/data/com.termux/files/usr/bin/timeout 1800 bash phone-ta/autorun.sh
+DONE=1
