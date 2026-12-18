@@ -1,0 +1,74 @@
+=== Task 125 boot check 20261219-0023 ===
+now_utc: 2026-12-18T16:23:20Z
+now_local: 2026-12-19T00:23:20+0800
+--- uptime / thoi diem bat may ---
+ 00:23:20 up 1 day,  5:27,  load average: 15.22, 15.36, 15.40
+uptime read FAIL: [Errno 13] Permission denied: '/proc/uptime'
+--- marker Termux:Boot (~/dx10-boot-invoked.log) ---
+2026-12-18T03:45:13Z boot invoked
+--- log boot_start moi nhat ---
+file: /data/data/com.termux/files/home/boot-start-20261218-1145.log
+--- stack ---
+=== Task 096 20261218-1145 2026-12-18T03:45:36Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 41,
+--- Xvfb in proot ---
+Xvfb started
+--- supervisor terminal+bridge (detached) ---
+supervisor launched
+--- wait bridge port ---
+port open after 80s
+--- diag (timeout 180) ---
+--- EA ---
+EA alive age 510s
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T15:07:11.697665+00:00",
+  "last_seen_utc": "2026-12-18T03:43:42.365093+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
+UPLOADED: debug-logs/task096-20261218-1145.txt 0ece213a
+BOOT DONE
+--- agent_loop / engine ---
+12218 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+12989 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+14655 python3 /data/data/com.termux/files/usr/bin/python3 -u phone-ta/live_android.py
+agent heartbeat age: 1s
+--- TA stamp hien tai ---
+stamp: 20261218-1615 updated_utc: 2026-12-18T16:15:08.016758+00:00 signal: HOLD decision: HELD
+--- EA alive ---
+dx10_alive age: 0s
+1797618200dx10_result.json:
+{"id":"1d4923d71a204f76b69d42aada885225","retcode":0,"deal":0,"order":0,"volume":0.01,"price":3670.76000,"margin":73.41,"margin_free":9925.00,"balance":9998.41,"equity":9998.41,"comment":"Done"}
+--- order_check XAUUSD (chi kiem tra, khong dat lenh) ---
+bridge initialize: True
+tick bid/ask: 3650.33 3650.8
+ORDER_CHECK_RETCODE: None
+order_check detail: None
+--- pin ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "FULL",
+  "temperature": 31.0,
+  "voltage": 4432,
+  "current": -341000,
+  "current_average": -11000,
+  "percentage": 100,
+  "level": 100,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+BOOTCHECK_DONE=1
