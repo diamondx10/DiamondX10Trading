@@ -2,28 +2,28 @@
   "desk": "xauusd",
   "analyst": "Yuling Pan",
   "direction": "sell",
-  "confidence": 0.65,
+  "confidence": 0.6,
   "drivers": [
-    "Price confirmation arrived: dump spot $3,648.90 breaks the $3,650 shelf that capped the 16:00 round; Reuters prints spot down 1.1% at $3,653.57 by 1103 GMT, down 2% on the week for a second straight weekly loss (Reuters, 2026-12-18)",
-    "Fed path stays hawkish: December hike to 4.00-4.25% projected two more 2027 hikes; Hammack expects a few more lifts in 2027, Goolsbee ties AI investment to price pressures; January hike priced ~85% (Reuters/FXStreet, 2026-12-18)",
-    "Dollar resumed rising: DXY 106.10 after Wednesday's 21-month high of 106.65, on track for an eighth weekly gain (FXStreet, 2026-12-18)",
+    "Weekly confirmation stands: Reuters prints spot down 1.1% at $3,653.57 by 1103 GMT, down 2% on the week for a second straight weekly loss, with the dollar on its longest winning streak in over three years (Reuters, 2026-12-18)",
+    "Fed path stays hawkish into the US session: January hike priced ~84-85% (CME FedWatch via Reuters/FXStreet, 2026-12-18); Hammack expects a few more lifts in 2027, Goolsbee ties AI investment to price pressures, Williams sees a longer path to target",
+    "Dollar pressure intact: DXY around 106.10 after Wednesday's 21-month high of 106.65, on track for an eighth weekly gain (FXStreet, 2026-12-18)",
     "Synchronized tightening intact: BoJ 1.50% with Ueda confirming further rises, ECB hawkish at 2.75%, firm US labour (claims 181,000); only the BoE blinked and sterling's fall firms the dollar (events record, 2026-12-17/18)"
   ],
   "risks": [
-    "The $3,650 breach is marginal and Friday-evening books thin into the weekend; a reclaim above $3,650-$3,665 weakens the break",
-    "ING sees possible near-term dollar consolidation into year-end on seasonal flows, and USD profit-taking from the 21-month high cushions gold (FXStreet, 2026-12-18)",
-    "Structural bank targets median $4,600 for end-2026, all above spot (search, unverified-external) - a soft PCE on Dec 23 could squeeze crowded dollar longs back through $3,700/$3,750",
-    "Michigan sentiment final tonight 23:00 SGT: inflation-expectations components are the gold-relevant part"
+    "The $3,650 breach that lifted conviction at 20:00 has partially retraced: dump spot $3,657.22 sits back above $3,650, so price confirmation is now marginal rather than firm",
+    "Tonight still carries repricing risk: Michigan sentiment final at 23:00 SGT (inflation-expectations lines are the gold-relevant part) and Fed Vice Chair Bowman remarks due in the North American session",
+    "Friday-evening books thin into the weekend; USD profit-taking from the 21-month high and ING's year-end dollar-consolidation caveat cushion the downside (FXStreet, 2026-12-18)",
+    "Structural bank targets for end-2027 cluster $4,650-$5,250, all above spot (search, unverified-external) - a soft PCE on Dec 23 could squeeze crowded dollar longs back through $3,700/$3,750"
   ],
-  "note": "Kathy (macro): No fresh macro_policy items reached this round's intake (the Fed/CPI news feed errored in the fetch), so this is the standing macro read carried from the 16:00 round and the macro content inside today's market news: the Fed regime is hawkish and hardening - the December 8-9 hike to 4.00-4.25% projected two more hikes in 2027, Hammack expects rates lifted a few more times in 2027, Goolsbee on Thursday tied AI-buildout investment to spreading price pressures, and CME FedWatch prices an ~85% January hike (Reuters, FXStreet, 2026-12-18). Firm labour (initial claims 181,000) gives the Fed no reason to blink. The BoJ's 1.50% hike with Ueda confirming further rises, and the ECB's hawkish 2.75% delivery, keep the synchronized-tightening wall intact; only the BoE's surprise hold blinks, and sterling's fall firms the dollar through the GBP channel anyway. Macro implication for gold: real-yield and dollar pressure persists into the Dec 23 PCE print. Lean: bearish, firm. Yumi (gold market): The market confirmed the regime with price today. Reuters (2026-12-18, 11:20 UTC) has spot down 1.1% at $3,653.57 by 1103 GMT and down 2% on the week - a second straight weekly loss - with the dollar on its longest winning streak in over three years; ActivTrades' Evangelista calls Fed comments the more significant driver. FXStreet's European-session read had gold vulnerable below $3,700, cushioned only by dollar profit-taking from the 21-month high. The dump spot of $3,648.90 now sits below the $3,650 shelf that capped conviction at 16:00 - the price confirmation this round was waiting for has arrived, if only marginally. Screened out: Mining.com exploration items, USA Today price-today pages and the CME futures page (no price signal), a thin Investing.com duplicate of the Reuters theme, and a stale undated 'gold rises 2%' item that contradicts today's tape. Lean: bearish, strengthened by the $3,650 breach. Rich (recommendations): Near-term institutional and desk colour stays bearish-to-cautious: FXStreet (2026-12-18) frames a second weekly loss with weekly lower highs/lows and initial support near $3,500; FOREX.com holds a bearish-trend call; FXEmpire distrusts rallies while real yields stay high. The one counterweight inside the cited set is ING's note that the dollar may consolidate modestly into year-end on seasonal flows. Unverified-external note (search only, not cited): the seven-bank end-2026 target panel still medians $4,600 (Goldman Sachs $4,150 bullish at the low end, UBS $5,000 high), all above spot - structural, stale-vintage (mid-2026 to autumn) targets that describe the expectations backdrop, not this cycle's pressure; the gap marks contrarian squeeze risk if PCE softens, not a reason to fade the regime now. A content-farm price-prediction piece (Economic Times) was screened as noise. Lean: bearish near-term. Synthesis: SELL held, confidence raised 0.60 to 0.65. The 16:00 round capped conviction for lack of price confirmation below $3,650; that confirmation has now arrived - spot $3,648.90 in the dump, Reuters printing $3,653.57 intraday with the week down 2% - while the macro regime (January hike ~85%, synchronized BoJ/ECB tightening, firm labour) is unchanged and DXY has resumed rising to 106.10. Conviction stops at 0.65, not higher: the breach is marginal, Friday-evening books thin into the weekend, ING's year-end dollar-consolidation caveat and dollar profit-taking cushion the downside, the $4,600 bank-target backdrop leaves squeeze risk, and tonight's Michigan sentiment (23:00 SGT) plus Dec 23 PCE can still reprice. FA-SCORE-1 (shadow): Diem huong FA 0.219 (21.9%), formula direction SELL, formula Do tin cay 0.693 (69.3%) - formula and team agree on direction; the team grades slightly below the formula for the marginal breach and weekend/event risk. Items that moved the score most: Reuters' second-weekly-fall print (Yumi, -2) and FXStreet's weekly-loss/DXY read (Rich, -2); Kathy's beat carried no scored items this round (feed error), so its weight redistributed to Yumi and Rich. Dich (Mai Hoa): que Loi Son Tieu Qua (so 62), hao dong 3, que bien Loi Dia Du (so 16) - Tieu Qua counsels small steps and warns against soaring too high, and its third line cautions against overreach, while Du shows energy mobilising underneath; the Dich lean is bearish-cautious: momentum is gathering against gold, but this is a cycle for measured steps, not pressing the move to excess. Advisory only. What would change the call: a sustained reclaim above $3,700 toward $3,750 flips back to neutral (a soft PCE on Dec 23 is the dated catalyst); a firm break and hold below $3,650 extends toward $3,639/$3,620/$3,600, with $3,500 the deeper weekly support. Spot $3,648.90.",
-  "created_utc": "2026-12-18T12:04:12+00:00",
+  "note": "Kathy (macro): No fresh macro_policy items reached this round's intake again (the Nasdaq commodities feed errored in the fetch and no Fed/CPI items matched), so this is the standing macro read carried from the 20:00 round, refreshed by search: the Fed regime is hawkish and hardening - the December 8-9 hike to 4.00-4.25% projected two more hikes in 2027, Hammack expects rates lifted a few more times in 2027, Goolsbee on Thursday tied AI-buildout investment to spreading price pressures, Williams sees a longer path back to target, and CME FedWatch prices an ~84-85% January hike (Reuters, FXStreet, 2026-12-18). Firm labour (initial claims 181,000) gives the Fed no reason to blink. The BoJ's 1.50% hike with Ueda confirming further rises, and the ECB's hawkish 2.75% delivery, keep the synchronized-tightening wall intact; only the BoE's surprise hold blinks, and sterling's fall firms the dollar through the GBP channel anyway. No new macro print lands before tonight's Michigan sentiment final (23:00 SGT) and Bowman remarks. Macro implication for gold: real-yield and dollar pressure persists into the Dec 23 PCE print. Lean: bearish, firm. Yumi (gold market): The market's message is unchanged since the 20:00 round, with one softening detail. Reuters (2026-12-18, 11:20 UTC) has spot down 1.1% at $3,653.57 by 1103 GMT and down 2% on the week - a second straight weekly loss - with the dollar on its longest winning streak in over three years; ActivTrades' Evangelista calls Fed comments the more significant driver. FXStreet's European-session read had gold vulnerable below $3,700, cushioned only by dollar profit-taking from the 21-month high. The softening detail: the dump spot of $3,657.22 now sits back above the $3,650 shelf that was breached at 20:00 - the breach has not held into the US session start, so price confirmation is marginal again, though gold remains about $43 below the $3,700 flip line. Screened out: Mining.com exploration items, USA Today price-today pages (no signal), a thin Investing.com duplicate of the Reuters theme, a stale undated 'gold rises 2%' item that contradicts today's tape, and the NYT Iran-sanctions piece (structural colour, no near-term impulse). Lean: bearish, but no longer strengthened by price. Rich (recommendations): Near-term institutional and desk colour stays bearish-to-cautious: FXStreet (2026-12-18) frames a second weekly loss with weekly lower highs/lows and initial support near $3,500; FOREX.com holds a bearish-trend call despite bounces; FXEmpire distrusts rallies while real yields stay high. The counterweights inside the cited set are ING's note that the dollar may consolidate modestly into year-end on seasonal flows, and Thursday's Reuters relief bounce when the dollar eased - capped by the Fed outlook. Unverified-external note (search only, not cited): end-2027 bank targets still cluster well above spot (Goldman Sachs $4,650 after two November cuts, UBS $5,000, Morgan Stanley $5,250) - structural, mostly autumn-vintage targets that describe the expectations backdrop, not this cycle's pressure; the gap marks contrarian squeeze risk if PCE softens, not a reason to fade the regime now. A content-farm price-prediction piece (Economic Times) was screened as noise. Lean: bearish near-term. Synthesis: SELL held, confidence trimmed 0.65 to 0.60. Nothing material has changed in the regime since 20:00 - January-hike pricing ~84-85%, synchronized BoJ/ECB tightening, firm labour, DXY 106.10 and a confirmed second weekly loss - but the one thing that raised conviction at 20:00, the break below $3,650, has partially retraced (spot $3,657.22), and tonight still carries Michigan sentiment (23:00 SGT) and Bowman remarks before a thin Friday-evening weekend. Conviction therefore steps back to 0.60: the direction is regime-driven and intact below $3,700, but it is not price-confirmed below $3,650 at this hour. FA-SCORE-1 (shadow): Diem huong FA 0.210 (21.0%), formula direction SELL, formula Do tin cay 0.700 (70.0%) - formula and team agree on direction; the team grades below the formula for the retraced breach, tonight's event risk and the weekend. Items that moved the score most: Reuters' second-weekly-fall print (Yumi, -2) and FXStreet's weekly-loss/DXY read (Rich, -2); Kathy's beat carried no scored items this round (no macro items in intake), so its weight redistributed to Yumi and Rich. Dich (Mai Hoa): que Loi Dia Du (so 16), hao dong 4, que bien Thuan Khon (so 2) - Du is thunder over earth, energy mobilised and gathering, and its fourth line is the pivot that draws others to it, the source of the movement; the changed hexagram Khon counsels yielding perseverance - follow, do not lead. The Dich lean is balanced-waiting with bearish caution: momentum is mobilised against gold, but the resolution is receptive, so this is a cycle to follow price rather than force the move - wait for the $3,650 break to hold again or for tonight's data. Advisory only. What would change the call: a sustained reclaim above $3,700 toward $3,750 flips back to neutral (a soft PCE on Dec 23 is the dated catalyst; soft Michigan expectations tonight would be the first sign); a firm break and hold below $3,650 extends toward $3,639/$3,620/$3,600, with $3,500 the deeper weekly support. Spot $3,657.22.",
+  "created_utc": "2026-12-18T13:04:36+00:00",
   "news_impacts": [
     {
       "news_id": "1150e6dbdc11e38c046ee58fa776318c",
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.65,
-      "summary": "[Yumi] [Reuters, 2026-12-18] Spot gold down 1.1% at $3,653.57 by 1103 GMT, down 2% on the week for a second straight weekly loss, as hawkish Fed comments (Goolsbee citing AI-driven price pressures) reinforced January-hike expectations (85% per CME FedWatch) and the dollar extended its longest winning streak in over three years - the market itself is confirming the tightening regime with price, and the $3,650 shelf is now breached intraday - strongly bearish.",
+      "summary": "[Yumi] [Reuters, 2026-12-18] Spot gold down 1.1% at $3,653.57 by 1103 GMT, down 2% on the week for a second straight weekly loss, as hawkish Fed comments (Goolsbee citing AI-driven price pressures) reinforced January-hike expectations (~85% per CME FedWatch) and the dollar extended its longest winning streak in over three years - the market itself confirms the tightening regime with price at the weekly scale - strongly bearish.",
       "affected_symbol": null
     },
     {
@@ -31,7 +31,7 @@
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.6,
-      "summary": "[Yumi] [FXStreet, 2026-12-18] Gold vulnerable below $3,700 through Friday's European session, confined above $3,650 at writing, with hawkish Fed expectations and geopolitical uncertainty limiting dollar losses while USD profit-taking from the 21-month high cushions the downside - near-term pressure stays bearish but the cushion is real - bearish lean.",
+      "summary": "[Yumi] [FXStreet, 2026-12-18] Gold vulnerable below $3,700 through Friday's European session, confined in a sideways range above $3,650 at writing, with hawkish Fed expectations and geopolitical uncertainty limiting dollar losses while USD profit-taking from the 21-month high cushions the downside - near-term pressure stays bearish but the cushion is real - bearish lean.",
       "affected_symbol": null
     },
     {
@@ -51,14 +51,6 @@
       "affected_symbol": null
     },
     {
-      "news_id": "8899afe1dbffe228062deabe9546626f",
-      "impact": "neutral",
-      "direction": "neutral",
-      "confidence": 0.5,
-      "summary": "[Yumi] [The New York Times, 2026-12-17] Iran uses billions in gold to evade US sanctions - structural physical-demand colour that supports gold at the margin over time, but no near-term price impulse this cycle - neutral for this round.",
-      "affected_symbol": null
-    },
-    {
       "news_id": "639f32892b8f59248f74b0d551c558ad",
       "impact": "negative",
       "direction": "sell",
@@ -71,7 +63,7 @@
       "impact": "neutral",
       "direction": "neutral",
       "confidence": 0.5,
-      "summary": "[Rich] [Reuters, 2026-12-17] Gold rose from a two-week low as the dollar eased, with the Fed outlook capping gains - yesterday's relief bounce framing, already analysed; the cap held today - neutral standing context.",
+      "summary": "[Rich] [Reuters, 2026-12-17] Gold rose from a two-week low as the dollar eased, but the Fed outlook capped gains - Thursday's relief bounce shows dip demand exists, yet the cap held and Friday's tape reversed it - neutral for this cycle.",
       "affected_symbol": null
     },
     {
@@ -79,7 +71,7 @@
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.55,
-      "summary": "[Rich] [FXEmpire, 2026-12-16] Rallies not trusted while real yields stay high - analyst colour consistent with the week's failed $3,700 acceptance, already analysed - bearish background.",
+      "summary": "[Rich] [FXEmpire, 2026-12-16] Gold rallies are not trusted while real yields stay high - desk colour consistent with the regime read, already analysed - bearish lean.",
       "affected_symbol": null
     },
     {
@@ -87,23 +79,7 @@
       "impact": "negative",
       "direction": "sell",
       "confidence": 0.55,
-      "summary": "[Rich] [FOREX.com, 2026-12-17] XAU/USD remains in a bearish trend despite the bounce - desk trend call aligned with the regime, already analysed - bearish background.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "471873742dce0f0818d5742479899467",
-      "impact": "neutral",
-      "direction": "neutral",
-      "confidence": 0.5,
-      "summary": "[Rich] [Forex.com, 2026-12-18] Asks whether XAU/USD can sustain its recent rebound - the question itself marks how fragile the bounce is judged to be; headline-level read only - neutral-to-cautious.",
-      "affected_symbol": null
-    },
-    {
-      "news_id": "978ff161ac758dcb233736fc3bdb16b4",
-      "impact": "negative",
-      "direction": "sell",
-      "confidence": 0.55,
-      "summary": "[Rich] [Forex.com, 2026-12-17] Tariff fears and inflation revive rate concerns against gold - bearish framing from the forecast desk, already analysed - bearish background.",
+      "summary": "[Rich] [FOREX.com, 2026-12-17] XAU/USD remains in a bearish trend despite the bounce - the bounce that followed was capped below $3,700 and reversed Friday, consistent with the call - bearish lean.",
       "affected_symbol": null
     }
   ],
