@@ -226,3 +226,39 @@ Tasks: 48 total,   1 running,  47 sleeping,   0 stopped,   0 zombie
   8877 u0_a297      20   0 2.1G 3.2M 1.4M S  0.0   0.0   0:00.00 sshd /data/data/com.termux/files/usr/bin/sshd
   6412 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.01 sleep /data/data/com.termux/files/usr/bin/sleep 330
 DONE=1
+UPLOADED: debug-logs/task126-20261219-0240.txt f2f0d75e
+--- sau 1 vong loop ---
+-rw-------.  1 u0_a297 u0_a297   340 Dec 19 02:41 agent-20261219-0241.txt
+-rw-------.  1 u0_a297 u0_a297   555 Dec 19 02:46 agent-20261219-0246.txt
+-rw-------.  1 u0_a297 u0_a297    11 Dec 19 02:46 agent-heartbeat
+-rw-------.  1 u0_a297 u0_a297    33 Dec 19 02:46 autorun.hash
+-rw-------.  1 u0_a297 u0_a297    46 Dec 19 02:41 rest-20261219-0241.log
+-rw-------.  1 u0_a297 u0_a297     0 Dec 19 02:41 resting
+RESTING=1
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 34.0,
+  "voltage": 4364,
+  "current": -234000,
+  "current_average": -217000,
+  "percentage": 98,
+  "level": 98,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 42 total,   1 running,  41 sleeping,   0 stopped,   0 zombie
+  Mem:  7908708K total,  6442100K used,  1466608K free,      692K buffers
+ Swap:  6291452K total,  2590420K used,  3701032K free,  1902768K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  8982 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.01 head /data/data/com.termux/files/usr/bin/head -10
+  8981 u0_a297      20   0 2.1G 3.9M 3.1M R  0.0   0.0   0:00.04 top -b -n 1
+  8937 u0_a297      20   0 2.1G 4.5M 3.3M S  0.0   0.0   0:00.01 sleep /data/data/com.termux/files/usr/bin/sleep 300
+  8877 u0_a297      20   0 2.1G 3.2M 1.4M S  0.0   0.0   0:00.00 sshd /data/data/com.termux/files/usr/bin/sshd
+  6412 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.01 sleep /data/data/com.termux/files/usr/bin/sleep 330
+DONE=1
