@@ -31,5 +31,25 @@ while true; do
     echo "$HASH" > "$STATE/autorun.hash"
     echo "[$STAMP] done, output uploaded"
   fi
+  # --- Che do nghi ngoai gio giao dich (chi dao ong chu 2026-12-19) ---
+  # Active: Mon-Fri 11:50-24:00 + Tue-Sat 00:00-00:15 (gio may SGT).
+  # Nghi: dung MT5/bridge de tiet kiem pin; thuc day bang boot_start + gan EA.
+  DOW=$(date +%u); HM=$(date +%H%M)
+  ACTIVE=0
+  if [ "$DOW" -le 5 ] && [ "$HM" -ge 1150 ]; then ACTIVE=1; fi
+  if [ "$DOW" -ge 2 ] && [ "$DOW" -le 6 ] && [ "$HM" -lt 0015 ]; then ACTIVE=1; fi
+  if [ "$ACTIVE" = "1" ] && [ -f "$STATE/resting" ]; then
+    echo "[$(date +%H:%M)] WAKE: het gio nghi, khoi dong lai he thong"
+    rm -f "$STATE/resting"
+    bash phone-ta/boot_start.sh >> "$STATE/wake-$(date +%Y%m%d-%H%M).log" 2>&1
+    bash phone-ta/ea_attach_gui.sh >> "$STATE/wake-$(date +%Y%m%d-%H%M).log" 2>&1
+    echo "[$(date +%H:%M)] WAKE done"
+  elif [ "$ACTIVE" = "0" ] && [ ! -f "$STATE/resting" ]; then
+    echo "[$(date +%H:%M)] REST: ngoai gio giao dich, dung MT5 tiet kiem pin"
+    touch "$STATE/resting"
+    pkill -f dx10_supervisor.sh; sleep 2
+    proot-distro login ubuntu -- bash -lc 'pkill -f terminal6[4].exe; pkill -f bridge_server; sleep 2; echo stack stopped' >> "$STATE/rest-$(date +%Y%m%d-%H%M).log" 2>&1
+    echo "[$(date +%H:%M)] REST done"
+  fi
   sleep 300
 done
