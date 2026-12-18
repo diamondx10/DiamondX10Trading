@@ -336,3 +336,39 @@ Tasks: 383 total,   1 running, 382 sleeping,   0 stopped,   0 zombie
  16829 u0_a297      20   0  23M  20M 2.0M S  6.8   0.2 102:21.57 wineserver
  16935 u0_a297      18  -2  32G 171M 7.6M S  3.4   2.2   2:05.81 C:\users\root\AppData\Local\Programs\Python\Python311\python.exe -u C:\bridge_server.py
 DONE=1
+UPLOADED: debug-logs/task126-20261219-0230.txt 1b718885
+--- sau 1 vong loop ---
+-rw-------.  1 u0_a297 u0_a297   349 Dec 19 02:34 agent-20261219-0233.txt
+-rw-------.  1 u0_a297 u0_a297   349 Dec 19 02:35 agent-20261219-0234.txt
+-rw-------.  1 u0_a297 u0_a297   298 Dec 19 02:36 agent-20261219-0235.txt
+-rw-------.  1 u0_a297 u0_a297   315 Dec 19 02:36 agent-20261219-0236.txt
+-rw-------.  1 u0_a297 u0_a297    11 Dec 19 02:36 agent-heartbeat
+-rw-------.  1 u0_a297 u0_a297    33 Dec 19 00:23 autorun.hash
+RESTING=0
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 33.0,
+  "voltage": 4361,
+  "current": -466000,
+  "current_average": -305000,
+  "percentage": 99,
+  "level": 99,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 390 total,   3 running, 385 sleeping,   2 stopped,   0 zombie
+  Mem:  7908708K total,  7773880K used,   134828K free,      704K buffers
+ Swap:  6291452K total,  2792100K used,  3499352K free,  1924016K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 31761 u0_a297      20   0 2.0G 4.8M 3.9M R 12.9   0.0   0:00.09 top -b -n 1
+ 16970 u0_a297      18  -2  37G 642M  12M t 12.9   8.3 233:40.67 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+ 16816 u0_a297      20   0 2.8G  19M  13M R 12.9   0.2 299:44.45 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 16829 u0_a297      20   0  23M  20M 2.0M t  9.6   0.2 102:22.20 wineserver
+ 31762 u0_a297      20   0 2.2G 4.7M 3.5M S  0.0   0.0   0:00.01 head /data/data/com.termux/files/usr/bin/head -10
+DONE=1
