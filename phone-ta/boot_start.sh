@@ -23,5 +23,8 @@ bash phone-ta/task096_stack2.sh
 echo "--- X warm-up (chi dao ong chu 2026-12-18) ---"
 am start -a android.intent.action.VIEW -d "https://x.com" >/dev/null 2>&1 || true
 echo "NHAC: mo app X (@DiamondX10Spark), luot tay vai phut (trang chu, vai bai vang, thich/theo doi, thong bao, ho so) de lam am phien cho Rich."
+echo "--- mo app Muse (chi dao ong chu 2026-12-19) ---"
+MPKG=$(pm list packages 2>/dev/null | grep -i muse | head -1 | cut -d: -f2)
+if [ -n "$MPKG" ]; then am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$MPKG" >/dev/null 2>&1 || true; echo "Muse app: $MPKG"; else echo "Muse app: khong tim thay package"; fi
 echo "BOOT DONE"
 true
