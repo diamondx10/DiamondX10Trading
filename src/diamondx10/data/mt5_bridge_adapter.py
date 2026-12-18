@@ -297,6 +297,23 @@ class MT5BridgeAdapter:
     def symbol_select(self, name, enable=True):
         return bool(self._call("symbol_select", str(name), bool(enable)))
 
+    def symbols_get(self):
+        # Bridge returns (name, visible) pairs (Task 122fix2);
+        # older bridges have no symbols_get and raise.
+        raw = self._call("symbols_get")
+        if raw is None:
+            return None
+        out = []
+        for item in raw:
+            if isinstance(item, (tuple, list)) and len(item) >= 2:
+                out.append(SimpleNamespace(name=str(item[0]),
+                                           visible=bool(item[1])))
+            else:
+                out.append(SimpleNamespace(
+                    name=str(getattr(item, "name", item)),
+                    visible=bool(getattr(item, "visible", False))))
+        return out
+
     def symbol_info_tick(self, name):
         tick = _ns(self._call("symbol_info_tick", str(name)))
         if tick is not None:

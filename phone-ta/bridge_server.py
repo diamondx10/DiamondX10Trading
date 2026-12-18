@@ -417,6 +417,15 @@ def make_service_class(mt5_module, secret, ea_files_dir=None):
             return bool(self._call("symbol_select", str(name),
                                    bool(enable)))
 
+        def exposed_symbols_get(self):
+            # (name, visible) pairs only: full SymbolInfo tuples
+            # for every symbol are heavy over rpyc (Task 122fix2).
+            syms = self._call("symbols_get")
+            if not syms:
+                return ()
+            return tuple((str(s.name), bool(s.visible))
+                         for s in syms)
+
         def exposed_symbol_info_tick(self, name):
             return _materialize(self._call("symbol_info_tick", str(name)))
 
