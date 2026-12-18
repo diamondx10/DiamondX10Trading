@@ -73,3 +73,18 @@ Da bat san — khong can lam gi them.
   "engine_version": "0.1.0"
 }listener alive
 DONE=1
+UPLOADED: debug-logs/task096-20261218-1145.txt 3d41b175
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T15:07:11.697665+00:00",
+  "last_seen_utc": "2026-12-18T03:43:42.365093+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
