@@ -1,0 +1,17 @@
+===== DX10 AGENT RUN 20261219-0246 =====
+49b77b02 task126 rest mode load
+3ba798be node heartbeat android-localhost active
+1f9eeb9b task126 rest mode load
+=== Task 128 20261219-0246 ===
+Solving dependencies...
+Summary:
+  Upgrading: 0, Installing: 0, Removing: 0, Not Upgrading: 0
+authorized_keys OK
+--- sshd ---
+8835 bash /data/data/com.termux/files/usr/bin/bash phone-ta/task128_sshd.sh
+8877 sshd /data/data/com.termux/files/usr/bin/sshd
+port check unavailable
+whoami: u0_a297
+DONE=1
+UPLOADED: debug-logs/task128-20261219-0246.txt ddf887a3
+autorun EXIT:0
