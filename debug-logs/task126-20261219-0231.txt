@@ -341,3 +341,39 @@ Tasks: 372 total,   2 running, 369 sleeping,   1 stopped,   0 zombie
  16829 u0_a297      20   0  23M  20M 2.0M t 13.7   0.2 102:27.57 wineserver
  32657 u0_a297      20   0 2.0G 4.6M 3.4M S  0.0   0.0   0:00.01 head /data/data/com.termux/files/usr/bin/head -10
 DONE=1
+UPLOADED: debug-logs/task126-20261219-0231.txt 4d985e17
+--- sau 1 vong loop ---
+-rw-------.  1 u0_a297 u0_a297   349 Dec 19 02:35 agent-20261219-0234.txt
+-rw-------.  1 u0_a297 u0_a297   298 Dec 19 02:36 agent-20261219-0235.txt
+-rw-------.  1 u0_a297 u0_a297   317 Dec 19 02:37 agent-20261219-0236.txt
+-rw-------.  1 u0_a297 u0_a297   168 Dec 19 02:37 agent-20261219-0237.txt
+-rw-------.  1 u0_a297 u0_a297    11 Dec 19 02:37 agent-heartbeat
+-rw-------.  1 u0_a297 u0_a297    33 Dec 19 00:23 autorun.hash
+RESTING=0
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 33.0,
+  "voltage": 4369,
+  "current": -436000,
+  "current_average": -303000,
+  "percentage": 99,
+  "level": 99,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 372 total,   1 running, 371 sleeping,   0 stopped,   0 zombie
+  Mem:  7908708K total,  7765976K used,   142732K free,      704K buffers
+ Swap:  6291452K total,  2792100K used,  3499352K free,  1930556K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 16816 u0_a297      20   0 2.8G  19M  13M S 35.4   0.2 300:02.03 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 16970 u0_a297      18  -2  37G 642M  12M S 25.8   8.3 233:53.81 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+   340 u0_a297      20   0 2.1G 4.0M 3.2M R 19.3   0.0   0:00.03 top -b -n 1
+ 16829 u0_a297      20   0  23M  20M 2.0M S  9.6   0.2 102:28.21 wineserver
+ 12324 u0_a297      20   0  31M  19M 4.8M S  3.2   0.2  23:50.83 Xvfb :55 -screen 0 1600x900x24
+DONE=1
