@@ -1,0 +1,32 @@
+=== Task 120 round2 20261218-0857 2026-12-18T00:57:32Z ===
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 31.0,
+  "voltage": 3844,
+  "current": 191000,
+  "current_average": 350000,
+  "percentage": 24,
+  "level": 24,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+--- ea_attach_gui ---
+EA already alive
+ea_attach_gui exit: 0
+alive age: 0s
+init timer_ok=1 err=0 last_id=5a5a31213e27491aa4e07826aafe2054 symbol=XAUUSDinitialize: True last_error: (1, 'Success')
+positions: []
+XAUUSD tick: namespace(time=1797555455, bid=3699.27, ask=3699.79, last=0.0, volume=0, time_msc=1797555455106, flags=1030, volume_real=0.0)
+order_check XAUUSD: namespace(id='655d94bfa15f4f7196320235ce97ae40', retcode=0, deal=0, order=0, volume=0.01, price=3699.79, margin=74.0, margin_free=9924.41, balance=9998.41, equity=9998.41, comment='Done')
+last_error: (1, 'Success')
+retcode: 0 margin: 74.0 comment: Done
+trade_allowed (AutoTrading): True
+account: balance 9998.41 margin_free 9998.41 trade_allowed True
+python exit: 0
+ 08:57:37 up 14:01,  load average: 15.19, 15.23, 15.27
+DONE=1
