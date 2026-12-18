@@ -1,0 +1,22 @@
+=== Task 129 20261219-0256 ===
+total 48
+drwx------.  2 u0_a297 u0_a297  3488 Dec 13 20:31 .
+drwx------. 10 u0_a297 u0_a297 53248 Dec 19 02:56 ..
+-rw-------.  1 u0_a297 u0_a297    87 Dec 19 02:46 authorized_keys
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOHy2Vc1ne4ADbEz81+hl1syjP5pNZgu16BFEi0fXbqn hatch
+--- sshd config ---
+port 8022
+pubkeyauthentication yes
+passwordauthentication yes
+strictmodes yes
+authorizedkeysfile .ssh/authorized_keys
+pubkeyauthoptions none
+--- sua quyen + khoi dong lai sshd ---
+15717 sshd /data/data/com.termux/files/usr/bin/sshd -E /data/data/com.termux/files/home/sshd-task129.log
+--- thu ket noi cuc bo ---
+b'SSH-2.0-OpenSSH_10.3\r\n'
+--- log sshd ---
+Server listening on :: port 8022.
+Server listening on 0.0.0.0 port 8022.
+Connection closed by 127.0.0.1 port 35772 [preauth]
+DONE=1
