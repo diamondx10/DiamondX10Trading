@@ -1,0 +1,41 @@
+=== Task 127 20261219-0241 ===
+hash ghi: 92f94a8b3f47a6da5fd552c90feaa1aa
+--- agent_loop ---
+6263 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+--- sau 1 vong ---
+RESTING=1
+-rw-------.  1 u0_a297 u0_a297   369 Dec 19 02:46 agent-20261219-0241.txt
+-rw-------.  1 u0_a297 u0_a297   555 Dec 19 02:46 agent-20261219-0246.txt
+-rw-------.  1 u0_a297 u0_a297    11 Dec 19 02:46 agent-heartbeat
+-rw-------.  1 u0_a297 u0_a297    33 Dec 19 02:46 autorun.hash
+-rw-------.  1 u0_a297 u0_a297    46 Dec 19 02:41 rest-20261219-0241.log
+-rw-------.  1 u0_a297 u0_a297     0 Dec 19 02:41 resting
+--- MT5 con chay? ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+terminal ABSENT
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 34.0,
+  "voltage": 4339,
+  "current": -758000,
+  "current_average": -377000,
+  "percentage": 98,
+  "level": 98,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 24 total,   1 running,  23 sleeping,   0 stopped,   0 zombie
+  Mem:  7908708K total,  6411096K used,  1497612K free,      692K buffers
+ Swap:  6291452K total,  2589908K used,  3701544K free,  1902676K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  9167 u0_a297      20   0 2.1G 4.5M 3.4M S  0.0   0.0   0:00.00 head /data/data/com.termux/files/usr/bin/head -8
+  9166 u0_a297      20   0 2.0G 3.9M 3.2M R  0.0   0.0   0:00.00 top -b -n 1
+  9137 u0_a297      20   0 2.1G  22M  11M S  0.0   0.2   0:00.22 python3 /data/data/com.termux/files/usr/bin/python3 phone-ta/gh_upload.py /data/data/com.termux/files/home/task126-20261219-0240.log debug-logs/task126-20261219-0240.txt task126 rest mode load
+DONE=1
