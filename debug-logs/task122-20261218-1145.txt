@@ -1,0 +1,317 @@
+=== Task 122 20261218-1145 ===
+--- pin + CPU TRUOC ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 35.0,
+  "voltage": 3905,
+  "current": -344000,
+  "current_average": -167000,
+  "percentage": 41,
+  "level": 41,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 17 total,   1 running,  16 sleeping,   0 stopped,   0 zombie
+  Mem:  7908708K total,  6615792K used,  1292916K free,     4168K buffers
+ Swap:  6291452K total,  1165820K used,  5125632K free,  2968664K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 12357 u0_a297      20   0 2.0G 3.8M 3.1M R  4.0   0.0   0:00.00 top -b -n 1
+ 12358 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.00 head /data/data/com.termux/files/usr/bin/head -14
+ 12337 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.01 tee /data/data/com.termux/files/usr/bin/tee -a /data/data/com.termux/files/home/task122-20261218-1145.log
+ 12324 u0_a297      20   0  27M  16M 6.1M S  0.0   0.2   0:00.15 Xvfb :55 -screen 0 1600x900x24
+ 12311 u0_a297      20   0 2.0G 4.7M 3.8M S  0.0   0.0   0:00.01 bash /data/data/com.termux/files/usr/bin/bash phone-ta/task122_loadreduce.sh
+ 12310 u0_a297      20   0 2.0G 4.6M 3.7M S  0.0   0.0   0:00.00 bash /data/data/com.termux/files/usr/bin/bash phone-ta/autorun.sh
+ 12309 u0_a297      20   0 2.2G 4.6M 3.4M S  0.0   0.0   0:00.01 timeout /data/data/com.termux/files/usr/bin/timeout 1800 bash phone-ta/autorun.sh
+ 12308 u0_a297      20   0 2.1G 4.5M 3.3M S  0.0   0.0   0:00.01 sleep /data/data/com.termux/files/usr/bin/sleep 8
+ 12307 u0_a297      20   0 2.4G  31M  26M S  0.0   0.4   0:00.80 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash -lc 'Xvfb :55 -screen 0 1600x900x24'
+--- an symbol thua (chi giu XAUUSD) ---
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 260, in _call
+    return getattr(self._ensure_conn().root, name)(
+                   ~~~~~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 246, in _ensure_conn
+    self._connect()
+    ~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 219, in _connect
+    conn = rpyc.connect(self.host, self.port,
+                        config={"allow_pickle": False,
+    ...<3 lines>...
+                             # first ("result expired").
+                             "sync_request_timeout": 900})
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/utils/factory.py", line 98, in connect
+    s = SocketStream.connect(host, port, ipv6=ipv6, keepalive=keepalive)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 173, in connect
+    return cls(cls._connect(host, port, **kwargs))
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 125, in _connect
+    s = socket_backoff_connect(family, socktype, proto, sockaddr, timeout, attempts)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/lib/__init__.py", line 131, in socket_backoff_connect
+    sock.connect(addr)
+    ~~~~~~~~~~~~^^^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 273, in initialize
+    return bool(self._call("initialize", path))
+                ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 268, in _call
+    return getattr(self._ensure_conn().root, name)(
+                   ~~~~~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 246, in _ensure_conn
+    self._connect()
+    ~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 219, in _connect
+    conn = rpyc.connect(self.host, self.port,
+                        config={"allow_pickle": False,
+    ...<3 lines>...
+                             # first ("result expired").
+                             "sync_request_timeout": 900})
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/utils/factory.py", line 98, in connect
+    s = SocketStream.connect(host, port, ipv6=ipv6, keepalive=keepalive)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 173, in connect
+    return cls(cls._connect(host, port, **kwargs))
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 125, in _connect
+    s = socket_backoff_connect(family, socktype, proto, sockaddr, timeout, attempts)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/lib/__init__.py", line 131, in socket_backoff_connect
+    sock.connect(addr)
+    ~~~~~~~~~~~~^^^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+--- dung stack, sua MaxBars ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+proot info: vpid 1: terminated with signal 15
+ls: cannot access '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/config/terminal.ini': No such file or directory
+cp: cannot stat '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/config/terminal.ini': No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/config/terminal.ini'
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/config/terminal.ini: No such file or directory
+--- khoi dong lai stack + gan EA ---
+=== Task 122 20261218-1145 ===
+--- pin + CPU TRUOC ---
+=== Task 096 20261218-1145 2026-12-18T03:45:49Z ===
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 35.0,
+  "voltage": 3897,
+  "current": -587000,
+  "current_average": -128000,
+  "percentage": 41,
+  "level": 41,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 37 total,   3 running,  33 sleeping,   1 stopped,   0 zombie
+  Mem:  7908708K total,  6697836K used,  1210872K free,     4168K buffers
+ Swap:  6291452K total,  1260028K used,  5031424K free,  3035428K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 12506 u0_a297      20   0 4.2G 110M 104M R  104   1.4   0:00.58 app_process -Xnoimage-dex2oat / com.termux.termuxam.Am startservice --user 0 -n com.termux/com.termux.app.TermuxService --es socket_input 6da4f70264b2bbf7-30d9-4894-8d81-91d4efee87a1d2b220f55e18 --es socket_output b9b0a3e276ef9b9c-30d9-4143-a627-3ea3a2fc73c3b323c9d78a1b -a com.termux.service_api --es api_method BatteryStatus
+ 12499 u0_a297      18  -2 111M  28M  13M t 52.0   0.3   0:00.22 C:\windows\system32\svchost.exe -k netsvcs
+ 12410 u0_a297      20   0 2.6G  32M  27M R 48.0   0.4   0:02.79 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 12422 u0_a297      20   0  21M  17M 1.8M S  4.0   0.2   0:01.00 wineserver
+ 12521 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.01 head /data/data/com.termux/files/usr/bin/head -14
+ 12520 u0_a297      20   0 2.0G 3.9M 3.2M R  0.0   0.0   0:00.02 top -b -n 1
+ 12505 u0_a297      20   0 2.0G 3.4M 2.7M S  0.0   0.0   0:00.00 termux-api /data/data/com.termux/files/usr/libexec/termux-api BatteryStatus
+ 12504 u0_a297      20   0 2.1G 5.5M 4.6M S  0.0   0.0   0:00.01 grep /data/data/com.termux/files/usr/bin/grep -E plugged|percentage|status
+ 12503 u0_a297      20   0 2.0G 3.4M 2.8M S  0.0   0.0   0:00.00 termux-battery-status /data/data/com.termux/files/usr/bin/sh /data/data/com.termux/files/usr/bin/termux-battery-status
+--- an symbol thua (chi giu XAUUSD) ---
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 41,
+--- Xvfb in proot ---
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 260, in _call
+    return getattr(self._ensure_conn().root, name)(
+                   ~~~~~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 246, in _ensure_conn
+    self._connect()
+    ~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 219, in _connect
+    conn = rpyc.connect(self.host, self.port,
+                        config={"allow_pickle": False,
+    ...<3 lines>...
+                             # first ("result expired").
+                             "sync_request_timeout": 900})
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/utils/factory.py", line 98, in connect
+    s = SocketStream.connect(host, port, ipv6=ipv6, keepalive=keepalive)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 173, in connect
+    return cls(cls._connect(host, port, **kwargs))
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 125, in _connect
+    s = socket_backoff_connect(family, socktype, proto, sockaddr, timeout, attempts)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/lib/__init__.py", line 131, in socket_backoff_connect
+    sock.connect(addr)
+    ~~~~~~~~~~~~^^^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 273, in initialize
+    return bool(self._call("initialize", path))
+                ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 268, in _call
+    return getattr(self._ensure_conn().root, name)(
+                   ~~~~~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 246, in _ensure_conn
+    self._connect()
+    ~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/DiamondX10Trading/src/diamondx10/data/mt5_bridge_adapter.py", line 219, in _connect
+    conn = rpyc.connect(self.host, self.port,
+                        config={"allow_pickle": False,
+    ...<3 lines>...
+                             # first ("result expired").
+                             "sync_request_timeout": 900})
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/utils/factory.py", line 98, in connect
+    s = SocketStream.connect(host, port, ipv6=ipv6, keepalive=keepalive)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 173, in connect
+    return cls(cls._connect(host, port, **kwargs))
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/core/stream.py", line 125, in _connect
+    s = socket_backoff_connect(family, socktype, proto, sockaddr, timeout, attempts)
+  File "/data/data/com.termux/files/usr/lib/python3.13/site-packages/rpyc/lib/__init__.py", line 131, in socket_backoff_connect
+    sock.connect(addr)
+    ~~~~~~~~~~~~^^^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+Xvfb alive
+--- supervisor terminal+bridge (detached) ---
+--- dung stack, sua MaxBars ---
+supervisor launched
+--- wait bridge port ---
+proot warning: can't sanitize binding "/proc/self/fd/1": No such file or directory
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+proot info: vpid 1: terminated with signal 15
+ls: cannot access '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/config/terminal.ini': No such file or directory
+cp: cannot stat '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/config/terminal.ini': No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/config/terminal.ini'
+grep: /data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/.mt5/drive_c/Program Files/MetaTrader 5/config/terminal.ini: No such file or directory
+--- khoi dong lai stack + gan EA ---
+=== Task 096 20261218-1145 2026-12-18T03:45:59Z ===
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "percentage": 41,
+--- Xvfb in proot ---
+Xvfb alive
+--- supervisor terminal+bridge (detached) ---
+supervisor launched
+--- wait bridge port ---
+port open after 80s
+--- diag (timeout 180) ---
+port open after 70s
+--- diag (timeout 180) ---
+--- EA ---
+--- EA ---
+EA alive age 515s
+EA alive age 516s
+  Current serial number in output stream:  18
+attach-clicks-done
+EA NOT ALIVE after GUI attach — chụp màn hình để chẩn đoán
+shot-ok
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+  OK: wrote config.yaml (local, gitignored — never on GitHub).
+      The password is NOT in this file.
+[live-android 03:56:16] config.yaml generated from config.example.yaml (quickstart parity; no secrets written).
+[live-android 03:56:16] ARMED MODE: android_live.arm_orders=true AND DX10_ARM_ORDERS=1 — real order paths ENABLED.
+[live-android 03:56:18] bridge health OK: login 510370736 @ FTMO-Server, balance 9998.41, trade_mode 2 (accepted via allow_non_demo)
+[live-android 03:56:18] kill switch: off
+[live-android 03:56:19] node guard: node android-localhost is active — heartbeat claimed
+[live-android 03:56:20] components: live-xauusd, listener, verdict-watch
+[live-android 03:56:20] live engine starting — Ctrl+C stops everything and releases the TA writer lock.
+[watchdog] started live-xauusd
+[live-xauusd] DiamondX10 LIVE [xauusd] — M15, symbols XAUUSD
+[live-xauusd] DEMO ACCOUNTS ONLY. Never places real orders.
+[watchdog] started listener
+[watchdog] started verdict-watch
+[verdict-watch] Verdict-watch running — pulling a verdict 30 minutes before each session and every 30 minutes in-session (UTC)
+[verdict-watch] Verdict-watch: next pull at 2026-12-18 04:06 UTC
+[live-xauusd] [node-guard] node android-localhost ACTIVE (heartbeat claimed).
+[live-xauusd] Waiting 216s until the next M15 bar boundary...
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T15:07:11.697665+00:00",
+  "last_seen_utc": "2026-12-18T03:43:42.365093+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
+UPLOADED: debug-logs/task096-20261218-1145.txt 3d41b175
+  Current serial number in output stream:  18
+attach-clicks-done
+--- autotrading + engine ---
+AutoTrading hien tai: ON
+Da bat san — khong can lam gi them.
+{
+  "node_id": "android-localhost",
+  "hostname": "localhost",
+  "platform": "android",
+  "started_utc": "2026-12-17T15:07:11.697665+00:00",
+  "last_seen_utc": "2026-12-18T03:43:42.365093+00:00",
+  "kill_switch_engaged": false,
+  "mode": "active",
+  "engine_version": "0.1.0"
+}listener alive
+DONE=1
+UPLOADED: debug-logs/task096-20261218-1145.txt ecd3ce6e
+EA alive (heartbeat fresh)
+init timer_ok=1 err=0 last_id=655d94bfa15f4f7196320235ce97ae40 symbol=XAUUSDinitialize: True
+positions: []
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+TypeError: MT5BridgeAdapter.order_check() got an unexpected keyword argument 'symbol'
+--- cho 180s do SAU ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 35.0,
+  "voltage": 3921,
+  "current": 244000,
+  "current_average": 322000,
+  "percentage": 42,
+  "level": 42,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 43 total,   1 running,  37 sleeping,   5 stopped,   0 zombie
+  Mem:  7908708K total,  7692668K used,   216040K free,     3640K buffers
+ Swap:  6291452K total,  2185804K used,  4105648K free,  3149848K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 12800 u0_a297      20   0 2.6G  32M  26M S 19.2   0.4   7:51.27 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 13419 u0_a297      18  -2  38G 727M  37M S 11.5   9.4   5:53.15 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+ 12943 u0_a297      20   0  21M  19M 2.1M S 11.5   0.2   1:23.13 wineserver
+ 15057 u0_a297      20   0 2.0G 3.9M 3.2M R  3.8   0.0   0:00.03 top -b -n 1
+ 15058 u0_a297      20   0 2.1G 4.5M 3.3M S  0.0   0.0   0:00.01 head /data/data/com.termux/files/usr/bin/head -14
+ 14843 u0_a297      20   0  17M 5.5M 4.4M t  0.0   0.0   0:00.00 tail -1
+ 14842 u0_a297      20   0 7.8M 1.6M 1.4M t  0.0   0.0   0:00.00 xdotool search --pid 13419
+ 14841 u0_a297      20   0 4.4M 3.1M 2.8M t  0.0   0.0   0:00.00 bash -lc export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55; export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so; PID=$(pgrep -f 'terminal6[4].exe' | head -1); W=$(xdotool search --pid "$PID" | tail -1); xdotool windowmap "$W"; xdotool windowraise "$W"; xdotool windowfocus --sync "$W"; sleep 1; xdotool mousemove 13 401 click 1; sleep 2; xdotool mousemove 86 473 click 3; sleep 2; xdotool mousemove 155 487 click 1; sleep 3; xdotool mousemove 917 648 click 1; sleep 3; echo attach-clicks-done
+ 14834 u0_a297      20   0 4.4M 3.2M 2.9M t  0.0   0.0   0:00.02 bash -lc export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55; export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so; PID=$(pgrep -f 'terminal6[4].exe' | head -1); W=$(xdotool search --pid "$PID" | tail -1); xdotool windowmap "$W"; xdotool windowraise "$W"; xdotool windowfocus --sync "$W"; sleep 1; xdotool mousemove 13 401 click 1; sleep 2; xdotool mousemove 86 473 click 3; sleep 2; xdotool mousemove 155 487 click 1; sleep 3; xdotool mousemove 917 648 click 1; sleep 3; echo attach-clicks-done
+ 12:01:19 up 17:05,  load average: 15.41, 15.78, 15.89
+DONE=1
