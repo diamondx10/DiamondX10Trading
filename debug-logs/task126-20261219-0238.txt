@@ -1,0 +1,82 @@
+=== Task 126 20261219-0238 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+=== Task 126 20261219-0238 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+=== Task 126 20261219-0238 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+=== Task 126 20261219-0238 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+2972 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0238 ===
+ debug-logs/task126-20261219-0232.txt | 36 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)
+1
+--- khoi dong lai agent_loop ---
+3167 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0238 ===
+ ta/node-heartbeat.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+1
+--- khoi dong lai agent_loop ---
+3462 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0238 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+3627 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0238 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+3801 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0238 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+3959 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+4076 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+4180 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+4299 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+--- sau 1 vong loop ---
+-rw-------.  1 u0_a297 u0_a297   391 Dec 19 02:41 agent-20261219-0240.txt
+-rw-------.  1 u0_a297 u0_a297   340 Dec 19 02:41 agent-20261219-0241.txt
+-rw-------.  1 u0_a297 u0_a297    11 Dec 19 02:41 agent-heartbeat
+-rw-------.  1 u0_a297 u0_a297    33 Dec 19 02:41 autorun.hash
+-rw-------.  1 u0_a297 u0_a297    46 Dec 19 02:41 rest-20261219-0241.log
+-rw-------.  1 u0_a297 u0_a297     0 Dec 19 02:41 resting
+RESTING=1
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 33.0,
+  "voltage": 4291,
+  "current": -709000,
+  "current_average": -502000,
+  "percentage": 98,
+  "level": 98,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 179 total,   1 running, 178 sleeping,   0 stopped,   0 zombie
+  Mem:  7908708K total,  6772424K used,  1136284K free,      636K buffers
+ Swap:  6291452K total,  2776568K used,  3514884K free,  1897048K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  7650 u0_a297      20   0 2.0G 4.9M 4.0M R  3.8   0.0   0:00.04 top -b -n 1
+  7651 u0_a297      20   0 2.2G 4.5M 3.3M S  0.0   0.0   0:00.01 head /data/data/com.termux/files/usr/bin/head -10
+  6412 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.01 sleep /data/data/com.termux/files/usr/bin/sleep 330
+  6410 u0_a297      20   0 2.1G 4.5M 3.3M S  0.0   0.0   0:00.01 sleep /data/data/com.termux/files/usr/bin/sleep 330
+  6374 u0_a297      20   0 2.2G 4.6M 3.4M S  0.0   0.0   0:00.01 sleep /data/data/com.termux/files/usr/bin/sleep 330
+DONE=1
