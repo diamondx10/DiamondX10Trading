@@ -1,0 +1,19 @@
+===== DX10 AGENT RUN 20261218-1244 =====
+c940e2b6 node heartbeat android-localhost active
+c297608f node heartbeat android-localhost active
+dad906b4 Task 123: xac minh order_check sau Task 122
+=== Task 123 20261218-1244 ===
+initialize: True
+positions: []
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+TypeError: MT5BridgeAdapter.order_check() got an unexpected keyword argument 'symbol'
+initialize: True
+positions: []
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+TypeError: MT5BridgeAdapter.order_check() got an unexpected keyword argument 'symbol'
+alive age: 0s
+init timer_ok=1 err=0 last_id=655d94bfa15f4f7196320235ce97ae40 symbol=XAUUSDDONE=1
+UPLOADED: debug-logs/task123-20261218-1244.txt d712fb5c
+autorun EXIT:0
