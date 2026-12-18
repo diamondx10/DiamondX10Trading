@@ -315,3 +315,45 @@ Tasks: 43 total,   1 running,  37 sleeping,   5 stopped,   0 zombie
  14834 u0_a297      20   0 4.4M 3.2M 2.9M t  0.0   0.0   0:00.02 bash -lc export WINEPREFIX=/root/.mt5 WINEDEBUG=-all DISPLAY=:55; export LD_PRELOAD=/usr/local/lib/dx10-execmod-shim.so; PID=$(pgrep -f 'terminal6[4].exe' | head -1); W=$(xdotool search --pid "$PID" | tail -1); xdotool windowmap "$W"; xdotool windowraise "$W"; xdotool windowfocus --sync "$W"; sleep 1; xdotool mousemove 13 401 click 1; sleep 2; xdotool mousemove 86 473 click 3; sleep 2; xdotool mousemove 155 487 click 1; sleep 3; xdotool mousemove 917 648 click 1; sleep 3; echo attach-clicks-done
  12:01:19 up 17:05,  load average: 15.41, 15.78, 15.89
 DONE=1
+UPLOADED: debug-logs/task122-20261218-1145.txt 4ab9d815
+proot warning: can't sanitize binding "/proc/self/fd/2": No such file or directory
+proot info: vpid 1: terminated with signal 15
+EA alive (heartbeat fresh)
+init timer_ok=1 err=0 last_id=655d94bfa15f4f7196320235ce97ae40 symbol=XAUUSDinitialize: True
+positions: []
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+TypeError: MT5BridgeAdapter.order_check() got an unexpected keyword argument 'symbol'
+--- cho 180s do SAU ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "PLUGGED_USB",
+  "status": "CHARGING",
+  "temperature": 35.0,
+  "voltage": 3928,
+  "current": 96000,
+  "current_average": 322000,
+  "percentage": 43,
+  "level": 43,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 30 total,   2 running,  26 sleeping,   2 stopped,   0 zombie
+  Mem:  7908708K total,  7692596K used,   216112K free,     3680K buffers
+ Swap:  6291452K total,  2195532K used,  4095920K free,  3151916K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 12800 u0_a297      20   0 2.6G  32M  26M R 30.7   0.4   9:38.99 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 13419 u0_a297      18  -2  38G 727M  37M t 19.2   9.4   7:17.05 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+ 12943 u0_a297      20   0  21M  19M 2.1M t 11.5   0.2   1:52.67 wineserver
+ 15267 u0_a297      20   0 2.1G 3.9M 3.1M R  3.8   0.0   0:00.03 top -b -n 1
+ 15268 u0_a297      20   0 2.2G 4.6M 3.4M S  0.0   0.0   0:00.02 head /data/data/com.termux/files/usr/bin/head -14
+ 15091 u0_a297      20   0 2.1G 4.5M 3.3M S  0.0   0.0   0:00.01 sleep /data/data/com.termux/files/usr/bin/sleep 300
+ 14682 u0_a297      20   0 2.2G  31M  11M S  0.0   0.3   0:00.60 python3 /data/data/com.termux/files/usr/bin/python3 -m diamondx10 verdict-watch
+ 14680 u0_a297      20   0 2.2G  43M  12M S  0.0   0.5   0:03.06 python3 /data/data/com.termux/files/usr/bin/python3 -m diamondx10 telegram-listen
+ 14668 u0_a297      20   0 2.1G  40M  12M S  0.0   0.5   0:02.02 python3 /data/data/com.termux/files/usr/bin/python3 -m diamondx10 live --desk xauusd --recommend-only
+ 12:06:15 up 17:10,  load average: 15.32, 15.47, 15.72
+DONE=1
