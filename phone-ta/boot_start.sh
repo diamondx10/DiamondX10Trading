@@ -20,5 +20,8 @@ fi
 
 echo "--- stack ---"
 bash phone-ta/task096_stack2.sh
+echo "--- X warm-up (chi dao ong chu 2026-12-18) ---"
+am start -a android.intent.action.VIEW -d "https://x.com" >/dev/null 2>&1 || true
+echo "NHAC: mo app X (@DiamondX10Spark), luot tay vai phut (trang chu, vai bai vang, thich/theo doi, thong bao, ho so) de lam am phien cho Rich."
 echo "BOOT DONE"
 true
