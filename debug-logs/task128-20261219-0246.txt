@@ -1,0 +1,11 @@
+=== Task 128 20261219-0246 ===
+Solving dependencies...
+Summary:
+  Upgrading: 0, Installing: 0, Removing: 0, Not Upgrading: 0
+authorized_keys OK
+--- sshd ---
+8835 bash /data/data/com.termux/files/usr/bin/bash phone-ta/task128_sshd.sh
+8877 sshd /data/data/com.termux/files/usr/bin/sshd
+port check unavailable
+whoami: u0_a297
+DONE=1
