@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Task 127 (2026-12-19): sua vong lap che do nghi.
+# Task 128 (2026-12-19): SSH server cho Tailscale.
 set -u
 cd "$HOME/DiamondX10Trading" || exit 1
-bash phone-ta/task127_fixrest.sh
+bash phone-ta/task128_sshd.sh
