@@ -1,0 +1,122 @@
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+30277 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+30389 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+30505 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+30624 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+30731 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+30841 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+=== Task 126 20261219-0235 ===
+Already up to date.
+1
+--- khoi dong lai agent_loop ---
+30958 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+31066 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+31184 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+31311 bash /data/data/com.termux/files/usr/bin/bash phone-ta/agent_loop.sh
+--- sau 1 vong loop ---
+-rw-------.  1 u0_a297 u0_a297   297 Dec 19 02:38 agent-20261219-0237.txt
+-rw-------.  1 u0_a297 u0_a297   355 Dec 19 02:39 agent-20261219-0238.txt
+-rw-------.  1 u0_a297 u0_a297   314 Dec 19 02:40 agent-20261219-0239.txt
+-rw-------.  1 u0_a297 u0_a297   223 Dec 19 02:40 agent-20261219-0240.txt
+-rw-------.  1 u0_a297 u0_a297    11 Dec 19 02:40 agent-heartbeat
+-rw-------.  1 u0_a297 u0_a297    33 Dec 19 00:23 autorun.hash
+RESTING=0
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 34.0,
+  "voltage": 4367,
+  "current": -257000,
+  "current_average": -285000,
+  "percentage": 98,
+  "level": 98,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 354 total,   2 running, 352 sleeping,   0 stopped,   0 zombie
+  Mem:  7908708K total,  7729440K used,   179268K free,      636K buffers
+ Swap:  6291452K total,  2808652K used,  3482800K free,  1845008K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 16816 u0_a297      20   0 2.8G  19M  13M S 17.8   0.2 301:01.84 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 16970 u0_a297      18  -2  37G 642M  12M R 14.2   8.3 234:38.58 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+  6154 u0_a297      20   0 2.1G 4.9M 4.0M R  7.1   0.0   0:00.05 top -b -n 1
+ 16829 u0_a297      20   0  23M  20M 2.0M S  7.1   0.2 102:49.73 wineserver
+  6155 u0_a297      20   0 2.1G 4.6M 3.4M S  0.0   0.0   0:00.01 head /data/data/com.termux/files/usr/bin/head -10
+DONE=1
+UPLOAD FAILED: HTTP Error 409: Conflict
+upload failed
+--- sau 1 vong loop ---
+-rw-------.  1 u0_a297 u0_a297   355 Dec 19 02:39 agent-20261219-0238.txt
+-rw-------.  1 u0_a297 u0_a297   314 Dec 19 02:40 agent-20261219-0239.txt
+-rw-------.  1 u0_a297 u0_a297   391 Dec 19 02:40 agent-20261219-0240.txt
+-rw-------.  1 u0_a297 u0_a297   247 Dec 19 02:41 agent-20261219-0241.txt
+-rw-------.  1 u0_a297 u0_a297    11 Dec 19 02:40 agent-heartbeat
+-rw-------.  1 u0_a297 u0_a297    33 Dec 19 02:41 autorun.hash
+RESTING=0
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 34.0,
+  "voltage": 4367,
+  "current": -390000,
+  "current_average": -292000,
+  "percentage": 98,
+  "level": 98,
+  "scale": 100,
+  "charge_counter": 1155000,
+  "energy": null
+}
+Tasks: 354 total,   2 running, 351 sleeping,   1 stopped,   0 zombie
+  Mem:  7908708K total,  7732932K used,   175776K free,      636K buffers
+ Swap:  6291452K total,  2808652K used,  3482800K free,  1845540K cached
+800%cpu   0%user   0%nice   0%sys 800%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 14680 u0_a297      20   0 2.2G  47M 9.3M S 37.9   0.6   3:20.11 python3 /data/data/com.termux/files/usr/bin/python3 -m diamondx10 telegram-listen
+ 16816 u0_a297      20   0 2.8G  19M  13M R 34.4   0.2 301:03.92 proot /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/proc/self/fd:/dev/fd --bind=/proc/self/fd/0:/dev/stdin --bind=/proc/self/fd/1:/dev/stdout --bind=/proc/self/fd/2:/dev/stderr --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/tmp:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/data/misc/apexdata/com.android.art/dalvik-cache --bind=/storage/self/primary:/mnt/sdcard --bind=/storage/self/primary:/sdcard --bind=/storage/self/primary:/storage/emulated/0 --bind=/storage/self/primary:/storage/self/primary --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/product --bind=/system --bind=/system_ext --bind=/vendor --bind=/linkerconfig/ld.config.txt --bind=/linkerconfig/com.android.art/ld.config.txt --bind=/data/data/com.termux/files/usr /bin/bash -c bash /data/data/com.termux/files/home/dx10_supervisor.sh
+ 16970 u0_a297      18  -2  37G 642M  12M S 27.5   8.3 234:40.16 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+  6248 u0_a297      20   0 2.1G 4.9M 4.0M R 13.7   0.0   0:00.05 top -b -n 1
+ 16829 u0_a297      20   0  23M  20M 2.0M t 10.3   0.2 102:50.40 wineserver
+DONE=1
