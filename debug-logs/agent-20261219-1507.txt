@@ -1,0 +1,15 @@
+===== DX10 AGENT RUN 20261219-1507 =====
+a99e3424 node heartbeat android-localhost active
+c82d7201 node heartbeat android-localhost active
+23c75262 node heartbeat android-localhost active
+=== Task 130 20261219-1507 ===
+15717 sshd /data/data/com.termux/files/usr/bin/sshd -E /data/data/com.termux/files/home/sshd-task129.log
+27974 bash /data/data/com.termux/files/usr/bin/bash phone-ta/task130_sshd_restart.sh
+27974 bash /data/data/com.termux/files/usr/bin/bash phone-ta/task130_sshd_restart.sh
+28000 sshd /data/data/com.termux/files/usr/bin/sshd
+b'SSH-2.0-OpenSSH_10.3\r\n'
+  "plugged": "UNPLUGGED",
+  "percentage": 71,
+DONE=1
+UPLOADED: debug-logs/task130-20261219-1507.txt 7e7c143b
+autorun EXIT:0
