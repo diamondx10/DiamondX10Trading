@@ -1,0 +1,7 @@
+=== Task 131 20261219-1924 ===
+--- telegram listen processes ---
+14680 /data/data/com.termux/files/usr/bin/python3 /data/data/com.termux/files/usr/bin/python3 -m diamondx10 telegram-listen
+listen pids: 14680
+STOPPED at 19:24:40
+RESUMED at 19:28:40
+DONE=1
